@@ -1,7 +1,7 @@
 {
   "backend": {
-    "modus": "simulation",
-    "basisUrl": "",
+    "modus": "echt",
+    "basisUrl": "https://vitaplus-backend-latest.onrender.com",
     "echteRouten": []
   },
   "demo": true
