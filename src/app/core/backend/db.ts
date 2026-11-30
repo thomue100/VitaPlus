@@ -3,7 +3,7 @@ import { erzeugeStartdaten } from './seed';
 
 const SPEICHER_SCHLUESSEL = 'vp_db';
 const SITZUNG_SCHLUESSEL = 'vp_sessions';
-export const AKTUELLE_VERSION = 5;
+export const AKTUELLE_VERSION = 6;
 
 let cache: Store | null = null;
 

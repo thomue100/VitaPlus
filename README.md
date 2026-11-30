@@ -92,12 +92,13 @@ Das Frontend spricht ausschließlich über HTTP mit `/api/**`. Welches Backend a
 | Modus | Verhalten |
 | --- | --- |
 | `simulation` | Alle Aufrufe beantwortet das eingebaute Simulations-Backend im Browser (Standard). |
-| `mischbetrieb` | Aufrufe, die auf ein Muster in `echteRouten` passen, gehen an `basisUrl`, alle anderen an die Simulation. Muster: `"/api/auth/**"`, `"GET /api/vorgaenge/*"` (`*` = ein Pfadabschnitt, `**` = beliebig viele). |
+| `mischbetrieb` | Aufrufe, die auf ein Muster in `echteRouten` passen, gehen an `basisUrl`, alle anderen an die Simulation. Muster: `"/api/auth/**"`, `"GET /api/vorgaenge/*"` (`*` = ein Pfadabschnitt, `**` = beliebig viele, auch keiner – `"/api/dateien/**"` umfasst also `POST /api/dateien`). |
 | `echt` | Alle Aufrufe gehen an `basisUrl`. |
 
 - `basisUrl` leer lassen, wenn das Backend unter demselben Ursprung erreichbar ist (z. B. per Rewrite in `vercel.json`); sonst muss das Backend CORS für den `Authorization`-Header erlauben.
 - `demo` blendet Postausgang, Testzugänge und Testdaten-Werkzeuge ein oder aus (Standard: an in der Simulation, sonst aus).
 - Im Mischbetrieb übernimmt die Simulation die Sitzungen, die das echte Backend bei der Anmeldung ausstellt. Voraussetzung sind dieselben Benutzer-IDs wie in den Testdaten. Daten eines Bereichs sollten vollständig in einem der beiden Backends liegen – am besten Bereich für Bereich umstellen.
+- Demo-Werkzeuge betreffen im Mischbetrieb beide Backends: Der Demo-Postausgang zeigt die Nachrichten aus beiden (z. B. SMS-Codes des echten Backends), „Störung simulieren“ gilt in beiden. Ist das echte Backend nicht erreichbar, zählt nur die Simulation.
 
 **Vertrag:** `npm run api:vertrag` erzeugt aus den Routen und Typen des Simulations-Backends
 

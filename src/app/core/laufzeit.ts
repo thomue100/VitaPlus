@@ -48,7 +48,10 @@ export async function laufzeitLaden(): Promise<Laufzeitkonfiguration> {
 function musterPasst(muster: string, methode: string, pfad: string): boolean {
   const [m, p] = muster.includes(' ') ? muster.split(/\s+/, 2) : ['*', muster];
   if (m !== '*' && m.toUpperCase() !== methode) return false;
-  const regex = new RegExp('^' + p.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*\*/g, '§').replace(/\*/g, '[^/]+').replace(/§/g, '.*') + '$');
+  // "/x/**" umfasst auch "/x" selbst (z. B. POST /api/dateien bei "/api/dateien/**")
+  const regex = new RegExp('^' + p.replace(/[.+?^${}()|[\]\\]/g, '\\$&')
+    .replace(/\/\*\*/g, '§').replace(/\*\*/g, '¤').replace(/\*/g, '[^/]+')
+    .replace(/§/g, '(?:/.*)?').replace(/¤/g, '.*') + '$');
   return regex.test(pfad);
 }
 

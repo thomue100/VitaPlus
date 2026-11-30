@@ -1,6 +1,6 @@
 import { HttpErrorResponse, HttpEvent, HttpHandlerFn, HttpHeaders, HttpInterceptorFn, HttpRequest, HttpResponse } from '@angular/common/http';
-import { from, Observable, throwError, timer } from 'rxjs';
-import { mergeMap, tap } from 'rxjs/operators';
+import { firstValueFrom, from, Observable, throwError, timer } from 'rxjs';
+import { filter, mergeMap, tap } from 'rxjs/operators';
 import { anEchtesBackend, laufzeit } from '../laufzeit';
 import { SESSION_TIMEOUT_MINUTEN } from '../konfiguration';
 import { Anfrage, ApiFehler, Route } from './api-kontext';
@@ -108,6 +108,24 @@ function weiterleiten(req: HttpRequest<unknown>, next: HttpHandlerFn, url: URL):
   }));
 }
 
+/**
+ * Demo-Werkzeuge, die im Mischbetrieb beide Backends betreffen: Der Postausgang zeigt die Nachrichten aus beiden,
+ * Störung und „gelesen“ gelten in beiden. Ist das echte Backend nicht erreichbar, zählt nur die Simulation.
+ */
+const BEIDE_BACKENDS = [/^GET \/api\/demo\/postausgang$/, /^POST \/api\/demo\/postausgang\/gelesen$/, /^POST \/api\/demo\/stoerung$/];
+
+function auchEchtesBackend(req: HttpRequest<unknown>, next: HttpHandlerFn, url: URL): Promise<HttpResponse<unknown> | null> {
+  if (laufzeit.backend.modus !== 'mischbetrieb' || !BEIDE_BACKENDS.some(m => m.test(`${req.method} ${url.pathname}`))) return Promise.resolve(null);
+  return firstValueFrom(next(req.clone({ url: laufzeit.backend.basisUrl + url.pathname + url.search }))
+    .pipe(filter((ev): ev is HttpResponse<unknown> => ev instanceof HttpResponse))).catch(() => null);
+}
+
+function zusammenfuehren(sim: HttpEvent<unknown>, echt: HttpResponse<unknown> | null): HttpEvent<unknown> {
+  if (!(sim instanceof HttpResponse) || !Array.isArray(sim.body) || !Array.isArray(echt?.body)) return sim;
+  const alle = [...sim.body, ...echt.body] as { zeitpunkt: string }[];
+  return sim.clone({ body: alle.sort((x, y) => y.zeitpunkt.localeCompare(x.zeitpunkt)).slice(0, 40) });
+}
+
 function latenz(): number {
   return 120 + Math.floor(Math.random() * 380);
 }
@@ -125,8 +143,10 @@ export const mockBackendInterceptor: HttpInterceptorFn = (req, next): Observable
     if (url.pathname === '/api/fehler' || url.pathname === '/api/analyse' || url.pathname === '/api/takt' || url.pathname.startsWith('/api/demo/')) return;
     messpunktErfassen({ pfad: route, methode: req.method, status, dauerMs: Math.round(performance.now() - start), zeitpunkt: Date.now() });
   };
+  const echt = auchEchtesBackend(req, next, url);
   return timer(latenz()).pipe(
     mergeMap(() => from(verarbeiten())),
+    mergeMap(async ev => zusammenfuehren(ev, await echt)),
   );
 
   async function verarbeiten(): Promise<HttpEvent<unknown>> {

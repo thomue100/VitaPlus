@@ -53,7 +53,7 @@ export const AERZTE: Arzt[] = aerzte();
 
 export function erzeugeStartdaten(): Store {
   return ergaenzeStartdaten({
-    version: 5,
+    version: 6,
     zaehler: 1200,
     benutzer: ([
       {
