@@ -36,9 +36,9 @@ import { Api } from '../../core/services/api.service';
         } @empty { <p class="leer">Keine passenden Fragen gefunden. <a routerLink="/kontakt">Kontaktieren Sie uns.</a></p> }
       </div>
     } @else {
-      <p>@for (b of buchstaben(); track b) { <a [href]="'hilfe/glossar#' + b" class="btn link">{{ b }}</a> }</p>
+      <p>@for (b of buchstaben(); track b) { <a routerLink="/hilfe/glossar" [fragment]="b" class="btn link">{{ b }}</a> }</p>
       <div class="karte"><dl class="daten">
-        @for (g of begriffe(); track g.begriff) { <dt [id]="g.begriff.charAt(0)"><strong>{{ g.begriff }}</strong></dt><dd>{{ g.erklaerung }}</dd> }
+        @for (g of begriffe(); track g.begriff; let i = $index) { <dt [attr.id]="i === 0 || begriffe()[i - 1].begriff.charAt(0).toUpperCase() !== g.begriff.charAt(0).toUpperCase() ? g.begriff.charAt(0).toUpperCase() : null"><strong>{{ g.begriff }}</strong></dt><dd>{{ g.erklaerung }}</dd> }
       </dl></div>
     }`,
 })

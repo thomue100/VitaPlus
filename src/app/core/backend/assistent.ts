@@ -65,7 +65,7 @@ function oeffnungszeit(z: { wochentage: number[]; von: string; bis: string }, je
 
 const THEMEN: Thema[] = [
   {
-    id: 'KARTE', worte: ['karte', 'ersatzbescheinigung', 'gesundheitskarte', 'egk', 'versichertenkarte', /karte.*(verloren|gestohlen|weg|kaputt|defekt)/],
+    id: 'KARTE', worte: ['karte', 'ersatzbescheinigung', 'gesundheitskarte', 'egk', 'versichertenkarte', 'foto', 'lichtbild', /karte.*(verloren|gestohlen|weg|kaputt|defekt)/],
     ziel: { text: 'Gesundheitskarte verwalten', ziel: '/gesundheitskarte' },
     anleitung: 'Unter „Gesundheitskarte“ wählen Sie die Karte aus, klicken auf „Sperren“ und bestätigen den Grund. Danach können Sie direkt eine Ersatzkarte bestellen – bei Bedarf mit neuem Foto.',
     antwort: z => {
@@ -241,7 +241,7 @@ const THEMEN: Thema[] = [
   {
     id: 'AUSLAND', worte: ['ausland', 'urlaub', 'reise', 'reisen', 'auslandsreise'],
     ziel: { text: 'Leistungen im Ausland', ziel: '/leistungen' },
-    antwort: () => ({ text: 'In der EU, im EWR und in der Schweiz gilt Ihre Gesundheitskarte (Rückseite). Außerhalb dieser Länder empfehlen wir eine private Auslandsreise-Krankenversicherung. Reiseschutzimpfungen erstatten wir je nach Tarif.', vorschlaege: ['Reiseimpfung erstatten', 'Ersatzbescheinigung für die Reise'] }),
+    antwort: () => ({ text: 'In der EU, im EWR und in der Schweiz gilt Ihre Gesundheitskarte (Rückseite). Außerhalb dieser Länder empfehlen wir eine private Auslandsreise-Krankenversicherung. Reiseschutzimpfungen erstatten wir je nach Tarif.', vorschlaege: ['Reiseschutzimpfung erstatten', 'Auslandskrankenschein (EHIC)'] }),
   },
   {
     id: 'BESCHWERDE', worte: ['beschwerde', 'beschweren', 'unzufrieden', 'frechheit', 'unverschaemt', 'schlechter service', 'aergern', 'aergerlich'],

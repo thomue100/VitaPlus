@@ -173,9 +173,13 @@ const ZAHLUNGSWEG: Record<string, string> = { ARBEITGEBER: 'über Ihren Arbeitge
       }
       <section class="karte"><h2>Weitere Möglichkeiten</h2><ul class="liste-ohne">
         <li><a routerLink="/profil">Bankverbindung und SEPA-Mandat verwalten</a></li>
-        <li><a routerLink="/antraege/neu/EINKOMMEN">Einkommensänderung mitteilen</a></li>
-        <li><a routerLink="/antraege/neu/STEUERBESCHEID">Einkommensteuerbescheid hochladen</a></li>
-        <li><a routerLink="/antraege/neu/RATENZAHLUNG">Ratenzahlung</a> oder <a routerLink="/antraege/neu/STUNDUNG">Stundung</a> beantragen</li>
+        <!-- Nur Anträge, die für die Versicherungsart der Person verfügbar sind (z. B. Einkommen nur für Selbstzahlende) -->
+        @if (verfuegbar('EINKOMMEN')) { <li><a routerLink="/antraege/neu/EINKOMMEN">Einkommensänderung mitteilen</a></li> }
+        @if (verfuegbar('STEUERBESCHEID')) { <li><a routerLink="/antraege/neu/STEUERBESCHEID">Einkommensteuerbescheid hochladen</a></li> }
+        @if (verfuegbar('RATENZAHLUNG') && verfuegbar('STUNDUNG')) {
+          <li><a routerLink="/antraege/neu/RATENZAHLUNG">Ratenzahlung</a> oder <a routerLink="/antraege/neu/STUNDUNG">Stundung</a> beantragen</li>
+        } @else if (verfuegbar('RATENZAHLUNG')) { <li><a routerLink="/antraege/neu/RATENZAHLUNG">Ratenzahlung beantragen</a></li>
+        } @else if (verfuegbar('STUNDUNG')) { <li><a routerLink="/antraege/neu/STUNDUNG">Stundung beantragen</a></li> }
       </ul></section>
     }`,
   styles: [`
@@ -197,8 +201,15 @@ export class BeitraegeComponent implements OnInit {
   readonly zahlungsweg = ZAHLUNGSWEG;
   readonly meldegrund: Record<string, string> = { ANMELDUNG: 'Anmeldung', JAHRESMELDUNG: 'Jahresmeldung', ABMELDUNG: 'Abmeldung', UNTERBRECHUNG: 'Unterbrechung (Krankengeld)' };
   private max = computed(() => Math.max(1, ...(this.b()?.entwicklung || []).map((e: any) => e.monatsbeitrag)));
+  /** Codes der Anträge, die der Person zur Verfügung stehen */
+  private readonly verfuegbareAntraege = signal<Set<string>>(new Set());
   async ngOnInit() {
-    this.b.set(await this.api.get('/api/beitraege'));
+    const [b, formulare] = await Promise.all([this.api.get('/api/beitraege'), this.api.get<{ code: string; verfuegbar: boolean }[]>('/api/formulare')]);
+    this.verfuegbareAntraege.set(new Set(formulare.filter(f => f.verfuegbar).map(f => f.code)));
+    this.b.set(b);
+  }
+  verfuegbar(code: string) {
+    return this.verfuegbareAntraege().has(code);
   }
   hoehe(w: number) {
     return (w / this.max()) * 100;

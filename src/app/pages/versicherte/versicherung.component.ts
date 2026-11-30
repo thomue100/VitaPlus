@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Api } from '../../core/services/api.service';
 import { DatumPipe } from '../../shared/pipes';
@@ -33,7 +33,7 @@ const BESCHAEFTIGUNG: Record<string, string> = { ANGESTELLT: 'Beschäftigt', SEL
       </div>
       <h2>Hat sich etwas geändert?</h2>
       <div class="raster">
-        @for (e of ereignisse; track e[0]) { <a class="kachel" [routerLink]="['/antraege/neu', e[0]]"><span class="titel">{{ e[1] }}</span><br /><span class="klein leise">{{ e[2] }}</span></a> }
+        @for (e of verfuegbareEreignisse(); track e[0]) { <a class="kachel" [routerLink]="['/antraege/neu', e[0]]"><span class="titel">{{ e[1] }}</span><br /><span class="klein leise">{{ e[2] }}</span></a> }
       </div>
       <h2>Mitgliedschaft beenden</h2>
       <div class="karte"><p>Sie wechseln zu einer anderen gesetzlichen Krankenkasse? Dann müssen Sie nicht kündigen – die neue Kasse meldet sich bei uns. In allen anderen Fällen können Sie hier kündigen.</p>
@@ -53,7 +53,13 @@ export class VersicherungComponent implements OnInit {
     ['EINKOMMEN', 'Einkommen', 'Einkommensänderung mitteilen'],
   ];
 
+  /** Codes der Anträge, die der Person zur Verfügung stehen: Nur diese werden als Änderung angeboten */
+  private readonly verfuegbar = signal<Set<string>>(new Set());
+  readonly verfuegbareEreignisse = computed(() => this.ereignisse.filter(e => this.verfuegbar().has(e[0])));
+
   async ngOnInit() {
-    this.v.set(await this.api.get('/api/versicherung'));
+    const [v, formulare] = await Promise.all([this.api.get('/api/versicherung'), this.api.get<{ code: string; verfuegbar: boolean }[]>('/api/formulare')]);
+    this.verfuegbar.set(new Set(formulare.filter(f => f.verfuegbar).map(f => f.code)));
+    this.v.set(v);
   }
 }

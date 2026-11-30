@@ -26,7 +26,7 @@ import { SymbolComponent } from '../../shared/symbol.component';
           <p class="mt klein">Chat: {{ k.chat.zeiten }} <span class="badge" [class.gruen]="k.chat.offen">{{ k.chat.offen ? 'online' : 'offline' }}</span></p></div>
         <div class="karte"><h2 class="mit-symbol"><vp-symbol name="calendar-check" [groesse]="22" /> Persönlich</h2><p>Beratung in der Filiale, am Telefon oder per Video – zu Ihrem Wunschtermin.</p>
           <div class="aktionen"><a class="btn" [routerLink]="sitzung.angemeldet() ? '/termine' : '/anmelden'">Termin buchen</a>
-            <a class="btn" [routerLink]="sitzung.angemeldet() ? '/antraege/neu/RUECKRUF' : '/anmelden'">Rückruf anfordern</a></div></div>
+            <a class="btn" [routerLink]="sitzung.angemeldet() ? '/antraege/neu/RUECKRUF' : '/anmelden'" [queryParams]="sitzung.angemeldet() ? {} : { ziel: '/antraege/neu/RUECKRUF' }">Rückruf anfordern</a></div></div>
       </div>
       @if (k.ansprechpartner; as a) {
         <div class="karte hervor"><h2>Ihr persönlicher Ansprechpartner</h2>

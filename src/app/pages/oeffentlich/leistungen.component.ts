@@ -94,7 +94,8 @@ export class LeistungenComponent implements OnInit {
           </tbody></table>
         }
         <div class="aktionen">
-          @if (l.formular) { <a class="btn primaer" [routerLink]="sitzung.angemeldet() ? ['/antraege/neu', l.formular] : ['/anmelden']" [queryParams]="sitzung.angemeldet() ? {} : { ziel: '/antraege/neu/' + l.formular }">{{ antragTitel(l.formular) }}</a> }
+          @if (l.formular && antragMoeglich(l.formular)) { <a class="btn primaer" [routerLink]="sitzung.angemeldet() ? ['/antraege/neu', l.formular] : ['/anmelden']" [queryParams]="sitzung.angemeldet() ? {} : { ziel: '/antraege/neu/' + l.formular }">{{ antragTitel(l.formular) }}</a> }
+          @else if (l.formular && sitzung.benutzer()?.rolle === 'VERSICHERTER') { <p class="klein leise">Den Antrag „{{ antragTitel(l.formular) }}“ können Sie mit Ihrer Versicherungsart nicht stellen. Bei Fragen hilft Ihnen unser Kundenservice.</p> }
           @if (l.route) { <a class="btn" [routerLink]="l.route">Zur Funktion</a> }
           <a class="btn link" routerLink="/kontakt">Fragen? Kontakt aufnehmen</a>
         </div>
@@ -109,9 +110,23 @@ export class LeistungDetailComponent implements OnInit {
   readonly geladen = signal(false);
   readonly leistung = computed(() => this.alle().find(l => l.code === this.code()));
 
+  /** Für angemeldete Versicherte: Anträge, die ihnen zur Verfügung stehen (null = nicht angemeldet) */
+  private readonly verfuegbar = signal<Set<string> | null>(null);
+
   async ngOnInit() {
-    this.alle.set(await this.api.get('/api/inhalte/leistungen'));
+    const [alle, formulare] = await Promise.all([
+      this.api.get('/api/inhalte/leistungen'),
+      this.sitzung.benutzer()?.rolle === 'VERSICHERTER' ? this.api.get<{ code: string; verfuegbar: boolean }[]>('/api/formulare') : Promise.resolve(null),
+    ]);
+    if (formulare) this.verfuegbar.set(new Set(formulare.filter(f => f.verfuegbar).map(f => f.code)));
+    this.alle.set(alle);
     this.geladen.set(true);
+  }
+
+  /** Gäste werden zur Anmeldung geführt, Versicherte nur zu verfügbaren Anträgen, Mitarbeitende gar nicht */
+  antragMoeglich(code: string) {
+    if (!this.sitzung.angemeldet()) return true;
+    return this.verfuegbar()?.has(code) ?? false;
   }
 
   antragTitel(code: string) {
@@ -144,15 +159,16 @@ export class LeistungDetailComponent implements OnInit {
     @if (ergebnis(); as e) {
       <h2>Das könnte für Sie passen</h2>
       <div class="raster">@for (l of e.leistungen; track l.code) { <a class="kachel" [routerLink]="['/leistungen', l.code]"><span class="titel">{{ l.titel }}</span><br /><span class="klein">{{ l.kurz }}</span></a> }</div>
-      @if (e.antraege.length) {
+      @if (e.antraege.length && sitzung.benutzer()?.rolle !== 'SACHBEARBEITER' && sitzung.benutzer()?.rolle !== 'ADMIN') {
         <h2>Passende Anträge</h2>
-        <ul>@for (a of e.antraege; track a.code) { <li><a [routerLink]="['/antraege/neu', a.code]">{{ a.titel }}</a></li> }</ul>
+        <ul>@for (a of e.antraege; track a.code) { <li><a [routerLink]="sitzung.angemeldet() ? ['/antraege/neu', a.code] : ['/anmelden']" [queryParams]="sitzung.angemeldet() ? {} : { ziel: '/antraege/neu/' + a.code }">{{ a.titel }}</a></li> }</ul>
       }
     }`,
 })
 export class LeistungsfinderComponent {
   private api = inject(Api);
   private router = inject(Router);
+  readonly sitzung = inject(SitzungService);
   readonly lebenslagen = LEBENSLAGEN;
   readonly ergebnis = signal<{ leistungen: Leistung[]; antraege: { code: string; titel: string }[] } | null>(null);
   readonly fehler = signal<string | null>(null);
@@ -161,7 +177,14 @@ export class LeistungsfinderComponent {
   async finden() {
     this.fehler.set(null);
     try {
-      this.ergebnis.set(await this.api.post('/api/leistungsfinder', this.eingabe));
+      const e = await this.api.post<{ leistungen: Leistung[]; antraege: { code: string; titel: string }[] }>('/api/leistungsfinder', this.eingabe);
+      // Angemeldete Versicherte sehen nur Anträge, die sie mit ihrer Versicherungsart stellen können
+      if (this.sitzung.benutzer()?.rolle === 'VERSICHERTER') {
+        const formulare = await this.api.get<{ code: string; verfuegbar: boolean }[]>('/api/formulare');
+        const verfuegbar = new Set(formulare.filter(f => f.verfuegbar).map(f => f.code));
+        e.antraege = e.antraege.filter(a => verfuegbar.has(a.code));
+      }
+      this.ergebnis.set(e);
     } catch (e) {
       this.fehler.set(fehlertext(e));
     }
