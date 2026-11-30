@@ -214,6 +214,10 @@ dialog::backdrop { background: rgba(10, 30, 32, .45); }
 .toast.erfolg { background: var(--vp-erfolg); }
 .toast.fehler { background: var(--vp-fehler); }
 .toast.info { background: var(--vp-info); }
+.server-wacht-auf { position: fixed; top: 1rem; left: 50%; transform: translateX(-50%); z-index: 1100; width: min(32rem, calc(100% - 2rem)); display: flex; gap: .75rem; align-items: center; padding: .8rem 1rem; border-radius: var(--vp-radius); background: var(--vp-info); color: #fff; box-shadow: 0 4px 16px rgba(0,0,0,.2); }
+.server-wacht-auf .ladekreis { flex: none; width: 1.1rem; height: 1.1rem; border: 2px solid rgba(255,255,255,.4); border-top-color: #fff; border-radius: 50%; animation: vp-drehen 1s linear infinite; }
+@keyframes vp-drehen { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .server-wacht-auf .ladekreis { animation: none; } }
 .toast button { background: none; border: none; color: #fff; font-size: 1.2rem; cursor: pointer; line-height: 1; margin-left: auto; }
 
 .leer { padding: 2rem; text-align: center; color: var(--vp-text-leise); }

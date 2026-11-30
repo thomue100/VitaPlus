@@ -146,6 +146,13 @@
   </dialog>
 }
 
+@if (langsameAnfragen() > 0) {
+  <div class="server-wacht-auf" role="status" aria-live="polite">
+    <span class="ladekreis" aria-hidden="true"></span>
+    <span><strong>Der Server wacht auf.</strong> Nach einer Ruhepause dauert der erste Aufruf bis zu einer Minute – bitte haben Sie einen Moment Geduld.</span>
+  </div>
+}
+
 <div class="toasts" aria-live="assertive">
   @for (h of ui.hinweise(); track h.id) {
     <div class="toast {{ h.art }}" role="status"><span>{{ h.text }}</span><button type="button" (click)="ui.schliessen(h.id)" aria-label="Hinweis schließen">×</button></div>

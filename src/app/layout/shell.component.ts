@@ -7,6 +7,7 @@ import { Api, BenachrichtigungService } from '../core/services/api.service';
 import { PostfachApi } from '../core/services/service-api.service';
 import { SitzungService } from '../core/services/sitzung.service';
 import { UiService } from '../core/services/ui.service';
+import { langsameAnfragen } from '../core/services/server-status';
 import { UebersetzungPipe } from '../shared/pipes';
 import { ChatComponent } from './chat.component';
 import { PostausgangComponent } from './postausgang.component';
@@ -33,6 +34,8 @@ export class ShellComponent implements OnInit {
   readonly demo = laufzeit.demo;
   readonly sitzung = inject(SitzungService);
   readonly ui = inject(UiService);
+  /** Anfragen an das echte Backend, die noch auf den Serverstart warten */
+  readonly langsameAnfragen = langsameAnfragen;
   private api = inject(Api);
   private router = inject(Router);
   private postfach = inject(PostfachApi);

@@ -62,3 +62,46 @@ export function anEchtesBackend(methode: string, pfad: string): boolean {
   if (b.modus === 'simulation') return false;
   return b.echteRouten.some(m => musterPasst(m, methode, pfad));
 }
+
+const SANDBOX_SCHLUESSEL = 'vp_sandbox';
+let sandboxFluechtig: string | null = null;
+
+/**
+ * Kennung des eigenen Testbestands im echten Backend (Header X-VP-Sandbox). Sie bleibt im Browser gespeichert,
+ * damit jede Testerin und jeder Tester – wie in der Simulation – mit eigenen Daten arbeitet.
+ */
+export function sandboxKennung(): string {
+  return gespeichertLesen() ?? sandboxFluechtig ?? sandboxAnlegen();
+}
+
+/** „Testdaten zurücksetzen“: Das Backend hat den alten Testbestand gelöscht, ab jetzt gilt ein neuer. */
+export function sandboxErneuern(): string {
+  sandboxFluechtig = null;
+  try {
+    localStorage.removeItem(SANDBOX_SCHLUESSEL);
+  } catch {
+    // Speicher nicht verfügbar
+  }
+  return sandboxAnlegen();
+}
+
+function gespeichertLesen(): string | null {
+  try {
+    const gespeichert = localStorage.getItem(SANDBOX_SCHLUESSEL);
+    if (gespeichert && /^[a-z0-9]{8,32}$/.test(gespeichert)) return gespeichert;
+  } catch {
+    // Speicher nicht verfügbar (z. B. privates Fenster mit Sperre): Kennung nur für diese Sitzung
+  }
+  return null;
+}
+
+function sandboxAnlegen(): string {
+  const zeichen = 'abcdefghijklmnopqrstuvwxyz0123456789';
+  sandboxFluechtig = Array.from(crypto.getRandomValues(new Uint8Array(20)), b => zeichen[b % zeichen.length]).join('');
+  try {
+    localStorage.setItem(SANDBOX_SCHLUESSEL, sandboxFluechtig);
+  } catch {
+    // siehe oben
+  }
+  return sandboxFluechtig;
+}

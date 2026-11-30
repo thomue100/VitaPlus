@@ -98,7 +98,9 @@ Das Frontend spricht ausschließlich über HTTP mit `/api/**`. Welches Backend a
 - `basisUrl` leer lassen, wenn das Backend unter demselben Ursprung erreichbar ist (z. B. per Rewrite in `vercel.json`); sonst muss das Backend CORS für den `Authorization`-Header erlauben.
 - `demo` blendet Postausgang, Testzugänge und Testdaten-Werkzeuge ein oder aus (Standard: an in der Simulation, sonst aus).
 - Im Mischbetrieb übernimmt die Simulation die Sitzungen, die das echte Backend bei der Anmeldung ausstellt. Voraussetzung sind dieselben Benutzer-IDs wie in den Testdaten. Daten eines Bereichs sollten vollständig in einem der beiden Backends liegen – am besten Bereich für Bereich umstellen.
-- Demo-Werkzeuge betreffen im Mischbetrieb beide Backends: Der Demo-Postausgang zeigt die Nachrichten aus beiden (z. B. SMS-Codes des echten Backends), „Störung simulieren“ gilt in beiden. Ist das echte Backend nicht erreichbar, zählt nur die Simulation.
+- Demo-Werkzeuge betreffen im Mischbetrieb beide Backends: Der Demo-Postausgang zeigt die Nachrichten aus beiden (z. B. SMS-Codes des echten Backends), „Störung simulieren“, Zeitraffer und „Testdaten zurücksetzen“ gelten in beiden. Ist das echte Backend nicht erreichbar, zählt nur die Simulation.
+- Eigene Testdaten im echten Backend: Mit `demo` schickt jeder Browser eine zufällige Kennung im Header `X-VP-Sandbox` mit (gespeichert unter `vp_sandbox`). Das Backend führt dafür einen eigenen Testbestand, wie die Simulation im Browser. Nach „Testdaten zurücksetzen“ wechselt der Browser auf eine neue Kennung und damit auf einen frischen Bestand.
+- Dauert eine Anfrage an das echte Backend länger als drei Sekunden, erscheint der Hinweis „Der Server wacht auf“ – ein Backend im Free-Tarif braucht nach einer Ruhepause bis zu etwa einer Minute.
 
 **Vertrag:** `npm run api:vertrag` erzeugt aus den Routen und Typen des Simulations-Backends
 

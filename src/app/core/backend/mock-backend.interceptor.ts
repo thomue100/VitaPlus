@@ -1,7 +1,8 @@
 import { HttpErrorResponse, HttpEvent, HttpHandlerFn, HttpHeaders, HttpInterceptorFn, HttpParams, HttpRequest, HttpResponse } from '@angular/common/http';
 import { firstValueFrom, from, Observable, throwError, timer } from 'rxjs';
-import { filter, mergeMap, tap } from 'rxjs/operators';
-import { anEchtesBackend, laufzeit } from '../laufzeit';
+import { filter, finalize, mergeMap, tap } from 'rxjs/operators';
+import { anEchtesBackend, laufzeit, sandboxErneuern, sandboxKennung } from '../laufzeit';
+import { anfrageBeobachten } from '../services/server-status';
 import { SESSION_TIMEOUT_MINUTEN } from '../konfiguration';
 import { Anfrage, ApiFehler, Route } from './api-kontext';
 import { db, persistieren, sitzungen } from './db';
@@ -96,7 +97,9 @@ function problemAntwort(req: { url: string }, status: number, body: unknown) {
  * ausgestellt hat (gleiche Benutzer-IDs vorausgesetzt), damit simulierte Bereiche angemeldet weiterarbeiten.
  */
 function weiterleiten(req: HttpRequest<unknown>, next: HttpHandlerFn, url: URL): Observable<HttpEvent<unknown>> {
-  return next(anBackend(req, url)).pipe(tap(ev => {
+  const beendet = anfrageBeobachten();
+  return next(anBackend(req, url)).pipe(finalize(beendet), tap(ev => {
+    if (ev instanceof HttpResponse) nachZuruecksetzen(url);
     if (laufzeit.backend.modus !== 'mischbetrieb' || !(ev instanceof HttpResponse)) return;
     const body = ev.body as any;
     if (body?.token && body?.benutzer?.id) sitzungen.uebernehmen(body.token, body.benutzer.id, SESSION_TIMEOUT_MINUTEN);
@@ -109,23 +112,31 @@ function weiterleiten(req: HttpRequest<unknown>, next: HttpHandlerFn, url: URL):
 
 /**
  * Demo-Werkzeuge, die im Mischbetrieb beide Backends betreffen: Der Postausgang zeigt die Nachrichten aus beiden,
- * Störung, Zeitraffer und „gelesen“ gelten in beiden. Ist das echte Backend nicht erreichbar, zählt nur die Simulation.
+ * Störung, Zeitraffer, „gelesen“ und „Testdaten zurücksetzen“ gelten in beiden. Ist das echte Backend nicht erreichbar, zählt nur die Simulation.
  */
 const BEIDE_BACKENDS = [/^GET \/api\/demo\/postausgang$/, /^POST \/api\/demo\/postausgang\/gelesen$/, /^POST \/api\/demo\/stoerung$/,
-  /^POST \/api\/demo\/zeitraffer$/];
+  /^POST \/api\/demo\/zeitraffer$/, /^POST \/api\/demo\/zuruecksetzen$/];
 
 function auchEchtesBackend(req: HttpRequest<unknown>, next: HttpHandlerFn, url: URL): Promise<HttpResponse<unknown> | null> {
   if (laufzeit.backend.modus !== 'mischbetrieb' || !BEIDE_BACKENDS.some(m => m.test(`${req.method} ${url.pathname}`))) return Promise.resolve(null);
+  const beendet = anfrageBeobachten();
   return firstValueFrom(next(anBackend(req, url))
-    .pipe(filter((ev): ev is HttpResponse<unknown> => ev instanceof HttpResponse))).catch(() => null);
+    .pipe(finalize(beendet), filter((ev): ev is HttpResponse<unknown> => ev instanceof HttpResponse), tap(() => nachZuruecksetzen(url)))).catch(() => null);
+}
+
+/** Nach „Testdaten zurücksetzen“ arbeitet der Browser mit einem neuen Testbestand des Backends weiter. */
+function nachZuruecksetzen(url: URL) {
+  if (url.pathname === '/api/demo/zuruecksetzen') sandboxErneuern();
 }
 
 /**
  * Anfrage an die Adresse des echten Backends. Die Abfrageparameter stehen bereits in `url.search`; ohne Leeren der
- * `params` hängt Angular sie ein zweites Mal an (`?ordner=EINGANG&ordner=EINGANG`).
+ * `params` hängt Angular sie ein zweites Mal an (`?ordner=EINGANG&ordner=EINGANG`). Mit Demo-Werkzeugen arbeitet jeder
+ * Browser in einem eigenen Testbestand des Backends (`X-VP-Sandbox`), wie in der Simulation.
  */
 function anBackend(req: HttpRequest<unknown>, url: URL): HttpRequest<unknown> {
-  return req.clone({ url: laufzeit.backend.basisUrl + url.pathname + url.search, params: new HttpParams() });
+  const headers = laufzeit.demo ? req.headers.set('X-VP-Sandbox', sandboxKennung()) : req.headers;
+  return req.clone({ url: laufzeit.backend.basisUrl + url.pathname + url.search, params: new HttpParams(), headers });
 }
 
 function zusammenfuehren(sim: HttpEvent<unknown>, echt: HttpResponse<unknown> | null): HttpEvent<unknown> {
