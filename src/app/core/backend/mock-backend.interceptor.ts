@@ -1,4 +1,4 @@
-import { HttpErrorResponse, HttpEvent, HttpHandlerFn, HttpHeaders, HttpInterceptorFn, HttpRequest, HttpResponse } from '@angular/common/http';
+import { HttpErrorResponse, HttpEvent, HttpHandlerFn, HttpHeaders, HttpInterceptorFn, HttpParams, HttpRequest, HttpResponse } from '@angular/common/http';
 import { firstValueFrom, from, Observable, throwError, timer } from 'rxjs';
 import { filter, mergeMap, tap } from 'rxjs/operators';
 import { anEchtesBackend, laufzeit } from '../laufzeit';
@@ -96,8 +96,7 @@ function problemAntwort(req: { url: string }, status: number, body: unknown) {
  * ausgestellt hat (gleiche Benutzer-IDs vorausgesetzt), damit simulierte Bereiche angemeldet weiterarbeiten.
  */
 function weiterleiten(req: HttpRequest<unknown>, next: HttpHandlerFn, url: URL): Observable<HttpEvent<unknown>> {
-  const ziel = laufzeit.backend.basisUrl + url.pathname + url.search;
-  return next(req.clone({ url: ziel })).pipe(tap(ev => {
+  return next(anBackend(req, url)).pipe(tap(ev => {
     if (laufzeit.backend.modus !== 'mischbetrieb' || !(ev instanceof HttpResponse)) return;
     const body = ev.body as any;
     if (body?.token && body?.benutzer?.id) sitzungen.uebernehmen(body.token, body.benutzer.id, SESSION_TIMEOUT_MINUTEN);
@@ -110,14 +109,23 @@ function weiterleiten(req: HttpRequest<unknown>, next: HttpHandlerFn, url: URL):
 
 /**
  * Demo-Werkzeuge, die im Mischbetrieb beide Backends betreffen: Der Postausgang zeigt die Nachrichten aus beiden,
- * Störung und „gelesen“ gelten in beiden. Ist das echte Backend nicht erreichbar, zählt nur die Simulation.
+ * Störung, Zeitraffer und „gelesen“ gelten in beiden. Ist das echte Backend nicht erreichbar, zählt nur die Simulation.
  */
-const BEIDE_BACKENDS = [/^GET \/api\/demo\/postausgang$/, /^POST \/api\/demo\/postausgang\/gelesen$/, /^POST \/api\/demo\/stoerung$/];
+const BEIDE_BACKENDS = [/^GET \/api\/demo\/postausgang$/, /^POST \/api\/demo\/postausgang\/gelesen$/, /^POST \/api\/demo\/stoerung$/,
+  /^POST \/api\/demo\/zeitraffer$/];
 
 function auchEchtesBackend(req: HttpRequest<unknown>, next: HttpHandlerFn, url: URL): Promise<HttpResponse<unknown> | null> {
   if (laufzeit.backend.modus !== 'mischbetrieb' || !BEIDE_BACKENDS.some(m => m.test(`${req.method} ${url.pathname}`))) return Promise.resolve(null);
-  return firstValueFrom(next(req.clone({ url: laufzeit.backend.basisUrl + url.pathname + url.search }))
+  return firstValueFrom(next(anBackend(req, url))
     .pipe(filter((ev): ev is HttpResponse<unknown> => ev instanceof HttpResponse))).catch(() => null);
+}
+
+/**
+ * Anfrage an die Adresse des echten Backends. Die Abfrageparameter stehen bereits in `url.search`; ohne Leeren der
+ * `params` hängt Angular sie ein zweites Mal an (`?ordner=EINGANG&ordner=EINGANG`).
+ */
+function anBackend(req: HttpRequest<unknown>, url: URL): HttpRequest<unknown> {
+  return req.clone({ url: laufzeit.backend.basisUrl + url.pathname + url.search, params: new HttpParams() });
 }
 
 function zusammenfuehren(sim: HttpEvent<unknown>, echt: HttpResponse<unknown> | null): HttpEvent<unknown> {
