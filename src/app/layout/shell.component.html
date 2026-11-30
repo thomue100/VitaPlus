@@ -71,12 +71,26 @@
     <nav id="hauptnavigation" class="vp-navigation" [class.offen]="navOffen()" aria-label="Hauptnavigation">
       @switch (sitzung.benutzer()?.rolle) {
         @case ('VERSICHERTER') {
-          @for (g of versichertenNavigation; track g.schluessel) {
-            <h2 class="nav-gruppe">{{ g.schluessel | t }}</h2>
-            <ul>
+          <ul class="nav-schnellzugriff">
+            @for (e of versichertenSchnellzugriff; track e.route) {
+              <li><a [routerLink]="e.route" routerLinkActive="aktiv" [routerLinkActiveOptions]="{ exact: e.route === '/start' }">
+                <span class="nav-text"><vp-symbol [name]="e.symbol" [groesse]="19" /> {{ e.schluessel | t }}</span> @if (e.zaehler && e.zaehler()) { <span class="zaehlpunkt">{{ e.zaehler() }}</span> }
+              </a></li>
+            }
+          </ul>
+          <!-- Gruppen zum Aufklappen (Disclosure-Muster nach WAI-ARIA) -->
+          @for (g of versichertenNavigation; track g.schluessel; let i = $index) {
+            <h2 class="nav-gruppe">
+              <button type="button" class="nav-gruppe-knopf" [class.enthaelt-aktive]="aktiveGruppe() === g.schluessel"
+                      [attr.aria-expanded]="gruppeOffen(g)" [attr.aria-controls]="'nav-gruppe-' + i" (click)="gruppeUmschalten(g)">
+                <span class="nav-text"><vp-symbol [name]="g.symbol" [groesse]="19" /> {{ g.schluessel | t }}</span>
+                <vp-symbol class="nav-pfeil" name="chevron-down" [groesse]="18" />
+              </button>
+            </h2>
+            <ul [id]="'nav-gruppe-' + i" class="nav-untereintraege" [hidden]="!gruppeOffen(g)">
               @for (e of g.eintraege; track e.route) {
-                <li><a [routerLink]="e.route" routerLinkActive="aktiv" [routerLinkActiveOptions]="{ exact: e.route === '/start' }">
-                  <span class="nav-text"><vp-symbol [name]="e.symbol" [groesse]="19" /> {{ e.schluessel | t }}</span> @if (e.zaehler && e.zaehler()) { <span class="zaehlpunkt">{{ e.zaehler() }}</span> }
+                <li><a [routerLink]="e.route" routerLinkActive="aktiv">
+                  <span class="nav-text"><vp-symbol [name]="e.symbol" [groesse]="17" /> {{ e.schluessel | t }}</span> @if (e.zaehler && e.zaehler()) { <span class="zaehlpunkt">{{ e.zaehler() }}</span> }
                 </a></li>
               }
             </ul>

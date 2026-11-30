@@ -20,7 +20,7 @@ import { SymbolComponent } from '../shared/symbol.component';
 import { LogoComponent } from '../shared/logo.component';
 
 interface NavEintrag { route: string; symbol: string; schluessel: string; zaehler?: () => number }
-interface NavGruppe { schluessel: string; eintraege: NavEintrag[] }
+interface NavGruppe { schluessel: string; symbol: string; eintraege: NavEintrag[] }
 
 @Component({
   selector: 'vp-shell',
@@ -63,47 +63,94 @@ export class ShellComponent implements OnInit {
     return this.meldungen().filter(m => !this.ausgeblendet().includes(m.id) && (m.typ !== 'INFO' || einstieg)).slice(0, 2);
   });
 
+  /** Immer sichtbare Einträge oberhalb der Gruppen: das, was Versicherte am häufigsten brauchen */
+  readonly versichertenSchnellzugriff: NavEintrag[] = [
+    { route: '/start', symbol: 'house', schluessel: 'nav.start' },
+    { route: '/postfach', symbol: 'inbox', schluessel: 'nav.postfach', zaehler: () => this.ungelesen() },
+    { route: '/vorgaenge', symbol: 'list-checks', schluessel: 'nav.vorgaenge' },
+  ];
+
+  /** Fachlich gegliederte Gruppen zum Aufklappen */
   readonly versichertenNavigation: NavGruppe[] = [
-    { schluessel: 'nav.gruppe.service', eintraege: [
-      { route: '/start', symbol: 'house', schluessel: 'nav.start' },
-      { route: '/postfach', symbol: 'inbox', schluessel: 'nav.postfach', zaehler: () => this.ungelesen() },
-      { route: '/vorgaenge', symbol: 'list-checks', schluessel: 'nav.vorgaenge' },
+    { schluessel: 'nav.gruppe.antraege', symbol: 'file-text', eintraege: [
       { route: '/antraege', symbol: 'file-text', schluessel: 'nav.antraege' },
-      { route: '/dokumente', symbol: 'folder-open', schluessel: 'nav.dokumente' },
-      { route: '/termine', symbol: 'calendar-clock', schluessel: 'nav.termine' },
-    ] },
-    { schluessel: 'nav.gruppe.leistungen', eintraege: [
       { route: '/erstattung', symbol: 'receipt-euro', schluessel: 'nav.erstattung' },
       { route: '/krankmeldung', symbol: 'thermometer', schluessel: 'nav.krankmeldung' },
       { route: '/krankengeld', symbol: 'hand-coins', schluessel: 'nav.krankengeld' },
-      { route: '/zuzahlungen', symbol: 'wallet', schluessel: 'nav.zuzahlungen' },
       { route: '/pflege', symbol: 'heart-handshake', schluessel: 'nav.pflege' },
       { route: '/leistungen', symbol: 'book-open-text', schluessel: 'nav.leistungen' },
     ] },
-    { schluessel: 'nav.gruppe.versicherung', eintraege: [
+    { schluessel: 'nav.gruppe.versicherung', symbol: 'shield-check', eintraege: [
       { route: '/versicherung', symbol: 'shield-check', schluessel: 'nav.versicherung' },
-      { route: '/profil', symbol: 'user-round', schluessel: 'nav.profil' },
       { route: '/familie', symbol: 'users', schluessel: 'nav.familie' },
       { route: '/gesundheitskarte', symbol: 'id-card', schluessel: 'nav.karte' },
       { route: '/beitraege', symbol: 'piggy-bank', schluessel: 'nav.beitraege' },
+      { route: '/zuzahlungen', symbol: 'wallet', schluessel: 'nav.zuzahlungen' },
     ] },
-    { schluessel: 'nav.gruppe.gesundheit', eintraege: [
+    { schluessel: 'nav.gruppe.gesundheit', symbol: 'stethoscope', eintraege: [
       { route: '/bonus', symbol: 'trophy', schluessel: 'nav.bonus' },
       { route: '/vorsorge', symbol: 'stethoscope', schluessel: 'nav.vorsorge' },
       { route: '/kurse', symbol: 'dumbbell', schluessel: 'nav.kurse' },
-      { route: '/epa', symbol: 'folder-heart', schluessel: 'nav.epa' },
       { route: '/digital', symbol: 'smartphone', schluessel: 'nav.digital' },
-      { route: '/patientenquittung', symbol: 'scroll-text', schluessel: 'nav.quittung' },
       { route: '/arztsuche', symbol: 'map-pin', schluessel: 'nav.arztsuche' },
+      { route: '/termine', symbol: 'calendar-clock', schluessel: 'nav.termine' },
     ] },
-    { schluessel: 'nav.gruppe.konto', eintraege: [
+    { schluessel: 'nav.gruppe.dokumente', symbol: 'folder-open', eintraege: [
+      { route: '/dokumente', symbol: 'folder-open', schluessel: 'nav.dokumente' },
+      { route: '/epa', symbol: 'folder-heart', schluessel: 'nav.epa' },
+      { route: '/patientenquittung', symbol: 'scroll-text', schluessel: 'nav.quittung' },
+    ] },
+    { schluessel: 'nav.gruppe.konto', symbol: 'user-round', eintraege: [
+      { route: '/profil', symbol: 'user-round', schluessel: 'nav.profil' },
       { route: '/vollmachten', symbol: 'key-round', schluessel: 'nav.vollmachten' },
       { route: '/datenschutz-center', symbol: 'lock', schluessel: 'nav.datenschutz' },
       { route: '/einstellungen', symbol: 'settings', schluessel: 'nav.einstellungen' },
+    ] },
+    { schluessel: 'nav.gruppe.hilfe', symbol: 'life-buoy', eintraege: [
       { route: '/hilfe', symbol: 'life-buoy', schluessel: 'nav.hilfe' },
       { route: '/kontakt', symbol: 'phone', schluessel: 'nav.kontakt' },
     ] },
   ];
+
+  /** Von Hand aufgeklappte Gruppen (bleiben im Browser gespeichert) */
+  readonly aufgeklappt = signal<string[]>(this.aufgeklapptLaden());
+  /** Gruppe der aktuellen Seite: Sie ist immer offen, damit der aktive Eintrag sichtbar bleibt */
+  readonly aktiveGruppe = computed(() => {
+    const p = this.pfad();
+    return this.versichertenNavigation.find(g => g.eintraege.some(e => p === e.route || p.startsWith(e.route + '/')))?.schluessel ?? null;
+  });
+
+  /** Aktive Gruppe, die von Hand zugeklappt wurde (gilt bis zum nächsten Seitenwechsel) */
+  readonly zugeklappteAktive = signal<string | null>(null);
+
+  gruppeOffen(g: NavGruppe): boolean {
+    const aktiv = this.aktiveGruppe() === g.schluessel && this.zugeklappteAktive() !== g.schluessel;
+    return aktiv || this.aufgeklappt().includes(g.schluessel);
+  }
+
+  gruppeUmschalten(g: NavGruppe) {
+    if (this.gruppeOffen(g)) {
+      this.aufgeklappt.update(l => l.filter(x => x !== g.schluessel));
+      if (this.aktiveGruppe() === g.schluessel) this.zugeklappteAktive.set(g.schluessel);
+    } else {
+      this.aufgeklappt.update(l => [...l, g.schluessel]);
+      if (this.zugeklappteAktive() === g.schluessel) this.zugeklappteAktive.set(null);
+    }
+    try {
+      localStorage.setItem('vp_nav_offen', JSON.stringify(this.aufgeklappt()));
+    } catch {
+      // Speicher nicht verfügbar: Zustand gilt nur bis zum Neuladen
+    }
+  }
+
+  private aufgeklapptLaden(): string[] {
+    try {
+      const l = JSON.parse(localStorage.getItem('vp_nav_offen') || '[]');
+      return Array.isArray(l) ? l.filter((x: unknown) => typeof x === 'string') : [];
+    } catch {
+      return [];
+    }
+  }
 
   readonly sbNavigation = [
     { route: '/sachbearbeitung', symbol: 'inbox', text: 'Postkorb' },
@@ -151,6 +198,7 @@ export class ShellComponent implements OnInit {
     this.taktTimer = setInterval(() => this.takt(), 15000);
     this.router.events.pipe(filter(e => e instanceof NavigationEnd)).subscribe(e => {
       this.pfad.set((e as NavigationEnd).urlAfterRedirects.split('?')[0]);
+      this.zugeklappteAktive.set(null);
       this.navOffen.set(false);
       this.menueOffen.set(false);
       if (this.sitzung.benutzer()?.rolle === 'VERSICHERTER') {
