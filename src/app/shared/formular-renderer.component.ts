@@ -3,7 +3,8 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { JsonForms } from '@jsonforms/angular';
-import { ControlElement, createAjv, isVisible, JsonSchema, UISchemaElement } from '@jsonforms/core';
+import { Actions, ControlElement, createAjv, isVisible, JsonSchema, Middleware, UISchemaElement } from '@jsonforms/core';
+import { ohneBerechnung, planAnwenden } from '../core/formulare/formular-pruefung';
 import type { ErrorObject } from 'ajv';
 import { Anhang } from '../core/models';
 import { fehlertext as serverFehlertext } from '../core/services/auth.interceptor';
@@ -18,6 +19,17 @@ import { SymbolComponent } from './symbol.component';
 interface Zeile { label: string; wert: string }
 
 const DATUM = /^\d{4}-\d{2}-\d{2}$/;
+
+/** Datenpfad aus einem Scope („#/properties/einkommen/properties/minijob“ → [einkommen, minijob]) */
+function scopeTeile(scope: string): string[] {
+  return scope.replace(/^#\//, '').split('/').filter((t, i) => i % 2 === 1);
+}
+
+function setzen(ziel: Record<string, any>, teile: string[], wert: any) {
+  let o = ziel;
+  for (const t of teile.slice(0, -1)) o = o[t] ??= {};
+  o[teile[teile.length - 1]] = wert;
+}
 
 /** Feldname, auf den sich ein Prüffehler bezieht (oberste Ebene). */
 function feldVon(e: ErrorObject): string {
@@ -58,6 +70,20 @@ export class FormularRendererComponent implements OnInit {
   readonly i18n = DEUTSCH;
   readonly ajv = createAjv({ useDefaults: false });
 
+  /** Rechnet Kontext und berechnete Werte nach jeder Änderung in die Formulardaten (für Regeln und Prüfung). */
+  readonly middleware: Middleware = (state, action, reducer) => {
+    const s = reducer(state, action);
+    const def = this.definition();
+    if (!def.berechnungen && !def.kontext) return s;
+    const neu = this.mitBerechnung(s.data ?? {});
+    return JSON.stringify(neu) === JSON.stringify(s.data) ? s : reducer(s, Actions.update('', () => neu));
+  };
+
+  private mitBerechnung(daten: Record<string, any>): Record<string, any> {
+    const def = this.definition();
+    return planAnwenden(def.berechnungen ?? { wurzel: [], listen: [] }, daten, def.kontext);
+  }
+
   /** aktueller Schritt; Index = Anzahl der Schritte bedeutet „Prüfen & Absenden“ */
   readonly schritt = signal(0);
   readonly freigegeben = signal(0);
@@ -75,6 +101,8 @@ export class FormularRendererComponent implements OnInit {
   richtigkeit = false;
 
   private werte: Record<string, any> = {};
+  /** aktuelle Angaben als Signal (für Schritte mit Bedingungen) */
+  private readonly werteStand = signal<Record<string, any>>({});
   private schemaFehler: ErrorObject[] = [];
   private geaendert = false;
   private fehlerNachWechsel = false;
@@ -98,7 +126,8 @@ export class FormularRendererComponent implements OnInit {
   fortsetzen() {
     const e = this.lokalerEntwurf();
     if (!e) return;
-    this.werte = { ...this.werte, ...e.werte };
+    this.werte = this.mitBerechnung({ ...this.werte, ...e.werte });
+    this.werteStand.set(this.werte);
     this.schrittDaten.set(this.werte);
     this.lokalerEntwurf.set(null);
     this.freigegeben.set(e.freigegeben);
@@ -123,22 +152,40 @@ export class FormularRendererComponent implements OnInit {
   }
 
   readonly anzahl = computed(() => this.definition().schritte.length);
+  /** Schritte, die bei den aktuellen Angaben gelten */
+  readonly sichtbareSchritte = computed(() => {
+    const voll = this.mitBerechnung(this.werteStand());
+    return this.definition().uischema.elements.map((k, i) => ({ k, i })).filter(({ k }) => !k.rule || isVisible(k, voll, '', this.ajv, undefined)).map(({ i }) => i);
+  });
+  private naechster(i: number): number {
+    return this.sichtbareSchritte().find(x => x > i) ?? this.anzahl();
+  }
+  private vorheriger(i: number): number {
+    return [...this.sichtbareSchritte()].reverse().find(x => x < i) ?? 0;
+  }
+  readonly istLetzter = computed(() => this.naechster(this.schritt()) >= this.anzahl());
+  readonly position = computed(() => this.zusammenfassung() ? this.sichtbareSchritte().length + 1 : this.sichtbareSchritte().indexOf(this.schritt()) + 1);
   readonly zusammenfassung = computed(() => this.schritt() >= this.anzahl());
   readonly kategorie = computed(() => this.definition().uischema.elements[Math.min(this.schritt(), this.anzahl() - 1)]);
   readonly schrittUi = computed<UISchemaElement>(() => ({ type: 'VerticalLayout', elements: this.kategorie().elements } as UISchemaElement));
   readonly konfig = computed(() => ({ hideRequiredAsterisk: true, alleFehlerZeigen: this.fehlerZeigen() }));
-  readonly fortschritt = computed(() => Math.round((Math.min(this.schritt(), this.anzahl()) / this.anzahl()) * 100));
+  readonly fortschritt = computed(() => Math.round(((this.position() - 1) / Math.max(1, this.sichtbareSchritte().length)) * 100));
 
   ngOnInit() {
     this.werte = { ...(this.definition().vorbelegung || {}), ...structuredClone(this.startdaten() || {}) };
     this.entwurfPruefen();
     const dateiFeld = this.dateiFelder()[0];
     if (dateiFeld && this.startAnhaenge().length && !this.werte[dateiFeld]) this.werte[dateiFeld] = [...this.startAnhaenge()];
+    // Gruppen (verschachtelte Angaben) als Objekt anlegen
+    for (const [name, p] of Object.entries(this.definition().schema.properties)) if (p?.type === 'object' && !this.werte[name]) this.werte[name] = {};
+    this.werte = this.mitBerechnung(this.werte);
+    this.werteStand.set(this.werte);
     this.schrittDaten.set(this.werte);
     this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(q => {
       const roh = q.get('schritt');
-      const ziel = roh === 'pruefen' ? this.anzahl() : Math.max(1, Number(roh) || 1) - 1;
-      this.wechseln(Math.min(ziel, this.freigegeben()));
+      let ziel = Math.min(roh === 'pruefen' ? this.anzahl() : Math.max(1, Number(roh) || 1) - 1, this.freigegeben());
+      if (ziel < this.anzahl() && !this.sichtbareSchritte().includes(ziel)) ziel = this.naechster(ziel);
+      this.wechseln(ziel);
     });
   }
 
@@ -150,6 +197,7 @@ export class FormularRendererComponent implements OnInit {
     if (d === this.werte) return;
     this.geaendert = true;
     this.werte = d;
+    this.werteStand.set(d);
     if (this.lokalerEntwurf()) this.lokalerEntwurf.set(null);
     this.zwischenspeichern();
     if (this.zusatzFehler().length) this.zusatzFehler.set([]);
@@ -184,15 +232,52 @@ export class FormularRendererComponent implements OnInit {
   }
 
   zurueck() {
-    if (this.schritt() > 0) this.navigieren(this.schritt() - 1);
+    if (this.schritt() > 0) this.navigieren(this.vorheriger(this.schritt()));
   }
 
-  /** Felder eines Schritts, die bei den aktuellen Angaben eingeblendet sind */
+  private sichtbar(e: UISchemaElement, voll: Record<string, any>, pfad: string): boolean {
+    return !e.rule || isVisible(e, voll, pfad, this.ajv, undefined);
+  }
+
+  /** Felder (oberste Ebene) eines Schritts, die bei den aktuellen Angaben eingeblendet sind – auch in Gruppen */
   private sichtbareFelder(i: number): string[] {
-    const kat = this.definition().uischema.elements[i];
-    return kat.elements
-      .filter(e => e.type === 'Control' && isVisible(e, this.werte, '', this.ajv, undefined))
-      .map(e => (e as ControlElement).scope.split('/').at(-1)!);
+    const voll = this.mitBerechnung(this.werte);
+    const namen = new Set<string>();
+    const sammeln = (elemente: UISchemaElement[]) => {
+      for (const e of elemente) {
+        if (!this.sichtbar(e, voll, '')) continue;
+        if (e.type === 'Control') namen.add(scopeTeile((e as ControlElement).scope)[0]);
+        else if ((e as any).elements) sammeln((e as any).elements);
+      }
+    };
+    sammeln(this.definition().uischema.elements[i].elements);
+    return [...namen];
+  }
+
+  /** Nur die Angaben, die bei den aktuellen Antworten eingeblendet sind (ausgeblendete werden verworfen) */
+  sichtbareDaten(): Record<string, any> {
+    const voll = this.mitBerechnung(this.werte);
+    const ziel: Record<string, any> = {};
+    const uebernehmen = (elemente: UISchemaElement[], quelle: any, z: Record<string, any>, pfad: string) => {
+      for (const e of elemente) {
+        if (!this.sichtbar(e, voll, pfad)) continue;
+        if (e.type === 'Control') {
+          const teile = scopeTeile((e as ControlElement).scope);
+          const w = teile.reduce((o: any, t) => o?.[t], quelle);
+          if (w === undefined) continue;
+          const detail = (e as ControlElement).options?.['detail'];
+          if (detail && Array.isArray(w)) {
+            setzen(z, teile, w.map((eintrag, i) => {
+              const ez: Record<string, any> = {};
+              uebernehmen(detail.elements, eintrag ?? {}, ez, [pfad, ...teile, String(i)].filter(Boolean).join('.'));
+              return ez;
+            }));
+          } else setzen(z, teile, w);
+        } else if ((e as any).elements) uebernehmen((e as any).elements, quelle, z, pfad);
+      }
+    };
+    for (const i of this.sichtbareSchritte()) uebernehmen(this.definition().uischema.elements[i].elements, voll, ziel, '');
+    return ohneBerechnung(ziel);
   }
 
   async weiter() {
@@ -206,16 +291,16 @@ export class FormularRendererComponent implements OnInit {
     }
     this.prueft.set(true);
     try {
-      const r = await this.formularApi.pruefen(this.definition().code, this.werte, this.schritt(), this.oeffentlich());
+      const r = await this.formularApi.pruefen(this.definition().code, this.sichtbareDaten(), this.schritt(), this.oeffentlich());
       if (!r.gueltig) {
         this.serverfehlerZeigen(r.fehler);
         return;
       }
-      if (this.schritt() === this.anzahl() - 1) {
+      if (this.istLetzter()) {
         this.hinweise.set(r.hinweise || []);
         this.voraussichtlich.set(r.betrag);
       }
-      this.navigieren(this.schritt() + 1);
+      this.navigieren(this.naechster(this.schritt()));
     } catch (e) {
       this.serverFehler.set(serverFehlertext(e));
     } finally {
@@ -223,15 +308,17 @@ export class FormularRendererComponent implements OnInit {
     }
   }
 
-  /** Fachliche Fehler aus dem Backend am Feld anzeigen und ggf. zum betroffenen Schritt springen */
+  /** Fachliche Fehler aus dem Backend am Feld anzeigen und ggf. zum betroffenen Schritt springen. Felder können Pfade sein: „einkommen.minijob“, „personen[1].geburtsdatum“. */
   private serverfehlerZeigen(liste: { feld: string; meldung: string }[]) {
-    const ohneFeld = liste.filter(f => !f.feld || !this.definition().schema.properties[f.feld]);
-    this.zusatzFehler.set(liste.filter(f => f.feld && this.definition().schema.properties[f.feld]).map(f => ({
-      instancePath: `/${f.feld}`, schemaPath: '#/fachlich', keyword: 'fachlich', params: {}, message: f.meldung,
+    const oben = (feld: string) => (feld || '').split(/[.[]/)[0];
+    const bekannt = (feld: string) => !!feld && !!this.definition().schema.properties[oben(feld)];
+    const ohneFeld = liste.filter(f => !bekannt(f.feld));
+    this.zusatzFehler.set(liste.filter(f => bekannt(f.feld)).map(f => ({
+      instancePath: '/' + f.feld.replace(/\[(\d+)\]/g, '.$1').split('.').join('/'), schemaPath: '#/fachlich', keyword: 'fachlich', params: {}, message: f.meldung,
     })));
     if (ohneFeld.length) this.serverFehler.set(ohneFeld.map(f => f.meldung).join(' '));
     const schritte = this.definition().schritte;
-    const ziel = liste.map(f => schritte.findIndex(s => s.felder.includes(f.feld))).filter(i => i >= 0).sort((a, b) => a - b)[0];
+    const ziel = liste.map(f => schritte.findIndex(s => s.felder.includes(oben(f.feld)))).filter(i => i >= 0).sort((a, b) => a - b)[0];
     if (ziel !== undefined && ziel !== this.schritt()) {
       this.fehlerNachWechsel = true;
       this.navigieren(ziel);
@@ -257,7 +344,7 @@ export class FormularRendererComponent implements OnInit {
     const dateien = this.dateiFelder();
     const daten: Record<string, any> = {};
     const anhaenge: Anhang[] = [];
-    for (const [k, v] of Object.entries(this.werte)) {
+    for (const [k, v] of Object.entries(this.sichtbareDaten())) {
       if (dateien.includes(k)) anhaenge.push(...(v || []));
       else if (v !== undefined) daten[k] = v;
     }
@@ -268,11 +355,12 @@ export class FormularRendererComponent implements OnInit {
   /** Zusammenfassung je Schritt aus Schema-Titeln und Anzeigewerten */
   zusammenfassungsBloecke(): { titel: string; index: number; zeilen: Zeile[] }[] {
     const props = this.definition().schema.properties;
-    return this.definition().schritte.map((s, index) => ({
-      titel: s.titel, index,
+    const werte = this.sichtbareDaten();
+    return this.sichtbareSchritte().map(index => ({
+      titel: this.definition().schritte[index].titel, index,
       zeilen: this.sichtbareFelder(index)
-        .filter(n => !this.leer(this.werte[n]) && props[n])
-        .map(n => ({ label: props[n].title, wert: this.anzeige(props[n], this.werte[n]) })),
+        .filter(n => !this.leer(werte[n]) && props[n] && !(props[n].type === 'object' && !Object.keys(werte[n] || {}).length))
+        .map(n => ({ label: props[n].title, wert: this.anzeige(props[n], werte[n]) })),
     }));
   }
 
@@ -284,6 +372,9 @@ export class FormularRendererComponent implements OnInit {
     if (s.type === 'boolean') return w ? 'Ja' : 'Nein';
     if (s.oneOf) return (s.oneOf as any[]).find(o => o.const === w)?.title ?? String(w);
     if (s.type === 'number') return Number(w).toLocaleString('de-DE', { style: 'currency', currency: 'EUR' });
+    if (s.type === 'object' && s.properties) {
+      return Object.entries(s.properties as Record<string, any>).filter(([k]) => !this.leer(w?.[k])).map(([k, sub]) => `${sub.title}: ${this.anzeige(sub, w[k])}`).join('; ');
+    }
     if (s.type === 'array') {
       const items = s.items as any;
       if (items?.oneOf) return (w as string[]).map(x => items.oneOf.find((o: any) => o.const === x)?.title ?? x).join(', ');

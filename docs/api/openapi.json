@@ -8775,8 +8775,8 @@
                         "enum": [
                           "ABGELEHNT",
                           "AKTIV",
-                          "BEANTRAGT",
-                          "BEENDET"
+                          "BEENDET",
+                          "BEANTRAGT"
                         ]
                       },
                       "einkommenMonat": {
@@ -9204,6 +9204,72 @@
         "x-rolle": "VERSICHERTER"
       }
     },
+    "/api/familie/vorpruefung": {
+      "post": {
+        "tags": [
+          "Familie & Gesundheitskarte"
+        ],
+        "operationId": "postFamilieVorpruefung",
+        "summary": "POST /api/familie/vorpruefung",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Erfolg",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ergebnis": {
+                      "$ref": "#/components/schemas/Ergebnis"
+                    }
+                  },
+                  "required": [
+                    "ergebnis"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Nicht angemeldet oder Sitzung abgelaufen\nCodes: SITZUNG_ABGELAUFEN\n- Ihre Sitzung ist abgelaufen. Bitte melden Sie sich erneut an.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Keine Berechtigung\n- Keine Berechtigung für diese Funktion.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sitzung": []
+          }
+        ],
+        "x-rolle": "VERSICHERTER"
+      }
+    },
     "/api/feedback": {
       "post": {
         "tags": [
@@ -9544,6 +9610,35 @@
                                       "additionalProperties": {}
                                     }
                                   },
+                                  "rule": {
+                                    "type": "object",
+                                    "properties": {
+                                      "effect": {
+                                        "type": "string"
+                                      },
+                                      "condition": {
+                                        "type": "object",
+                                        "properties": {
+                                          "scope": {
+                                            "type": "string"
+                                          },
+                                          "schema": {
+                                            "type": "object",
+                                            "properties": {},
+                                            "additionalProperties": {}
+                                          }
+                                        },
+                                        "required": [
+                                          "scope",
+                                          "schema"
+                                        ]
+                                      }
+                                    },
+                                    "required": [
+                                      "effect",
+                                      "condition"
+                                    ]
+                                  },
                                   "options": {
                                     "type": "object",
                                     "properties": {
@@ -9584,6 +9679,35 @@
                                       "additionalProperties": {}
                                     }
                                   },
+                                  "rule": {
+                                    "type": "object",
+                                    "properties": {
+                                      "effect": {
+                                        "type": "string"
+                                      },
+                                      "condition": {
+                                        "type": "object",
+                                        "properties": {
+                                          "scope": {
+                                            "type": "string"
+                                          },
+                                          "schema": {
+                                            "type": "object",
+                                            "properties": {},
+                                            "additionalProperties": {}
+                                          }
+                                        },
+                                        "required": [
+                                          "scope",
+                                          "schema"
+                                        ]
+                                      }
+                                    },
+                                    "required": [
+                                      "effect",
+                                      "condition"
+                                    ]
+                                  },
                                   "options": {
                                     "type": "object",
                                     "properties": {
@@ -9618,6 +9742,14 @@
                         "type",
                         "elements"
                       ]
+                    },
+                    "berechnungen": {
+                      "$ref": "#/components/schemas/Berechnungsplan"
+                    },
+                    "kontext": {
+                      "type": "object",
+                      "properties": {},
+                      "additionalProperties": {}
                     }
                   },
                   "required": [
@@ -9632,7 +9764,9 @@
                     "oeffentlich",
                     "schritte",
                     "schema",
-                    "uischema"
+                    "uischema",
+                    "berechnungen",
+                    "kontext"
                   ]
                 }
               }
@@ -9829,6 +9963,16 @@
                 }
               }
             }
+          },
+          "422": {
+            "description": "Fachlich nicht verarbeitbar\nCodes: FAMILIENVERSICHERUNG",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -9837,6 +9981,52 @@
           }
         ],
         "x-rolle": "VERSICHERTER"
+      }
+    },
+    "/api/grenzwerte": {
+      "get": {
+        "tags": [
+          "Familie & Gesundheitskarte"
+        ],
+        "operationId": "getGrenzwerte",
+        "summary": "GET /api/grenzwerte",
+        "responses": {
+          "200": {
+            "description": "Erfolg",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "jahre": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Jahreswerte"
+                      }
+                    },
+                    "aktuellesJahr": {
+                      "type": "number"
+                    },
+                    "fortgeschrieben": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "jahre",
+                    "aktuellesJahr",
+                    "fortgeschrieben"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {},
+          {
+            "sitzung": []
+          }
+        ]
       }
     },
     "/api/inhalte/faq": {
@@ -14472,6 +14662,16 @@
                 }
               }
             }
+          },
+          "422": {
+            "description": "Fachlich nicht verarbeitbar\nCodes: FAMILIENVERSICHERUNG",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -14581,6 +14781,35 @@
                                       "additionalProperties": {}
                                     }
                                   },
+                                  "rule": {
+                                    "type": "object",
+                                    "properties": {
+                                      "effect": {
+                                        "type": "string"
+                                      },
+                                      "condition": {
+                                        "type": "object",
+                                        "properties": {
+                                          "scope": {
+                                            "type": "string"
+                                          },
+                                          "schema": {
+                                            "type": "object",
+                                            "properties": {},
+                                            "additionalProperties": {}
+                                          }
+                                        },
+                                        "required": [
+                                          "scope",
+                                          "schema"
+                                        ]
+                                      }
+                                    },
+                                    "required": [
+                                      "effect",
+                                      "condition"
+                                    ]
+                                  },
                                   "options": {
                                     "type": "object",
                                     "properties": {
@@ -14621,6 +14850,35 @@
                                       "additionalProperties": {}
                                     }
                                   },
+                                  "rule": {
+                                    "type": "object",
+                                    "properties": {
+                                      "effect": {
+                                        "type": "string"
+                                      },
+                                      "condition": {
+                                        "type": "object",
+                                        "properties": {
+                                          "scope": {
+                                            "type": "string"
+                                          },
+                                          "schema": {
+                                            "type": "object",
+                                            "properties": {},
+                                            "additionalProperties": {}
+                                          }
+                                        },
+                                        "required": [
+                                          "scope",
+                                          "schema"
+                                        ]
+                                      }
+                                    },
+                                    "required": [
+                                      "effect",
+                                      "condition"
+                                    ]
+                                  },
                                   "options": {
                                     "type": "object",
                                     "properties": {
@@ -14655,6 +14913,14 @@
                         "type",
                         "elements"
                       ]
+                    },
+                    "berechnungen": {
+                      "$ref": "#/components/schemas/Berechnungsplan"
+                    },
+                    "kontext": {
+                      "type": "object",
+                      "properties": {},
+                      "additionalProperties": {}
                     }
                   },
                   "required": [
@@ -14667,7 +14933,9 @@
                     "oeffentlich",
                     "schritte",
                     "schema",
-                    "uischema"
+                    "uischema",
+                    "berechnungen",
+                    "kontext"
                   ]
                 }
               }
@@ -14837,6 +15105,16 @@
           },
           "409": {
             "description": "Konflikt mit dem aktuellen Zustand\n- Zu dieser E-Mail-Adresse besteht bereits eine Mitgliedschaft. Bitte melden Sie sich an.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Fachlich nicht verarbeitbar\nCodes: FAMILIENVERSICHERUNG",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -27280,6 +27558,692 @@
           "ruhezeitBis"
         ]
       },
+      "Berechnungsplan": {
+        "type": "object",
+        "properties": {
+          "wurzel": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "art": {
+                      "type": "string",
+                      "const": "alter"
+                    },
+                    "geburtsdatum": {
+                      "type": "string"
+                    },
+                    "stichtag": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "art",
+                    "geburtsdatum"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "art": {
+                      "type": "string",
+                      "const": "summe"
+                    },
+                    "teile": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "feld": {
+                            "type": "string"
+                          },
+                          "faktor": {
+                            "type": "number"
+                          },
+                          "abzug": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "feld"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "art",
+                    "teile"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "art": {
+                      "type": "string",
+                      "const": "grenzwert"
+                    },
+                    "wert": {
+                      "type": "string",
+                      "enum": [
+                        "gesamteinkommen",
+                        "minijob",
+                        "jahresarbeitsentgeltgrenze",
+                        "jahresarbeitsentgeltgrenzeMonat"
+                      ]
+                    },
+                    "stichtag": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "art",
+                    "wert"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "art": {
+                      "type": "string",
+                      "const": "vergleich"
+                    },
+                    "links": {
+                      "type": "string"
+                    },
+                    "op": {
+                      "type": "string",
+                      "enum": [
+                        ">",
+                        ">=",
+                        "<",
+                        "<=",
+                        "=="
+                      ]
+                    },
+                    "rechts": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "number"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "art",
+                    "links",
+                    "op",
+                    "rechts"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "art": {
+                      "type": "string",
+                      "const": "anzahl"
+                    },
+                    "liste": {
+                      "type": "string"
+                    },
+                    "bedingung": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/components/schemas/Vergleich"
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "alle": {
+                              "type": "array",
+                              "items": {
+                                "anyOf": [
+                                  {
+                                    "$ref": "#/components/schemas/Vergleich"
+                                  },
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "alle": {
+                                        "type": "array",
+                                        "items": {}
+                                      }
+                                    },
+                                    "required": [
+                                      "alle"
+                                    ]
+                                  },
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "eine": {
+                                        "type": "array",
+                                        "items": {}
+                                      }
+                                    },
+                                    "required": [
+                                      "eine"
+                                    ]
+                                  },
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "nicht": {
+                                        "anyOf": [
+                                          {},
+                                          {},
+                                          {},
+                                          {}
+                                        ]
+                                      }
+                                    },
+                                    "required": [
+                                      "nicht"
+                                    ]
+                                  }
+                                ]
+                              }
+                            }
+                          },
+                          "required": [
+                            "alle"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "eine": {
+                              "type": "array",
+                              "items": {
+                                "anyOf": [
+                                  {
+                                    "$ref": "#/components/schemas/Vergleich"
+                                  },
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "alle": {
+                                        "type": "array",
+                                        "items": {}
+                                      }
+                                    },
+                                    "required": [
+                                      "alle"
+                                    ]
+                                  },
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "eine": {
+                                        "type": "array",
+                                        "items": {}
+                                      }
+                                    },
+                                    "required": [
+                                      "eine"
+                                    ]
+                                  },
+                                  {
+                                    "type": "object",
+                                    "properties": {
+                                      "nicht": {
+                                        "anyOf": [
+                                          {},
+                                          {},
+                                          {},
+                                          {}
+                                        ]
+                                      }
+                                    },
+                                    "required": [
+                                      "nicht"
+                                    ]
+                                  }
+                                ]
+                              }
+                            }
+                          },
+                          "required": [
+                            "eine"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "nicht": {
+                              "anyOf": [
+                                {
+                                  "$ref": "#/components/schemas/Vergleich"
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "alle": {
+                                      "type": "array",
+                                      "items": {
+                                        "anyOf": [
+                                          {},
+                                          {},
+                                          {},
+                                          {}
+                                        ]
+                                      }
+                                    }
+                                  },
+                                  "required": [
+                                    "alle"
+                                  ]
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "eine": {
+                                      "type": "array",
+                                      "items": {
+                                        "anyOf": [
+                                          {},
+                                          {},
+                                          {},
+                                          {}
+                                        ]
+                                      }
+                                    }
+                                  },
+                                  "required": [
+                                    "eine"
+                                  ]
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "nicht": {
+                                      "anyOf": [
+                                        {
+                                          "$ref": "#/components/schemas/Vergleich"
+                                        },
+                                        {
+                                          "type": "object",
+                                          "properties": {
+                                            "alle": {}
+                                          },
+                                          "required": [
+                                            "alle"
+                                          ]
+                                        },
+                                        {
+                                          "type": "object",
+                                          "properties": {
+                                            "eine": {}
+                                          },
+                                          "required": [
+                                            "eine"
+                                          ]
+                                        },
+                                        {
+                                          "type": "object",
+                                          "properties": {
+                                            "nicht": {}
+                                          },
+                                          "required": [
+                                            "nicht"
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "nicht"
+                                  ]
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "nicht"
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "art",
+                    "liste"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "art": {
+                      "type": "string",
+                      "const": "kopie"
+                    },
+                    "quelle": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "art",
+                    "quelle"
+                  ]
+                }
+              ]
+            }
+          },
+          "listen": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "pfad": {
+                  "type": "string"
+                },
+                "berechnet": {
+                  "type": "array",
+                  "items": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string"
+                          },
+                          "art": {
+                            "type": "string",
+                            "const": "alter"
+                          },
+                          "geburtsdatum": {
+                            "type": "string"
+                          },
+                          "stichtag": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "art",
+                          "geburtsdatum"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string"
+                          },
+                          "art": {
+                            "type": "string",
+                            "const": "summe"
+                          },
+                          "teile": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "feld": {
+                                  "type": "string"
+                                },
+                                "faktor": {
+                                  "type": "number"
+                                },
+                                "abzug": {
+                                  "type": "number"
+                                }
+                              },
+                              "required": [
+                                "feld"
+                              ]
+                            }
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "art",
+                          "teile"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string"
+                          },
+                          "art": {
+                            "type": "string",
+                            "const": "grenzwert"
+                          },
+                          "wert": {
+                            "type": "string",
+                            "enum": [
+                              "gesamteinkommen",
+                              "minijob",
+                              "jahresarbeitsentgeltgrenze",
+                              "jahresarbeitsentgeltgrenzeMonat"
+                            ]
+                          },
+                          "stichtag": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "art",
+                          "wert"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string"
+                          },
+                          "art": {
+                            "type": "string",
+                            "const": "vergleich"
+                          },
+                          "links": {
+                            "type": "string"
+                          },
+                          "op": {
+                            "type": "string",
+                            "enum": [
+                              ">",
+                              ">=",
+                              "<",
+                              "<=",
+                              "=="
+                            ]
+                          },
+                          "rechts": {
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "number"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "art",
+                          "links",
+                          "op",
+                          "rechts"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string"
+                          },
+                          "art": {
+                            "type": "string",
+                            "const": "anzahl"
+                          },
+                          "liste": {
+                            "type": "string"
+                          },
+                          "bedingung": {
+                            "anyOf": [
+                              {
+                                "$ref": "#/components/schemas/Vergleich"
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "alle": {
+                                    "type": "array",
+                                    "items": {
+                                      "anyOf": [
+                                        {},
+                                        {},
+                                        {},
+                                        {}
+                                      ]
+                                    }
+                                  }
+                                },
+                                "required": [
+                                  "alle"
+                                ]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "eine": {
+                                    "type": "array",
+                                    "items": {
+                                      "anyOf": [
+                                        {},
+                                        {},
+                                        {},
+                                        {}
+                                      ]
+                                    }
+                                  }
+                                },
+                                "required": [
+                                  "eine"
+                                ]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "nicht": {
+                                    "anyOf": [
+                                      {
+                                        "$ref": "#/components/schemas/Vergleich"
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "alle": {}
+                                        },
+                                        "required": [
+                                          "alle"
+                                        ]
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "eine": {}
+                                        },
+                                        "required": [
+                                          "eine"
+                                        ]
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "nicht": {}
+                                        },
+                                        "required": [
+                                          "nicht"
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "nicht"
+                                ]
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "art",
+                          "liste"
+                        ]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string"
+                          },
+                          "art": {
+                            "type": "string",
+                            "const": "kopie"
+                          },
+                          "quelle": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "art",
+                          "quelle"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "pfad",
+                "berechnet"
+              ]
+            }
+          }
+        },
+        "required": [
+          "wurzel",
+          "listen"
+        ],
+        "description": "Was zu berechnen ist: Formularwerte und je Liste (Pfad über Gruppen, z. B. „familie“) die Werte der Einträge"
+      },
       "BonusEintrag": {
         "type": "object",
         "properties": {
@@ -27728,6 +28692,78 @@
           "zugriffe"
         ]
       },
+      "Ergebnis": {
+        "type": "object",
+        "properties": {
+          "einstufung": {
+            "type": "string",
+            "enum": [
+              "MOEGLICH",
+              "PRUEFUNG",
+              "NICHT_MOEGLICH"
+            ]
+          },
+          "gruende": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Grund"
+            }
+          },
+          "hinweise": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "beginn": {
+            "type": "string"
+          },
+          "alterBeiBeginn": {
+            "type": "number"
+          },
+          "gesamteinkommen": {
+            "type": "number"
+          },
+          "grenze": {
+            "type": "number"
+          },
+          "endeVoraussichtlich": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "nachweise": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "grenzwerteJahr": {
+            "type": "number"
+          },
+          "grenzwerteEndgueltig": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "einstufung",
+          "gruende",
+          "hinweise",
+          "beginn",
+          "alterBeiBeginn",
+          "gesamteinkommen",
+          "grenze",
+          "endeVoraussichtlich",
+          "nachweise",
+          "grenzwerteJahr",
+          "grenzwerteEndgueltig"
+        ]
+      },
       "Familienmitglied": {
         "type": "object",
         "properties": {
@@ -27772,8 +28808,8 @@
             "enum": [
               "ABGELEHNT",
               "AKTIV",
-              "BEANTRAGT",
-              "BEENDET"
+              "BEENDET",
+              "BEANTRAGT"
             ]
           },
           "einkommenMonat": {
@@ -27920,7 +28956,8 @@
         "type": "object",
         "properties": {
           "feld": {
-            "type": "string"
+            "type": "string",
+            "description": "Pfad des Feldes, z. B. „vorname“, „einkommen.minijob“ oder „personen[1].geburtsdatum“"
           },
           "meldung": {
             "type": "string"
@@ -28046,6 +29083,31 @@
           "erklaerung"
         ]
       },
+      "Grund": {
+        "type": "object",
+        "properties": {
+          "art": {
+            "type": "string",
+            "enum": [
+              "MOEGLICH",
+              "PRUEFUNG",
+              "NICHT_MOEGLICH"
+            ]
+          },
+          "text": {
+            "type": "string"
+          },
+          "feld": {
+            "type": "string",
+            "description": "relativ zum Personeneintrag, z. B. „einkommen.minijob“"
+          }
+        },
+        "required": [
+          "art",
+          "text",
+          "feld"
+        ]
+      },
       "Historieneintrag": {
         "type": "object",
         "properties": {
@@ -28080,6 +29142,42 @@
           "text",
           "von"
         ]
+      },
+      "Jahreswerte": {
+        "type": "object",
+        "properties": {
+          "jahr": {
+            "type": "number"
+          },
+          "gesamteinkommen": {
+            "type": "number",
+            "description": "Grenze für das regelmäßige monatliche Gesamteinkommen (ein Siebtel der monatlichen Bezugsgröße)"
+          },
+          "minijob": {
+            "type": "number",
+            "description": "Geringfügigkeitsgrenze im Monat"
+          },
+          "jahresarbeitsentgeltgrenze": {
+            "type": "number",
+            "description": "allgemeine Jahresarbeitsentgeltgrenze (Versicherungspflichtgrenze)"
+          },
+          "jahresarbeitsentgeltgrenzeMonat": {
+            "type": "number"
+          },
+          "endgueltig": {
+            "type": "boolean",
+            "description": "false, solange die Werte noch nicht amtlich bekannt gemacht sind"
+          }
+        },
+        "required": [
+          "jahr",
+          "gesamteinkommen",
+          "minijob",
+          "jahresarbeitsentgeltgrenze",
+          "jahresarbeitsentgeltgrenzeMonat",
+          "endgueltig"
+        ],
+        "description": "Jährlich festgelegte Grenzwerte der Sozialversicherung. Maßgeblich ist immer das Kalenderjahr des Stichtags\n(z. B. Beginn der Familienversicherung), nicht das heutige Datum."
       },
       "Kommunikation": {
         "type": "object",
@@ -28732,6 +29830,43 @@
           "status",
           "gebuchtAm"
         ]
+      },
+      "Vergleich": {
+        "type": "object",
+        "properties": {
+          "feld": {
+            "type": "string"
+          },
+          "gleich": {},
+          "ungleich": {},
+          "in": {
+            "type": "array",
+            "items": {}
+          },
+          "nichtIn": {
+            "type": "array",
+            "items": {}
+          },
+          "gesetzt": {
+            "type": "boolean"
+          },
+          "groesser": {
+            "type": "number"
+          },
+          "kleiner": {
+            "type": "number"
+          },
+          "mindestens": {
+            "type": "number"
+          },
+          "hoechstens": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "feld"
+        ],
+        "description": "Vergleich eines Wertes. 'feld' ist ein Punktpfad relativ zur Ebene der Bedingung (Formular bzw. Listeneintrag),\r\nz. B. 'einkommen.minijob', ein berechneter Wert ('_alter') oder Kontextdaten ('_kontext.partnerVorhanden')."
       },
       "Vollmacht": {
         "type": "object",

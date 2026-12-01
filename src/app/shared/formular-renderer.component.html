@@ -35,15 +35,15 @@
   <nav class="schrittleiste" aria-label="Fortschritt">
     <div class="balken" role="progressbar" [attr.aria-valuenow]="fortschritt()" aria-valuemin="0" aria-valuemax="100"><span [style.width.%]="fortschritt()"></span></div>
     <ol class="schritte">
-      @for (s of definition().schritte; track s.titel; let i = $index) {
+      @for (i of sichtbareSchritte(); track i) {
         <li [class.aktiv]="i === schritt()" [class.erledigt]="i < schritt()" [attr.aria-current]="i === schritt() ? 'step' : null">
-          @if (i <= freigegeben() && i !== schritt()) { <button type="button" class="btn link" (click)="gehe(i)">{{ s.titel }}</button> }
-          @else { <span>{{ s.titel }}</span> }
+          @if (i <= freigegeben() && i !== schritt()) { <button type="button" class="btn link" (click)="gehe(i)">{{ definition().schritte[i].titel }}</button> }
+          @else { <span>{{ definition().schritte[i].titel }}</span> }
         </li>
       }
       <li [class.aktiv]="zusammenfassung()" [attr.aria-current]="zusammenfassung() ? 'step' : null"><span>Prüfen &amp; Absenden</span></li>
     </ol>
-    <p class="leise klein schritt-text">Schritt {{ Math.min(schritt() + 1, anzahl() + 1) }} von {{ anzahl() + 1 }}</p>
+    <p class="leise klein schritt-text">Schritt {{ position() }} von {{ sichtbareSchritte().length + 1 }}</p>
   </nav>
 
   @if (lokalerEntwurf(); as le) {
@@ -67,7 +67,7 @@
       @if (kategorie().options?.['beschreibung']; as b) { <p class="leise">{{ b }}</p> }
       @for (s of [schritt()]; track s) {
         <jsonforms [schema]="definition().schema" [uischema]="schrittUi()" [data]="schrittDaten()" [renderers]="renderer" [ajv]="ajv" [i18n]="i18n"
-          [config]="konfig()" [additionalErrors]="zusatzFehler()" validationMode="ValidateAndShow"
+          [config]="konfig()" [additionalErrors]="zusatzFehler()" [middleware]="middleware" validationMode="ValidateAndShow"
           (dataChange)="datenGeaendert($event)" (errors)="schemaFehlerGemeldet($event)" />
       }
     } @else {
@@ -98,7 +98,7 @@
       @if (schritt() > 0) { <button type="button" class="btn" (click)="zurueck()"><vp-symbol name="chevron-right" [groesse]="16" class="gespiegelt" /> Zurück</button> }
       <button type="submit" class="btn primaer" [disabled]="sendet() || prueft()">
         @if (zusammenfassung()) { {{ sendet() ? 'Wird gesendet …' : 'Verbindlich absenden' }} }
-        @else { {{ prueft() ? 'Wird geprüft …' : (schritt() === anzahl() - 1 ? 'Weiter zur Übersicht' : 'Weiter') }} <vp-symbol name="chevron-right" [groesse]="16" /> }
+        @else { {{ prueft() ? 'Wird geprüft …' : (istLetzter() ? 'Weiter zur Übersicht' : 'Weiter') }} <vp-symbol name="chevron-right" [groesse]="16" /> }
       </button>
       @if (definition().entwurfErlaubt && !oeffentlich()) { <button type="button" class="btn link" (click)="entwurfSpeichern()" [disabled]="sendet()">Entwurf speichern und später fortsetzen</button> }
     </div>

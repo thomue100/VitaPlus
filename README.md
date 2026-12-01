@@ -130,6 +130,27 @@ Das Frontend spricht ausschließlich über HTTP mit `/api/**`. Welches Backend a
 - **Dialoge** (Bestätigungen, Sitzungsablauf, Cookie-Einwilligung, Dokumentbetrachter) sind native modale `<dialog>`-Elemente:
   Der Fokus bleibt im Dialog und kehrt danach an die Ausgangsstelle zurück.
 
+## Formularkatalog
+
+Die Online-Anträge stehen deklarativ in `core/formulare/formular-katalog.ts`. `npm run api:vertrag` erzeugt daraus `docs/api/formularkatalog.json`, das Backend liest dieselbe Datei. Der Formular-Service liefert je Antrag ein JSON Schema und ein UI Schema für JSON Forms. Frontend, Simulation und Backend prüfen nach denselben Regeln; ausgeblendete Angaben werden auf allen Seiten verworfen.
+
+**Bedingungen und Pflichtfelder**
+- **Bedingungen** (`sichtbarWenn`) gibt es für Felder, ganze Schritte und Optionen:
+  - Vergleiche auf Punktpfaden: `gleich`, `ungleich`, `in`, `nichtIn`, `gesetzt`, `groesser`, `kleiner`, `mindestens`, `hoechstens`
+  - `alle`, `eine` und `nicht`, beliebig verschachtelt
+  - Eine Bedingung wird zu einem JSON-Schema-Ausdruck: als JSON-Forms-Regel mit `scope: "#"` und als `if/then` im Schema.
+- **Bedingte Pflichtfelder:** `pflicht` gilt nur, solange das Feld sichtbar ist. `pflichtWenn` macht ein sichtbares Feld nur unter einer Bedingung zur Pflicht. Das gilt auch in Gruppen und Listeneinträgen.
+
+**Feldtypen und Werte**
+- **Gruppen** (`typ: 'gruppe'`) fassen verschachtelte Angaben zusammen, z. B. `einkommen.minijob`.
+- **Listen** (`typ: 'liste'`) sind wiederholbare Einträge. Bedingungen in Unterfeldern beziehen sich auf den Eintrag selbst.
+- **Berechnete Werte** (`berechnet`, Name mit `_`) gibt es auf Formular- und Listenebene: `alter` (zum Stichtag), `summe`, `grenzwert` (Jahr des Stichtags), `vergleich`, `anzahl`, `kopie`.
+  - In Listeneinträgen greift `/feld` auf das Formular zu.
+  - Der Renderer rechnet die Werte über eine JSON-Forms-Middleware bei jeder Änderung neu, das Backend rechnet sie selbst nach.
+  - `typ: 'anzeige'` zeigt einen berechneten Wert live an.
+- **Kontextdaten** (`_kontext.…`) kommen vom Backend, z. B. vorhandene Angehörige, das Einkommen des Mitglieds und ob schon ein Partner mitversichert ist. Sie werden nie übermittelt.
+- **Fehler** beziehen sich auf Pfade wie `einkommen.minijob` oder `familie[1].geburtsdatum` und erscheinen direkt am Feld.
+
 ## Projektstruktur
 
 ```

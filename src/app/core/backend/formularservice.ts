@@ -1,10 +1,11 @@
 import { formular } from '../formulare/formular-katalog';
-import { optionenVon, pruefeFormular } from '../formulare/formular-pruefung';
+import { berechnungsplan, optionenVon, pruefeFormular, sichtbarkeit } from '../formulare/formular-pruefung';
 import { Bedingung, FeldDef, FormularDef, Option } from '../formulare/formular-typen';
 import { Benutzer, widerspruchsfaehig } from '../models';
 import { addTage, heute, toIso } from '../util/datum';
 import { Anfrage, ApiFehler, Route } from './api-kontext';
 import { formularVerarbeiten, mitgliedsantragPruefen } from './handler-formulare';
+import { formularKontext } from './handler-familie-karten';
 
 /**
  * Formular-Service: liefert für jeden Online-Antrag ein JSON Schema (Datenmodell und Regeln) und ein
@@ -12,6 +13,8 @@ import { formularVerarbeiten, mitgliedsantragPruefen } from './handler-formulare
  */
 
 interface Auswahlkontext {
+  /** Kontextdaten für Bedingungen ('_kontext.…'): Konto und gespeicherte Angehörige */
+  kontext?: Record<string, any>;
   personen: Option[];
   angehoerige: Option[];
   vorgaenge: { id: string; text: string; status: string; typ: string; widerspruchsfaehig: boolean }[];
@@ -34,7 +37,7 @@ function optionenFuer(f: FeldDef, k: Auswahlkontext): Option[] {
     case 'vorgang': return k.vorgaenge
       .filter(v => (!f.vorgangFilter?.nurWiderspruchsfaehig || v.widerspruchsfaehig) && (!f.vorgangFilter?.status || f.vorgangFilter.status.includes(v.status)) && (!f.vorgangFilter?.typen || f.vorgangFilter.typen.includes(v.typ)))
       .map(v => ({ wert: v.id, text: v.text }));
-    default: return optionenVon(f);
+    default: return optionenVon(f, k.kontext);
   }
 }
 
@@ -63,49 +66,107 @@ function feldSchema(f: FeldDef, k: Auswahlkontext): Record<string, any> {
       return { ...basis, type: 'array', uniqueItems: true, items: { type: 'string', ...auswahl(optionenVon(f)) }, ...(f.pflicht ? { minItems: 1 } : {}) };
     case 'datei':
       return { ...basis, type: 'array', items: { type: 'object' }, ...(f.maxDateien ? { maxItems: f.maxDateien } : {}), ...(f.pflicht ? { minItems: 1 } : {}) };
-    case 'liste': {
-      const unter = f.unterfelder || [];
+    case 'liste':
       return {
         ...basis, type: 'array',
         ...(f.minEintraege ? { minItems: f.minEintraege } : {}), ...(f.maxEintraege ? { maxItems: f.maxEintraege } : {}),
-        items: { type: 'object', properties: Object.fromEntries(unter.map(u => [u.name, feldSchema(u, k)])), required: unter.filter(u => u.pflicht).map(u => u.name) },
+        items: { type: 'object', ...ebenenSchema(f.unterfelder || [], k) },
       };
-    }
+    case 'gruppe':
+      return { ...basis, type: 'object', ...gruppenSchema(f.unterfelder || [], k) };
     default:
       return { ...basis, type: 'string' };
   }
 }
 
-function bedingungSchema(b: Bedingung): Record<string, any> {
-  if (b.gesetzt !== undefined) return b.gesetzt ? { not: { enum: [false, '', null] } } : { enum: [false, '', null] };
-  if (b.gleich !== undefined) return { const: b.gleich };
-  if (b.ungleich !== undefined) return { not: { const: b.ungleich } };
-  if (b.in) return { enum: b.in };
+const LEER = [false, '', null, []];
+
+/** Schema, das einen Wert unter einem Punktpfad verlangt und prüft */
+function pfadSchema(pfad: string, wert: Record<string, any>): Record<string, any> {
+  return pfad.split('.').reduceRight<Record<string, any>>((innen, teil) => ({ properties: { [teil]: innen }, required: [teil] }), wert);
+}
+
+/**
+ * Bedingung als JSON Schema: Vergleiche auf Punktpfaden, alle/eine/nicht als allOf/anyOf/not. Gilt für die Ebene,
+ * auf der es ausgewertet wird (Formular oder Listeneintrag) – als JSON-Forms-Regel mit scope „#“ und in if/then.
+ */
+export function bedingungAlsSchema(b: Bedingung): Record<string, any> {
+  if ('alle' in b) return { allOf: b.alle.map(bedingungAlsSchema) };
+  if ('eine' in b) return { anyOf: b.eine.map(bedingungAlsSchema) };
+  if ('nicht' in b) return { not: bedingungAlsSchema(b.nicht) };
+  const p = (w: Record<string, any>) => pfadSchema(b.feld, w);
+  if (b.gesetzt !== undefined) return b.gesetzt ? p({ not: { enum: LEER } }) : { not: p({ not: { enum: LEER } }) };
+  if (b.gleich !== undefined) return p({ const: b.gleich });
+  if (b.ungleich !== undefined) return { not: p({ const: b.ungleich }) };
+  if (b.in) return p({ enum: b.in });
+  if (b.nichtIn) return { not: p({ enum: b.nichtIn }) };
+  if (b.groesser !== undefined) return p({ type: 'number', exclusiveMinimum: b.groesser });
+  if (b.kleiner !== undefined) return p({ type: 'number', exclusiveMaximum: b.kleiner });
+  if (b.mindestens !== undefined) return p({ type: 'number', minimum: b.mindestens });
+  if (b.hoechstens !== undefined) return p({ type: 'number', maximum: b.hoechstens });
   return {};
 }
 
-function bedingungen(f: FeldDef): Bedingung[] {
-  return !f.sichtbarWenn ? [] : Array.isArray(f.sichtbarWenn) ? f.sichtbarWenn : [f.sichtbarWenn];
+/** Ein-/Ausblendregel für das UI Schema (relativ zur Ebene des Elements) */
+function regel(b: Bedingung | Bedingung[] | undefined) {
+  const bed = sichtbarkeit(b);
+  return bed ? { effect: 'SHOW', condition: { scope: '#', schema: bedingungAlsSchema(bed) } } : undefined;
 }
 
-/** Ein-/Ausblendregel für das UI Schema */
-function regel(f: FeldDef) {
-  const liste = bedingungen(f);
-  if (!liste.length) return undefined;
-  const einzeln = (b: Bedingung) => ({
-    scope: `#/properties/${b.feld}`, schema: bedingungSchema(b),
-    failWhenUndefined: b.ungleich === undefined && !(b.gesetzt === false),
-  });
-  return { effect: 'SHOW', condition: liste.length === 1 ? einzeln(liste[0]) : { type: 'AND', conditions: liste.map(einzeln) } };
+const UND = (...teile: (Bedingung | undefined)[]): Bedingung | undefined => {
+  const liste = teile.filter((t): t is Bedingung => !!t);
+  return liste.length === 0 ? undefined : liste.length === 1 ? liste[0] : { alle: liste };
+};
+
+/** Pfad als Schema, das das letzte Glied verlangt (für then) */
+function pflichtSchema(pfad: string): Record<string, any> {
+  const teile = pfad.split('.');
+  return teile.slice(0, -1).reduceRight<Record<string, any>>((innen, teil) => ({ properties: { [teil]: innen }, required: [teil] }), { required: [teile[teile.length - 1]] });
 }
 
-/** Pflichtangabe, die nur gilt, wenn das Feld eingeblendet ist (if/then im JSON Schema) */
-function bedingtePflicht(f: FeldDef) {
-  const liste = bedingungen(f);
-  const wenn = (b: Bedingung) => (b.ungleich !== undefined || b.gesetzt === false)
-    ? { not: { properties: { [b.feld]: { not: bedingungSchema(b) } }, required: [b.feld] } }
-    : { properties: { [b.feld]: bedingungSchema(b) }, required: [b.feld] };
-  return { if: liste.length === 1 ? wenn(liste[0]) : { allOf: liste.map(wenn) }, then: { required: [f.name] } };
+/**
+ * Schema einer Ebene: Eigenschaften, unbedingte Pflichtfelder und bedingte Pflichtfelder (if/then) – auch für Felder
+ * in Gruppen, deren Bedingungen sich auf dieselbe Ebene beziehen.
+ */
+function ebenenSchema(felder: FeldDef[], k: Auswahlkontext, teile: { felder: FeldDef[]; bedingung?: Bedingung }[] = [{ felder }]): Record<string, any> {
+  const properties: Record<string, any> = {};
+  const required: string[] = [];
+  const allOf: Record<string, any>[] = [];
+  const sammeln = (liste: FeldDef[], praefix: string, bedingung: Bedingung | undefined) => {
+    for (const f of liste) {
+      if (f.typ === 'info' || f.typ === 'anzeige') continue;
+      const sicht = UND(bedingung, sichtbarkeit(f.sichtbarWenn));
+      if (f.typ === 'gruppe') {
+        sammeln(f.unterfelder || [], `${praefix}${f.name}.`, sicht);
+        continue;
+      }
+      const pflichtig = f.pflichtWenn ? UND(sicht, f.pflichtWenn) : f.pflicht ? sicht : null;
+      if (pflichtig === null) continue;
+      if (pflichtig === undefined && !praefix) required.push(f.name);
+      else allOf.push(pflichtig ? { if: bedingungAlsSchema(pflichtig), then: pflichtSchema(praefix + f.name) } : pflichtSchema(praefix + f.name));
+    }
+  };
+  for (const f of felder) if (f.typ !== 'info' && f.typ !== 'anzeige') properties[f.name] = feldSchema(f, k);
+  for (const t of teile) sammeln(t.felder, '', t.bedingung);
+  return { properties, required, ...(allOf.length ? { allOf } : {}) };
+}
+
+/** Gruppe: nur Eigenschaften; Pflichtfelder regelt die umgebende Ebene */
+function gruppenSchema(felder: FeldDef[], k: Auswahlkontext): Record<string, any> {
+  return { properties: Object.fromEntries(felder.filter(f => f.typ !== 'info' && f.typ !== 'anzeige').map(f => [f.name, feldSchema(f, k)])) };
+}
+
+function element(f: FeldDef, pfad: string): Record<string, any> {
+  if (f.typ === 'info') return { type: 'Label', text: f.label, ...(regel(f.sichtbarWenn) ? { rule: regel(f.sichtbarWenn) } : {}) };
+  if (f.typ === 'anzeige') {
+    return { type: 'Label', text: f.label, options: { anzeige: f.quelle, format: f.format || 'zahl', ...(f.hilfe ? { hilfe: f.hilfe } : {}) },
+      ...(regel(f.sichtbarWenn) ? { rule: regel(f.sichtbarWenn) } : {}) };
+  }
+  if (f.typ === 'gruppe') {
+    return { type: 'Group', label: f.label, elements: (f.unterfelder || []).map(u => element(u, `${pfad}${f.name}/properties/`)),
+      ...(f.hilfe ? { options: { hilfe: f.hilfe } } : {}), ...(regel(f.sichtbarWenn) ? { rule: regel(f.sichtbarWenn) } : {}) };
+  }
+  return control(f, pfad);
 }
 
 function control(f: FeldDef, pfad = '#/properties/'): Record<string, any> {
@@ -121,6 +182,8 @@ function control(f: FeldDef, pfad = '#/properties/'): Record<string, any> {
   if (f.typ === 'uhrzeit') optionen['format'] = 'uhrzeit';
   if (f.typ === 'datei') optionen['format'] = 'dateien';
   if (f.typ === 'person' || f.typ === 'kind' || f.typ === 'vorgang') optionen['leerText'] = f.typ === 'vorgang' ? 'Es gibt derzeit keinen passenden Vorgang.' : 'Es ist keine passende Person mitversichert.';
+  if (f.pflichtWenn) optionen['pflichtWenn'] = bedingungAlsSchema(f.pflichtWenn);
+  else if (f.pflicht) optionen['pflicht'] = true;
   if (f.typ === 'datum') {
     if (f.nichtZukunft) optionen['max'] = toIso(heute());
     if (f.nichtVergangenheit) optionen['min'] = toIso(heute());
@@ -129,48 +192,48 @@ function control(f: FeldDef, pfad = '#/properties/'): Record<string, any> {
   }
   if (f.typ === 'liste') {
     optionen['eintrag'] = f.eintragBezeichnung || 'Eintrag';
-    optionen['detail'] = { type: 'VerticalLayout', elements: (f.unterfelder || []).map(u => control(u)) };
+    optionen['detail'] = { type: 'VerticalLayout', elements: (f.unterfelder || []).map(u => element(u, '#/properties/')) };
   }
   const c: Record<string, any> = { type: 'Control', scope: `${pfad}${f.name}`, label: f.label };
   if (Object.keys(optionen).length) c['options'] = optionen;
-  const r = regel(f);
+  const r = regel(f.sichtbarWenn);
   if (r) c['rule'] = r;
   return c;
 }
 
 export function formularBeschreibung(def: FormularDef, k: Auswahlkontext) {
-  const felder = def.schritte.flatMap(s => s.felder).filter(f => f.typ !== 'info');
+  const felder = def.schritte.flatMap(s => s.felder);
+  const ebene = ebenenSchema(felder, k, def.schritte.map(s => ({ felder: s.felder, bedingung: s.sichtbarWenn })));
   const schema: Record<string, any> = {
     $schema: 'http://json-schema.org/draft-07/schema#',
     $id: `https://api.vitaplus.de/formulare/${def.code}.schema.json`,
     title: def.titel,
     type: 'object',
-    properties: Object.fromEntries(felder.map(f => [f.name, feldSchema(f, k)])),
-    required: felder.filter(f => f.pflicht && !f.sichtbarWenn).map(f => f.name),
+    ...ebene,
   };
-  const bedingt = felder.filter(f => f.pflicht && f.sichtbarWenn).map(bedingtePflicht);
-  if (bedingt.length) schema['allOf'] = bedingt;
   const uischema = {
     type: 'Categorization',
     elements: def.schritte.map((s, i) => ({
       type: 'Category', label: s.titel,
       ...(s.beschreibung ? { options: { beschreibung: s.beschreibung, schritt: i } } : { options: { schritt: i } }),
-      elements: s.felder.map(f => f.typ === 'info' ? { type: 'Label', text: f.label, ...(regel(f) ? { rule: regel(f) } : {}) } : control(f)),
+      ...(regel(s.sichtbarWenn) ? { rule: regel(s.sichtbarWenn) } : {}),
+      elements: s.felder.map(f => element(f, '#/properties/')),
     })),
   };
   return {
     code: def.code, titel: def.titel, kurz: def.kurz, hinweis: def.hinweis, zustaendig: def.zustaendig, bearbeitungTage: def.bearbeitungTage,
     entwurfErlaubt: def.entwurfErlaubt, einwilligung: def.einwilligung, oeffentlich: !!def.oeffentlich,
-    schritte: def.schritte.map(s => ({ titel: s.titel, felder: s.felder.filter(f => f.typ !== 'info').map(f => f.name) })),
-    schema, uischema,
+    schritte: def.schritte.map(s => ({ titel: s.titel, felder: s.felder.filter(f => f.typ !== 'info' && f.typ !== 'anzeige').map(f => f.name) })),
+    schema, uischema, berechnungen: berechnungsplan(def), kontext: k.kontext ?? {},
   };
 }
 
 function kontextFuer(a: Anfrage, b?: Benutzer): Auswahlkontext {
-  if (!b) return { personen: [], angehoerige: [], vorgaenge: [] };
+  if (!b) return { personen: [], angehoerige: [], vorgaenge: [], kontext: {} };
   const familie = a.store.familie.filter(f => f.hauptversicherterId === b.id && f.status === 'AKTIV');
   const angehoerige = familie.map(f => ({ wert: f.id, text: `${f.vorname} ${f.nachname}` }));
   return {
+    kontext: formularKontext(a, b),
     personen: [{ wert: 'SELBST', text: `${b.vorname} ${b.nachname} (ich)` }, ...angehoerige],
     angehoerige,
     vorgaenge: a.store.vorgaenge.filter(v => v.benutzerId === b.id && v.status !== 'ENTWURF')
@@ -220,7 +283,8 @@ function schrittPruefen(a: Anfrage, oeffentlich: boolean) {
   const def = definitionLaden(a, oeffentlich);
   const daten: Record<string, any> = a.body?.daten || {};
   const schritt = Math.min(Number(a.body?.schritt ?? def.schritte.length - 1), def.schritte.length - 1);
-  const fehler = def.schritte.slice(0, schritt + 1).flatMap((_, i) => pruefeFormular(def, daten, i));
+  const kontext = a.benutzer ? formularKontext(a, a.benutzer) : undefined;
+  const fehler = def.schritte.slice(0, schritt + 1).flatMap((_, i) => pruefeFormular(def, daten, i, kontext));
   if (fehler.length) return { gueltig: false, fehler, hinweise: [] };
   if (schritt < def.schritte.length - 1) {
     // Fachliche Regeln, die sich nur auf bereits erfasste Angaben beziehen, schon jetzt melden

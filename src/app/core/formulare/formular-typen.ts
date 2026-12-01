@@ -2,20 +2,49 @@ import { Beschaeftigung } from '../models';
 
 export type FeldTyp =
   | 'text' | 'textarea' | 'zahl' | 'betrag' | 'datum' | 'uhrzeit' | 'auswahl' | 'radio' | 'checkbox' | 'mehrfach'
-  | 'person' | 'kind' | 'datei' | 'telefon' | 'email' | 'iban' | 'info' | 'vorgang' | 'liste';
+  | 'person' | 'kind' | 'datei' | 'telefon' | 'email' | 'iban' | 'info' | 'vorgang' | 'liste' | 'gruppe' | 'anzeige';
 
 export interface Option {
   wert: string;
   text: string;
+  /** Option nur anbieten, wenn die Bedingung auf den Kontextdaten ('_kontext.…') zutrifft */
+  sichtbarWenn?: Bedingung;
 }
 
-export interface Bedingung {
+/**
+ * Vergleich eines Wertes. 'feld' ist ein Punktpfad relativ zur Ebene der Bedingung (Formular bzw. Listeneintrag),
+ * z. B. 'einkommen.minijob', ein berechneter Wert ('_alter') oder Kontextdaten ('_kontext.partnerVorhanden').
+ */
+export interface Vergleich {
   feld: string;
   gleich?: any;
   ungleich?: any;
   in?: any[];
+  nichtIn?: any[];
   gesetzt?: boolean;
+  groesser?: number;
+  kleiner?: number;
+  mindestens?: number;
+  hoechstens?: number;
 }
+
+/** Bedingung: Vergleich, UND ('alle'), ODER ('eine') oder NICHT ('nicht'), beliebig verschachtelt. */
+export type Bedingung = Vergleich | { alle: Bedingung[] } | { eine: Bedingung[] } | { nicht: Bedingung };
+
+/** Grenzwerte des Stichtagsjahres (core/grenzwerte.ts) */
+export type GrenzwertArt = 'gesamteinkommen' | 'minijob' | 'jahresarbeitsentgeltgrenze' | 'jahresarbeitsentgeltgrenzeMonat';
+
+/**
+ * Berechneter Wert (Name beginnt mit '_'). Pfade sind relativ zur Ebene; '/feld' greift im Listeneintrag auf das
+ * Formular zu, '_kontext.…' auf die Kontextdaten. Werte werden in Reihenfolge berechnet und nie übermittelt.
+ */
+export type Berechnung =
+  | { name: string; art: 'alter'; geburtsdatum: string; stichtag?: string }
+  | { name: string; art: 'summe'; teile: { feld: string; faktor?: number; abzug?: number }[] }
+  | { name: string; art: 'grenzwert'; wert: GrenzwertArt; stichtag?: string }
+  | { name: string; art: 'vergleich'; links: string; op: '>' | '>=' | '<' | '<=' | '=='; rechts: string | number }
+  | { name: string; art: 'anzahl'; liste: string; bedingung?: Bedingung }
+  | { name: string; art: 'kopie'; quelle: string };
 
 export interface FeldDef {
   name: string;
@@ -34,6 +63,8 @@ export interface FeldDef {
   maxTageZurueck?: number;
   maxTageVoraus?: number;
   sichtbarWenn?: Bedingung | Bedingung[];
+  /** Pflichtfeld nur, wenn die Bedingung zutrifft (zusätzlich zur Sichtbarkeit) */
+  pflichtWenn?: Bedingung;
   hilfe?: string;
   platzhalter?: string;
   maxDateien?: number;
@@ -41,8 +72,13 @@ export interface FeldDef {
   breit?: boolean;
   /** Auswahlwerte, die erst zur Laufzeit feststehen (z. B. mögliche Beginntermine) */
   optionenQuelle?: 'MONATSERSTE';
-  /** Wiederholbare Gruppe (typ 'liste') */
+  /** Felder einer Liste (je Eintrag) bzw. einer Gruppe (verschachteltes Objekt) */
   unterfelder?: FeldDef[];
+  /** Berechnete Werte je Listeneintrag */
+  berechnet?: Berechnung[];
+  /** typ 'anzeige': angezeigter berechneter Wert und seine Darstellung */
+  quelle?: string;
+  format?: 'betrag' | 'zahl' | 'datum';
   minEintraege?: number;
   maxEintraege?: number;
   eintragBezeichnung?: string;
@@ -51,6 +87,8 @@ export interface FeldDef {
 export interface SchrittDef {
   titel: string;
   beschreibung?: string;
+  /** Schritt nur anzeigen (und prüfen), wenn die Bedingung zutrifft */
+  sichtbarWenn?: Bedingung;
   felder: FeldDef[];
 }
 
@@ -73,6 +111,8 @@ export interface FormularDef {
   lebenslagen: string[];
   hinweis?: string;
   automatischErledigt?: boolean;
+  /** Berechnete Werte auf Formularebene */
+  berechnet?: Berechnung[];
 }
 
 export const FORMULAR_KATEGORIEN: Record<FormularKategorie, string> = {

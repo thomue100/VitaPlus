@@ -1,5 +1,5 @@
 import { fortgeschrieben, grenzwerte, GRENZWERTE } from '../grenzwerte';
-import { Familienmitglied, Gesundheitskarte } from '../models';
+import { Benutzer, Familienmitglied, Gesundheitskarte } from '../models';
 import { addMonate, alterAm, heute, heuteIso, jetztIso, parseIso } from '../util/datum';
 import { Anfrage, ApiFehler, anrede, pflicht, postfachNachricht, Route, statusSetzen, voller, eingangErfassen } from './api-kontext';
 import { neueId, neueVorgangsnummer } from './db';
@@ -28,6 +28,17 @@ export function familienKontext(a: Anfrage, ohneId?: string): Kontext {
   return {
     heute: heuteIso(), mitgliedEinkommenMonat: Number(b.bruttoMonat) || 0, mitgliedFamilienversichert: (b.versicherungsart as string) === 'FAMILIENVERSICHERT',
     partnerVorhanden: laufend.some(f => PARTNER.includes(f.beziehung)),
+  };
+}
+
+/** Kontextdaten der Formulare (wie FormularController.formularKontext): Konto und gespeicherte Angehörige */
+export function formularKontext(a: Anfrage, b: Benutzer): Record<string, any> {
+  const k = familienKontext({ ...a, benutzer: b });
+  const laufend = a.store.familie.filter(f => f.hauptversicherterId === b.id && !['ABGELEHNT', 'BEENDET'].includes(f.status));
+  return {
+    heute: k.heute, mitgliedEinkommenMonat: k.mitgliedEinkommenMonat, mitgliedFamilienversichert: k.mitgliedFamilienversichert,
+    partnerVorhanden: k.partnerVorhanden, familienstand: b.familienstand ?? null,
+    angehoerige: laufend.map(f => ({ id: f.id, vorname: f.vorname, nachname: f.nachname, geburtsdatum: f.geburtsdatum, beziehung: f.beziehung, status: f.status })),
   };
 }
 

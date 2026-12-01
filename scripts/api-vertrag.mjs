@@ -7,14 +7,16 @@
 // aus dem Quelltext der Handler abgeleitet. Zusätzlich wird der Formularkatalog als JSON exportiert,
 // damit ein anderes Backend dieselben Formulare ausliefern und prüfen kann.
 
-import { execFileSync } from 'node:child_process';
+import { buildSync } from 'esbuild';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 
 const WURZEL = join(dirname(fileURLToPath(import.meta.url)), '..');
-const BACKEND = join(WURZEL, 'src/app/core/backend');
+// TypeScript liefert Dateinamen immer mit „/“, auch unter Windows
+const tsPfad = p => p.replace(/\\/g, '/');
+const BACKEND = tsPfad(join(WURZEL, 'src/app/core/backend'));
 const ZIEL = join(WURZEL, 'docs/api');
 const paket = JSON.parse(readFileSync(join(WURZEL, 'package.json'), 'utf8'));
 
@@ -36,7 +38,7 @@ const inArbeit = new Set();
 
 function istEigenerTyp(sym) {
   const d = sym?.declarations?.[0];
-  return !!d && d.getSourceFile().fileName.startsWith(join(WURZEL, 'src/app')) && sym.name !== '__type' && sym.name !== '__object';
+  return !!d && d.getSourceFile().fileName.startsWith(tsPfad(join(WURZEL, 'src/app'))) && sym.name !== '__type' && sym.name !== '__object';
 }
 
 function schemaVon(t, tiefe = 0) {
@@ -322,8 +324,8 @@ mkdirSync(ZIEL, { recursive: true });
 writeFileSync(join(ZIEL, 'openapi.json'), JSON.stringify(vertrag, null, 2) + '\n');
 
 // ------------------------------------------------------------------ Formularkatalog als JSON
-const esbuild = join(WURZEL, 'node_modules/.bin/esbuild');
-const katalogJs = execFileSync(esbuild, [join(WURZEL, 'src/app/core/formulare/formular-katalog.ts'), '--bundle', '--format=esm', '--platform=node', '--log-level=error'], { encoding: 'utf8' });
+// esbuild über seine JavaScript-Schnittstelle (läuft auch unter Windows, wo .bin/esbuild kein ausführbares Programm ist)
+const katalogJs = buildSync({ entryPoints: [join(WURZEL, 'src/app/core/formulare/formular-katalog.ts')], bundle: true, format: 'esm', platform: 'node', logLevel: 'error', write: false }).outputFiles[0].text;
 const modul = await import('data:text/javascript;base64,' + Buffer.from(katalogJs).toString('base64'));
 writeFileSync(join(ZIEL, 'formularkatalog.json'), JSON.stringify({ formulare: modul.FORMULARE }, null, 2) + '\n');
 

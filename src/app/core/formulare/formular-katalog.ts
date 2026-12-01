@@ -369,6 +369,7 @@ export const FORMULARE: FormularDef[] = [
   // ------------------------------------------------------------ Mitgliedschaft
   {
     code: 'MITGLIEDSANTRAG', titel: 'Mitglied werden', kurz: 'Mitglied werden', kategorie: 'MITGLIEDSCHAFT', zustaendig: 'Mitgliedschaft & Beiträge', bearbeitungTage: 3,
+    berechnet: [{ name: '_partnerAnzahl', art: 'anzahl', liste: 'familie', bedingung: { feld: 'beziehung', in: ['EHEPARTNER', 'LEBENSPARTNER'] } }],
     entwurfErlaubt: false, oeffentlich: true, suchbegriffe: ['wechsel', 'mitglied', 'beitritt', 'kassenwechsel'], lebenslagen: ['JOB'],
     einwilligung: 'Ich habe die Datenschutzhinweise gelesen und bin mit der Verarbeitung meiner Daten zur Durchführung der Mitgliedschaft einverstanden.',
     schritte: [
@@ -406,11 +407,21 @@ export const FORMULARE: FormularDef[] = [
         f.check('familieMitversichern', 'Ich möchte Familienangehörige beitragsfrei mitversichern'),
         { name: 'familie', label: 'Mitzuversichernde Angehörige', typ: 'liste', pflicht: true, minEintraege: 1, maxEintraege: 6, eintragBezeichnung: 'Angehörige/r', breit: true,
           sichtbarWenn: { feld: 'familieMitversichern', gleich: true },
+          berechnet: [{ name: '_alter', art: 'alter', geburtsdatum: 'geburtsdatum', stichtag: '/beginn' }],
           unterfelder: [
             f.text('vorname', 'Vorname'), f.text('nachname', 'Nachname'),
             f.datum('geburtsdatum', 'Geburtsdatum', { nichtZukunft: true }),
-            f.wahl('beziehung', 'Beziehung', o(['EHEPARTNER', 'Ehepartner/in'], ['LEBENSPARTNER', 'Eingetragene/r Lebenspartner/in'], ['KIND', 'Kind'], ['STIEFKIND', 'Stiefkind'], ['ENKELKIND', 'Enkelkind'])),
+            f.wahl('beziehung', 'Beziehung', o(['EHEPARTNER', 'Ehepartner/in'], ['LEBENSPARTNER', 'Eingetragene/r Lebenspartner/in'], ['KIND', 'Kind'], ['STIEFKIND', 'Stiefkind'], ['ENKELKIND', 'Enkelkind'], ['PFLEGEKIND', 'Pflegekind'])),
+            f.check('imHaushalt', 'Lebt in meinem Haushalt', { sichtbarWenn: { feld: 'beziehung', in: ['STIEFKIND', 'ENKELKIND'] } }),
+            f.radio('taetigkeit', 'Was macht die Person derzeit?', o(['SCHULE', 'Schule'], ['AUSBILDUNG', 'Berufsausbildung'], ['STUDIUM', 'Studium'], ['FREIWILLIGES_JAHR', 'FSJ / FÖJ'],
+              ['NICHT_ERWERBSTAETIG', 'Nicht erwerbstätig (auch mit Minijob)'], ['ERWERBSTAETIG', 'Erwerbstätig']), {
+              sichtbarWenn: { alle: [{ nicht: { feld: 'beziehung', in: ['EHEPARTNER', 'LEBENSPARTNER'] } }, { feld: '_alter', mindestens: 18 }] } }),
+            f.datum('ausbildungEnde', 'Voraussichtliches Ende', { nichtVergangenheit: true,
+              sichtbarWenn: { alle: [{ feld: '_alter', mindestens: 18 }, { feld: 'taetigkeit', in: ['SCHULE', 'AUSBILDUNG', 'STUDIUM', 'FREIWILLIGES_JAHR'] }] } }),
+            f.betrag('einkommenMonat', 'Regelmäßiges monatliches Gesamteinkommen', { pflicht: false, min: 0,
+              pflichtWenn: { eine: [{ feld: 'beziehung', in: ['EHEPARTNER', 'LEBENSPARTNER'] }, { feld: '_alter', mindestens: 18 }] } }),
           ] },
+        { ...f.info('Mitversichert werden kann nur ein Ehe- oder Lebenspartner. Bitte prüfen Sie Ihre Angaben.'), name: 'info_partner', sichtbarWenn: { feld: '_partnerAnzahl', groesser: 1 } },
       ] },
       { titel: 'Bankverbindung', beschreibung: 'Für Erstattungen und – falls Sie Ihre Beiträge selbst zahlen – für den Beitragseinzug.', felder: [
         { name: 'iban', label: 'IBAN', typ: 'iban', pflicht: false },
@@ -547,6 +558,7 @@ export const FORMULARE: FormularDef[] = [
   // ------------------------------------------------------------ Familie
   {
     code: 'GEBURT', titel: 'Geburt melden und Kind anmelden', kurz: 'Geburt', kategorie: 'FAMILIE', zustaendig: 'Mitgliedschaft & Beiträge', bearbeitungTage: 3,
+    berechnet: [{ name: '_jaegMonat', art: 'grenzwert', wert: 'jahresarbeitsentgeltgrenzeMonat', stichtag: 'geburtsdatum' }],
     entwurfErlaubt: false, suchbegriffe: ['baby', 'neugeboren', 'geburt', 'kind anmelden'], lebenslagen: ['FAMILIE'],
     schritte: [
       { titel: 'Ihr Kind', felder: [
@@ -557,8 +569,17 @@ export const FORMULARE: FormularDef[] = [
       ] },
       { titel: 'Anderer Elternteil', felder: [
         f.radio('anderesElternteilVersicherung', 'Wie ist der andere Elternteil versichert?', o(['VITAPLUS', 'Bei der VitaPlus'], ['GKV', 'Andere gesetzliche Kasse'], ['PKV', 'Privat'], ['KEINE', 'Nicht vorhanden / unbekannt'])),
-        f.betrag('einkommenAnderesElternteil', 'Monatliches Bruttoeinkommen des anderen Elternteils', { sichtbarWenn: { feld: 'anderesElternteilVersicherung', gleich: 'PKV' }, min: 0 }),
-        f.check('verheiratet', 'Wir sind verheiratet', { sichtbarWenn: { feld: 'anderesElternteilVersicherung', gleich: 'PKV' } }),
+        f.radio('versicherungUeber', 'Über wen soll Ihr Kind familienversichert sein?', o(['MITGLIED', 'Über mich'], ['ANDERER', 'Über den anderen Elternteil']), {
+          sichtbarWenn: { feld: 'anderesElternteilVersicherung', in: ['VITAPLUS', 'GKV'] },
+          hilfe: 'Sind beide Eltern gesetzlich versichert, entscheiden Sie, über wen Ihr Kind mitversichert ist.' }),
+        f.check('verheiratet', 'Wir sind verheiratet bzw. verpartnert', { sichtbarWenn: { feld: 'anderesElternteilVersicherung', gleich: 'PKV' } }),
+        f.betrag('einkommenAnderesElternteil', 'Regelmäßiges monatliches Gesamteinkommen des anderen Elternteils', { min: 0,
+          sichtbarWenn: { alle: [{ feld: 'anderesElternteilVersicherung', gleich: 'PKV' }, { feld: 'verheiratet', gleich: true }] } }),
+        { name: 'grenzeAnzeige', label: 'Maßgebliche Grenze im Geburtsjahr (ein Zwölftel der Jahresarbeitsentgeltgrenze)', typ: 'anzeige', quelle: '_jaegMonat', format: 'betrag',
+          sichtbarWenn: { alle: [{ feld: 'anderesElternteilVersicherung', gleich: 'PKV' }, { feld: 'verheiratet', gleich: true }] },
+          hilfe: 'Verdient der privat versicherte Elternteil regelmäßig mehr und auch mehr als Sie, kann Ihr Kind nicht familienversichert werden.' },
+        f.betrag('eigenesEinkommen', 'Ihr regelmäßiges monatliches Gesamteinkommen', { min: 0,
+          sichtbarWenn: { alle: [{ feld: 'anderesElternteilVersicherung', gleich: 'PKV' }, { feld: 'verheiratet', gleich: true }, { feld: '_kontext.mitgliedEinkommenMonat', hoechstens: 0 }] } }),
         f.datei('anhaenge', 'Geburtsurkunde (für Krankenkassenzwecke)'),
       ] },
     ],
@@ -589,8 +610,12 @@ export const FORMULARE: FormularDef[] = [
     entwurfErlaubt: true, suchbegriffe: ['bestandsprüfung', 'fragebogen', 'einkommen angehörige'], lebenslagen: ['FAMILIE'],
     schritte: [{ titel: 'Angaben zu Ihren Angehörigen', felder: [
       { name: 'angehoeriger', label: 'Angehörige/r', typ: 'kind', pflicht: true, hilfe: 'Füllen Sie den Fragebogen für jede Person einzeln aus.' },
-      f.betrag('einkommen', 'Regelmäßiges monatliches Gesamteinkommen', { min: 0 }),
       f.radio('status', 'Aktueller Status', o(['SCHULE', 'Schule / Kita / ohne Beschäftigung'], ['AUSBILDUNG', 'Ausbildung / Studium'], ['MINIJOB', 'Minijob'], ['BESCHAEFTIGT', 'Sozialversicherungspflichtig beschäftigt'], ['SELBSTSTAENDIG', 'Selbstständig'])),
+      f.datum('ausbildungEnde', 'Voraussichtliches Ende der Ausbildung bzw. des Studiums', { sichtbarWenn: { feld: 'status', gleich: 'AUSBILDUNG' }, nichtVergangenheit: true }),
+      f.zahl('wochenstunden', 'Wochenstunden der Selbstständigkeit', { min: 0, max: 80, sichtbarWenn: { feld: 'status', gleich: 'SELBSTSTAENDIG' } }),
+      f.betrag('einkommen', 'Regelmäßiges monatliches Gesamteinkommen', { min: 0, pflichtWenn: { feld: 'status', in: ['MINIJOB', 'BESCHAEFTIGT', 'SELBSTSTAENDIG'] },
+        hilfe: 'Bei Minijob, Beschäftigung oder Selbstständigkeit ist die Angabe Pflicht.' }),
+      f.check('wohnsitzAusland', 'Die Person ist ins Ausland gezogen'),
       f.check('anderweitigVersichert', 'Die Person ist inzwischen anderweitig versichert'),
     ] }],
   },

@@ -30,7 +30,7 @@ abstract class VpControl extends JsonFormsControl {
   get fehlerId(): string { return `${this.id}-fehler`; }
 
   override mapAdditionalProps(props: StatePropsOfControl) {
-    this.pflichtfeld = !!props.required;
+    this.pflichtfeld = !!props.required || this.bedingtPflicht();
     this.label = props.label;
     this.alleFehler = !!props.config?.alleFehlerZeigen;
     this.zusatzwerte(props);
@@ -38,6 +38,15 @@ abstract class VpControl extends JsonFormsControl {
   }
 
   protected zusatzwerte(_props: StatePropsOfControl) {}
+
+  /** Pflicht laut Katalog (auch in Gruppen) bzw. nach „pflichtWenn“ auf den Daten der Ebene */
+  private bedingtPflicht(): boolean {
+    const wenn = this.optionen['pflichtWenn'];
+    if (!wenn) return !!this.optionen['pflicht'];
+    const kern = this.jsonFormsService.getState().jsonforms.core!;
+    const ebene = this.path ? this.path.split('.').reduce((o: any, t) => o?.[t], kern.data) : kern.data;
+    return !!kern.ajv?.validate(wenn, ebene ?? {});
+  }
 
   meldung(): string | null {
     if (!this.error || !(this.beruehrt || this.alleFehler)) return null;
@@ -285,6 +294,68 @@ export class LayoutRenderer extends JsonFormsBaseRenderer<Layout> implements OnI
   }
 }
 
+/** Gruppe zusammengehöriger Angaben (verschachteltes Objekt) mit Überschrift */
+@Component({
+  selector: 'vp-jf-gruppe',
+  imports: [JsonFormsOutlet],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  host: { 'class': 'feld breit', '[style.display]': "sichtbar ? null : 'none'" },
+  template: `<fieldset class="gruppe"><legend>{{ uischema.label }}</legend>
+    @if (uischema.options?.['hilfe']; as h) { <p class="hilfe">{{ h }}</p> }
+    <div class="feldgruppe">@for (p of elemente; track $index) { <jsonforms-outlet [renderProps]="p" /> }</div></fieldset>`,
+})
+export class GruppeRenderer extends JsonFormsBaseRenderer<Layout & { label?: string }> implements OnInit {
+  private dienst = inject(JsonFormsAngularService);
+  private cdr = inject(ChangeDetectorRef);
+  elemente: { schema: JsonSchema; uischema: any; path: string }[] = [];
+  sichtbar = true;
+  ngOnInit() {
+    this.elemente = this.uischema.elements.map(e => ({ schema: this.schema, uischema: e, path: this.path }));
+    this.addSubscription(this.dienst.$state.subscribe({
+      next: state => {
+        this.sichtbar = mapStateToLayoutProps(state, { uischema: this.uischema, schema: this.schema, path: this.path }).visible;
+        this.cdr.markForCheck();
+      },
+    }));
+  }
+}
+
+/** Berechneter Wert (z. B. Summe des Einkommens), live aus den Formulardaten */
+@Component({
+  selector: 'vp-jf-anzeige',
+  changeDetection: ChangeDetectionStrategy.Eager,
+  host: { 'class': 'feld breit', '[style.display]': "sichtbar ? null : 'none'" },
+  template: `<div class="anzeige" aria-live="polite"><span class="anzeige-text">{{ text }}</span> <strong>{{ wert }}</strong>
+    @if (hilfe) { <span class="hilfe">{{ hilfe }}</span> }</div>`,
+})
+export class AnzeigeRenderer extends JsonFormsBaseRenderer<LabelElement> implements OnInit {
+  private dienst = inject(JsonFormsAngularService);
+  private cdr = inject(ChangeDetectorRef);
+  text = '';
+  wert = '–';
+  hilfe = '';
+  sichtbar = true;
+  ngOnInit() {
+    const o = this.uischema.options ?? {};
+    this.hilfe = o['hilfe'] ?? '';
+    this.addSubscription(this.dienst.$state.subscribe({
+      next: state => {
+        const p = mapStateToLabelProps(state, { uischema: this.uischema, path: this.path } as any);
+        this.text = p.text;
+        this.sichtbar = p.visible;
+        const daten = state.jsonforms.core?.data;
+        const ebene = this.path ? this.path.split('.').reduce((x: any, t) => x?.[t], daten) : daten;
+        const roh = String(o['anzeige'] || '').split('.').reduce((x: any, t) => x?.[t], ebene);
+        this.wert = roh === undefined || roh === null || roh === '' ? '–'
+          : o['format'] === 'betrag' ? Number(roh).toLocaleString('de-DE', { style: 'currency', currency: 'EUR' })
+          : o['format'] === 'datum' && /^d{4}-d{2}-d{2}/.test(roh) ? roh.slice(0, 10).split('-').reverse().join('.')
+          : String(roh);
+        this.cdr.markForCheck();
+      },
+    }));
+  }
+}
+
 @Component({
   selector: 'vp-jf-hinweis',
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -315,7 +386,9 @@ const ohneAuswahl = and(isControl, schemaMatches(s => s.type === 'string' && !s.
 /** Renderer-Set der Online-Geschäftsstelle */
 export const VP_RENDERER = [
   { tester: rankWith(1, or(uiTypeIs('VerticalLayout'), uiTypeIs('HorizontalLayout'), uiTypeIs('Group'))), renderer: LayoutRenderer },
+  { tester: rankWith(2, uiTypeIs('Group')), renderer: GruppeRenderer },
   { tester: rankWith(1, uiTypeIs('Label')), renderer: HinweisRenderer },
+  { tester: rankWith(2, and(uiTypeIs('Label'), (ui: any) => !!ui.options?.anzeige)), renderer: AnzeigeRenderer },
   { tester: rankWith(1, isStringControl), renderer: TextRenderer },
   { tester: rankWith(2, or(isNumberControl, isIntegerControl)), renderer: ZahlRenderer },
   { tester: rankWith(2, isBooleanControl), renderer: CheckboxRenderer },

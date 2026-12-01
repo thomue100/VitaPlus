@@ -1,4 +1,7 @@
 import { BINDUNGSFRIST_MONATE, DIGA_LISTE, DMP_PROGRAMME, PFLEGE, WIDERSPRUCHSFRIST_TAGE } from '../konfiguration';
+import { familienKontext, formularKontext } from './handler-familie-karten';
+import { ausFragebogen, ausGeburt, ausMitgliedsantrag, geburtFeld, mitgliedsantragFeld } from './familienangaben';
+import { pruefen } from './familienregeln';
 import { grenzwerte } from '../grenzwerte';
 import { alleFelder, formular, FORMULARE } from '../formulare/formular-katalog';
 import { bereinige, pruefeFormular } from '../formulare/formular-pruefung';
@@ -334,13 +337,12 @@ const SONDERREGELN: Record<string, (k: Kontext) => Ergebnis | void> = {
     if (k.familie.some(f => f.vorname.toLowerCase() === String(k.d['vorname']).trim().toLowerCase() && f.geburtsdatum === k.d['geburtsdatum'])) {
       throw fehler('Dieses Kind ist bereits angemeldet.', 'vorname', 409);
     }
-    if (k.d['anderesElternteilVersicherung'] === 'PKV' && k.d['verheiratet']) {
-      const ek = Number(k.d['einkommenAnderesElternteil']);
-      if (ek * 12 > grenzwerte(heute()).jahresarbeitsentgeltgrenze && ek > (k.b.bruttoMonat || 0)) {
-        throw fehler('Ihr Kind kann nicht familienversichert werden, weil der privat versicherte Elternteil mehr verdient und über der Versicherungspflichtgrenze liegt. Bitte versichern Sie Ihr Kind privat.');
-      }
-    }
-    return { titel: `Geburt von ${k.d['vorname']} ${k.d['nachname']}` };
+    // Dieselben Regeln wie bei der Anmeldung zur Familienversicherung (Einkommen des anderen Elternteils, Wahlrecht)
+    const kontext = { ...familienKontext(k.a), mitgliedEinkommenMonat: k.b.bruttoMonat || Number(k.d['eigenesEinkommen']) || 0 };
+    const e = pruefen(ausGeburt(k.d), kontext);
+    const nicht = e.gruende.find(g => g.art === 'NICHT_MOEGLICH');
+    if (nicht) throw fehler(nicht.text, geburtFeld(nicht));
+    return { titel: `Geburt von ${k.d['vorname']} ${k.d['nachname']}`, hinweise: e.gruende.map(g => g.text) };
   },
   ELTERNZEIT: k => {
     const tage = zeitraum(k);
@@ -359,12 +361,13 @@ const SONDERREGELN: Record<string, (k: Kontext) => Ergebnis | void> = {
   FAMILIE_FRAGEBOGEN: k => {
     const f = k.familie.find(x => x.id === k.d['angehoeriger']);
     if (!f) throw fehler('Bitte wählen Sie eine familienversicherte Person.', 'angehoeriger', 400);
-    const grenze = k.d['status'] === 'MINIJOB' ? grenzwerte(heute()).minijob : grenzwerte(heute()).gesamteinkommen;
-    const ende = Number(k.d['einkommen']) > grenze || ['BESCHAEFTIGT', 'SELBSTSTAENDIG'].includes(k.d['status']) || !!k.d['anderweitigVersichert'];
+    const pruefung = pruefen(ausFragebogen(f, k.d), familienKontext(k.a, f.id));
+    const ende = pruefung.einstufung === 'NICHT_MOEGLICH';
     const offen = k.a.store.vorgaenge.find(v => v.benutzerId === k.b.id && v.typ === 'FAMILIE_FRAGEBOGEN' && v.status === 'RUECKFRAGE');
     if (offen && !k.a.trocken) statusSetzen(offen, 'IN_BEARBEITUNG', `Fragebogen für ${f.vorname} beantwortet`, voller(k.b));
     return { titel: `Fragebogen Familienversicherung – ${f.vorname} ${f.nachname}`, daten: { familienmitgliedId: f.id, voraussetzungEntfallen: ende },
-      hinweise: ende ? ['Nach Ihren Angaben sind die Voraussetzungen der Familienversicherung möglicherweise entfallen. Wir prüfen das und melden uns.'] : [] };
+      hinweise: ende ? ['Nach Ihren Angaben sind die Voraussetzungen der Familienversicherung möglicherweise entfallen. Wir prüfen das und melden uns.',
+        ...pruefung.gruende.filter(g => g.art === 'NICHT_MOEGLICH').map(g => g.text)] : [] };
   },
   TODESFALL: k => {
     const v = k.a.store.benutzer.find(b => b.versichertennummer && b.versichertennummer === k.d['versichertennummer']);
@@ -434,13 +437,13 @@ export function formularVerarbeiten(a: Anfrage, b: Benutzer, code: string, roh: 
     return { titel: `${def.kurz} (Entwurf)`, daten: roh };
   }
   const daten = { ...roh, anhaenge };
-  const feldFehler = pruefeFormular(def, daten);
+  const feldFehler = pruefeFormular(def, daten, undefined, formularKontext(a, b));
   if (feldFehler.length) throw new ApiFehler(400, feldFehler[0].meldung, feldFehler[0].feld, 'VALIDIERUNG', feldFehler);
   if (def.einwilligung && !roh['einwilligung']) throw new ApiFehler(400, 'Bitte bestätigen Sie die Erklärung.', 'einwilligung');
   const dateiFeld = alleFelder(def).find(f => f.typ === 'datei');
   anhaengePruefen(anhaenge, false, dateiFeld?.maxDateien ?? 5);
   const familie = a.store.familie.filter(f => f.hauptversicherterId === b.id && f.status === 'AKTIV');
-  const k: Kontext = { a, b, d: bereinige(def, roh), def, familie };
+  const k: Kontext = { a, b, d: bereinige(def, roh, formularKontext(a, b)), def, familie };
   referenzenPruefen(k);
   if (ANTRAG_TYPEN.includes(code)) {
     const r = antragValidieren(a, code, k.d, false);
@@ -571,12 +574,19 @@ export function mitgliedsantragPruefen(a: Anfrage, d: Record<string, any>): stri
   if (d['familieMitversichern'] && Array.isArray(d['familie'])) {
     const partner = d['familie'].filter((f: any) => ['EHEPARTNER', 'LEBENSPARTNER'].includes(f?.beziehung));
     if (partner.length > 1) throw fehler('Es kann nur ein Ehe- oder Lebenspartner mitversichert werden.', 'familie');
-    for (const f of d['familie']) {
-      if (!f?.geburtsdatum) continue;
-      const fa = alterAm(f.geburtsdatum);
-      if (['KIND', 'STIEFKIND', 'ENKELKIND'].includes(f.beziehung) && fa >= 25) throw fehler(`${f.vorname} ist ${fa} Jahre alt. Kinder ab 25 Jahren können nur bei einer Behinderung mitversichert werden – bitte sprechen Sie uns an.`, 'familie');
-      if (['KIND', 'STIEFKIND', 'ENKELKIND'].includes(f.beziehung) && fa >= 18) hinweise.push(`Für ${f.vorname} benötigen wir eine Schul- oder Ausbildungsbescheinigung. Wir melden uns dazu.`);
-    }
+    // Jede Person nach den Regeln der Familienversicherung, Alter zum Beginn der Mitgliedschaft
+    const kontext = { heute: heuteIso(), mitgliedEinkommenMonat: Number(d['brutto']) || 0, mitgliedFamilienversichert: false, partnerVorhanden: false };
+    const details: { feld: string; meldung: string }[] = [];
+    d['familie'].forEach((f: any, i: number) => {
+      if (!f?.geburtsdatum || !f?.beziehung) return;
+      const e = pruefen(ausMitgliedsantrag(f, d['beginn']), kontext);
+      for (const g of e.gruende) {
+        if (g.art === 'NICHT_MOEGLICH') details.push({ feld: `familie[${i}].${mitgliedsantragFeld(g)}`, meldung: `${f.vorname}: ${g.text}` });
+        else hinweise.push(`${f.vorname}: ${g.text}`);
+      }
+      if (e.einstufung !== 'NICHT_MOEGLICH' && e.nachweise.includes('SCHULBESCHEINIGUNG')) hinweise.push(`Für ${f.vorname} benötigen wir eine Schul- oder Ausbildungsbescheinigung. Wir melden uns dazu.`);
+    });
+    if (details.length) throw new ApiFehler(422, details[0].meldung, details[0].feld, 'FAMILIENVERSICHERUNG', details);
   }
   if (d['iban'] && !d['kontoinhaber']) throw fehler('Bitte geben Sie den Kontoinhaber an.', 'kontoinhaber');
   return hinweise;

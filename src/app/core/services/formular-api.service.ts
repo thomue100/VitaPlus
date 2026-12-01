@@ -1,4 +1,5 @@
 import { inject, Injectable } from '@angular/core';
+import type { Berechnungsplan } from '../formulare/formular-pruefung';
 import { JsonSchema, UISchemaElement } from '@jsonforms/core';
 import { Anhang } from '../models';
 import { Api } from './api.service';
@@ -19,6 +20,10 @@ export interface FormularDefinition {
   vorbelegung?: Record<string, any>;
   antragsteller?: { name: string; versichertennummer: string; anschrift: string; geburtsdatum: string };
   uischema: UISchemaElement & { elements: (UISchemaElement & { label: string; elements: UISchemaElement[]; options?: Record<string, any> })[] };
+  /** Berechnete Werte (Formular und Listeneinträge) – der Renderer rechnet sie bei jeder Änderung neu */
+  berechnungen?: Berechnungsplan;
+  /** Kontextdaten für Bedingungen ('_kontext.…') */
+  kontext?: Record<string, any>;
 }
 
 export interface Pruefergebnis {

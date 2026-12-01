@@ -287,6 +287,11 @@ fieldset.liste { display: flex; flex-direction: column; gap: .75rem; }
 .listeneintrag > .zeile { margin-bottom: .6rem; }
 .listeneintrag .feldgruppe { gap: .75rem 1rem; }
 fieldset.liste > .btn { align-self: flex-start; }
+fieldset.gruppe { border: 1px solid var(--vp-rand); border-radius: var(--vp-radius); padding: .9rem 1rem 1rem; margin: 0; }
+fieldset.gruppe > legend { font-weight: 700; padding: 0 .35rem; }
+fieldset.gruppe .feldgruppe { gap: .75rem 1rem; }
+.anzeige { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .5rem; padding: .6rem .85rem; border-radius: var(--vp-radius); background: var(--vp-flaeche-leise, #f1f6f6); }
+.anzeige .hilfe { flex-basis: 100%; }
 
 /* Schritt-Assistent */
 .schrittleiste { margin-bottom: 1.25rem; }
