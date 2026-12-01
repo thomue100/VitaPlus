@@ -2,6 +2,8 @@ import { ERSTATTUNGEN, SERVICEZEITEN, STATUS_TEXT } from '../konfiguration';
 import { FORMULARE } from '../formulare/formular-katalog';
 import { Benutzer, Store } from '../models';
 import { euro } from './api-kontext';
+import { euroGrenze, grenzwerte } from '../grenzwerte';
+import { heute } from '../util/datum';
 import { kontostand } from './fachlogik';
 
 /**
@@ -164,8 +166,8 @@ const THEMEN: Thema[] = [
   {
     id: 'FAMILIE', worte: ['familienversicherung', 'familienversichert', 'mitversichern', 'mitversichert', 'kind anmelden', 'ehepartner', 'ehefrau', 'ehemann'],
     ziel: { text: 'Familie', ziel: '/familie' },
-    anleitung: 'Unter „Familie“ klicken Sie auf „Angehörige anmelden“, geben die Daten ein und bestätigen, dass Ihr Angehöriger nicht anderweitig versichert ist und höchstens 565 € im Monat verdient.',
-    antwort: z => ({ text: 'Ehe- und Lebenspartner sowie Kinder sind beitragsfrei mitversichert, wenn sie höchstens 565 € im Monat verdienen (Minijob 603 €) und nicht selbst versichert sind. Kinder bis 18, in Ausbildung bis 25 Jahre.', links: [{ text: 'Angehörige anmelden', ziel: z.b ? '/familie' : '/anmelden' }] }),
+    anleitung: 'Unter „Familie“ klicken Sie auf „Angehörige anmelden“, geben die Daten ein und bestätigen, dass Ihr Angehöriger nicht anderweitig versichert ist und die Einkommensgrenze einhält.',
+    antwort: z => ({ text: `Ehe- und Lebenspartner sowie Kinder sind beitragsfrei mitversichert, wenn sie höchstens ${euroGrenze(grenzwerte(heute()).gesamteinkommen)} im Monat verdienen (Minijob ${euroGrenze(grenzwerte(heute()).minijob)}) und nicht selbst versichert sind. Kinder bis 18, nicht erwerbstätig bis 23, in Ausbildung bis 25 Jahre.`, links: [{ text: 'Angehörige anmelden', ziel: z.b ? '/familie' : '/anmelden' }] }),
   },
   {
     id: 'GEBURT', worte: ['baby', 'geburt', 'schwanger', 'entbindung', 'mutterschaftsgeld', 'neugeboren'],

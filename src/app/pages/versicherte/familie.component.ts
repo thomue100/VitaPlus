@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { BEITRAG } from '../../core/konfiguration';
+import { GrenzwerteService } from '../../core/services/grenzwerte.service';
 import { Anhang } from '../../core/models';
 import { fehlertext } from '../../core/services/auth.interceptor';
 import { UiService } from '../../core/services/ui.service';
@@ -98,8 +98,10 @@ export class FamilieComponent implements OnInit {
   readonly anhaenge = signal<Anhang[]>([]);
   readonly beziehung = BEZIEHUNG;
   readonly beziehungen = Object.entries(BEZIEHUNG);
-  readonly grenze = BEITRAG.familienEinkommensgrenze;
-  readonly grenzeMinijob = BEITRAG.familienEinkommensgrenzeMinijob;
+  private grenzwerte = inject(GrenzwerteService);
+  /** Grenzen des Jahres, in dem die Familienversicherung beginnen soll */
+  get grenze() { return this.grenzwerte.fuer(this.form.controls.beginn.value || heuteIso()).gesamteinkommen; }
+  get grenzeMinijob() { return this.grenzwerte.fuer(this.form.controls.beginn.value || heuteIso()).minijob; }
   readonly mitEnde = computed(() => this.familie().some(f => f.endetAm));
 
   form = this.fb.nonNullable.group({

@@ -1,4 +1,6 @@
 import { BEITRAG, BONUS, ERSTATTUNGEN, ErstattungsRegel } from '../konfiguration';
+import { grenzwerte } from '../grenzwerte';
+import { heute } from './datum';
 import { Beschaeftigung, Tarif } from '../models';
 
 export interface BeitragsEingabe {
@@ -49,11 +51,11 @@ export function berechneBeitrag(e: BeitragsEingabe): BeitragsErgebnis {
     hinweise.push('In Sachsen tragen Beschäftigte einen höheren Anteil am Pflegebeitrag.');
   }
 
-  if (e.beschaeftigung === 'MINIJOB' || (e.beschaeftigung === 'ANGESTELLT' && e.bruttoMonat <= BEITRAG.minijobGrenze)) {
+  if (e.beschaeftigung === 'MINIJOB' || (e.beschaeftigung === 'ANGESTELLT' && e.bruttoMonat <= grenzwerte(heute()).minijob)) {
     return {
       bemessungsgrundlage: 0, kvSatz: 0, kvGesamt: 0, kvAnteilVersicherter: 0, zusatzGesamt: 0, zusatzAnteilVersicherter: 0,
       pvSatz: 0, pvGesamt: 0, pvAnteilVersicherter: 0, summeVersicherter: 0, summeArbeitgeber: 0, summeGesamt: 0,
-      hinweise: [`Bis ${BEITRAG.minijobGrenze.toFixed(2).replace('.', ',')} € monatlich handelt es sich um einen Minijob. Es fallen für Sie keine eigenen Beiträge an.`],
+      hinweise: [`Bis ${grenzwerte(heute()).minijob.toFixed(2).replace('.', ',')} € monatlich handelt es sich um einen Minijob. Es fallen für Sie keine eigenen Beiträge an.`],
       versicherungsfrei: true,
     };
   }
@@ -75,7 +77,7 @@ export function berechneBeitrag(e: BeitragsEingabe): BeitragsErgebnis {
   if (e.bruttoMonat > BEITRAG.bemessungsgrenzeMonat) {
     hinweise.push('Ihr Einkommen liegt über der Beitragsbemessungsgrenze. Der Beitrag wird aus der Bemessungsgrenze berechnet.');
   }
-  if (e.beschaeftigung === 'ANGESTELLT' && e.bruttoMonat * 12 > BEITRAG.versicherungspflichtgrenzeJahr) {
+  if (e.beschaeftigung === 'ANGESTELLT' && e.bruttoMonat * 12 > grenzwerte(heute()).jahresarbeitsentgeltgrenze) {
     hinweise.push('Ihr Jahreseinkommen überschreitet die Versicherungspflichtgrenze. Sie sind freiwillig versichert.');
   }
 

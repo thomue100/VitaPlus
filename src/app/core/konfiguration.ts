@@ -10,13 +10,9 @@ export const BEITRAG = {
   pflegeAbschlagProKind: 0.25,
   pflegeAbschlagMaxKinder: 5,
   bemessungsgrenzeMonat: 5812.5,
-  versicherungspflichtgrenzeJahr: 77400,
   mindestbemessungSelbststaendig: 1248.33,
   studentBeitragKv: 92.25,
   studentBeitragPv: 33.9,
-  minijobGrenze: 603,
-  familienEinkommensgrenze: 565,
-  familienEinkommensgrenzeMinijob: 603,
 };
 
 export const TARIFE: Record<Tarif, { name: string; monatsZuschlag: number; beschreibung: string }> = {

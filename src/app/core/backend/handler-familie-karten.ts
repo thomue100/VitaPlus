@@ -1,8 +1,9 @@
-import { BEITRAG } from '../konfiguration';
+import { fortgeschrieben, grenzwerte, GRENZWERTE } from '../grenzwerte';
 import { Familienmitglied, Gesundheitskarte } from '../models';
 import { addMonate, alterAm, heute, heuteIso, jetztIso, parseIso } from '../util/datum';
 import { Anfrage, ApiFehler, anrede, pflicht, postfachNachricht, Route, statusSetzen, voller, eingangErfassen } from './api-kontext';
 import { neueId, neueVorgangsnummer } from './db';
+import { Kontext, PARTNER, pruefen } from './familienregeln';
 import { anhaengePruefen } from './handler-vorgaenge';
 
 const KIND_BEZIEHUNGEN = ['KIND', 'STIEFKIND', 'ENKELKIND'];
@@ -18,6 +19,20 @@ function voraussichtlichesEnde(f: Familienmitglied): string | null {
   const g = parseIso(f.geburtsdatum);
   const grenze = f.inAusbildung ? 25 : 18;
   return new Date(g.getFullYear() + grenze, g.getMonth(), g.getDate() - 1).toLocaleDateString('sv-SE');
+}
+
+/** Rahmen der Prüfung aus Konto und gespeicherten Angehörigen (wie FamilienversicherungController.kontext). */
+export function familienKontext(a: Anfrage, ohneId?: string): Kontext {
+  const b = a.benutzer!;
+  const laufend = a.store.familie.filter(f => f.hauptversicherterId === b.id && !['ABGELEHNT', 'BEENDET'].includes(f.status) && f.id !== ohneId);
+  return {
+    heute: heuteIso(), mitgliedEinkommenMonat: Number(b.bruttoMonat) || 0, mitgliedFamilienversichert: (b.versicherungsart as string) === 'FAMILIENVERSICHERT',
+    partnerVorhanden: laufend.some(f => PARTNER.includes(f.beziehung)),
+  };
+}
+
+function vorpruefung(a: Anfrage) {
+  return { ergebnis: pruefen(a.body || {}, familienKontext(a)) };
 }
 
 function familieAnmelden(a: Anfrage) {
@@ -59,7 +74,7 @@ function familieAnmelden(a: Anfrage) {
   if (d.anderweitigVersichert) throw new ApiFehler(422, 'Wer selbst gesetzlich oder privat versichert ist, kann nicht familienversichert werden.', 'anderweitigVersichert');
   if (d.hauptberuflichSelbststaendig) throw new ApiFehler(422, 'Eine hauptberufliche Selbstständigkeit schließt die Familienversicherung aus.', 'hauptberuflichSelbststaendig');
   const einkommen = Number(d.einkommenMonat) || 0;
-  const grenze = d.minijob ? BEITRAG.familienEinkommensgrenzeMinijob : BEITRAG.familienEinkommensgrenze;
+  const grenze = d.minijob ? grenzwerte(heute()).minijob : grenzwerte(heute()).gesamteinkommen;
   if (einkommen > grenze) {
     throw new ApiFehler(422, `Das regelmäßige monatliche Gesamteinkommen darf ${grenze} € nicht überschreiten.`, 'einkommenMonat', 'EINKOMMEN');
   }
@@ -204,7 +219,9 @@ function neueKartennummer(): string {
 }
 
 export const FAMILIE_KARTEN_ROUTEN: Route[] = [
+  { methode: 'GET', muster: '/api/grenzwerte', handler: () => ({ jahre: GRENZWERTE, aktuellesJahr: grenzwerte(heute()).jahr, fortgeschrieben: fortgeschrieben(heute()) }), oeffentlich: true },
   { methode: 'GET', muster: '/api/familie', handler: familieListe, rolle: 'VERSICHERTER' },
+  { methode: 'POST', muster: '/api/familie/vorpruefung', handler: vorpruefung, rolle: 'VERSICHERTER' },
   { methode: 'POST', muster: '/api/familie', handler: familieAnmelden, rolle: 'VERSICHERTER' },
   { methode: 'POST', muster: '/api/familie/:id/abmelden', handler: familieAbmelden, rolle: 'VERSICHERTER' },
   { methode: 'GET', muster: '/api/karten', handler: kartenListe, rolle: 'VERSICHERTER' },

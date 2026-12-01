@@ -1,4 +1,5 @@
-import { BEITRAG, BINDUNGSFRIST_MONATE, DIGA_LISTE, DMP_PROGRAMME, PFLEGE, WIDERSPRUCHSFRIST_TAGE } from '../konfiguration';
+import { BINDUNGSFRIST_MONATE, DIGA_LISTE, DMP_PROGRAMME, PFLEGE, WIDERSPRUCHSFRIST_TAGE } from '../konfiguration';
+import { grenzwerte } from '../grenzwerte';
 import { alleFelder, formular, FORMULARE } from '../formulare/formular-katalog';
 import { bereinige, pruefeFormular } from '../formulare/formular-pruefung';
 import { FormularDef } from '../formulare/formular-typen';
@@ -249,7 +250,7 @@ const SONDERREGELN: Record<string, (k: Kontext) => Ergebnis | void> = {
     }
     if (parseIso(k.d['beginn']) < addTage(heute(), -42)) throw fehler('Der Beginn liegt mehr als 6 Wochen zurück. Bitte wenden Sie sich an Ihren Arbeitgeber, der uns die Anmeldung übermittelt.', 'beginn');
     const hinweise: string[] = [];
-    if (Number(k.d['brutto']) * 12 > BEITRAG.versicherungspflichtgrenzeJahr) hinweise.push('Ihr Entgelt liegt über der Versicherungspflichtgrenze. Sie werden freiwilliges Mitglied – wir beraten Sie gern.');
+    if (Number(k.d['brutto']) * 12 > grenzwerte(heute()).jahresarbeitsentgeltgrenze) hinweise.push('Ihr Entgelt liegt über der Versicherungspflichtgrenze. Sie werden freiwilliges Mitglied – wir beraten Sie gern.');
     if (k.d['art'] === 'MINIJOB') hinweise.push('Bei einem Minijob besteht keine eigene Versicherungspflicht. Bitte prüfen Sie, ob eine Familienversicherung möglich ist.');
     return { hinweise, titel: `Neuer Arbeitgeber: ${k.d['arbeitgeber']}` };
   },
@@ -292,7 +293,7 @@ const SONDERREGELN: Record<string, (k: Kontext) => Ergebnis | void> = {
     if (g === 'SONDERKUENDIGUNG') throw fehler('Ein Sonderkündigungsrecht besteht derzeit nicht, da die VitaPlus ihren Zusatzbeitrag nicht erhöht hat.', 'grund');
     const bindungEnde = addMonate(parseIso(k.b.mitgliedSeit), BINDUNGSFRIST_MONATE);
     if (g === 'PKV') {
-      const versicherungsfrei = k.b.beschaeftigung === 'SELBSTSTAENDIG' || (k.b.beschaeftigung === 'ANGESTELLT' && (k.b.bruttoMonat || 0) * 12 > BEITRAG.versicherungspflichtgrenzeJahr);
+      const versicherungsfrei = k.b.beschaeftigung === 'SELBSTSTAENDIG' || (k.b.beschaeftigung === 'ANGESTELLT' && (k.b.bruttoMonat || 0) * 12 > grenzwerte(heute()).jahresarbeitsentgeltgrenze);
       if (!versicherungsfrei) throw fehler('Sie sind versicherungspflichtig. Ein Wechsel in die private Krankenversicherung ist nicht möglich.', 'grund');
       if (bindungEnde > heute()) throw fehler(`Sie sind bis ${formatDatum(toIso(bindungEnde))} an die VitaPlus gebunden (Bindungsfrist ${BINDUNGSFRIST_MONATE} Monate).`, 'grund');
     }
@@ -335,7 +336,7 @@ const SONDERREGELN: Record<string, (k: Kontext) => Ergebnis | void> = {
     }
     if (k.d['anderesElternteilVersicherung'] === 'PKV' && k.d['verheiratet']) {
       const ek = Number(k.d['einkommenAnderesElternteil']);
-      if (ek * 12 > BEITRAG.versicherungspflichtgrenzeJahr && ek > (k.b.bruttoMonat || 0)) {
+      if (ek * 12 > grenzwerte(heute()).jahresarbeitsentgeltgrenze && ek > (k.b.bruttoMonat || 0)) {
         throw fehler('Ihr Kind kann nicht familienversichert werden, weil der privat versicherte Elternteil mehr verdient und über der Versicherungspflichtgrenze liegt. Bitte versichern Sie Ihr Kind privat.');
       }
     }
@@ -358,7 +359,7 @@ const SONDERREGELN: Record<string, (k: Kontext) => Ergebnis | void> = {
   FAMILIE_FRAGEBOGEN: k => {
     const f = k.familie.find(x => x.id === k.d['angehoeriger']);
     if (!f) throw fehler('Bitte wählen Sie eine familienversicherte Person.', 'angehoeriger', 400);
-    const grenze = k.d['status'] === 'MINIJOB' ? BEITRAG.familienEinkommensgrenzeMinijob : BEITRAG.familienEinkommensgrenze;
+    const grenze = k.d['status'] === 'MINIJOB' ? grenzwerte(heute()).minijob : grenzwerte(heute()).gesamteinkommen;
     const ende = Number(k.d['einkommen']) > grenze || ['BESCHAEFTIGT', 'SELBSTSTAENDIG'].includes(k.d['status']) || !!k.d['anderweitigVersichert'];
     const offen = k.a.store.vorgaenge.find(v => v.benutzerId === k.b.id && v.typ === 'FAMILIE_FRAGEBOGEN' && v.status === 'RUECKFRAGE');
     if (offen && !k.a.trocken) statusSetzen(offen, 'IN_BEARBEITUNG', `Fragebogen für ${f.vorname} beantwortet`, voller(k.b));
@@ -563,7 +564,7 @@ export function mitgliedsantragPruefen(a: Anfrage, d: Record<string, any>): stri
       if (beginn < kuendigungsfrist) throw fehler(`Wegen der Kündigungsfrist von 2 Monaten zum Monatsende ist der früheste Beginn der ${formatDatum(toIso(kuendigungsfrist))}.`, 'beginn');
     }
   }
-  if (d['status'] === 'ANGESTELLT' && Number(d['brutto']) * 12 > BEITRAG.versicherungspflichtgrenzeJahr) hinweise.push('Ihr Einkommen liegt über der Versicherungspflichtgrenze – Sie werden als freiwilliges Mitglied versichert.');
+  if (d['status'] === 'ANGESTELLT' && Number(d['brutto']) * 12 > grenzwerte(heute()).jahresarbeitsentgeltgrenze) hinweise.push('Ihr Einkommen liegt über der Versicherungspflichtgrenze – Sie werden als freiwilliges Mitglied versichert.');
   if (d['status'] === 'STUDENT' && alter >= 30) hinweise.push('Ab 30 Jahren ist eine studentische Versicherung nur in Ausnahmefällen möglich.');
   if (d['status'] === 'ARBEITSLOS') hinweise.push('Bitte teilen Sie der Agentur für Arbeit bzw. dem Jobcenter mit, dass Sie zur VitaPlus wechseln.');
   if (d['email'] && a.store.benutzer.some(b => b.email.toLowerCase() === String(d['email']).toLowerCase())) throw fehler('Zu dieser E-Mail-Adresse besteht bereits eine Mitgliedschaft. Bitte melden Sie sich an.', 'email', 409);

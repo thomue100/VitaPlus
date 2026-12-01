@@ -1,4 +1,5 @@
 import { VORGANG_TYP_TEXT } from '../konfiguration';
+import { grenzwerte } from '../grenzwerte';
 import { Benutzer, Vorgang } from '../models';
 import { alterAm, formatDatum, heute, parseIso, tageZwischen } from '../util/datum';
 import { Anfrage, ApiFehler, anrede, euro, ohnePasswort, postfachNachricht, Route, statusSetzen, versenden, voller } from './api-kontext';
@@ -294,7 +295,7 @@ function nachGenehmigung(a: Anfrage, v: Vorgang, zusatz: Record<string, any>): F
     }
     case 'ARBEITGEBERWECHSEL':
       if (vers) { vers.arbeitgeber = d['arbeitgeber']; vers.bruttoMonat = Number(d['brutto']); vers.beschaeftigung = 'ANGESTELLT';
-        vers.versicherungsart = Number(d['brutto']) * 12 > 77400 ? 'FREIWILLIG' : 'PFLICHT'; }
+        vers.versicherungsart = Number(d['brutto']) * 12 > grenzwerte(heute()).jahresarbeitsentgeltgrenze ? 'FREIWILLIG' : 'PFLICHT'; }
       return {};
     case 'BESCHAEFTIGUNGSENDE':
       if (vers) { vers.arbeitgeber = undefined; if (d['anschluss'] === 'KEINE') vers.versicherungsart = 'FREIWILLIG'; }
