@@ -11,6 +11,8 @@ export interface LoginAntwort {
   zweiFaktorErforderlich: boolean;
   token: string;
   ziel?: string;
+  /** Zweiter Faktor: AUTHENTICATOR_APP (echtes Backend); ohne Angabe SMS (Simulation) */
+  verfahren?: string;
   benutzer?: AngemeldeterBenutzer;
   letzterLogin?: string;
 }

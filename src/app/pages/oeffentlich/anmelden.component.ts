@@ -1,11 +1,12 @@
-import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input, OnDestroy, OnInit, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { fehlertext } from '../../core/services/auth.interceptor';
 import { SitzungService } from '../../core/services/sitzung.service';
 import { FeldfehlerComponent } from '../../shared/bausteine';
 import { SymbolComponent } from '../../shared/symbol.component';
-import { laufzeit } from '../../core/laufzeit';
+import { anEchtesBackend, laufzeit } from '../../core/laufzeit';
+import { DEMO_TOTP, totp, totpRestSekunden } from '../../core/util/totp';
 
 @Component({
   selector: 'vp-anmelden',
@@ -64,12 +65,17 @@ import { laufzeit } from '../../core/laufzeit';
         @if (demo) {
         <details class="testzugaenge">
           <summary><vp-symbol name="users" [groesse]="18" /> Testzugänge für die Demo</summary>
-          <p class="leise klein">Ein Klick trägt die Zugangsdaten ein. Sicherheitscodes per SMS finden Sie unten rechts unter „Demo: E-Mail, SMS &amp; Testdaten“.</p>
+          @if (authenticatorApp) {
+            <p class="leise klein">Ein Klick trägt die Zugangsdaten ein. Zugänge mit Authenticator-App fragen danach einen Code ab – hier steht der aktuelle (wechselt alle 30 Sekunden, noch {{ codeRest() }} s; jeder Code gilt nur einmal).</p>
+          } @else {
+            <p class="leise klein">Ein Klick trägt die Zugangsdaten ein. Sicherheitscodes per SMS finden Sie unten rechts unter „Demo: E-Mail, SMS &amp; Testdaten“.</p>
+          }
           <ul>
             @for (t of testzugaenge; track t.kennung) {
               <li><button type="button" class="testzugang" (click)="eintragen(t.kennung, t.passwort)">
                 <span class="initialen klein-initialen" [style.background]="t.farbe">{{ t.kuerzel }}</span>
-                <span><strong>{{ t.name }}</strong><span class="leise klein">{{ t.rolle }}</span></span>
+                <span><strong>{{ t.name }}</strong><span class="leise klein">{{ authenticatorApp ? t.rolleApp ?? t.rolle : t.rolle }}</span>
+                  @if (authenticatorApp && codes()[t.kennung]) { <span class="klein">Code <code class="code">{{ codes()[t.kennung] }}</code></span> }</span>
               </button></li>
             }
           </ul>
@@ -128,6 +134,7 @@ import { laufzeit } from '../../core/laufzeit';
     .testzugang { display: flex; align-items: center; gap: .6rem; width: 100%; text-align: left; background: #fff; border: 1px solid var(--vp-rand); border-radius: var(--vp-radius-klein); padding: .45rem .6rem; font: inherit; cursor: pointer; }
     .testzugang:hover { border-color: var(--vp-primaer); }
     .testzugang > span:last-child { display: flex; flex-direction: column; line-height: 1.25; }
+    .testzugang .code { font-weight: 700; letter-spacing: .08em; }
     .klein-initialen { width: 2rem; height: 2rem; border-radius: 50%; color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: .8rem; font-weight: 700; flex-shrink: 0; }
     .neu-hier { margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--vp-rand); }
     .ohne-anmeldung { margin-top: 2.5rem; }
@@ -137,17 +144,39 @@ import { laufzeit } from '../../core/laufzeit';
     @media (max-width: 960px) { .anmelde-buehne { grid-template-columns: 1fr; } .anmelde-karte { position: static; order: -1; } .buehne-bild { max-width: 420px; margin: 0 auto; } }
   `],
 })
-export class AnmeldenComponent {
+export class AnmeldenComponent implements OnInit, OnDestroy {
   readonly demo = laufzeit.demo;
   readonly testzugaenge = [
     { name: 'Anna Schmidt', rolle: 'Angestellte, Tarif Komfort, Familie mitversichert', kennung: 'anna.schmidt@example.de', passwort: 'VitaPlus2026!', kuerzel: 'AS', farbe: '#0b6e69' },
-    { name: 'Max Mustermann', rolle: 'Selbstständig, Zwei-Faktor-Anmeldung per SMS', kennung: 'max.mustermann@example.de', passwort: 'Sicher#2026', kuerzel: 'MM', farbe: '#1d6fb8' },
+    { name: 'Max Mustermann', rolle: 'Selbstständig, Zwei-Faktor-Anmeldung per SMS', rolleApp: 'Selbstständig, Anmeldung mit Authenticator-App', kennung: 'max.mustermann@example.de', passwort: 'Sicher#2026', kuerzel: 'MM', farbe: '#1d6fb8' },
     { name: 'Dr. Erika Weber', rolle: 'Rentnerin, Pflegegrad 2', kennung: 'erika.weber@example.de', passwort: 'Erika!Weber1', kuerzel: 'EW', farbe: '#7c5cc4' },
     { name: 'Paul Weber', rolle: 'Bevollmächtigter für Erika Weber', kennung: 'paul.weber@example.de', passwort: 'Paul#Weber90', kuerzel: 'PW', farbe: '#c2507a' },
     { name: 'Jonas Klein', rolle: 'Student, Zugang gesperrt', kennung: 'jonas.klein@example.de', passwort: 'Jonas#Klein9', kuerzel: 'JK', farbe: '#d9822b' },
-    { name: 'Sabine Müller', rolle: 'Sachbearbeitung Leistungen (mit SMS-Code)', kennung: 'sabine.mueller@vitaplus.de', passwort: 'Sachbearbeitung1!', kuerzel: 'SM', farbe: '#5b6b73' },
-    { name: 'Administration', rolle: 'Betrieb und Monitoring (mit SMS-Code)', kennung: 'admin@vitaplus.de', passwort: 'Administration1!', kuerzel: 'AD', farbe: '#1d3b4a' },
-  ];
+    { name: 'Sabine Müller', rolle: 'Sachbearbeitung Leistungen (mit SMS-Code)', rolleApp: 'Sachbearbeitung Leistungen (mit Authenticator-App)', kennung: 'sabine.mueller@vitaplus.de', passwort: 'Sachbearbeitung1!', kuerzel: 'SM', farbe: '#5b6b73' },
+    { name: 'Administration', rolle: 'Betrieb und Monitoring (mit SMS-Code)', rolleApp: 'Betrieb und Monitoring (mit Authenticator-App)', kennung: 'admin@vitaplus.de', passwort: 'Administration1!', kuerzel: 'AD', farbe: '#1d3b4a' },
+  ] as { name: string; rolle: string; rolleApp?: string; kennung: string; passwort: string; kuerzel: string; farbe: string }[];
+
+  /** Echtes Backend: Zweiter Faktor über die Authenticator-App; die Liste zeigt die aktuellen Codes der Demo-Zugänge. */
+  readonly authenticatorApp = anEchtesBackend('POST', '/api/auth/login');
+  readonly codes = signal<Record<string, string>>({});
+  readonly codeRest = signal(totpRestSekunden());
+  private codeTimer?: ReturnType<typeof setInterval>;
+
+  ngOnInit() {
+    if (!this.authenticatorApp || !this.demo) return;
+    const aktualisieren = async () => {
+      this.codeRest.set(totpRestSekunden());
+      const c: Record<string, string> = {};
+      for (const [kennung, geheimnis] of Object.entries(DEMO_TOTP)) c[kennung] = await totp(geheimnis);
+      this.codes.set(c);
+    };
+    aktualisieren();
+    this.codeTimer = setInterval(aktualisieren, 1000);
+  }
+
+  ngOnDestroy() {
+    if (this.codeTimer) clearInterval(this.codeTimer);
+  }
 
   eintragen(kennung: string, passwort: string) {
     this.form.setValue({ kennung, passwort });
@@ -190,7 +219,7 @@ export class AnmeldenComponent {
       const { kennung, passwort } = this.form.getRawValue();
       const a = await this.sitzung.anmelden(kennung.trim(), passwort);
       if (a.zweiFaktorErforderlich) {
-        this.router.navigate(['/anmelden/code'], { state: { ziel: a.ziel }, queryParams: { ziel: this.ziel() } });
+        this.router.navigate(['/anmelden/code'], { state: { ziel: a.ziel, verfahren: a.verfahren, kennung: kennung.trim().toLowerCase() }, queryParams: { ziel: this.ziel() } });
         return;
       }
       this.router.navigateByUrl(this.ziel() || this.sitzung.startseite());

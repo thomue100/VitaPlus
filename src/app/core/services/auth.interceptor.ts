@@ -16,6 +16,10 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
         sitzung.lokalBeenden();
         router.navigate(['/anmelden'], { queryParams: { grund: 'timeout' } });
       }
+      // Mitarbeitende ohne Authenticator-App: zuerst einrichten (alle anderen Funktionen sind bis dahin gesperrt)
+      if (e.status === 403 && e.error?.code === 'ZWEI_FAKTOR_EINRICHTEN' && !router.url.startsWith('/einstellungen/sicherheit')) {
+        router.navigate(['/einstellungen/sicherheit']);
+      }
       return throwError(() => e);
     }),
   );

@@ -1,0 +1,28 @@
+/**
+ * Einmalcode nach RFC 6238 (HMAC-SHA1, 6 Ziffern, 30 Sekunden), wie ihn eine Authenticator-App anzeigt. Nur für die
+ * Demo-Zugänge, deren Schlüssel öffentlich dokumentiert sind (README).
+ */
+export async function totp(geheimnis: string, zeitpunkt = Date.now()): Promise<string> {
+  const schluessel = await crypto.subtle.importKey('raw', new TextEncoder().encode(geheimnis), { name: 'HMAC', hash: 'SHA-1' }, false, ['sign']);
+  const zaehler = new ArrayBuffer(8);
+  new DataView(zaehler).setBigUint64(0, BigInt(Math.floor(zeitpunkt / 30_000)));
+  const h = new Uint8Array(await crypto.subtle.sign('HMAC', schluessel, zaehler));
+  const o = h[h.length - 1] & 0x0f;
+  const zahl = (((h[o] & 0x7f) << 24) | (h[o + 1] << 16) | (h[o + 2] << 8) | h[o + 3]) % 1_000_000;
+  return String(zahl).padStart(6, '0');
+}
+
+/** Schlüssel der Testzugänge mit Authenticator-App (echtes Backend, Demo-Betrieb), nach E-Mail-Adresse. */
+export const DEMO_TOTP: Record<string, string> = {
+  'max.mustermann@example.de': 'VitaPlusDemo-Max-001',
+  'sabine.mueller@vitaplus.de': 'VitaPlusDemo-Sabine1',
+  'kai.brandt@vitaplus.de': 'VitaPlusDemo-Kai-001',
+  'nicole.hartmann@vitaplus.de': 'VitaPlusDemo-Nicole1',
+  'oemer.arslan@vitaplus.de': 'VitaPlusDemo-Oemer01',
+  'admin@vitaplus.de': 'VitaPlusDemo-Admin01',
+};
+
+/** Sekunden, bis der aktuelle Code wechselt. */
+export function totpRestSekunden(zeitpunkt = Date.now()): number {
+  return 30 - (Math.floor(zeitpunkt / 1000) % 30);
+}

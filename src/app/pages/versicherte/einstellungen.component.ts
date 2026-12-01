@@ -11,6 +11,8 @@ import { FeldfehlerComponent } from '../../shared/bausteine';
 import { PasswortStaerkeComponent } from '../../shared/passwort-staerke.component';
 import { DatumPipe } from '../../shared/pipes';
 import { serverfehlerSetzen, VpValidatoren } from '../../shared/validatoren';
+import { anEchtesBackend } from '../../core/laufzeit';
+import { AuthenticatorAppComponent } from './authenticator-app.component';
 
 type Bereich = 'sicherheit' | 'benachrichtigungen' | 'darstellung' | 'datenschutz' | 'konto';
 
@@ -19,11 +21,13 @@ const EREIGNIS: Record<string, string> = {
   NEUES_GERAET: 'Neues Gerät', SITZUNG_BEENDET: 'Sitzung beendet', GERAET_ENTFERNT: 'Gerät entfernt', DATENZUGRIFF: 'Datenzugriff', PASSWORT_ZURUECKGESETZT: 'Passwort zurückgesetzt',
   VOLLMACHT_ERTEILT: 'Vollmacht erteilt', VOLLMACHT_WIDERRUFEN: 'Vollmacht widerrufen', EINWILLIGUNG_ERTEILT: 'Einwilligung erteilt', EINWILLIGUNG_WIDERRUFEN: 'Einwilligung widerrufen',
   DATENEXPORT: 'Datenexport', DATENAUSKUNFT: 'Datenauskunft', REGISTRIERUNG: 'Registrierung', AKTIVIERUNG: 'Aktivierung', ZWEI_FAKTOR_FEHLGESCHLAGEN: 'Sicherheitscode falsch',
+  ZWEI_FAKTOR_EINGERICHTET: 'Authenticator-App eingerichtet', ZWEI_FAKTOR_ENTFERNT: 'Authenticator-App ausgeschaltet',
+  WIEDERHERSTELLUNGSCODE: 'Anmeldung mit Wiederherstellungscode', WIEDERHERSTELLUNGSCODES_ERNEUERT: 'Neue Wiederherstellungscodes',
 };
 
 @Component({
   selector: 'vp-einstellungen',
-  imports: [ReactiveFormsModule, FormsModule, RouterLink, FeldfehlerComponent, PasswortStaerkeComponent, DatumPipe],
+  imports: [ReactiveFormsModule, FormsModule, RouterLink, FeldfehlerComponent, PasswortStaerkeComponent, DatumPipe, AuthenticatorAppComponent],
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     @let b = sitzung.benutzer()!;
@@ -44,6 +48,9 @@ const EREIGNIS: Record<string, string> = {
             <p class="klein leise">Das Passwort darf weder Ihren Namen noch Ihr Geburtsjahr enthalten. Nach der Änderung melden wir Sie auf allen Geräten ab.</p>
             <button class="btn primaer" type="submit">Passwort ändern</button>
           </form>
+          @if (authenticatorApp) {
+            <vp-authenticator-app />
+          } @else {
           <section class="karte">
             <h2>Zwei-Faktor-Anmeldung</h2>
             <p>Status: <span class="badge" [class.gruen]="b.zweiFaktorAktiv">{{ b.zweiFaktorAktiv ? 'aktiv' : 'nicht aktiv' }}</span></p>
@@ -56,6 +63,7 @@ const EREIGNIS: Record<string, string> = {
             @if (b.zweiFaktorAktiv) { <button class="btn gefahr" type="button" (click)="zweiFaktor(false)">Deaktivieren</button> }
             @else { <button class="btn primaer" type="button" (click)="zweiFaktor(true)">{{ zfCodeGesendet() ? 'Code bestätigen' : 'Aktivieren' }}</button> }
           </section>
+          }
         </div>
         <section class="karte"><h2>Aktive Sitzungen</h2>
           <ul class="liste-ohne">@for (s of sitzungen(); track s.id) {
@@ -145,6 +153,8 @@ export class EinstellungenComponent implements OnInit {
   readonly kategorien: [string, string][] = [['NACHRICHT', 'Neue Nachrichten'], ['STATUS', 'Statusänderungen meiner Vorgänge'], ['DOKUMENT', 'Neue Bescheide und Dokumente'],
     ['FRIST', 'Fristen und fehlende Unterlagen'], ['BONUS', 'Bonusprogramm'], ['SICHERHEIT', 'Sicherheitshinweise (immer aktiv)']];
   readonly ereignis = EREIGNIS;
+  /** Echtes Backend: Authenticator-App statt SMS-Code der Simulation */
+  readonly authenticatorApp = anEchtesBackend('POST', '/api/profil/zwei-faktor/einrichten');
   readonly sitzungen = signal<any[]>([]);
   readonly geraete = signal<{ name: string; aktiv: boolean }[]>([]);
   readonly protokoll = signal<Protokolleintrag[]>([]);

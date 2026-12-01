@@ -36,21 +36,26 @@ löschen und die Seite neu laden.
 
 ## Demo-Zugänge
 
-| Rolle | Kennung | Passwort | SMS-Code (2FA) |
-|---|---|---|---|
-| Versicherte | anna.schmidt@example.de | VitaPlus2026! | – |
-| Versicherter | max.mustermann@example.de | Sicher#2026 | 246810 |
-| Versicherte | erika.weber@example.de | Erika!Weber1 | – |
-| Versicherter | jonas.klein@example.de | Jonas#Klein9 | – |
-| Versicherter | paul.weber@example.de | Paul#Weber90 | – |
-| Sachbearbeitung | sabine.mueller@vitaplus.de | Sachbearbeitung1! | 135790 |
-| Sachbearbeitung | nicole.hartmann@vitaplus.de | Mitgliedschaft1! | 246802 |
-| Sachbearbeitung | oemer.arslan@vitaplus.de | Pflegekasse1! | 135791 |
-| Teamleitung | kai.brandt@vitaplus.de | Teamleitung1! | 864200 |
-| Administration | admin@vitaplus.de | Administration1! | 102938 |
+| Rolle | Kennung | Passwort | Simulation: SMS-Code | Echtes Backend: Schlüssel der Authenticator-App |
+|---|---|---|---|---|
+| Versicherte | anna.schmidt@example.de | VitaPlus2026! | – | – |
+| Versicherter | max.mustermann@example.de | Sicher#2026 | 246810 | `KZUXIYKQNR2XGRDFNVXS2TLBPAWTAMBR` |
+| Versicherte | erika.weber@example.de | Erika!Weber1 | – | – |
+| Versicherter | jonas.klein@example.de | Jonas#Klein9 | – | – |
+| Versicherter | paul.weber@example.de | Paul#Weber90 | – | – |
+| Sachbearbeitung | sabine.mueller@vitaplus.de | Sachbearbeitung1! | 135790 | `KZUXIYKQNR2XGRDFNVXS2U3BMJUW4ZJR` |
+| Sachbearbeitung | nicole.hartmann@vitaplus.de | Mitgliedschaft1! | 246802 | `KZUXIYKQNR2XGRDFNVXS2TTJMNXWYZJR` |
+| Sachbearbeitung | oemer.arslan@vitaplus.de | Pflegekasse1! | 135791 | `KZUXIYKQNR2XGRDFNVXS2T3FNVSXEMBR` |
+| Teamleitung | kai.brandt@vitaplus.de | Teamleitung1! | 864200 | `KZUXIYKQNR2XGRDFNVXS2S3BNEWTAMBR` |
+| Administration | admin@vitaplus.de | Administration1! | 102938 | `KZUXIYKQNR2XGRDFNVXS2QLENVUW4MBR` |
 
 Die Zugänge können auf der Anmeldeseite unter „Testzugänge für die Demo“ per Klick übernommen werden.
-SMS-Codes stehen zusätzlich im Demo-Postausgang.
+
+- **Simulation:** Der zweite Faktor ist ein SMS-Code; er steht zusätzlich im Demo-Postausgang.
+- **Echtes Backend:** Der zweite Faktor ist eine Authenticator-App (TOTP, 6 Ziffern, 30 Sekunden). Im Demo-Betrieb zeigen die
+  Liste der Testzugänge und die Code-Seite den aktuellen Code an; jeder Code gilt nur einmal. Wer eine echte App nutzen möchte,
+  trägt den Schlüssel aus der Tabelle ein. Unter Einstellungen → Sicherheit lässt sich die App für jedes Konto einrichten
+  (QR-Code, danach zehn Wiederherstellungscodes für den Notfall). Mitarbeitende ohne eingerichtete App werden dorthin geleitet.
 
 Anmeldung mit GesundheitsID/Online-Ausweis (simuliert): Versichertennummer und eine beliebige 6-stellige PIN.
 
