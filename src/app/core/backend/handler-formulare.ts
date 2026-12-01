@@ -2,6 +2,7 @@ import { BINDUNGSFRIST_MONATE, DIGA_LISTE, DMP_PROGRAMME, PFLEGE, WIDERSPRUCHSFR
 import { familienKontext, formularKontext } from './handler-familie-karten';
 import { ausFragebogen, ausGeburt, ausMitgliedsantrag, geburtFeld, mitgliedsantragFeld } from './familienangaben';
 import { pruefen } from './familienregeln';
+import { antragPruefen, mitgliedAus } from './familienantrag';
 import { grenzwerte } from '../grenzwerte';
 import { alleFelder, formular, FORMULARE } from '../formulare/formular-katalog';
 import { bereinige, pruefeFormular } from '../formulare/formular-pruefung';
@@ -358,6 +359,19 @@ const SONDERREGELN: Record<string, (k: Kontext) => Ergebnis | void> = {
     if (k.d['namensaenderung']) hinweise.push('Bitte beantragen Sie die Namensänderung zusätzlich unter „Persönliche Daten“.');
     return { hinweise, folgeStatus: 'GENEHMIGT', folgeText: 'Familienstand gespeichert' };
   },
+  FAMILIENVERSICHERUNG: k => {
+    const laufende = k.a.store.familie.filter(f => f.hauptversicherterId === k.b.id && !['ABGELEHNT', 'BEENDET'].includes(f.status));
+    const r = antragPruefen(k.d, familienKontext(k.a), laufende);
+    // Beim Absenden sind Verstöße Fehler mit Feldbezug; in der Vorabprüfung erscheinen sie als Hinweis in der Übersicht
+    if (r.fehler.length && !k.a.trocken) throw new ApiFehler(422, r.fehler[0].meldung, r.fehler[0].feld, 'FAMILIENVERSICHERUNG', r.fehler);
+    const namen = r.personen.map(p => p.vorname).filter(Boolean).join(', ');
+    return {
+      titel: `Familienversicherung für ${namen}`,
+      hinweise: [...r.fehler.map(f => f.meldung), ...r.hinweise],
+      daten: { vorpruefung: r.personen.map(p => ({ index: p.index, vorname: p.vorname, nachname: p.nachname, einstufung: p.ergebnis.einstufung,
+        gruende: p.ergebnis.gruende, beginn: p.ergebnis.beginn, endeVoraussichtlich: p.ergebnis.endeVoraussichtlich, nachweise: p.ergebnis.nachweise })) },
+    };
+  },
   FAMILIE_FRAGEBOGEN: k => {
     const f = k.familie.find(x => x.id === k.d['angehoeriger']);
     if (!f) throw fehler('Bitte wählen Sie eine familienversicherte Person.', 'angehoeriger', 400);
@@ -436,12 +450,16 @@ export function formularVerarbeiten(a: Anfrage, b: Benutzer, code: string, roh: 
     if (!def.entwurfErlaubt) throw fehler('Für diesen Antrag ist kein Zwischenspeichern möglich.', undefined, 400);
     return { titel: `${def.kurz} (Entwurf)`, daten: roh };
   }
-  const daten = { ...roh, anhaenge };
+  // Dateien je Dateifeld: Anhänge tragen ihr Feld; ohne Zuordnung gehören sie zum ersten Dateifeld (bisher immer „anhaenge“)
+  const dateiFelder = alleFelder(def).filter(f => f.typ === 'datei').map(f => f.name);
+  const erstes = dateiFelder[0] ?? 'anhaenge';
+  const daten: Record<string, any> = { ...roh };
+  for (const feld of dateiFelder.length ? dateiFelder : ['anhaenge']) daten[feld] = anhaenge.filter((x: any) => (x?.feld ?? erstes) === feld);
   const feldFehler = pruefeFormular(def, daten, undefined, formularKontext(a, b));
   if (feldFehler.length) throw new ApiFehler(400, feldFehler[0].meldung, feldFehler[0].feld, 'VALIDIERUNG', feldFehler);
   if (def.einwilligung && !roh['einwilligung']) throw new ApiFehler(400, 'Bitte bestätigen Sie die Erklärung.', 'einwilligung');
-  const dateiFeld = alleFelder(def).find(f => f.typ === 'datei');
-  anhaengePruefen(anhaenge, false, dateiFeld?.maxDateien ?? 5);
+  const maxDateien = alleFelder(def).filter(f => f.typ === 'datei').reduce((n, f) => n + (f.maxDateien ?? 5), 0);
+  anhaengePruefen(anhaenge, false, Math.max(maxDateien, 5));
   const familie = a.store.familie.filter(f => f.hauptversicherterId === b.id && f.status === 'AKTIV');
   const k: Kontext = { a, b, d: bereinige(def, roh, formularKontext(a, b)), def, familie };
   referenzenPruefen(k);
@@ -469,6 +487,17 @@ function nachEinreichen(a: Anfrage, b: Benutzer, v: Vorgang, def: FormularDef, e
     };
     a.store.familie.push(f);
     v.daten['familienmitgliedId'] = f.id;
+  }
+  if (v.typ === 'FAMILIENVERSICHERUNG' && Array.isArray(v.daten['personen'])) {
+    (v.daten['personen'] as Record<string, any>[]).forEach((p, i) => {
+      const vp = v.daten['vorpruefung']?.[i];
+      const f = {
+        id: neueId('f'), hauptversicherterId: b.id, status: 'BEANTRAGT', beantragtAm: heuteIso(), vorgangId: v.id,
+        ...mitgliedAus(p, { beginn: vp?.beginn ?? p['beginn'], endeVoraussichtlich: vp?.endeVoraussichtlich ?? null } as any),
+      } as Familienmitglied;
+      a.store.familie.push(f);
+      p['familienmitgliedId'] = f.id;
+    });
   }
   if (v.typ === 'FAMILIENSTAND') {
     b.familienstand = v.daten['familienstand'];

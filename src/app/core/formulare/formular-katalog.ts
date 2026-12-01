@@ -37,6 +37,11 @@ const KRANKENKASSEN = ['AOK Baden-Württemberg', 'AOK Bayern', 'AOK Bremen/Breme
   'SVLFG Landwirtschaftliche Krankenkasse', 'Techniker Krankenkasse', 'VIACTIV Krankenkasse', 'andere Betriebskrankenkasse (BKK)', 'andere gesetzliche Krankenkasse',
   'private Krankenversicherung', 'Krankenversicherung im Ausland'];
 
+/** Kinder im Sinne der Familienversicherung und Ausbildungsarten */
+const KINDARTEN = ['KIND', 'STIEFKIND', 'ENKELKIND', 'PFLEGEKIND', 'ADOPTIONSPFLEGE'];
+const PARTNERARTEN = ['EHEPARTNER', 'LEBENSPARTNER'];
+const AUSBILDUNGEN = ['SCHULE', 'AUSBILDUNG', 'STUDIUM', 'FREIWILLIGES_JAHR'];
+
 const BUNDESLAENDER = ['Baden-Württemberg', 'Bayern', 'Berlin', 'Brandenburg', 'Bremen', 'Hamburg', 'Hessen', 'Mecklenburg-Vorpommern', 'Niedersachsen',
   'Nordrhein-Westfalen', 'Rheinland-Pfalz', 'Saarland', 'Sachsen', 'Sachsen-Anhalt', 'Schleswig-Holstein', 'Thüringen'];
 
@@ -556,6 +561,142 @@ export const FORMULARE: FormularDef[] = [
     ] }],
   },
   // ------------------------------------------------------------ Familie
+  {
+    code: 'FAMILIENVERSICHERUNG', titel: 'Angehörige zur Familienversicherung anmelden', kurz: 'Familienversicherung', kategorie: 'FAMILIE',
+    zustaendig: 'Mitgliedschaft & Beiträge', bearbeitungTage: 14, entwurfErlaubt: true,
+    suchbegriffe: ['familienversicherung', 'mitversichern', 'angehörige anmelden', 'ehepartner', 'kind anmelden', 'stiefkind', 'enkel', 'pflegekind'], lebenslagen: ['FAMILIE'],
+    hinweis: 'Ehe- und Lebenspartner sowie Kinder sind bei Ihnen beitragsfrei kranken- und pflegeversichert, wenn sie kein eigenes Einkommen über der Grenze haben und nicht selbst versichert sind.',
+    berechnet: [
+      { name: '_nGeburt', art: 'anzahl', liste: 'personen', bedingung: { feld: 'beziehung', in: KINDARTEN } },
+      { name: '_nHeirat', art: 'anzahl', liste: 'personen', bedingung: { feld: 'beziehung', gleich: 'EHEPARTNER' } },
+      { name: '_nPartnerschaft', art: 'anzahl', liste: 'personen', bedingung: { feld: 'beziehung', gleich: 'LEBENSPARTNER' } },
+      { name: '_nSchule', art: 'anzahl', liste: 'personen', bedingung: { alle: [{ feld: '_alter', mindestens: 18 }, { feld: 'taetigkeit', in: AUSBILDUNGEN }] } },
+      { name: '_nDienst', art: 'anzahl', liste: 'personen', bedingung: { feld: 'dienste', gesetzt: true } },
+      { name: '_nBehinderung', art: 'anzahl', liste: 'personen', bedingung: { feld: 'behinderung', gleich: true } },
+      { name: '_nEinkommen', art: 'anzahl', liste: 'personen', bedingung: { eine: [{ feld: '_einkommen', groesser: 0 }, { feld: 'einkommen.abfindung', groesser: 0 }] } },
+      { name: '_nVorversicherung', art: 'anzahl', liste: 'personen', bedingung: { feld: 'vorversicherung', in: ['GESETZLICH', 'PRIVAT', 'FAMILIENVERSICHERT'] } },
+      { name: '_nMelde', art: 'anzahl', liste: 'personen', bedingung: { alle: [{ feld: 'beziehung', in: ['STIEFKIND', 'ENKELKIND'] }, { feld: 'imHaushalt', gleich: true }] } },
+      { name: '_nPflege', art: 'anzahl', liste: 'personen', bedingung: { feld: 'beziehung', in: ['PFLEGEKIND', 'ADOPTIONSPFLEGE'] } },
+    ],
+    schritte: [
+      { titel: 'Ihre Angaben', beschreibung: 'Sie melden Angehörige zu Ihrer eigenen Mitgliedschaft an.', felder: [
+        { ...f.info('Sie sind selbst familienversichert. Angehörige kann nur anmelden, wer selbst Mitglied ist – bitte wenden Sie sich an uns.'), name: 'info_selbst',
+          sichtbarWenn: { feld: '_kontext.mitgliedFamilienversichert', gleich: true } },
+        f.betrag('mitgliedEinkommen', 'Ihr regelmäßiges monatliches Gesamteinkommen', { min: 0,
+          sichtbarWenn: { feld: '_kontext.mitgliedEinkommenMonat', hoechstens: 0 },
+          hilfe: 'Wir benötigen es, um das Einkommen eines nicht gesetzlich versicherten Elternteils zu vergleichen.' }),
+        { ...f.info('Ein Ehe- bzw. Lebenspartner ist bei Ihnen bereits familienversichert oder angemeldet. Sie können deshalb nur Kinder anmelden.'), name: 'info_partner',
+          sichtbarWenn: { feld: '_kontext.partnerVorhanden', gleich: true } },
+      ] },
+      { titel: 'Angehörige', beschreibung: 'Erfassen Sie jede Person einzeln. Die Fragen richten sich nach der Beziehung und dem Alter zum Beginn.', felder: [
+        { name: 'personen', label: 'Anzumeldende Personen', typ: 'liste', pflicht: true, minEintraege: 1, maxEintraege: 6, eintragBezeichnung: 'Person', breit: true,
+          berechnet: [
+            { name: '_alter', art: 'alter', geburtsdatum: 'geburtsdatum', stichtag: 'beginn' },
+            { name: '_einkommen', art: 'summe', teile: [{ feld: 'einkommen.arbeitsentgelt' }, { feld: 'einkommen.einmalzahlungenJahr', faktor: 1 / 12 },
+              { feld: 'einkommen.minijob' }, { feld: 'einkommen.gewinnJahr', faktor: 1 / 12 }, { feld: 'einkommen.vermietungJahr', faktor: 1 / 12 },
+              { feld: 'einkommen.kapitalertraegeJahr', abzug: 1000, faktor: 1 / 12 }, { feld: 'einkommen.rente' }] },
+            { name: '_grenze', art: 'grenzwert', wert: 'gesamteinkommen', stichtag: 'beginn' },
+            { name: '_grenzeMinijob', art: 'grenzwert', wert: 'minijob', stichtag: 'beginn' },
+          ],
+          unterfelder: [
+            f.wahl('beziehung', 'Beziehung zu Ihnen', [
+              { wert: 'EHEPARTNER', text: 'Ehepartner/in', sichtbarWenn: { nicht: { feld: '_kontext.partnerVorhanden', gleich: true } } },
+              { wert: 'LEBENSPARTNER', text: 'Eingetragene/r Lebenspartner/in', sichtbarWenn: { nicht: { feld: '_kontext.partnerVorhanden', gleich: true } } },
+              { wert: 'KIND', text: 'Kind' }, { wert: 'STIEFKIND', text: 'Stiefkind (auch Kind des Lebenspartners)' }, { wert: 'ENKELKIND', text: 'Enkelkind' },
+              { wert: 'PFLEGEKIND', text: 'Pflegekind' }, { wert: 'ADOPTIONSPFLEGE', text: 'Kind in Adoptionspflege' }]),
+            f.text('vorname', 'Vorname'), f.text('nachname', 'Nachname'),
+            f.datum('geburtsdatum', 'Geburtsdatum', { nichtZukunft: true }),
+            f.wahl('geschlecht', 'Geschlecht', o(['W', 'weiblich'], ['M', 'männlich'], ['D', 'divers'])),
+            f.datum('beginn', 'Gewünschter Beginn der Familienversicherung', { maxTageVoraus: 183,
+              hilfe: 'Frühestens ab dem Tag, an dem alle Voraussetzungen erfüllt sind – nach einer Vorversicherung nahtlos, bei Neugeborenen ab Geburt.' }),
+            f.radio('wohnsitzDeutschland', 'Wohnt die Person in Deutschland oder hält sie sich gewöhnlich hier auf?', jaNein),
+            // Beziehung
+            f.check('imHaushalt', 'Die Person lebt in meinem Haushalt', { sichtbarWenn: { feld: 'beziehung', in: ['STIEFKIND', 'ENKELKIND'] } }),
+            f.check('ueberwiegendUnterhalten', 'Ich unterhalte die Person überwiegend', { sichtbarWenn: { feld: 'beziehung', in: ['STIEFKIND', 'ENKELKIND'] } }),
+            f.check('elternteilFamilienversichert', 'Der Elternteil des Enkelkindes (mein Kind) ist bei mir familienversichert', { sichtbarWenn: { feld: 'beziehung', gleich: 'ENKELKIND' } }),
+            f.check('pflegeLangfristig', 'Das Kind lebt auf Dauer wie ein eigenes Kind in meinem Haushalt (Pflegeverhältnis über das Jugendamt)', { sichtbarWenn: { feld: 'beziehung', gleich: 'PFLEGEKIND' } }),
+            f.check('pflegeBerufsmaessig', 'Die Pflege ist berufsmäßig (z. B. Erziehungsstelle gegen Entgelt)', { sichtbarWenn: { feld: 'beziehung', gleich: 'PFLEGEKIND' } }),
+            f.datum('adoptionAufnahmedatum', 'Aufnahme in meinen Haushalt am', { sichtbarWenn: { feld: 'beziehung', gleich: 'ADOPTIONSPFLEGE' } }),
+            f.check('adoptionEinwilligung', 'Die leiblichen Eltern haben in die Adoption eingewilligt', { sichtbarWenn: { feld: 'beziehung', gleich: 'ADOPTIONSPFLEGE' } }),
+            // Status nach Alter zum Beginn
+            f.radio('taetigkeit', 'Was macht die Person zum Beginn?', o(['SCHULE', 'Schule'], ['AUSBILDUNG', 'Berufsausbildung'], ['STUDIUM', 'Studium'],
+              ['FREIWILLIGES_JAHR', 'Freiwilliges soziales oder ökologisches Jahr'], ['NICHT_ERWERBSTAETIG', 'Nicht erwerbstätig (auch mit Minijob)'], ['ERWERBSTAETIG', 'Erwerbstätig']), {
+              sichtbarWenn: { alle: [{ feld: 'beziehung', in: KINDARTEN }, { feld: '_alter', mindestens: 18 }] } }),
+            f.datum('ausbildungEnde', 'Voraussichtliches Ende (bei Studium: Ende des Semesters mit dem Abschluss)', { nichtVergangenheit: true,
+              sichtbarWenn: { alle: [{ feld: '_alter', mindestens: 18 }, { feld: 'taetigkeit', in: AUSBILDUNGEN }] } }),
+            { name: 'dienste', label: 'Wehrdienst, Freiwilligendienst oder Entwicklungsdienst', typ: 'liste', maxEintraege: 3, eintragBezeichnung: 'Dienst', breit: true,
+              hilfe: 'Ein solcher Dienst verlängert die Familienversicherung über den 25. Geburtstag hinaus, höchstens um zwölf Monate.',
+              sichtbarWenn: { alle: [{ feld: '_alter', mindestens: 24 }, { feld: 'taetigkeit', in: AUSBILDUNGEN }] },
+              unterfelder: [
+                f.wahl('art', 'Art des Dienstes', o(['WEHRDIENST', 'Wehrdienst'], ['FREIWILLIGENDIENST', 'Bundesfreiwilligendienst / anerkannter Freiwilligendienst'], ['ENTWICKLUNGSDIENST', 'Entwicklungsdienst'])),
+                f.datum('von', 'Von', { nichtZukunft: true }), f.datum('bis', 'Bis', { nichtZukunft: true }),
+              ] },
+            f.check('behinderung', 'Die Person hat eine Behinderung', { sichtbarWenn: { feld: 'beziehung', in: KINDARTEN } }),
+            f.datum('behinderungSeit', 'Behinderung besteht seit', { nichtZukunft: true, sichtbarWenn: { feld: 'behinderung', gleich: true } }),
+            f.wahl('behinderungFeststellung', 'Wie wurde die Behinderung festgestellt?', o(['SCHWERBEHINDERTENAUSWEIS', 'Schwerbehindertenausweis'], ['BESCHEID', 'Bescheid des Versorgungsamts'], ['GUTACHTEN', 'Ärztliches Gutachten']), {
+              sichtbarWenn: { feld: 'behinderung', gleich: true } }),
+            f.radio('selbstUnterhalt', 'Kann sich die Person mit eigenen Mitteln selbst unterhalten?', o(['NEIN', 'Nein'], ['JA', 'Ja']), { sichtbarWenn: { feld: 'behinderung', gleich: true } }),
+            // Bisherige Versicherung
+            f.radio('vorversicherung', 'Wie ist bzw. war die Person bisher versichert?', o(['GESETZLICH', 'Selbst gesetzlich versichert'], ['PRIVAT', 'Privat versichert'],
+              ['FAMILIENVERSICHERT', 'Familienversichert bei einer anderen Krankenkasse'], ['KEINE', 'Nicht versichert / Neugeborenes'])),
+            f.wahl('vorversicherungKasse', 'Bisherige Krankenkasse', KRANKENKASSEN.map(w => ({ wert: w, text: w })), { sichtbarWenn: { feld: 'vorversicherung', in: ['GESETZLICH', 'FAMILIENVERSICHERT'] } }),
+            f.datum('vorversicherungEnde', 'Die bisherige Versicherung endet bzw. endete am', { sichtbarWenn: { feld: 'vorversicherung', in: ['GESETZLICH', 'PRIVAT', 'FAMILIENVERSICHERT'] },
+              hilfe: 'Die Familienversicherung schließt nahtlos am Folgetag an.' }),
+            f.check('versicherungsfreiOderBefreit', 'Die Person ist versicherungsfrei (z. B. Beamtin/Beamter) oder von der Versicherungspflicht befreit', {
+              sichtbarWenn: { eine: [{ feld: 'beziehung', in: PARTNERARTEN }, { feld: '_alter', mindestens: 16 }] } }),
+            f.check('mutterschutzOderElternzeit', 'Die Person ist derzeit in Mutterschutz oder Elternzeit', { sichtbarWenn: { feld: 'beziehung', in: PARTNERARTEN } }),
+            // Einkommen
+            f.check('selbststaendig', 'Die Person ist selbstständig tätig', { sichtbarWenn: { eine: [{ feld: 'beziehung', in: PARTNERARTEN }, { feld: '_alter', mindestens: 15 }] } }),
+            f.zahl('wochenstunden', 'Wochenstunden der Selbstständigkeit', { min: 0, max: 80, sichtbarWenn: { feld: 'selbststaendig', gleich: true } }),
+            f.zahl('beschaeftigte', 'Anzahl mehr als geringfügig beschäftigter Arbeitskräfte', { min: 0, max: 500, sichtbarWenn: { feld: 'selbststaendig', gleich: true } }),
+            { name: 'einkommen', label: 'Regelmäßiges Einkommen (Beträge in Euro, leer lassen, wenn nicht vorhanden)', typ: 'gruppe',
+              sichtbarWenn: { eine: [{ feld: 'beziehung', in: PARTNERARTEN }, { feld: '_alter', mindestens: 13 }] },
+              hilfe: 'Maßgeblich ist das regelmäßige Gesamteinkommen im Sinne des Einkommensteuerrechts.',
+              unterfelder: [
+                f.betrag('arbeitsentgelt', 'Arbeitsentgelt je Monat (ohne Minijob)', { pflicht: false, min: 0 }),
+                f.betrag('einmalzahlungenJahr', 'Erwartete Einmalzahlungen im Jahr (z. B. Weihnachtsgeld)', { pflicht: false, min: 0 }),
+                f.betrag('minijob', 'Minijob je Monat', { pflicht: false, min: 0 }),
+                f.betrag('gewinnJahr', 'Gewinn aus Selbstständigkeit im Jahr', { pflicht: false, min: 0, sichtbarWenn: { feld: 'selbststaendig', gleich: true } }),
+                f.betrag('vermietungJahr', 'Einkünfte aus Vermietung im Jahr', { pflicht: false, min: 0 }),
+                f.betrag('kapitalertraegeJahr', 'Kapitalerträge im Jahr', { pflicht: false, min: 0 }),
+                f.betrag('rente', 'Rente je Monat (Zahlbetrag)', { pflicht: false, min: 0 }),
+                f.betrag('abfindung', 'Abfindung (einmalig)', { pflicht: false, min: 0 }),
+                f.betrag('abfindungLetztesEntgelt', 'Letztes monatliches Arbeitsentgelt', { min: 0.01, sichtbarWenn: { feld: 'einkommen.abfindung', groesser: 0 } }),
+                f.datum('abfindungBeschaeftigungsende', 'Ende der Beschäftigung', { sichtbarWenn: { feld: 'einkommen.abfindung', groesser: 0 } }),
+              ] },
+            { name: 'einkommenSumme', label: 'Regelmäßiges Gesamteinkommen je Monat (ohne Abfindung)', typ: 'anzeige', quelle: '_einkommen', format: 'betrag',
+              sichtbarWenn: { eine: [{ feld: 'beziehung', in: PARTNERARTEN }, { feld: '_alter', mindestens: 13 }] } },
+            { name: 'einkommenGrenze', label: 'Grenze im Jahr des Beginns', typ: 'anzeige', quelle: '_grenze', format: 'betrag',
+              hilfe: 'Bei einem Minijob gilt für das gesamte Einkommen die Minijob-Grenze.',
+              sichtbarWenn: { eine: [{ feld: 'beziehung', in: PARTNERARTEN }, { feld: '_alter', mindestens: 13 }] } },
+            // Anderer Elternteil
+            { name: 'andererElternteil', label: 'Anderer Elternteil des Kindes', typ: 'gruppe', sichtbarWenn: { feld: 'beziehung', in: ['KIND', 'STIEFKIND', 'ADOPTIONSPFLEGE'] },
+              unterfelder: [
+                f.check('verheiratetMitMitglied', 'Ich bin mit dem anderen Elternteil verheiratet bzw. verpartnert'),
+                f.radio('versicherung', 'Wie ist der andere Elternteil versichert?', o(['GESETZLICH', 'Gesetzlich (Mitglied einer Krankenkasse)'], ['PRIVAT', 'Privat'], ['KEINE', 'Nicht versichert / unbekannt'])),
+                f.wahl('kasse', 'Krankenkasse des anderen Elternteils', KRANKENKASSEN.map(w => ({ wert: w, text: w })), { sichtbarWenn: { feld: 'andererElternteil.versicherung', gleich: 'GESETZLICH' } }),
+                f.radio('wahl', 'Über wen soll das Kind familienversichert sein?', o(['MITGLIED', 'Über mich bei der VitaPlus'], ['ANDERER', 'Über den anderen Elternteil']), {
+                  sichtbarWenn: { feld: 'andererElternteil.versicherung', gleich: 'GESETZLICH' } }),
+                f.betrag('einkommenMonat', 'Regelmäßiges monatliches Gesamteinkommen des anderen Elternteils', { min: 0,
+                  sichtbarWenn: { alle: [{ feld: 'andererElternteil.verheiratetMitMitglied', gleich: true }, { feld: 'andererElternteil.versicherung', in: ['PRIVAT', 'KEINE'] }] } }),
+              ] },
+          ] },
+      ] },
+      { titel: 'Nachweise', beschreibung: 'Bitte laden Sie nur die Nachweise hoch, die nach Ihren Angaben nötig sind.', felder: [
+        f.datei('nachweisGeburt', 'Geburtsurkunde(n) der Kinder', { sichtbarWenn: { feld: '_nGeburt', groesser: 0 } }),
+        f.datei('nachweisHeirat', 'Heiratsurkunde', { sichtbarWenn: { feld: '_nHeirat', groesser: 0 } }),
+        f.datei('nachweisPartnerschaft', 'Lebenspartnerschaftsurkunde', { sichtbarWenn: { feld: '_nPartnerschaft', groesser: 0 } }),
+        f.datei('nachweisSchule', 'Schul-, Ausbildungs- oder Studienbescheinigung', { sichtbarWenn: { feld: '_nSchule', groesser: 0 } }),
+        f.datei('nachweisDienst', 'Dienstzeitbescheinigung', { sichtbarWenn: { feld: '_nDienst', groesser: 0 } }),
+        f.datei('nachweisBehinderung', 'Nachweis der Behinderung', { sichtbarWenn: { feld: '_nBehinderung', groesser: 0 } }),
+        f.datei('nachweisEinkommen', 'Einkommensnachweis', { pflicht: false, sichtbarWenn: { feld: '_nEinkommen', groesser: 0 }, hilfe: 'Sie können ihn auch später nachreichen.' }),
+        f.datei('nachweisVorversicherung', 'Nachweis über das Ende der bisherigen Versicherung', { pflicht: false, sichtbarWenn: { feld: '_nVorversicherung', groesser: 0 },
+          hilfe: 'Zum Beispiel die Kündigungsbestätigung. Sie können ihn auch später nachreichen.' }),
+        f.datei('nachweisMelde', 'Meldebescheinigung (Haushaltsaufnahme)', { sichtbarWenn: { feld: '_nMelde', groesser: 0 } }),
+        f.datei('nachweisPflege', 'Nachweis des Pflege- bzw. Adoptionspflegeverhältnisses', { sichtbarWenn: { feld: '_nPflege', groesser: 0 } }),
+      ] },
+    ],
+  },
   {
     code: 'GEBURT', titel: 'Geburt melden und Kind anmelden', kurz: 'Geburt', kategorie: 'FAMILIE', zustaendig: 'Mitgliedschaft & Beiträge', bearbeitungTage: 3,
     berechnet: [{ name: '_jaegMonat', art: 'grenzwert', wert: 'jahresarbeitsentgeltgrenzeMonat', stichtag: 'geburtsdatum' }],

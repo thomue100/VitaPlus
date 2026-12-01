@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, input, OnInit, output, signal } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, input, OnInit, output, signal, TemplateRef } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -46,7 +47,7 @@ function feldVon(e: ErrorObject): string {
  */
 @Component({
   selector: 'vp-formular',
-  imports: [FormsModule, RouterLink, JsonForms, SymbolComponent],
+  imports: [FormsModule, RouterLink, JsonForms, SymbolComponent, NgTemplateOutlet],
   changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './formular-renderer.component.html',
 })
@@ -63,6 +64,8 @@ export class FormularRendererComponent implements OnInit {
   readonly startAnhaenge = input<Anhang[]>([]);
   readonly entwurfId = input<string | undefined>();
   readonly oeffentlich = input(false);
+  /** Eigene Darstellung oberhalb der Zusammenfassung (z. B. Vorprüfung); erhält die sichtbaren Angaben mit berechneten Werten */
+  readonly pruefvorlage = input<TemplateRef<any> | undefined>(undefined);
   readonly fertig = output<Eingangsbestaetigung>();
 
   readonly Math = Math;
@@ -174,8 +177,12 @@ export class FormularRendererComponent implements OnInit {
   ngOnInit() {
     this.werte = { ...(this.definition().vorbelegung || {}), ...structuredClone(this.startdaten() || {}) };
     this.entwurfPruefen();
-    const dateiFeld = this.dateiFelder()[0];
-    if (dateiFeld && this.startAnhaenge().length && !this.werte[dateiFeld]) this.werte[dateiFeld] = [...this.startAnhaenge()];
+    // Anhänge eines Entwurfs ihrem Dateifeld zuordnen (ohne Zuordnung: erstes Dateifeld)
+    const dateiFelder = this.dateiFelder();
+    for (const feld of dateiFelder) {
+      const passend = this.startAnhaenge().filter(x => (x.feld ?? dateiFelder[0]) === feld);
+      if (passend.length && !this.werte[feld]) this.werte[feld] = passend;
+    }
     // Gruppen (verschachtelte Angaben) als Objekt anlegen
     for (const [name, p] of Object.entries(this.definition().schema.properties)) if (p?.type === 'object' && !this.werte[name]) this.werte[name] = {};
     this.werte = this.mitBerechnung(this.werte);
@@ -345,7 +352,7 @@ export class FormularRendererComponent implements OnInit {
     const daten: Record<string, any> = {};
     const anhaenge: Anhang[] = [];
     for (const [k, v] of Object.entries(this.sichtbareDaten())) {
-      if (dateien.includes(k)) anhaenge.push(...(v || []));
+      if (dateien.includes(k)) anhaenge.push(...(v || []).map((x: Anhang) => ({ ...x, feld: k })));
       else if (v !== undefined) daten[k] = v;
     }
     if (this.definition().einwilligung) daten['einwilligung'] = this.einwilligung;
@@ -353,6 +360,12 @@ export class FormularRendererComponent implements OnInit {
   }
 
   /** Zusammenfassung je Schritt aus Schema-Titeln und Anzeigewerten */
+  /** Kontext für die eigene Vorlage der Zusammenfassung */
+  vorlagenKontext() {
+    const def = this.definition();
+    return { $implicit: this.mitBerechnung(this.sichtbareDaten()), kontext: def.kontext ?? {}, hinweise: this.hinweise() };
+  }
+
   zusammenfassungsBloecke(): { titel: string; index: number; zeilen: Zeile[] }[] {
     const props = this.definition().schema.properties;
     const werte = this.sichtbareDaten();

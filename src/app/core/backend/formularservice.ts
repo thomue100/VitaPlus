@@ -299,7 +299,7 @@ function schrittPruefen(a: Anfrage, oeffentlich: boolean) {
     return { gueltig: true, fehler: [], hinweise: [] };
   }
   const dateiFelder = def.schritte.flatMap(s => s.felder).filter(f => f.typ === 'datei').map(f => f.name);
-  const anhaenge = dateiFelder.flatMap(n => daten[n] || []);
+  const anhaenge = dateiFelder.flatMap(n => (daten[n] || []).map((x: any) => ({ ...x, feld: n })));
   const ohneDateien = Object.fromEntries(Object.entries(daten).filter(([n]) => !dateiFelder.includes(n)));
   try {
     const probe: Anfrage = { ...a, trocken: true, store: structuredClone(a.store) };

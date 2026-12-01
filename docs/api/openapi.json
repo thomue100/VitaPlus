@@ -8764,7 +8764,9 @@
                           "STIEFKIND",
                           "ENKELKIND",
                           "EHEPARTNER",
-                          "LEBENSPARTNER"
+                          "LEBENSPARTNER",
+                          "PFLEGEKIND",
+                          "ADOPTIONSPFLEGE"
                         ]
                       },
                       "versichertennummer": {
@@ -8795,6 +8797,24 @@
                         "type": "string"
                       },
                       "abgemeldetAm": {
+                        "type": "string"
+                      },
+                      "beginn": {
+                        "type": "string",
+                        "description": "gewünschter bzw. festgestellter Beginn der Familienversicherung"
+                      },
+                      "endeVoraussichtlich": {
+                        "anyOf": [
+                          {
+                            "type": "null"
+                          },
+                          {
+                            "type": "string"
+                          }
+                        ],
+                        "description": "voraussichtliches Ende nach Altersgrenze oder Ausbildung"
+                      },
+                      "ausbildungEnde": {
                         "type": "string"
                       }
                     },
@@ -8960,7 +8980,9 @@
                                 "STIEFKIND",
                                 "ENKELKIND",
                                 "EHEPARTNER",
-                                "LEBENSPARTNER"
+                                "LEBENSPARTNER",
+                                "PFLEGEKIND",
+                                "ADOPTIONSPFLEGE"
                               ]
                             },
                             "geburtsdatum": {
@@ -28797,7 +28819,9 @@
               "STIEFKIND",
               "ENKELKIND",
               "EHEPARTNER",
-              "LEBENSPARTNER"
+              "LEBENSPARTNER",
+              "PFLEGEKIND",
+              "ADOPTIONSPFLEGE"
             ]
           },
           "versichertennummer": {
@@ -28828,6 +28852,24 @@
             "type": "string"
           },
           "abgemeldetAm": {
+            "type": "string"
+          },
+          "beginn": {
+            "type": "string",
+            "description": "gewünschter bzw. festgestellter Beginn der Familienversicherung"
+          },
+          "endeVoraussichtlich": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "voraussichtliches Ende nach Altersgrenze oder Ausbildung"
+          },
+          "ausbildungEnde": {
             "type": "string"
           }
         },

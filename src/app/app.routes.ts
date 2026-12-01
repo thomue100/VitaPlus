@@ -33,6 +33,7 @@ export const routes: Routes = [
       { path: 'start', title: 'Übersicht – VitaPlus', loadComponent: () => import('./pages/versicherte/start.component').then(m => m.StartComponent) },
       { path: 'profil', title: 'Persönliche Daten – VitaPlus', loadComponent: () => import('./pages/versicherte/profil.component').then(m => m.ProfilComponent) },
       { path: 'versicherung', title: 'Meine Versicherung – VitaPlus', loadComponent: () => import('./pages/versicherte/versicherung.component').then(m => m.VersicherungComponent) },
+      { path: 'familie/anmelden', canDeactivate: [ungespeichertGuard], loadComponent: () => import('./pages/versicherte/familienversicherung-antrag.component').then(m => m.FamilienversicherungAntragComponent) },
       { path: 'familie', title: 'Familie – VitaPlus', loadComponent: () => import('./pages/versicherte/familie.component').then(m => m.FamilieComponent) },
       { path: 'gesundheitskarte', title: 'Gesundheitskarte – VitaPlus', loadComponent: () => import('./pages/versicherte/gesundheitskarte.component').then(m => m.GesundheitskarteComponent) },
       { path: 'antraege', title: 'Anträge – VitaPlus', loadComponent: () => import('./pages/versicherte/antraege.component').then(m => m.AntraegeComponent) },

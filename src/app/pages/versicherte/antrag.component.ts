@@ -52,6 +52,11 @@ export class AntragComponent implements OnInit, HatUngespeicherteAenderungen {
         return;
       }
     }
+    // Die Anmeldung zur Familienversicherung hat eine eigene Seite mit Vorprüfung
+    if (code === 'FAMILIENVERSICHERUNG' && !this.id()) {
+      this.router.navigate(['/familie/anmelden'], { replaceUrl: true });
+      return;
+    }
     try {
       const d = await this.formularApi.definition(code || '');
       if (this.bezug() && code === 'WIDERSPRUCH') d.vorbelegung = { ...(d.vorbelegung || {}), bezugVorgangId: this.bezug() };

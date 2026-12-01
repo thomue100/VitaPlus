@@ -113,7 +113,7 @@ export interface Stammdatensatz {
   familie?: { vorname: string; nachname: string; geburtsdatum: string; beziehung: Beziehung; versichertennummer: string }[];
 }
 
-export type Beziehung = 'EHEPARTNER' | 'LEBENSPARTNER' | 'KIND' | 'STIEFKIND' | 'ENKELKIND';
+export type Beziehung = 'EHEPARTNER' | 'LEBENSPARTNER' | 'KIND' | 'STIEFKIND' | 'ENKELKIND' | 'PFLEGEKIND' | 'ADOPTIONSPFLEGE';
 export type FamilienStatus = 'BEANTRAGT' | 'AKTIV' | 'ABGELEHNT' | 'BEENDET';
 
 export interface Familienmitglied {
@@ -132,6 +132,11 @@ export interface Familienmitglied {
   beantragtAm: string;
   vorgangId?: string;
   abgemeldetAm?: string;
+  /** gewünschter bzw. festgestellter Beginn der Familienversicherung */
+  beginn?: string;
+  /** voraussichtliches Ende nach Altersgrenze oder Ausbildung */
+  endeVoraussichtlich?: string | null;
+  ausbildungEnde?: string;
 }
 
 export type VorgangTyp =
@@ -166,6 +171,8 @@ export interface Anhang {
   groesseBytes: number;
   mimeType: string;
   hochgeladenAm: string;
+  /** Dateifeld des Formulars, zu dem die Datei gehört (z. B. „nachweisGeburt“) */
+  feld?: string;
 }
 
 export interface Historieneintrag {

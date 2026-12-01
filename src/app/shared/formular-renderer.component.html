@@ -76,6 +76,7 @@
         <section class="pruefblock"><h3>Antragsteller/in</h3>
           <dl class="daten"><dt>Name</dt><dd>{{ a.name }}</dd><dt>Versichertennummer</dt><dd>{{ a.versichertennummer }}</dd><dt>Anschrift</dt><dd>{{ a.anschrift }}</dd></dl></section>
       }
+      @if (pruefvorlage(); as vorlage) { <ng-container *ngTemplateOutlet="vorlage; context: vorlagenKontext()" /> }
       @for (b of zusammenfassungsBloecke(); track b.index) {
         <section class="pruefblock">
           <div class="zeile"><h3>{{ b.titel }}</h3><button type="button" class="btn link klein" (click)="gehe(b.index)">Ändern</button></div>

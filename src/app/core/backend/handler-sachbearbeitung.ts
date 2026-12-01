@@ -1,6 +1,6 @@
 import { VORGANG_TYP_TEXT } from '../konfiguration';
 import { grenzwerte } from '../grenzwerte';
-import { Benutzer, Vorgang } from '../models';
+import { Benutzer, Familienmitglied, Vorgang } from '../models';
 import { alterAm, formatDatum, heute, parseIso, tageZwischen } from '../util/datum';
 import { Anfrage, ApiFehler, anrede, euro, ohnePasswort, postfachNachricht, Route, statusSetzen, versenden, voller } from './api-kontext';
 import { db, sitzungen } from './db';
@@ -242,15 +242,23 @@ function externeBestaetigung(a: Anfrage, v: Vorgang, an: { name: string; email: 
 
 interface Folge { status?: 'GENEHMIGT' | 'VERSENDET'; text?: string; nachricht?: string }
 
+/** Angemeldete Personen eines Vorgangs: alle Personen eines Antrags bzw. die eine Person einer Geburtsmeldung */
+function angemeldete(a: Anfrage, v: Vorgang) {
+  const ids: string[] = Array.isArray(v.daten['personen']) ? v.daten['personen'].map((p: any) => p?.familienmitgliedId) : [v.daten['familienmitgliedId']];
+  return a.store.familie.filter(x => ids.includes(x.id));
+}
+
 function familienmitgliedAktivieren(a: Anfrage, v: Vorgang) {
   const vers = a.store.benutzer.find(b => b.id === v.benutzerId)!;
-  const f = a.store.familie.find(x => x.id === v.daten['familienmitgliedId']);
-  if (!f) return;
+  for (const f of angemeldete(a, v)) if (f.status !== 'AKTIV') mitgliedAktivieren(a, vers, f);
+}
+
+function mitgliedAktivieren(a: Anfrage, vers: Benutzer, f: Familienmitglied) {
   f.status = 'AKTIV';
   const basis = vers.versichertennummer || 'X000000000';
   const anzahl = a.store.familie.filter(x => x.hauptversicherterId === vers.id && x.versichertennummer).length;
   f.versichertennummer = basis.substring(0, 1) + String(Number(basis.substring(1)) + anzahl + 1).padStart(9, '0');
-  if (f.beziehung === 'KIND' && alterAm(f.geburtsdatum) < 25) vers.kinderAnzahl = Math.max(vers.kinderAnzahl, a.store.familie.filter(x => x.hauptversicherterId === vers.id && x.beziehung !== 'EHEPARTNER' && x.beziehung !== 'LEBENSPARTNER' && x.status === 'AKTIV').length);
+  if (f.beziehung !== 'EHEPARTNER' && f.beziehung !== 'LEBENSPARTNER' && alterAm(f.geburtsdatum) < 25) vers.kinderAnzahl = Math.max(vers.kinderAnzahl, a.store.familie.filter(x => x.hauptversicherterId === vers.id && x.beziehung !== 'EHEPARTNER' && x.beziehung !== 'LEBENSPARTNER' && x.status === 'AKTIV').length);
   a.store.karten.push({
     id: 'k' + f.id, benutzerId: vers.id, familienmitgliedId: f.id, inhaber: `${f.vorname} ${f.nachname}`,
     kartennummer: `80276 ${f.versichertennummer.substring(1, 6)} ${f.versichertennummer.substring(6)}0 ${anzahl}`,
@@ -393,8 +401,7 @@ function nachGenehmigung(a: Anfrage, v: Vorgang, zusatz: Record<string, any>): F
 
 function folgenAblehnung(a: Anfrage, v: Vorgang) {
   if (v.typ === 'FAMILIENVERSICHERUNG' || v.typ === 'GEBURT') {
-    const f = a.store.familie.find(x => x.id === v.daten['familienmitgliedId']);
-    if (f) f.status = 'ABGELEHNT';
+    for (const f of angemeldete(a, v)) f.status = 'ABGELEHNT';
   }
   if (v.typ === 'ERSATZKARTE') {
     a.store.karten = a.store.karten.filter(k => k.id !== v.daten['neueKarteId']);
