@@ -105,7 +105,23 @@ function belegLesen(_a: Anfrage): { lesbar: boolean; vollstaendig: boolean; fehl
   throw new ApiFehler(501, NICHT_VERFUEGBAR, undefined, CODE);
 }
 
+type Abwesenheit = { abwesenheit: { von: string; bis?: string; vertretungId: string; vertretungName: string } | null; kollegen: { id: string; name: string; team: string }[]; vertretungFuer: string[] };
+
+/** Vier-Augen-Prinzip: Vorschlag einer Kollegin/eines Kollegen freigeben oder zurückweisen (freigeben, begruendung) */
+function sbVierAugen(_a: Anfrage): Vorgang {
+  throw new ApiFehler(501, NICHT_VERFUEGBAR, undefined, CODE);
+}
+
+/** Eigene Abwesenheit, Kolleginnen und Kollegen und wen man vertritt */
+function sbAbwesenheit(_a: Anfrage): Abwesenheit {
+  throw new ApiFehler(501, NICHT_VERFUEGBAR, undefined, CODE);
+}
+
 export const NUR_BACKEND_ROUTEN: Route[] = [
+  { methode: 'POST', muster: '/api/sb/vorgaenge/:id/vier-augen', handler: sbVierAugen, rolle: 'SACHBEARBEITER' },
+  { methode: 'GET', muster: '/api/sb/abwesenheit', handler: sbAbwesenheit, rolle: 'SACHBEARBEITER' },
+  { methode: 'PUT', muster: '/api/sb/abwesenheit', handler: sbAbwesenheit, rolle: 'SACHBEARBEITER' },
+  { methode: 'DELETE', muster: '/api/sb/abwesenheit', handler: sbAbwesenheit, rolle: 'SACHBEARBEITER' },
   { methode: 'POST', muster: '/api/erstattung/beleg', handler: belegLesen, rolle: 'VERSICHERTER' },
   { methode: 'GET', muster: '/api/demo-idp/ausweise', handler: idpAusweise, oeffentlich: true },
   { methode: 'POST', muster: '/api/demo-idp/vorgaenge', handler: idpStarten, oeffentlich: true },

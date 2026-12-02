@@ -16,6 +16,8 @@ const ERWARTET: Record<string, string> = { KOSTENERSTATTUNG: 'voraussichtlich', 
   VERHINDERUNGSPFLEGE: 'erstattbar', KURZZEITPFLEGE: 'erstattbar', WOHNUMFELD: 'zuschuss', ENTLASTUNGSBETRAG: 'erstattbar', ZUZAHLUNGSBEFREIUNG: 'erstattung' };
 
 import { anhangOeffner } from '../../shared/dokumente/anhang-oeffnen';
+import { Api } from '../../core/services/api.service';
+import { anEchtesBackend } from '../../core/laufzeit';
 @Component({
   selector: 'vp-sb-eingang',
   imports: [FormsModule, StatusComponent, DatumPipe, EuroPipe],
@@ -32,9 +34,25 @@ import { anhangOeffner } from '../../shared/dokumente/anhang-oeffnen';
         <div class="karte"><span class="leise">Warten auf Rückmeldung</span><p class="kennzahl">{{ s['rueckfragen'] }}</p></div>
       </div>
     }
+    @if (abw(); as a) {
+      <details class="karte mt" [open]="!!a.abwesenheit">
+        <summary><strong>Abwesenheit und Vertretung</strong>
+          @if (a.abwesenheit) { – abwesend ab {{ a.abwesenheit.von | datum }}@if (a.abwesenheit.bis) { bis {{ a.abwesenheit.bis | datum }} }, Vertretung: {{ a.abwesenheit.vertretungName }} }
+          @if (a.vertretungFuer.length) { <span class="badge blau">Sie vertreten: {{ a.vertretungFuer.join(', ') }}</span> }</summary>
+        <div class="feldgruppe mt">
+          <div class="feld"><label for="abw-von" class="pflicht">Abwesend ab</label><input id="abw-von" type="date" [(ngModel)]="abwVon" /></div>
+          <div class="feld"><label for="abw-bis">bis</label><input id="abw-bis" type="date" [(ngModel)]="abwBis" /></div>
+          <div class="feld"><label for="abw-vertretung" class="pflicht">Vertretung</label><select id="abw-vertretung" [(ngModel)]="abwVertretung"><option value="">Bitte wählen</option>
+            @for (k of a.kollegen; track k.id) { <option [value]="k.id">{{ k.name }} ({{ k.team }})</option> }</select></div>
+        </div>
+        <div class="aktionen"><button class="btn klein" type="button" (click)="abwesenheitSpeichern()">Abwesenheit eintragen</button>
+          @if (a.abwesenheit) { <button class="btn link klein" type="button" (click)="abwesenheitBeenden()">Abwesenheit beenden</button> }</div>
+        <p class="klein leise">Neue Vorgänge Ihres Teams gehen während der Abwesenheit an die Vertretung; sie sieht Ihre Vorgänge unter „nur meine“ und kann sie übernehmen.</p>
+      </details>
+    }
     <div class="filterleiste mt">
       <div class="feld"><label for="sb-status">Status</label><select id="sb-status" [(ngModel)]="f.status" (ngModelChange)="laden()">
-        <option value="OFFEN">Offen</option><option value="EINGEREICHT">Neu</option><option value="IN_BEARBEITUNG">In Bearbeitung</option><option value="RUECKFRAGE">Rückfrage</option>
+        <option value="OFFEN">Offen</option>@if (abw()) { <option value="FREIGABE">Zur Freigabe (Vier-Augen)</option> }<option value="EINGEREICHT">Neu</option><option value="IN_BEARBEITUNG">In Bearbeitung</option><option value="RUECKFRAGE">Rückfrage</option>
         <option value="GENEHMIGT">Genehmigt</option><option value="ABGELEHNT">Abgelehnt</option><option value="ALLE">Alle</option></select></div>
       <div class="feld"><label for="sb-team">Team</label><select id="sb-team" [(ngModel)]="f.team" (ngModelChange)="laden()"><option value="ALLE">Alle Teams</option>
         @for (t of teams; track t) { <option [value]="t">{{ t }}</option> }</select></div>
@@ -45,16 +63,18 @@ import { anhangOeffner } from '../../shared/dokumente/anhang-oeffnen';
       <label class="auswahl"><input type="checkbox" [(ngModel)]="f.meine" (ngModelChange)="laden()" /> nur meine</label>
     </div>
     <div class="tabelle-wrapper karte" style="padding:0"><table class="tabelle">
-      <thead><tr><th>Eingang</th><th>Vorgang</th><th>Versicherte/r</th><th>Team</th><th class="betrag">Betrag</th><th>Bearbeiter/in</th><th>Status</th></tr></thead>
+      <thead><tr><th>Frist</th><th>Eingang</th><th>Vorgang</th><th>Versicherte/r</th><th>Team</th><th class="betrag">Betrag</th><th>Bearbeiter/in</th><th>Status</th></tr></thead>
       <tbody>
         @for (v of liste(); track v.id) {
           <tr class="klickbar" (click)="oeffnen(v)" (keydown.enter)="oeffnen(v)" tabindex="0">
+            <td class="nowrap">@if ($any(v).ampel; as a) { <span class="ampel" [class]="'ampel ' + a" [attr.aria-label]="ampelText[a]" [title]="ampelText[a]"></span> {{ $any(v).frist | datum }} }
+              @if ($any(v).freigabeOffen) { <br /><span class="badge gelb">Freigabe offen</span> }</td>
             <td class="nowrap">{{ v.erstelltAm | datum }} @if (v.ueberfaellig) { <span class="badge rot">überfällig</span> }</td>
             <td><strong>{{ v.vorgangsnummer }}</strong><br /><span class="klein">{{ v.titel }}</span></td>
             <td>{{ v.versicherter?.name || v.externKontakt?.name + ' (extern)' }}<br /><span class="klein leise">{{ v.versicherter?.versichertennummer }}</span></td>
             <td class="klein">{{ v.zustaendig }}</td>
             <td class="betrag">{{ v.betragBeantragt ? (v.betragBeantragt | euro) : '' }}</td><td class="klein">{{ v.bearbeiter || '–' }}</td><td><vp-status [wert]="v.status" /></td></tr>
-        } @empty { <tr><td colspan="7" class="leer">Keine Vorgänge im Postkorb.</td></tr> }
+        } @empty { <tr><td colspan="8" class="leer">Keine Vorgänge im Postkorb.</td></tr> }
       </tbody></table></div>`,
 })
 export class SbEingangComponent implements OnInit {
@@ -66,11 +86,34 @@ export class SbEingangComponent implements OnInit {
   readonly liste = signal<SbVorgang[]>([]);
   readonly stat = signal<Record<string, number> | null>(null);
   f = { status: 'OFFEN', team: '', typ: '', suche: '', sortierung: 'ALT', meine: false };
+  readonly ampelText: Record<string, string> = { GRUEN: 'Frist: im Plan', GELB: 'Frist: läuft in höchstens drei Arbeitstagen ab', ROT: 'Frist: überfällig' };
+  /** Abwesenheit und Vertretung (nur echtes Backend) */
+  readonly abw = signal<{ abwesenheit: any; kollegen: { id: string; name: string; team: string }[]; vertretungFuer: string[] } | null>(null);
+  private gApi = inject(Api);
+  private ui = inject(UiService);
+  abwVon = new Date().toLocaleDateString('sv-SE');
+  abwBis = '';
+  abwVertretung = '';
 
   ngOnInit() {
     const b = this.sitzung.benutzer()!;
     this.f.team = b.teamleitung ? 'ALLE' : b.team || 'ALLE';
     this.laden();
+    if (anEchtesBackend('GET', '/api/sb/abwesenheit')) this.gApi.get<any>('/api/sb/abwesenheit').then(a => this.abw.set(a)).catch(() => undefined);
+  }
+
+  async abwesenheitSpeichern() {
+    try {
+      this.abw.set(await this.gApi.put('/api/sb/abwesenheit', { von: this.abwVon, bis: this.abwBis || null, vertretungId: this.abwVertretung }));
+      this.ui.erfolg('Abwesenheit eingetragen.');
+    } catch (e) {
+      this.ui.fehler(fehlertext(e));
+    }
+  }
+
+  async abwesenheitBeenden() {
+    this.abw.set(await this.gApi.delete('/api/sb/abwesenheit'));
+    this.ui.erfolg('Abwesenheit beendet.');
   }
 
   async laden() {
@@ -140,7 +183,21 @@ export class SbEingangComponent implements OnInit {
         </section>
       </div>
 
-      @if (v.darfEntscheiden && v.status === 'IN_BEARBEITUNG') {
+      @if ($any(v).vierAugen; as va) {
+        @if (!va.freigegeben && v.status === 'IN_BEARBEITUNG') {
+          <section class="karte hervor"><h2>Vier-Augen-Prinzip</h2>
+            <p>{{ va.vonName }} hat am {{ va.am | datum }} vorgeschlagen: <strong>genehmigen über {{ va.betrag | euro }}</strong>.@if (va.begruendung) { Begründung: {{ va.begruendung }} }</p>
+            @if (va.vonId === sitzung.benutzer()?.id) {
+              <p class="klein leise">Sie haben die Entscheidung vorgeschlagen. Eine zweite Person muss sie freigeben.</p>
+            } @else {
+              <div class="feld"><label for="va-grund">Begründung bei Zurückweisung</label><input id="va-grund" [(ngModel)]="freigabeGrund" /></div>
+              <div class="aktionen"><button class="btn primaer" type="button" (click)="vierAugen(true)">Freigeben</button>
+                <button class="btn" type="button" (click)="vierAugen(false)">Zurückweisen</button></div>
+            }
+          </section>
+        }
+      }
+      @if (v.darfEntscheiden && v.status === 'IN_BEARBEITUNG' && !($any(v).vierAugen && !$any(v).vierAugen.freigegeben)) {
         <section class="karte hervor">
           <h2>Entscheidung</h2>
           <fieldset><legend>Ergebnis</legend><div class="auswahlgruppe zeile">
@@ -197,6 +254,8 @@ export class SbVorgangComponent implements OnInit {
   readonly v = signal<SbVorgangDetail | null>(null);
   readonly fehler = signal<string | null>(null);
   entscheidung = '';
+  freigabeGrund = '';
+  private gApi = inject(Api);
   betrag = 0;
   begruendung = '';
   kgBrutto: number | null = null;
@@ -277,6 +336,13 @@ export class SbVorgangComponent implements OnInit {
         'Entscheidung gespeichert. Der Versicherte wurde informiert.');
     }
     this.begruendung = '';
+  }
+
+  /** Vier-Augen-Prinzip: Vorschlag einer Kollegin/eines Kollegen freigeben oder zurückweisen */
+  vierAugen(freigeben: boolean) {
+    this.aktion(() => this.gApi.post<SbVorgangDetail>(`/api/sb/vorgaenge/${this.id()}/vier-augen`, { freigeben, begruendung: this.freigabeGrund }),
+      freigeben ? 'Freigegeben – die Entscheidung ist getroffen.' : 'Vorschlag zurückgewiesen.');
+    this.freigabeGrund = '';
   }
 
   notizSpeichern() {

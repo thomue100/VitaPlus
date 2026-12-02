@@ -20217,6 +20217,173 @@
         ]
       }
     },
+    "/api/sb/abwesenheit": {
+      "delete": {
+        "tags": [
+          "Nur echtes Backend (Simulation: 501)"
+        ],
+        "operationId": "deleteSbAbwesenheit",
+        "summary": "Eigene Abwesenheit, Kolleginnen und Kollegen und wen man vertritt",
+        "responses": {
+          "200": {
+            "description": "Erfolg",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Abwesenheit"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Nicht angemeldet oder Sitzung abgelaufen\nCodes: SITZUNG_ABGELAUFEN\n- Ihre Sitzung ist abgelaufen. Bitte melden Sie sich erneut an.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Keine Berechtigung\n- Keine Berechtigung für diese Funktion.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "In der Simulation nicht verfügbar",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sitzung": []
+          }
+        ],
+        "x-rolle": "SACHBEARBEITER"
+      },
+      "get": {
+        "tags": [
+          "Nur echtes Backend (Simulation: 501)"
+        ],
+        "operationId": "getSbAbwesenheit",
+        "summary": "Eigene Abwesenheit, Kolleginnen und Kollegen und wen man vertritt",
+        "responses": {
+          "200": {
+            "description": "Erfolg",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Abwesenheit"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Nicht angemeldet oder Sitzung abgelaufen\nCodes: SITZUNG_ABGELAUFEN\n- Ihre Sitzung ist abgelaufen. Bitte melden Sie sich erneut an.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Keine Berechtigung\n- Keine Berechtigung für diese Funktion.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "In der Simulation nicht verfügbar",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sitzung": []
+          }
+        ],
+        "x-rolle": "SACHBEARBEITER"
+      },
+      "put": {
+        "tags": [
+          "Nur echtes Backend (Simulation: 501)"
+        ],
+        "operationId": "putSbAbwesenheit",
+        "summary": "Eigene Abwesenheit, Kolleginnen und Kollegen und wen man vertritt",
+        "responses": {
+          "200": {
+            "description": "Erfolg",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Abwesenheit"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Nicht angemeldet oder Sitzung abgelaufen\nCodes: SITZUNG_ABGELAUFEN\n- Ihre Sitzung ist abgelaufen. Bitte melden Sie sich erneut an.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Keine Berechtigung\n- Keine Berechtigung für diese Funktion.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "In der Simulation nicht verfügbar",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sitzung": []
+          }
+        ],
+        "x-rolle": "SACHBEARBEITER"
+      }
+    },
     "/api/sb/statistik": {
       "get": {
         "tags": [
@@ -24970,6 +25137,73 @@
         "x-rolle": "SACHBEARBEITER"
       }
     },
+    "/api/sb/vorgaenge/{id}/vier-augen": {
+      "post": {
+        "tags": [
+          "Nur echtes Backend (Simulation: 501)"
+        ],
+        "operationId": "postSbVorgaengeIdVierAugen",
+        "summary": "Vier-Augen-Prinzip: Vorschlag einer Kollegin/eines Kollegen freigeben oder zurückweisen (freigeben, begruendung)",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Erfolg",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Vorgang"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Nicht angemeldet oder Sitzung abgelaufen\nCodes: SITZUNG_ABGELAUFEN\n- Ihre Sitzung ist abgelaufen. Bitte melden Sie sich erneut an.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Keine Berechtigung\n- Keine Berechtigung für diese Funktion.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "In der Simulation nicht verfügbar",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sitzung": []
+          }
+        ],
+        "x-rolle": "SACHBEARBEITER"
+      }
+    },
     "/api/suche": {
       "get": {
         "tags": [
@@ -27970,6 +28204,73 @@
       }
     },
     "schemas": {
+      "Abwesenheit": {
+        "type": "object",
+        "properties": {
+          "abwesenheit": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "von": {
+                    "type": "string"
+                  },
+                  "bis": {
+                    "type": "string"
+                  },
+                  "vertretungId": {
+                    "type": "string"
+                  },
+                  "vertretungName": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "von",
+                  "vertretungId",
+                  "vertretungName"
+                ]
+              }
+            ]
+          },
+          "kollegen": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "team": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "team"
+              ]
+            }
+          },
+          "vertretungFuer": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "abwesenheit",
+          "kollegen",
+          "vertretungFuer"
+        ]
+      },
       "Adresse": {
         "type": "object",
         "properties": {

@@ -347,3 +347,5 @@ main { padding-bottom: 4.5rem; }
 }
 vp-formular { display: block; max-width: 760px; }
 .tabelle tr.zwischenkopf th { background: var(--vp-flaeche, #f1f5f4); text-align: left; font-weight: 600; }
+.ampel { display: inline-block; width: .75rem; height: .75rem; border-radius: 50%; vertical-align: middle; }
+.ampel.GRUEN { background: var(--vp-erfolg, #2e7d32); } .ampel.GELB { background: #e0a800; } .ampel.ROT { background: var(--vp-fehler, #c62828); }
