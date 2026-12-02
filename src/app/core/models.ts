@@ -383,6 +383,8 @@ export interface Einmalformular {
   zustellung: string;
   gueltigBis: string;
   erinnert?: string | null;
+  /** Anzahl der Briefe (erster Brief, Erinnerung, neue Briefe) */
+  briefe?: number;
   daten?: Record<string, any> | null;
   kontext?: Record<string, any> | null;
   vorgangId?: string | null;

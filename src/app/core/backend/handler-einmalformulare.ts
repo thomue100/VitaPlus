@@ -1,11 +1,11 @@
 import { Benutzer, Einmalformular, Store } from '../models';
-import { einmalformular as einmalDef } from '../formulare/formular-katalog';
+import { einmalformular as einmalDef } from '../formulare/einmal-katalog';
 import { FormularDef } from '../formulare/formular-typen';
 import { bereinige, pruefeFormular } from '../formulare/formular-pruefung';
 import { formatDatum, heuteIso, jetztIso } from '../util/datum';
 import { bundesland, plusWerktage, POSTLAUFZEIT_WERKTAGE } from '../util/kalender';
 import { Anfrage, ApiFehler, eingangErfassen, Route, statusSetzen, versenden, voller } from './api-kontext';
-import { neueId } from './db';
+import { neueId, persistieren } from './db';
 import { protokollieren } from './fachlogik';
 import { formularKontext } from './handler-familie-karten';
 import { neuerVorgang } from './handler-vorgaenge';
@@ -175,7 +175,8 @@ export async function pinErneuern(s: Store, e: Einmalformular, erinnerung: boole
   const zustellung = plusWerktage(heute, POSTLAUFZEIT_WERKTAGE, bundesland(b));
   const gueltig = plusTageIso(zustellung, GUELTIG_TAGE);
   const pin = festePin ?? neuePin();
-  Object.assign(e, { pinHash: await pinHash(pin), fehlversuche: 0, status: e.daten ? 'ZWISCHENGESPEICHERT' : 'VERSENDET', versendet: heute, zustellung, gueltigBis: gueltig });
+  Object.assign(e, { pinHash: await pinHash(pin), fehlversuche: 0, status: e.daten ? 'ZWISCHENGESPEICHERT' : 'VERSENDET', versendet: heute, zustellung, gueltigBis: gueltig,
+    briefe: (e.briefe ?? 1) + 1 });
   if (erinnerung) e.erinnert = heute;
   s.einmalZugaenge = zugaenge(s).filter(z => z.einmalformularId !== e.id);
   brief(b, def, e.kennung, e.anlass, pin, gueltig, erinnerung);
@@ -184,17 +185,77 @@ export async function pinErneuern(s: Store, e: Einmalformular, erinnerung: boole
   return gueltig;
 }
 
-/** Abgelaufene Einmalformulare der Person schließen (ohne Timer, bei Anfragen) */
-export function nachholen(s: Store, benutzerId: string) {
+/**
+ * Fälliges der Person nachholen (ohne Timer, bei Anfragen): 14 Tage nach Zustellung ohne Antwort eine Erinnerung mit neuer PIN
+ * (einmal), nach Ablauf der Frist die fachliche Folge als Brief und Vorgang.
+ */
+export async function nachholen(s: Store, benutzerId: string) {
   const heute = heuteIso();
-  for (const e of liste(s)) {
-    if (e.benutzerId === benutzerId && OFFEN.includes(e.status) && heute > e.gueltigBis) {
+  for (const e of liste(s).filter(x => x.benutzerId === benutzerId && OFFEN.includes(x.status))) {
+    if (heute > e.gueltigBis) {
       e.status = 'ABGELAUFEN';
       e.pinHash = null;
       s.einmalZugaenge = zugaenge(s).filter(z => z.einmalformularId !== e.id);
       protokollieren({ benutzerId, ereignis: 'EINMALFORMULAR_ABGELAUFEN', details: `${e.kennung} ohne Antwort abgelaufen` });
+      folge(s, e);
+    } else if (!e.erinnert && heute >= plusTageIso(e.zustellung, ERINNERUNG_TAGE)) {
+      await pinErneuern(s, e, true);
     }
   }
+  persistieren();
+}
+
+/** Für alle Personen mit offenen Einmalformularen (Sachbearbeitung, Demo-Datum) */
+export async function nachholenAlle(s: Store) {
+  for (const id of new Set(liste(s).filter(e => OFFEN.includes(e.status)).map(e => e.benutzerId))) await nachholen(s, id);
+}
+
+/** Fachliche Wirkung je Fragebogen; liefert den Text für den Folgebrief */
+export function folgeFachlich(_s: Store, _e: Einmalformular, _b: Benutzer, def: FormularDef, _daten: Record<string, any>): string {
+  return `Wir entscheiden deshalb nach Aktenlage. ${folgeText(def)}`;
+}
+
+/** Fachliche Folge bei Nichtbeantwortung: Brief an die Person und Vorgang für das zuständige Team */
+function folge(s: Store, e: Einmalformular) {
+  const b = s.benutzer.find(x => x.id === e.benutzerId)!;
+  const def = definition(e.typ);
+  const daten: Record<string, any> = { einmalformular: e.kennung, ergebnis: 'NICHT_BEANTWORTET' };
+  const text = folgeFachlich(s, e, b, def, daten);
+  const v = neuerVorgang(b, e.typ as any, `${def.kurz} – nicht beantwortet`, daten, []);
+  v.zustaendig = def.zustaendig;
+  statusSetzen(v, 'EINGEREICHT', 'Frist abgelaufen, Fragebogen nicht beantwortet', 'Fristenüberwachung');
+  eingangErfassen(s, v);
+  // Die Folge entscheidet das Team selbst – keine automatische Entscheidung
+  if (v.verarbeitung) v.verarbeitung.manuell = true;
+  e.vorgangId = v.id;
+  versenden('BRIEF', anschrift(b), `Fragebogen nicht beantwortet: ${def.titel}`,
+    `${anrede(b)},\n\nleider haben wir auf unseren Fragebogen „${def.titel}“ (Vorgangskennung ${e.kennung}) bis zum ${formatDatum(e.gueltigBis)} keine Antwort erhalten.\n\n`
+    + `${text}\n\nSie können die Angaben jederzeit nachreichen – rufen Sie uns an oder schreiben Sie uns.\n\nMit freundlichen Grüßen\nIhre VitaPlus`,
+    undefined, { id: b.id, ohneAnmeldung: true });
+}
+
+const MAX_BRIEFE = 4;
+
+/** Neuen Brief anfordern (öffentliches Kontaktformular) – Antwort immer gleich */
+export async function neuerBrief(a: Anfrage) {
+  begrenzen('neuer-brief', 5);
+  const vnr = String(a.body?.versichertennummer ?? '').trim().toUpperCase();
+  const geb = String(a.body?.geburtsdatum ?? '').trim();
+  const kennung = String(a.body?.kennung ?? '').trim().toUpperCase();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(geb)) throw new ApiFehler(400, 'Bitte geben Sie Ihr Geburtsdatum an.', 'geburtsdatum');
+  if (!vnr) throw new ApiFehler(400, 'Bitte geben Sie Ihre Versichertennummer an.', 'versichertennummer');
+  const b = a.store.benutzer.find(x => x.rolle === 'VERSICHERTER' && (x.versichertennummer ?? '').toUpperCase() === vnr && x.geburtsdatum === geb);
+  if (b) {
+    await nachholen(a.store, b.id);
+    for (const e of liste(a.store).filter(x => x.benutzerId === b.id)) {
+      const passt = (OFFEN.includes(e.status) || e.status === 'GESPERRT') && (!kennung || kennung === e.kennung);
+      if (passt && (e.briefe ?? 1) < MAX_BRIEFE) {
+        await pinErneuern(a.store, e, false);
+        protokollieren({ benutzerId: b.id, ereignis: 'EINMALFORMULAR_BRIEF_ANGEFORDERT', details: `${e.kennung}: neuer Brief über das Kontaktformular angefordert` });
+      }
+    }
+  }
+  return { ok: true, hinweis: 'Wenn Ihre Angaben zu einem offenen Fragebogen passen, schicken wir Ihnen einen neuen Brief mit neuer PIN. Die bisherige PIN gilt dann nicht mehr.' };
 }
 
 // ------------------------------------------------------------------ Freischaltung und Zugang
@@ -210,7 +271,7 @@ function begrenzen(bereich: string, max: number) {
   versuche.set(bereich, l);
 }
 
-async function freischalten(a: Anfrage) {
+export async function freischalten(a: Anfrage) {
   begrenzen('freischalten', 10);
   const ungueltig = new ApiFehler(400, UNGUELTIG, undefined, 'EINMAL_UNGUELTIG');
   const vnr = String(a.body?.versichertennummer ?? '').trim().toUpperCase();
@@ -222,7 +283,7 @@ async function freischalten(a: Anfrage) {
     await pinPruefen(pin, await pinHash('XXXXXXXX'));
     throw ungueltig;
   }
-  nachholen(a.store, b.id);
+  await nachholen(a.store, b.id);
   const kandidaten = liste(a.store).filter(e => e.benutzerId === b.id && OFFEN.includes(e.status) && e.pinHash && (!kennung || e.kennung === kennung));
   for (const e of kandidaten) {
     if (await pinPruefen(pin, e.pinHash)) {
@@ -263,7 +324,7 @@ export async function zugang(a: Anfrage): Promise<Einmalformular> {
   if (!z) throw abgelaufen;
   const e = liste(a.store).find(x => x.id === z.einmalformularId);
   if (!e) throw abgelaufen;
-  nachholen(a.store, e.benutzerId);
+  await nachholen(a.store, e.benutzerId);
   if (!OFFEN.includes(e.status)) {
     a.store.einmalZugaenge = zugaenge(a.store).filter(x => x !== z);
     throw abgelaufen;
@@ -283,7 +344,7 @@ export function ansichtVon(a: Anfrage, e: Einmalformular) {
   };
 }
 
-async function ansicht(a: Anfrage) {
+export async function ansicht(a: Anfrage) {
   begrenzen('ansicht', 120);
   return ansichtVon(a, await zugang(a));
 }
@@ -310,12 +371,12 @@ export function pruefungVon(a: Anfrage, e: Einmalformular) {
   return { gueltig: !fehler.length, fehler, hinweise: [] };
 }
 
-async function beschreibung(a: Anfrage) {
+export async function beschreibung(a: Anfrage) {
   begrenzen('ansicht', 120);
   return beschreibungVon(a, await zugang(a));
 }
 
-async function pruefung(a: Anfrage) {
+export async function pruefung(a: Anfrage) {
   begrenzen('ansicht', 120);
   return pruefungVon(a, await zugang(a));
 }
@@ -327,7 +388,7 @@ export function zwischenspeichernFuer(e: Einmalformular, daten: any) {
   e.status = 'ZWISCHENGESPEICHERT';
 }
 
-async function zwischenspeichern(a: Anfrage) {
+export async function zwischenspeichern(a: Anfrage) {
   zwischenspeichernFuer(await zugang(a), a.body?.daten);
   return { ok: true };
 }
@@ -350,12 +411,12 @@ export function absendenFuer(a: Anfrage, e: Einmalformular, roh: any, weg: 'BRIE
   return { vorgangId: v.id, vorgangsnummer: v.vorgangsnummer, eingang: jetztIso(), titel: def.titel, daten: bereinigt };
 }
 
-async function absenden(a: Anfrage) {
+export async function absenden(a: Anfrage) {
   begrenzen('absenden', 20);
   return absendenFuer(a, await zugang(a), a.body?.daten, 'BRIEF');
 }
 
-async function abmelden(a: Anfrage) {
+export async function abmelden(a: Anfrage) {
   const token = (a.einmalToken ?? '').trim();
   if (token) {
     const hash = await sha256(token);
@@ -365,7 +426,7 @@ async function abmelden(a: Anfrage) {
 }
 
 /** Demo: Fragebogen an eine Person anstoßen */
-async function demoAnstossen(a: Anfrage) {
+export async function demoAnstossen(a: Anfrage) {
   if (!laufzeit.demo) throw new ApiFehler(404, 'Die angeforderte Ressource wurde nicht gefunden.');
   const vnr = String(a.body?.versichertennummer ?? '').trim().toUpperCase();
   const b = a.benutzer?.rolle === 'VERSICHERTER' ? a.benutzer : a.store.benutzer.find(x => (x.versichertennummer ?? '').toUpperCase() === vnr);
@@ -373,14 +434,3 @@ async function demoAnstossen(a: Anfrage) {
   const e = await anstossen(a.store, b, a.body?.typ, a.body?.anlass, 'Demo');
   return { id: e.id, kennung: e.kennung, gueltigBis: e.gueltigBis };
 }
-
-export const EINMAL_ROUTEN: Route[] = [
-  { methode: 'POST', muster: '/api/einmalformular/freischalten', handler: freischalten, oeffentlich: true },
-  { methode: 'GET', muster: '/api/einmalformular', handler: ansicht, oeffentlich: true },
-  { methode: 'GET', muster: '/api/einmalformular/definition', handler: beschreibung, oeffentlich: true },
-  { methode: 'POST', muster: '/api/einmalformular/pruefung', handler: pruefung, oeffentlich: true },
-  { methode: 'PUT', muster: '/api/einmalformular/zwischenstand', handler: zwischenspeichern, oeffentlich: true },
-  { methode: 'POST', muster: '/api/einmalformular/absenden', handler: absenden, oeffentlich: true },
-  { methode: 'POST', muster: '/api/einmalformular/abmelden', handler: abmelden, oeffentlich: true },
-  { methode: 'POST', muster: '/api/demo/einmalformulare', handler: demoAnstossen, oeffentlich: true },
-];

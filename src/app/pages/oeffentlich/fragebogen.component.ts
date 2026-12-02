@@ -82,6 +82,21 @@ const SPEICHER = 'vp_fragebogen';
             <li>Wir fragen Ihre PIN nie telefonisch oder per E-Mail ab.</li>
           </ul>
         </details>
+        <details class="mt" id="neuer-brief">
+          <summary>PIN verloren, abgelaufen oder gesperrt? Neuen Brief anfordern</summary>
+          @if (briefHinweis()) {
+            <div class="hinweis info" role="status">{{ briefHinweis() }}</div>
+          } @else {
+            <p class="klein">Wir schicken den neuen Brief an die Anschrift, die bei uns gespeichert ist. Die bisherige PIN gilt dann nicht mehr.</p>
+            @if (briefFehler()) { <div class="hinweis fehler" role="alert">{{ briefFehler() }}</div> }
+            <form (ngSubmit)="neuerBrief()">
+              <div class="feld mb"><label for="nb-vnr" class="pflicht">Versichertennummer</label><input id="nb-vnr" name="nbvnr" [(ngModel)]="nbVnr" maxlength="10" /></div>
+              <div class="feld mb"><label for="nb-geb" class="pflicht">Geburtsdatum</label><input id="nb-geb" name="nbgeb" type="date" [(ngModel)]="nbGeburtsdatum" /></div>
+              <div class="feld mb"><label for="nb-kennung">Vorgangskennung (falls bekannt)</label><input id="nb-kennung" name="nbkennung" [(ngModel)]="nbKennung" maxlength="12" /></div>
+              <button class="btn" type="submit" [disabled]="!nbVnr.trim() || !nbGeburtsdatum">Neuen Brief anfordern</button>
+            </form>
+          }
+        </details>
         <p class="klein mt">Sie haben ein Online-Konto? Dann finden Sie den Fragebogen auch nach der <a routerLink="/anmelden">Anmeldung</a> unter „Für Sie zu erledigen“.</p>
       </section>
     }`,
@@ -101,6 +116,22 @@ export class FragebogenComponent implements OnInit {
   pin = '';
   pinZeigen = false;
   private token: string | null = null;
+  readonly briefHinweis = signal<string | null>(null);
+  readonly briefFehler = signal<string | null>(null);
+  nbVnr = '';
+  nbGeburtsdatum = '';
+  nbKennung = '';
+
+  async neuerBrief() {
+    this.briefFehler.set(null);
+    try {
+      const r = await firstValueFrom(this.http.post<{ hinweis: string }>('/api/einmalformular/neuer-brief',
+        { versichertennummer: this.nbVnr.trim(), geburtsdatum: this.nbGeburtsdatum, kennung: this.nbKennung.trim() || this.kennung.trim() }));
+      this.briefHinweis.set(r.hinweis);
+    } catch (e) {
+      this.briefFehler.set(fehlertext(e));
+    }
+  }
 
   private kopf() {
     return { headers: new HttpHeaders({ 'X-VP-Einmal': this.token ?? '' }) };

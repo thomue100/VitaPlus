@@ -7,6 +7,7 @@ import { protokollieren } from './fachlogik';
 import { hintergrundverarbeitung } from './verarbeitung';
 import { zeitgesteuerteUebergaenge } from './handler-vorgaenge';
 import { fristenNachholen } from './familienfristen';
+import { einmalNachholenAlle } from './einmal-routen';
 import { AusgehendeNachricht, Vorgang } from '../models';
 
 /**
@@ -54,7 +55,7 @@ function zuruecksetzen() {
 }
 
 /** Demo-Zeit verschieben: tage relativ, bis auf ein Datum, zuruecksetzen auf heute; Fälliges wird bei den nächsten Anfragen nachgeholt. */
-function demoZeit(a: Anfrage) {
+async function demoZeit(a: Anfrage) {
   const d = a.body || {};
   const echt = new Date(); echt.setHours(0, 0, 0, 0);
   let neu: number;
@@ -66,6 +67,8 @@ function demoZeit(a: Anfrage) {
   a.store.system.zeitVersatzTage = neu;
   zeitVersatzSetzen(neu);
   if (a.benutzer) fristenNachholen(a.store, a.benutzer);
+  // Fragebögen aller Personen im Testbestand (auch ohne Online-Konto)
+  await einmalNachholenAlle();
   return status(a);
 }
 

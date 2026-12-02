@@ -5,6 +5,7 @@ import { enthaeltPersoenlicheDaten, istPasswortRegelkonform, istVersichertennumm
 import { Anfrage, ApiFehler, ohnePasswort, pflicht, postfachNachricht, Route, versenden } from './api-kontext';
 import { db, geraetBeschreibung, neueId, sitzungen } from './db';
 import { fristenNachholen } from './familienfristen';
+import { einmalNachholen } from './einmal-routen';
 import { benachrichtigen, protokollieren } from './fachlogik';
 import { mitStandard } from './seed-erweiterung';
 
@@ -67,6 +68,8 @@ function anmeldungAbschliessen(b: Benutzer, methode = 'Passwort') {
   }
   // Fristen der Familienversicherung nachholen (Anfragen, Ende ohne Nachweis, Bestandsprüfung)
   fristenNachholen(db(), b);
+  // Fragebögen mit Brief-PIN: Erinnerung und Fristablauf (asynchron, speichert selbst)
+  void einmalNachholen(b.id);
   const vorher = b.letzterLogin;
   b.letzterLogin = jetztIso();
   return { zweiFaktorErforderlich: false, token: s.token, benutzer: ohnePasswort(b), letzterLogin: vorher };

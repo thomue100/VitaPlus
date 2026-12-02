@@ -325,7 +325,7 @@ writeFileSync(join(ZIEL, 'openapi.json'), JSON.stringify(vertrag, null, 2) + '\n
 
 // ------------------------------------------------------------------ Formularkatalog als JSON
 // esbuild über seine JavaScript-Schnittstelle (läuft auch unter Windows, wo .bin/esbuild kein ausführbares Programm ist)
-const katalogJs = buildSync({ entryPoints: [join(WURZEL, 'src/app/core/formulare/formular-katalog.ts')], bundle: true, format: 'esm', platform: 'node', logLevel: 'error', write: false }).outputFiles[0].text;
+const katalogJs = buildSync({ stdin: { contents: "export * from './formular-katalog'; export * from './einmal-katalog';", resolveDir: join(WURZEL, 'src/app/core/formulare'), loader: 'ts' }, bundle: true, format: 'esm', platform: 'node', logLevel: 'error', write: false }).outputFiles[0].text;
 const modul = await import('data:text/javascript;base64,' + Buffer.from(katalogJs).toString('base64'));
 writeFileSync(join(ZIEL, 'formularkatalog.json'), JSON.stringify({ formulare: modul.FORMULARE, einmalformulare: modul.EINMALFORMULARE }, null, 2) + '\n');
 

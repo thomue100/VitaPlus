@@ -22,7 +22,7 @@ import { KONTO_ROUTEN } from './handler-konto';
 import { VERSICHERUNG_ROUTEN } from './handler-versicherung';
 import { fehlerErfassen, INHALT_ADMIN_ROUTEN, messpunktErfassen } from './handler-inhalte-admin';
 import { NUR_BACKEND_ROUTEN } from './handler-nur-backend';
-import { EINMAL_ROUTEN } from './handler-einmalformulare';
+import { EINMAL_ROUTEN } from './einmal-routen';
 
 const ROUTEN: Route[] = [
   ...EINMAL_ROUTEN,
