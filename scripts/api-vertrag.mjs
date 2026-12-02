@@ -327,7 +327,7 @@ writeFileSync(join(ZIEL, 'openapi.json'), JSON.stringify(vertrag, null, 2) + '\n
 // esbuild über seine JavaScript-Schnittstelle (läuft auch unter Windows, wo .bin/esbuild kein ausführbares Programm ist)
 const katalogJs = buildSync({ entryPoints: [join(WURZEL, 'src/app/core/formulare/formular-katalog.ts')], bundle: true, format: 'esm', platform: 'node', logLevel: 'error', write: false }).outputFiles[0].text;
 const modul = await import('data:text/javascript;base64,' + Buffer.from(katalogJs).toString('base64'));
-writeFileSync(join(ZIEL, 'formularkatalog.json'), JSON.stringify({ formulare: modul.FORMULARE }, null, 2) + '\n');
+writeFileSync(join(ZIEL, 'formularkatalog.json'), JSON.stringify({ formulare: modul.FORMULARE, einmalformulare: modul.EINMALFORMULARE }, null, 2) + '\n');
 
 const anzahl = Object.values(pfade).reduce((n, p) => n + Object.keys(p).length, 0);
 console.log(`API-Vertrag: ${anzahl} Operationen, ${Object.keys(komponenten).length} Schemas → docs/api/openapi.json`);

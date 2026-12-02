@@ -14,6 +14,7 @@ export const routes: Routes = [
   { path: 'anmelden/identitaet', canActivate: [gastGuard], title: 'Identifizierung – VitaPlus', loadComponent: () => import('./pages/oeffentlich/identitaet.component').then(m => m.IdentitaetComponent) },
   { path: 'registrieren', canActivate: [gastGuard], title: 'Registrieren – VitaPlus', loadComponent: () => import('./pages/oeffentlich/registrieren.component').then(m => m.RegistrierenComponent) },
   { path: 'aktivieren', title: 'Zugang aktivieren – VitaPlus', loadComponent: () => import('./pages/oeffentlich/passwort-seiten').then(m => m.AktivierenComponent) },
+  { path: 'fragebogen', title: 'Fragebogen beantworten – VitaPlus', loadComponent: () => import('./pages/oeffentlich/fragebogen.component').then(m => m.FragebogenComponent) },
   { path: 'passwort-vergessen', title: 'Passwort vergessen – VitaPlus', loadComponent: () => import('./pages/oeffentlich/passwort-seiten').then(m => m.PasswortVergessenComponent) },
   { path: 'passwort-neu', title: 'Neues Passwort – VitaPlus', loadComponent: () => import('./pages/oeffentlich/passwort-seiten').then(m => m.PasswortNeuComponent) },
   { path: 'mitglied-werden', title: 'Mitglied werden – VitaPlus', data: { code: 'MITGLIEDSANTRAG' }, loadComponent: () => import('./pages/oeffentlich/oeffentliches-formular.component').then(m => m.OeffentlichesFormularComponent) },

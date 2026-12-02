@@ -358,9 +358,38 @@ export interface Store {
   passwortResetTokens: { token: string; benutzerId: string; gueltigBis: string }[];
   /** Simulierter Versand über externe Kanäle (E-Mail-Gateway, SMS-Gateway, Druckstraße) */
   postausgang: AusgehendeNachricht[];
+  /** Fragebögen mit Einmal-PIN per Brief */
+  einmalformulare?: Einmalformular[];
+  /** Zugänge nach der Freischaltung (nur Hash des Tokens) */
+  einmalZugaenge?: { tokenHash: string; einmalformularId: string; ablauf: number }[];
   /** Metadaten hochgeladener Dateien; die Inhalte liegen in der Dokumentenablage */
   dateien?: Datei[];
   zaehler: number;
+}
+
+export type EinmalformularStatus = 'VERSENDET' | 'GEOEFFNET' | 'ZWISCHENGESPEICHERT' | 'ABGESENDET' | 'ABGELAUFEN' | 'GESPERRT' | 'WIDERRUFEN';
+
+export interface Einmalformular {
+  id: string;
+  kennung: string;
+  benutzerId: string;
+  typ: string;
+  anlass: string;
+  status: EinmalformularStatus;
+  /** PBKDF2-Hash der PIN (nie die PIN selbst) */
+  pinHash: string | null;
+  fehlversuche: number;
+  versendet: string;
+  zustellung: string;
+  gueltigBis: string;
+  erinnert?: string | null;
+  daten?: Record<string, any> | null;
+  kontext?: Record<string, any> | null;
+  vorgangId?: string | null;
+  abgesendet?: string | null;
+  weg?: 'BRIEF' | 'KONTO' | null;
+  von?: string | null;
+  erstellt: string;
 }
 
 export interface AusgehendeNachricht {

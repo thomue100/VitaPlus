@@ -18,6 +18,8 @@ export interface Anfrage {
   body: any;
   benutzer?: Benutzer;
   token: string | null;
+  /** Zugang zu genau einem Einmalformular (Kopf X-VP-Einmal) – keine Anmeldung */
+  einmalToken?: string | null;
   store: Store;
   /** Probelauf ohne dauerhafte Wirkung (Vorabprüfung von Formularen) */
   trocken?: boolean;

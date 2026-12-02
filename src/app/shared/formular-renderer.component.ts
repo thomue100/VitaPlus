@@ -9,7 +9,7 @@ import { ohneBerechnung, planAnwenden } from '../core/formulare/formular-pruefun
 import type { ErrorObject } from 'ajv';
 import { Anhang } from '../core/models';
 import { fehlertext as serverFehlertext } from '../core/services/auth.interceptor';
-import { Eingangsbestaetigung, FormularApi, FormularDefinition } from '../core/services/formular-api.service';
+import { Eingangsbestaetigung, FormularApi, FormularDefinition, Pruefergebnis } from '../core/services/formular-api.service';
 import { UiService } from '../core/services/ui.service';
 import { SitzungService } from '../core/services/sitzung.service';
 import { DEUTSCH } from './json-forms/fehlertexte';
@@ -37,6 +37,13 @@ function feldVon(e: ErrorObject): string {
   const teile = e.instancePath.split('/').filter(Boolean);
   if (teile.length) return teile[0];
   return e.keyword === 'required' ? String((e.params as any).missingProperty) : '';
+}
+
+/** Übertragungsweg für Formulare außerhalb der Antragsstrecke */
+export interface FormularKanal {
+  pruefen(daten: Record<string, any>, schritt: number): Promise<Pruefergebnis>;
+  einreichen(daten: Record<string, any>, anhaenge: Anhang[]): Promise<Eingangsbestaetigung>;
+  zwischenspeichern(daten: Record<string, any>): Promise<void>;
 }
 
 /**
@@ -67,6 +74,10 @@ export class FormularRendererComponent implements OnInit {
   /** Eigene Darstellung oberhalb der Zusammenfassung (z. B. Vorprüfung); erhält die sichtbaren Angaben mit berechneten Werten */
   readonly pruefvorlage = input<TemplateRef<any> | undefined>(undefined);
   readonly fertig = output<Eingangsbestaetigung>();
+  /** Eigener Übertragungsweg (z. B. Fragebogen mit Brief-PIN): Prüfen, Absenden und Zwischenspeichern beim Server statt im Browser */
+  readonly kanal = input<FormularKanal | undefined>(undefined);
+  /** Zeitpunkt der letzten Zwischenspeicherung über den Kanal */
+  readonly gespeichertUm = signal<string | null>(null);
 
   readonly Math = Math;
   readonly renderer = VP_RENDERER;
@@ -118,7 +129,7 @@ export class FormularRendererComponent implements OnInit {
   }
 
   private entwurfPruefen() {
-    if (this.entwurfId()) return;
+    if (this.entwurfId() || this.kanal()) return;
     try {
       const e = JSON.parse(localStorage.getItem(this.entwurfSchluessel) || 'null');
       if (e && Date.now() - new Date(e.zeit).getTime() < 7 * 86400000 && Object.keys(e.werte || {}).length) this.lokalerEntwurf.set(e);
@@ -147,6 +158,16 @@ export class FormularRendererComponent implements OnInit {
   private zwischenspeichern() {
     if (this.entwurfId() || this.ergebnis()) return;
     clearTimeout(this.speicherTimer);
+    const kanal = this.kanal();
+    if (kanal) {
+      this.speicherTimer = setTimeout(async () => {
+        try {
+          await kanal.zwischenspeichern(this.werte);
+          this.gespeichertUm.set(new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }));
+        } catch { /* nächster Versuch bei der nächsten Änderung */ }
+      }, 1500);
+      return;
+    }
     this.speicherTimer = setTimeout(() => {
       try {
         localStorage.setItem(this.entwurfSchluessel, JSON.stringify({ werte: this.werte, schritt: Math.min(this.schritt(), this.anzahl() - 1), freigegeben: this.freigegeben(), zeit: new Date().toISOString() }));
@@ -298,7 +319,9 @@ export class FormularRendererComponent implements OnInit {
     }
     this.prueft.set(true);
     try {
-      const r = await this.formularApi.pruefen(this.definition().code, this.sichtbareDaten(), this.schritt(), this.oeffentlich());
+      const kanal = this.kanal();
+      const r = kanal ? await kanal.pruefen(this.sichtbareDaten(), this.schritt())
+        : await this.formularApi.pruefen(this.definition().code, this.sichtbareDaten(), this.schritt(), this.oeffentlich());
       if (!r.gueltig) {
         this.serverfehlerZeigen(r.fehler);
         return;
@@ -407,7 +430,8 @@ export class FormularRendererComponent implements OnInit {
     this.serverFehler.set(null);
     try {
       const { daten, anhaenge } = this.aufteilen();
-      const r = this.entwurfId()
+      const kanal = this.kanal();
+      const r = kanal ? await kanal.einreichen(daten, anhaenge) : this.entwurfId()
         ? await this.formularApi.entwurfEinreichen(this.entwurfId()!, daten, anhaenge)
         : await this.formularApi.einreichen(this.definition().code, daten, anhaenge, this.oeffentlich());
       this.ergebnis.set(r);

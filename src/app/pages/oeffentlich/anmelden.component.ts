@@ -69,6 +69,7 @@ import { DEMO_TOTP, totp, totpRestSekunden } from '../../core/util/totp';
             <a class="btn" routerLink="/anmelden/identitaet" [queryParams]="{ verfahren: 'EID' }"><vp-symbol name="id-card" [groesse]="18" /> Online-Ausweis</a>
           }
         </div>
+        <p class="zentriert mt klein"><a routerLink="/fragebogen"><vp-symbol name="mail" [groesse]="16" /> Fragebogen mit Brief-PIN beantworten</a></p>
         @if (demo) {
         <details class="testzugaenge">
           <summary><vp-symbol name="users" [groesse]="18" /> Testzugänge für die Demo</summary>

@@ -7818,6 +7818,93 @@
         "x-rolle": "VERSICHERTER"
       }
     },
+    "/api/demo/einmalformulare": {
+      "post": {
+        "tags": [
+          "handler-einmalformulare"
+        ],
+        "operationId": "postDemoEinmalformulare",
+        "summary": "Demo: Fragebogen an eine Person anstoßen",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "versichertennummer": {},
+                  "typ": {},
+                  "anlass": {}
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Erfolg",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "kennung": {
+                      "type": "string"
+                    },
+                    "gueltigBis": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "kennung",
+                    "gueltigBis"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Ungültige Anfrage\n- Fragebögen gehen nur an Versicherte.\n- Unbekannter Fragebogen.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Nicht gefunden\n- Die angeforderte Ressource wurde nicht gefunden.\n- Versicherte Person nicht gefunden.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Konflikt mit dem aktuellen Zustand\nCodes: BEREITS_OFFEN\n- Zu diesem Fragebogen ist bereits ein Brief unterwegs. Erzeugen Sie bei Bedarf einen neuen Brief.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {},
+          {
+            "sitzung": []
+          }
+        ]
+      }
+    },
     "/api/demo/entgeltbescheinigung": {
       "post": {
         "tags": [
@@ -8798,6 +8885,800 @@
           }
         ],
         "x-rolle": "VERSICHERTER"
+      }
+    },
+    "/api/einmalformular": {
+      "get": {
+        "tags": [
+          "handler-einmalformulare"
+        ],
+        "operationId": "getEinmalformular",
+        "summary": "GET /api/einmalformular",
+        "responses": {
+          "200": {
+            "description": "Erfolg",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "kennung": {
+                      "type": "string"
+                    },
+                    "typ": {
+                      "type": "string"
+                    },
+                    "titel": {
+                      "type": "string"
+                    },
+                    "anlass": {
+                      "type": "string"
+                    },
+                    "frist": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "VERSENDET",
+                        "GESPERRT",
+                        "ABGELAUFEN",
+                        "WIDERRUFEN",
+                        "GEOEFFNET",
+                        "ZWISCHENGESPEICHERT",
+                        "ABGESENDET"
+                      ]
+                    },
+                    "folge": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "daten": {
+                      "type": "object",
+                      "properties": {},
+                      "additionalProperties": {}
+                    },
+                    "kontext": {
+                      "type": "object",
+                      "properties": {},
+                      "additionalProperties": {}
+                    },
+                    "hatKonto": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "kennung",
+                    "typ",
+                    "titel",
+                    "anlass",
+                    "frist",
+                    "status",
+                    "folge",
+                    "name",
+                    "daten",
+                    "kontext",
+                    "hatKonto"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Ungültige Anfrage\n- Unbekannter Fragebogen.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Nicht angemeldet oder Sitzung abgelaufen\nCodes: EINMAL_ZUGANG_ABGELAUFEN\n- Ihr Zugang zum Fragebogen ist abgelaufen. Bitte geben Sie Versichertennummer und PIN erneut ein.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Zu viele Anfragen\nCodes: ZU_VIELE_ANFRAGEN\n- Zu viele Anfragen. Bitte warten Sie einen Moment.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {},
+          {
+            "sitzung": []
+          }
+        ]
+      }
+    },
+    "/api/einmalformular/abmelden": {
+      "post": {
+        "tags": [
+          "handler-einmalformulare"
+        ],
+        "operationId": "postEinmalformularAbmelden",
+        "summary": "POST /api/einmalformular/abmelden",
+        "responses": {
+          "201": {
+            "description": "Erfolg",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "ok"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {},
+          {
+            "sitzung": []
+          }
+        ]
+      }
+    },
+    "/api/einmalformular/absenden": {
+      "post": {
+        "tags": [
+          "handler-einmalformulare"
+        ],
+        "operationId": "postEinmalformularAbsenden",
+        "summary": "POST /api/einmalformular/absenden",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "daten": {}
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Erfolg",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "vorgangId": {
+                      "type": "string"
+                    },
+                    "vorgangsnummer": {
+                      "type": "string"
+                    },
+                    "eingang": {
+                      "type": "string"
+                    },
+                    "titel": {
+                      "type": "string"
+                    },
+                    "daten": {
+                      "type": "object",
+                      "properties": {},
+                      "additionalProperties": {}
+                    }
+                  },
+                  "required": [
+                    "vorgangId",
+                    "vorgangsnummer",
+                    "eingang",
+                    "titel",
+                    "daten"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Ungültige Anfrage\nCodes: VALIDIERUNG\n- Unbekannter Fragebogen.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Nicht angemeldet oder Sitzung abgelaufen\nCodes: EINMAL_ZUGANG_ABGELAUFEN\n- Ihr Zugang zum Fragebogen ist abgelaufen. Bitte geben Sie Versichertennummer und PIN erneut ein.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Zu viele Anfragen\nCodes: ZU_VIELE_ANFRAGEN\n- Zu viele Anfragen. Bitte warten Sie einen Moment.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {},
+          {
+            "sitzung": []
+          }
+        ]
+      }
+    },
+    "/api/einmalformular/definition": {
+      "get": {
+        "tags": [
+          "handler-einmalformulare"
+        ],
+        "operationId": "getEinmalformularDefinition",
+        "summary": "GET /api/einmalformular/definition",
+        "responses": {
+          "200": {
+            "description": "Erfolg",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "entwurfErlaubt": {
+                      "type": "boolean"
+                    },
+                    "antragsteller": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "versichertennummer": {
+                          "type": "string"
+                        },
+                        "anschrift": {
+                          "type": "string"
+                        },
+                        "geburtsdatum": {
+                          "type": "string"
+                        },
+                        "vorgangskennung": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "anschrift",
+                        "geburtsdatum",
+                        "vorgangskennung"
+                      ]
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "titel": {
+                      "type": "string"
+                    },
+                    "kurz": {
+                      "type": "string"
+                    },
+                    "hinweis": {
+                      "type": "string"
+                    },
+                    "zustaendig": {
+                      "type": "string"
+                    },
+                    "bearbeitungTage": {
+                      "type": "number"
+                    },
+                    "einwilligung": {
+                      "type": "string"
+                    },
+                    "oeffentlich": {
+                      "type": "boolean"
+                    },
+                    "schritte": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "titel": {
+                            "type": "string"
+                          },
+                          "felder": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "required": [
+                          "titel",
+                          "felder"
+                        ]
+                      }
+                    },
+                    "schema": {
+                      "type": "object",
+                      "properties": {},
+                      "additionalProperties": {}
+                    },
+                    "uischema": {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string"
+                        },
+                        "elements": {
+                          "type": "array",
+                          "items": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "elements": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {},
+                                      "additionalProperties": {}
+                                    }
+                                  },
+                                  "rule": {
+                                    "type": "object",
+                                    "properties": {
+                                      "effect": {
+                                        "type": "string"
+                                      },
+                                      "condition": {
+                                        "type": "object",
+                                        "properties": {
+                                          "scope": {
+                                            "type": "string"
+                                          },
+                                          "schema": {
+                                            "type": "object",
+                                            "properties": {},
+                                            "additionalProperties": {}
+                                          }
+                                        },
+                                        "required": [
+                                          "scope",
+                                          "schema"
+                                        ]
+                                      }
+                                    },
+                                    "required": [
+                                      "effect",
+                                      "condition"
+                                    ]
+                                  },
+                                  "options": {
+                                    "type": "object",
+                                    "properties": {
+                                      "beschreibung": {
+                                        "type": "string"
+                                      },
+                                      "schritt": {
+                                        "type": "number"
+                                      }
+                                    },
+                                    "required": [
+                                      "beschreibung",
+                                      "schritt"
+                                    ]
+                                  },
+                                  "type": {
+                                    "type": "string"
+                                  },
+                                  "label": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "elements",
+                                  "options",
+                                  "type",
+                                  "label"
+                                ]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "elements": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {},
+                                      "additionalProperties": {}
+                                    }
+                                  },
+                                  "rule": {
+                                    "type": "object",
+                                    "properties": {
+                                      "effect": {
+                                        "type": "string"
+                                      },
+                                      "condition": {
+                                        "type": "object",
+                                        "properties": {
+                                          "scope": {
+                                            "type": "string"
+                                          },
+                                          "schema": {
+                                            "type": "object",
+                                            "properties": {},
+                                            "additionalProperties": {}
+                                          }
+                                        },
+                                        "required": [
+                                          "scope",
+                                          "schema"
+                                        ]
+                                      }
+                                    },
+                                    "required": [
+                                      "effect",
+                                      "condition"
+                                    ]
+                                  },
+                                  "options": {
+                                    "type": "object",
+                                    "properties": {
+                                      "schritt": {
+                                        "type": "number"
+                                      },
+                                      "beschreibung": {}
+                                    },
+                                    "required": [
+                                      "schritt"
+                                    ]
+                                  },
+                                  "type": {
+                                    "type": "string"
+                                  },
+                                  "label": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "elements",
+                                  "options",
+                                  "type",
+                                  "label"
+                                ]
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "type",
+                        "elements"
+                      ]
+                    },
+                    "berechnungen": {
+                      "$ref": "#/components/schemas/Berechnungsplan"
+                    },
+                    "kontext": {
+                      "type": "object",
+                      "properties": {},
+                      "additionalProperties": {}
+                    }
+                  },
+                  "required": [
+                    "entwurfErlaubt",
+                    "antragsteller",
+                    "code",
+                    "titel",
+                    "kurz",
+                    "zustaendig",
+                    "bearbeitungTage",
+                    "oeffentlich",
+                    "schritte",
+                    "schema",
+                    "uischema",
+                    "berechnungen",
+                    "kontext"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Ungültige Anfrage\n- Unbekannter Fragebogen.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Nicht angemeldet oder Sitzung abgelaufen\nCodes: EINMAL_ZUGANG_ABGELAUFEN\n- Ihr Zugang zum Fragebogen ist abgelaufen. Bitte geben Sie Versichertennummer und PIN erneut ein.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Zu viele Anfragen\nCodes: ZU_VIELE_ANFRAGEN\n- Zu viele Anfragen. Bitte warten Sie einen Moment.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {},
+          {
+            "sitzung": []
+          }
+        ]
+      }
+    },
+    "/api/einmalformular/freischalten": {
+      "post": {
+        "tags": [
+          "handler-einmalformulare"
+        ],
+        "operationId": "postEinmalformularFreischalten",
+        "summary": "POST /api/einmalformular/freischalten",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "versichertennummer": {},
+                  "pin": {},
+                  "kennung": {}
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Erfolg",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "token": {
+                      "type": "string"
+                    },
+                    "kennung": {
+                      "type": "string"
+                    },
+                    "minuten": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "token",
+                    "kennung",
+                    "minuten"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Ungültige Anfrage\nCodes: EINMAL_UNGUELTIG",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Zu viele Anfragen\nCodes: ZU_VIELE_ANFRAGEN\n- Zu viele Anfragen. Bitte warten Sie einen Moment.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {},
+          {
+            "sitzung": []
+          }
+        ]
+      }
+    },
+    "/api/einmalformular/pruefung": {
+      "post": {
+        "tags": [
+          "handler-einmalformulare"
+        ],
+        "operationId": "postEinmalformularPruefung",
+        "summary": "POST /api/einmalformular/pruefung",
+        "responses": {
+          "201": {
+            "description": "Erfolg",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "gueltig": {
+                      "type": "boolean"
+                    },
+                    "fehler": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/FeldFehler"
+                      }
+                    },
+                    "hinweise": {
+                      "type": "array",
+                      "items": {}
+                    }
+                  },
+                  "required": [
+                    "gueltig",
+                    "fehler",
+                    "hinweise"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Ungültige Anfrage\n- Unbekannter Fragebogen.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Nicht angemeldet oder Sitzung abgelaufen\nCodes: EINMAL_ZUGANG_ABGELAUFEN\n- Ihr Zugang zum Fragebogen ist abgelaufen. Bitte geben Sie Versichertennummer und PIN erneut ein.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Zu viele Anfragen\nCodes: ZU_VIELE_ANFRAGEN\n- Zu viele Anfragen. Bitte warten Sie einen Moment.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {},
+          {
+            "sitzung": []
+          }
+        ]
+      }
+    },
+    "/api/einmalformular/zwischenstand": {
+      "put": {
+        "tags": [
+          "handler-einmalformulare"
+        ],
+        "operationId": "putEinmalformularZwischenstand",
+        "summary": "PUT /api/einmalformular/zwischenstand",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "daten": {}
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Erfolg",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "ok"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Ungültige Anfrage\n- Keine Angaben übermittelt.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Nicht angemeldet oder Sitzung abgelaufen\nCodes: EINMAL_ZUGANG_ABGELAUFEN\n- Ihr Zugang zum Fragebogen ist abgelaufen. Bitte geben Sie Versichertennummer und PIN erneut ein.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Inhalt zu groß\n- Die Angaben sind zu umfangreich.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {},
+          {
+            "sitzung": []
+          }
+        ]
       }
     },
     "/api/einwilligungen": {

@@ -30,11 +30,33 @@ function umbrechen(zeile: string, max = 92): string[] {
   return teile;
 }
 
-export function erzeugePdf(titel: string, zeilen: string[]): Blob {
+/** QR-Code unten auf der ersten Seite (z. B. Link im Anschreiben) */
+export interface PdfQr {
+  /** Module des QR-Codes (true = dunkel), siehe core/util/qr.ts */
+  module: boolean[][];
+  beschriftung: string[];
+}
+
+function qrZeichnen(qr: PdfQr): string {
+  const m = qr.module;
+  const groesse = 96, modul = groesse / m.length, x0 = 56, y0 = 52;
+  let s = '0 0 0 rg\n';
+  m.forEach((zeile, y) => zeile.forEach((dunkel, x) => {
+    if (dunkel) s += `${(x0 + x * modul).toFixed(2)} ${(y0 + groesse - (y + 1) * modul).toFixed(2)} ${modul.toFixed(2)} ${modul.toFixed(2)} re\n`;
+  }));
+  s += 'f\n';
+  s += `BT /F1 10 Tf 0.1 0.16 0.18 rg ${x0 + groesse + 16} ${y0 + groesse - 12} Td 14 TL\n`;
+  qr.beschriftung.forEach(z => (s += `(${kodiere(z)}) Tj T*\n`));
+  return s + 'ET\n';
+}
+
+export function erzeugePdf(titel: string, zeilen: string[], qr?: PdfQr): Blob {
   const alle = zeilen.flatMap(z => umbrechen(z));
   const proSeite = 46;
-  const seiten: string[][] = [];
-  for (let i = 0; i < Math.max(alle.length, 1); i += proSeite) seiten.push(alle.slice(i, i + proSeite));
+  // Mit QR-Code bleibt unten auf Seite 1 Platz für Code und Beschriftung
+  const ersteSeite = qr ? 36 : proSeite;
+  const seiten: string[][] = [alle.slice(0, ersteSeite)];
+  for (let i = ersteSeite; i < alle.length; i += proSeite) seiten.push(alle.slice(i, i + proSeite));
 
   const objekte: string[] = [];
   const add = (o: string) => { objekte.push(o); return objekte.length; };
@@ -51,6 +73,7 @@ export function erzeugePdf(titel: string, zeilen: string[]): Blob {
     s += 'BT /F1 11 Tf 0.1 0.16 0.18 rg 56 712 Td 15 TL\n';
     inhalt.forEach(z => (s += `(${kodiere(z)}) Tj T*\n`));
     s += 'ET\n';
+    if (qr && idx === 0) s += qrZeichnen(qr);
     s += `BT /F1 8 Tf 0.45 0.5 0.52 rg 56 40 Td (Seite ${idx + 1} von ${seiten.length} - erstellt am ${new Date().toLocaleDateString('de-DE')} über die VitaPlus Online-Geschäftsstelle) Tj ET`;
     const streamId = add(`<< /Length ${s.length} >>\nstream\n${s}\nendstream`);
     seitenIds.push(add(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 ${fontId} 0 R /F2 ${fettId} 0 R >> >> /Contents ${streamId} 0 R >>`));
@@ -84,6 +107,6 @@ export function herunterladen(blob: Blob, dateiname: string) {
 }
 
 /** Erzeugt das PDF und öffnet es im Dokumentbetrachter (dort auch Herunterladen und Drucken). */
-export function pdfHerunterladen(titel: string, zeilen: string[], dateiname: string) {
-  dokumentAnzeigen(titel, erzeugePdf(titel, zeilen), dateiname);
+export function pdfHerunterladen(titel: string, zeilen: string[], dateiname: string, qr?: PdfQr) {
+  dokumentAnzeigen(titel, erzeugePdf(titel, zeilen, qr), dateiname);
 }

@@ -5,6 +5,8 @@ import { Api } from '../core/services/api.service';
 import { fehlertext } from '../core/services/auth.interceptor';
 import { UiService } from '../core/services/ui.service';
 import { SymbolComponent } from '../shared/symbol.component';
+import { pdfHerunterladen } from '../shared/pdf';
+import { qrCode } from '../core/util/qr';
 import { formatDatum, zeitVersatzSetzen } from '../core/util/datum';
 import { anEchtesBackend } from '../core/laufzeit';
 import { Tab, TabList, TabPanel, Tabs } from '@angular/aria/tabs';
@@ -29,7 +31,7 @@ import { Tab, TabList, TabPanel, Tabs } from '@angular/aria/tabs';
         <!-- Reiter nach WAI-ARIA (Angular Aria): Pfeiltasten wechseln, Pos1/Ende springen -->
         <div ngTabs>
           <div class="demo-reiter" ngTabList [(selectedTab)]="reiter" selectionMode="follow" aria-label="Bereiche der Demo-Umgebung">
-            <button type="button" ngTab value="post" [class.aktiv]="reiter() === 'post'">E-Mail &amp; SMS @if (ungelesen()) { ({{ ungelesen() }}) }</button>
+            <button type="button" ngTab value="post" [class.aktiv]="reiter() === 'post'">E-Mail, SMS &amp; Briefe @if (ungelesen()) { ({{ ungelesen() }}) }</button>
             <button type="button" ngTab value="test" [class.aktiv]="reiter() === 'test'">Testdaten</button>
           </div>
         <div ngTabPanel value="test" [hidden]="reiter() !== 'test'">
@@ -63,6 +65,12 @@ import { Tab, TabList, TabPanel, Tabs } from '@angular/aria/tabs';
             } @else {
               <p class="klein leise">Nur mit dem echten Backend verfügbar.</p>
             }
+
+            <h3>Fragebögen per Brief</h3>
+            <p class="klein leise">Die Kasse verschickt einen Fragebogen mit Einmal-PIN an die angemeldete versicherte Person. Den Brief mit PIN finden Sie im Postausgang.</p>
+            <div class="werkzeug-liste">
+              <button type="button" class="btn klein" (click)="demoAktion('/api/demo/einmalformulare', { typ: 'UNFALLFRAGEBOGEN', anlass: 'Uns liegt eine Abrechnung mit dem Hinweis auf einen Unfall vor (Notaufnahme).' }, 'Abrechnung mit Unfallhinweis eingegangen – Fragebogen per Brief verschickt')" [disabled]="beschaeftigt()">Abrechnung mit Unfallhinweis eingegangen</button>
+            </div>
 
             <h3>Testausweise</h3>
             @if (echteDemoWerkzeuge) {
@@ -109,7 +117,10 @@ import { Tab, TabList, TabPanel, Tabs } from '@angular/aria/tabs';
             <p class="klein leise an">an {{ n.an }}</p>
             <h3>{{ n.betreff }}</h3>
             <p class="ausgang-text">{{ n.text }}</p>
-            @if (n.link) { <button type="button" class="btn primaer klein" (click)="oeffnen(n)">{{ n.link.text }}</button> }
+            <div class="aktionen-klein">
+              @if (n.link) { <button type="button" class="btn primaer klein" (click)="oeffnen(n)">{{ n.link.text }}</button> }
+              @if (n.kanal === 'BRIEF') { <button type="button" class="btn klein" (click)="briefAlsPdf(n)"><vp-symbol name="download" [groesse]="16" /> Brief als PDF</button> }
+            </div>
           </article>
         } @empty { <p class="leise">Noch keine Nachrichten.</p> }
         </div>
@@ -132,6 +143,7 @@ import { Tab, TabList, TabPanel, Tabs } from '@angular/aria/tabs';
     .an { margin: .15rem 0 0; }
     h3 { font-size: 1rem; margin: .3rem 0; }
     .ausgang-text { white-space: pre-line; font-size: .9rem; margin: 0 0 .6rem; }
+    .aktionen-klein { display: flex; gap: .5rem; flex-wrap: wrap; }
     .demo-reiter { display: flex; gap: .25rem; border-bottom: 1px solid var(--vp-rand); margin: .5rem 0 .25rem; }
     .demo-reiter button { background: none; border: none; border-bottom: 3px solid transparent; padding: .4rem .6rem; font: inherit; font-weight: 600; color: var(--vp-text-leise); cursor: pointer; }
     .demo-reiter button.aktiv { color: var(--vp-primaer); border-bottom-color: var(--vp-primaer); }
@@ -302,6 +314,18 @@ export class PostausgangComponent implements OnInit, OnDestroy {
   private neuLadenNachAktion() {
     const url = this.router.url;
     this.router.navigateByUrl('/', { skipLocationChange: true }).then(() => this.router.navigateByUrl(url));
+  }
+
+  /** Simulierter Brief als PDF: Anschrift, Datum, Text; bei Fragebögen mit QR-Code auf den Link (lokal erzeugt) */
+  briefAlsPdf(n: AusgehendeNachricht) {
+    const [name, ...anschrift] = n.an.split(', ');
+    const zeilen = [name, ...anschrift, '', `Berlin, ${formatDatum(n.zeitpunkt.slice(0, 10))}`, '', ...n.text.split('\n')];
+    const ziel = n.link?.ziel ?? '';
+    const qr = ziel.startsWith('/fragebogen') ? {
+      module: qrCode(location.origin + ziel),
+      beschriftung: ['Fragebogen online beantworten:', 'QR-Code scannen oder Adresse eingeben', location.origin + '/fragebogen', 'Die PIN steht im Brief – nie im QR-Code.'],
+    } : undefined;
+    pdfHerunterladen(n.betreff, zeilen, `Brief_${n.zeitpunkt.slice(0, 10)}.pdf`, qr);
   }
 
   oeffnen(n: AusgehendeNachricht) {

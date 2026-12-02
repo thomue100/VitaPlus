@@ -228,7 +228,7 @@ export function formularBeschreibung(def: FormularDef, k: Auswahlkontext) {
   };
 }
 
-function kontextFuer(a: Anfrage, b?: Benutzer): Auswahlkontext {
+export function kontextFuer(a: Anfrage, b?: Benutzer): Auswahlkontext {
   if (!b) return { personen: [], angehoerige: [], vorgaenge: [], kontext: {} };
   const familie = a.store.familie.filter(f => f.hauptversicherterId === b.id && f.status === 'AKTIV');
   const angehoerige = familie.map(f => ({ wert: f.id, text: `${f.vorname} ${f.nachname}` }));

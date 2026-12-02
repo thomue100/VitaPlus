@@ -69,6 +69,7 @@ function leistungen(a: Anfrage) {
 }
 
 const SEITEN = [
+  { titel: 'Fragebogen mit Brief-PIN beantworten', route: '/fragebogen', begriffe: ['fragebogen', 'brief-pin', 'einmal-pin', 'pin aus dem brief', 'unfallfragebogen', 'bestandsprüfung', 'einkommensanfrage'] },
   { titel: 'Persönliche Daten', route: '/profil', begriffe: ['adresse', 'umzug', 'telefon', 'e-mail', 'bank', 'iban', 'name', 'steuer'] },
   { titel: 'Gesundheitskarte', route: '/gesundheitskarte', begriffe: ['karte', 'egk', 'verloren', 'foto', 'pin', 'ersatzbescheinigung'] },
   { titel: 'Postfach', route: '/postfach', begriffe: ['nachricht', 'post', 'brief', 'bescheid'] },

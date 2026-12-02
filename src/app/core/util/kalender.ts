@@ -96,5 +96,25 @@ export function naechsterArbeitstag(tag: string, land = OHNE_LAND): string {
   return iso(d);
 }
 
+/** Werktag: Montag bis Samstag ohne Feiertag (Postzustellung) */
+export function istWerktag(tag: string, land = OHNE_LAND): boolean {
+  const w = datum(tag).getDay();
+  return w >= 1 && w <= 6 && !feiertag(tag, land);
+}
+
+/** Postlaufzeit eines Briefs in Werktagen (wie im Backend) */
+export const POSTLAUFZEIT_WERKTAGE = 2;
+
+/** n Werktage nach dem Tag (Zustelltag eines Briefs) */
+export function plusWerktage(tag: string, n: number, land = OHNE_LAND): string {
+  const d = datum(tag);
+  let rest = n;
+  while (rest > 0) {
+    d.setDate(d.getDate() + 1);
+    if (istWerktag(iso(d), land)) rest--;
+  }
+  return iso(d);
+}
+
 /** Fristende nach § 26 Abs. 3 SGB X: Samstag, Sonntag oder Feiertag → nächster Arbeitstag */
 export const fristende = naechsterArbeitstag;

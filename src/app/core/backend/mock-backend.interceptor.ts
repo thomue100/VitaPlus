@@ -22,8 +22,10 @@ import { KONTO_ROUTEN } from './handler-konto';
 import { VERSICHERUNG_ROUTEN } from './handler-versicherung';
 import { fehlerErfassen, INHALT_ADMIN_ROUTEN, messpunktErfassen } from './handler-inhalte-admin';
 import { NUR_BACKEND_ROUTEN } from './handler-nur-backend';
+import { EINMAL_ROUTEN } from './handler-einmalformulare';
 
 const ROUTEN: Route[] = [
+  ...EINMAL_ROUTEN,
   ...AUTH_ROUTEN,
   ...PROFIL_ROUTEN,
   ...VORGANG_ROUTEN,
@@ -181,6 +183,7 @@ export const mockBackendInterceptor: HttpInterceptorFn = (req, next): Observable
       const token = authHeader?.startsWith('Bearer ') ? authHeader.substring(7) : null;
       const anfrage: Anfrage = {
         methode: req.method, pfad: url.pathname, params: treffer.params, query: url.searchParams, body: req.body, token, store,
+        einmalToken: req.headers.get('X-VP-Einmal'),
       };
       try {
         if (treffer.route.oeffentlich) {

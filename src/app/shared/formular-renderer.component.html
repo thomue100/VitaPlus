@@ -15,8 +15,13 @@
         <div><strong>Prüfung durch das Team {{ definition().zustaendig }}</strong>
           <span class="leise">In der Regel innerhalb von {{ definition().bearbeitungTage }} {{ definition().bearbeitungTage === 1 ? 'Tag' : 'Tagen' }}. Bei Rückfragen melden wir uns.</span></div></li>
       <li [class.erledigt]="e.status === 'GENEHMIGT'"><span class="punkt"></span>
+        @if (kanal()) {
+          <div><strong>Antwort per Brief</strong>
+            <span class="leise">Wir schreiben Ihnen per Post. Haben Sie ein Online-Konto, finden Sie den Vorgang zusätzlich dort.</span></div>
+        } @else {
         <div><strong>{{ oeffentlich() ? 'Antwort per E-Mail' : 'Bescheid in Ihrem Postfach' }}</strong>
-          <span class="leise">{{ oeffentlich() ? 'Wir schreiben Ihnen an ' + (e.kontakt || 'Ihre E-Mail-Adresse') + '.' : 'Sie erhalten eine Benachrichtigung, sobald die Entscheidung vorliegt.' }}</span></div></li>
+          <span class="leise">{{ oeffentlich() ? 'Wir schreiben Ihnen an ' + (e.kontakt || 'Ihre E-Mail-Adresse') + '.' : 'Sie erhalten eine Benachrichtigung, sobald die Entscheidung vorliegt.' }}</span></div>
+        }</li>
     </ol>
 
     @for (h of e.hinweise || []; track h) { <div class="hinweis info">{{ h }}</div> }
@@ -25,9 +30,10 @@
     }
 
     <div class="aktionen">
-      @if (e.id && !oeffentlich()) { <a class="btn primaer" [routerLink]="['/vorgaenge', e.id]">Vorgang verfolgen</a> }
+      @if (e.id && !oeffentlich() && !kanal()) { <a class="btn primaer" [routerLink]="['/vorgaenge', e.id]">Vorgang verfolgen</a> }
       <button type="button" class="btn" (click)="eingangsbestaetigungHerunterladen()"><vp-symbol name="download" [groesse]="18" /> Eingangsbestätigung (PDF)</button>
-      @if (!oeffentlich()) { <a class="btn link" routerLink="/antraege">Weitere Anträge</a> }
+      @if (kanal()) { <a class="btn link" routerLink="/">Zur Startseite</a> }
+      @else if (!oeffentlich()) { <a class="btn link" routerLink="/antraege">Weitere Anträge</a> }
       @else { <a class="btn link" routerLink="/anmelden">Zur Anmeldung</a> }
     </div>
   </section>
@@ -102,6 +108,7 @@
         @else { {{ prueft() ? 'Wird geprüft …' : (istLetzter() ? 'Weiter zur Übersicht' : 'Weiter') }} <vp-symbol name="chevron-right" [groesse]="16" /> }
       </button>
       @if (definition().entwurfErlaubt && !oeffentlich()) { <button type="button" class="btn link" (click)="entwurfSpeichern()" [disabled]="sendet()">Entwurf speichern und später fortsetzen</button> }
+      @if (gespeichertUm()) { <span class="klein leise" role="status">Zwischengespeichert um {{ gespeichertUm() }} Uhr</span> }
     </div>
   </form>
 }
