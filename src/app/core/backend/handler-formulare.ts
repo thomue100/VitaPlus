@@ -3,6 +3,7 @@ import { familienKontext, formularKontext } from './handler-familie-karten';
 import { ausFragebogen, ausGeburt, ausMitgliedsantrag, geburtFeld, mitgliedsantragFeld } from './familienangaben';
 import { pruefen } from './familienregeln';
 import { antragPruefen, mitgliedAus } from './familienantrag';
+import { uebernehmen } from './familienfristen';
 import { grenzwerte } from '../grenzwerte';
 import { alleFelder, formular, FORMULARE } from '../formulare/formular-katalog';
 import { bereinige, pruefeFormular } from '../formulare/formular-pruefung';
@@ -377,7 +378,10 @@ const SONDERREGELN: Record<string, (k: Kontext) => Ergebnis | void> = {
     if (!f) throw fehler('Bitte wählen Sie eine familienversicherte Person.', 'angehoeriger', 400);
     const pruefung = pruefen(ausFragebogen(f, k.d), familienKontext(k.a, f.id));
     const ende = pruefung.einstufung === 'NICHT_MOEGLICH';
-    const offen = k.a.store.vorgaenge.find(v => v.benutzerId === k.b.id && v.typ === 'FAMILIE_FRAGEBOGEN' && v.status === 'RUECKFRAGE');
+    const offen = k.a.store.vorgaenge.find(v => v.benutzerId === k.b.id && v.typ === 'FAMILIE_FRAGEBOGEN' && v.status === 'RUECKFRAGE'
+      && (v.daten['familienmitgliedId'] ?? f.id) === f.id);
+    // Angaben sind zugleich der Nachweis: Ausbildung, Tätigkeit und Einkommen werden übernommen (Ende neu berechnet)
+    if (!k.a.trocken && !ende) uebernehmen(f, k.d);
     if (offen && !k.a.trocken) statusSetzen(offen, 'IN_BEARBEITUNG', `Fragebogen für ${f.vorname} beantwortet`, voller(k.b));
     return { titel: `Fragebogen Familienversicherung – ${f.vorname} ${f.nachname}`, daten: { familienmitgliedId: f.id, voraussetzungEntfallen: ende },
       hinweise: ende ? ['Nach Ihren Angaben sind die Voraussetzungen der Familienversicherung möglicherweise entfallen. Wir prüfen das und melden uns.',

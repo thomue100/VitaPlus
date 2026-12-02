@@ -5,6 +5,7 @@ import { Api } from '../core/services/api.service';
 import { fehlertext } from '../core/services/auth.interceptor';
 import { UiService } from '../core/services/ui.service';
 import { SymbolComponent } from '../shared/symbol.component';
+import { formatDatum, zeitVersatzSetzen } from '../core/util/datum';
 import { Tab, TabList, TabPanel, Tabs } from '@angular/aria/tabs';
 
 /**
@@ -36,6 +37,16 @@ import { Tab, TabList, TabPanel, Tabs } from '@angular/aria/tabs';
             <p class="klein leise">Anträge werden nach kurzer Zeit automatisch bearbeitet. Mit dem Zeitraffer vergeht für alle offenen Vorgänge sofort eine Stunde.</p>
             @if (status(); as st) { <p class="klein">{{ st.inVerarbeitung }} Vorgang/Vorgänge in Bearbeitung, {{ st.auszahlungOffen }} Auszahlung(en) ausstehend</p> }
             <button type="button" class="btn klein" (click)="zeitraffer()" [disabled]="beschaeftigt()"><vp-symbol name="clock" [groesse]="16" /> Eine Stunde vorspulen</button>
+
+            <h3>Demo-Datum</h3>
+            <p class="klein leise">Verschiebt das Datum dieses Testbestands, z. B. um Altersgrenzen, Fristen oder den Jahreswechsel zu prüfen. Anmeldung und Codes bleiben auf der echten Uhr.</p>
+            @if (status(); as st) { <p class="klein">Heute in der Demo: <strong>{{ st.heute ? datumText(st.heute) : '–' }}</strong>@if (st.zeitVersatzTage) { (+{{ st.zeitVersatzTage }} Tage) }</p> }
+            <div class="werkzeug-liste">
+              <button type="button" class="btn klein" (click)="demoZeit({ tage: 30 })" [disabled]="beschaeftigt()">+ 30 Tage</button>
+              <button type="button" class="btn klein" (click)="demoZeit({ tage: 365 })" [disabled]="beschaeftigt()">+ 1 Jahr</button>
+              <button type="button" class="btn klein" (click)="demoZeit({ bis: jahreswechsel() })" [disabled]="beschaeftigt()">Zum 31.12.</button>
+              <button type="button" class="btn klein link" (click)="demoZeit({ zuruecksetzen: true })" [disabled]="beschaeftigt()">Zurück auf heute</button>
+            </div>
 
             <h3>Testfälle vorbereiten</h3>
             @if (status()?.rolle === 'VERSICHERTER') {
@@ -101,12 +112,13 @@ import { Tab, TabList, TabPanel, Tabs } from '@angular/aria/tabs';
   `],
 })
 export class PostausgangComponent implements OnInit, OnDestroy {
+  readonly datumText = formatDatum;
   private api = inject(Api);
   private router = inject(Router);
   private ui = inject(UiService);
   readonly offen = signal(false);
   readonly reiter = signal<string | undefined>('post');
-  readonly status = signal<{ stoerung: boolean; inVerarbeitung: number; auszahlungOffen: number; rolle?: string } | null>(null);
+  readonly status = signal<{ stoerung: boolean; inVerarbeitung: number; auszahlungOffen: number; rolle?: string; heute?: string; zeitVersatzTage?: number } | null>(null);
   readonly beschaeftigt = signal(false);
   readonly liste = signal<AusgehendeNachricht[]>([]);
   readonly ungelesen = computed(() => this.liste().filter(n => !n.gelesen).length);
@@ -122,6 +134,8 @@ export class PostausgangComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.laden();
+    // Demo-Zeit des Bestands übernehmen (Datumsprüfungen und Grenzwerte im Frontend)
+    this.statusLaden();
     this.timer = setInterval(() => this.laden(), 5000);
   }
 
@@ -156,7 +170,11 @@ export class PostausgangComponent implements OnInit, OnDestroy {
   }
 
   async statusLaden() {
-    try { this.status.set(await this.api.get('/api/demo/status')); } catch { /* ignorieren */ }
+    try {
+      const st = await this.api.get<any>('/api/demo/status');
+      this.status.set(st);
+      zeitVersatzSetzen(st?.zeitVersatzTage);
+    } catch { /* ignorieren */ }
   }
 
   async zeitraffer() {
@@ -167,6 +185,25 @@ export class PostausgangComponent implements OnInit, OnDestroy {
       await this.statusLaden();
       this.neuLadenNachAktion();
     } finally { this.beschaeftigt.set(false); }
+  }
+
+  /** Demo-Zeit verschieben: Fälliges (Altersgrenzen, Ausbildungsende, Fragebogen) wird bei den nächsten Anfragen nachgeholt */
+  async demoZeit(eingabe: { tage?: number; bis?: string; zuruecksetzen?: boolean }) {
+    this.beschaeftigt.set(true);
+    try {
+      const st = await this.api.post<any>('/api/demo/zeit', eingabe);
+      this.status.set(st);
+      zeitVersatzSetzen(st?.zeitVersatzTage);
+      this.ui.erfolg(`Demo-Datum: ${formatDatum(st.heute)}`);
+      this.neuLadenNachAktion();
+    } catch (e) {
+      this.ui.fehler(fehlertext(e));
+    } finally { this.beschaeftigt.set(false); }
+  }
+
+  jahreswechsel(): string {
+    const h = this.status()?.heute || new Date().toLocaleDateString('sv-SE');
+    return `${h.slice(0, 4)}-12-31`;
   }
 
   async szenario(code: string) {

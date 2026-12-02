@@ -3,7 +3,8 @@ import { Benutzer } from '../models';
 import { addTage, heuteIso, jetztIso } from '../util/datum';
 import { enthaeltPersoenlicheDaten, istPasswortRegelkonform, istVersichertennummerFormal } from '../util/pruefungen';
 import { Anfrage, ApiFehler, ohnePasswort, pflicht, postfachNachricht, Route, versenden } from './api-kontext';
-import { geraetBeschreibung, neueId, sitzungen } from './db';
+import { db, geraetBeschreibung, neueId, sitzungen } from './db';
+import { fristenNachholen } from './familienfristen';
 import { benachrichtigen, protokollieren } from './fachlogik';
 import { mitStandard } from './seed-erweiterung';
 
@@ -64,6 +65,8 @@ function anmeldungAbschliessen(b: Benutzer, methode = 'Passwort') {
       benachrichtigen(b.id, 'SICHERHEIT', 'Anmeldung von einem neuen Gerät', `${s.geraet} – waren Sie das nicht? Ändern Sie sofort Ihr Passwort.`, '/einstellungen/sicherheit');
     }
   }
+  // Fristen der Familienversicherung nachholen (Anfragen, Ende ohne Nachweis, Bestandsprüfung)
+  fristenNachholen(db(), b);
   const vorher = b.letzterLogin;
   b.letzterLogin = jetztIso();
   return { zweiFaktorErforderlich: false, token: s.token, benutzer: ohnePasswort(b), letzterLogin: vorher };

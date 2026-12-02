@@ -1,3 +1,4 @@
+import { familienfaelleEinspielen } from './seed-familie';
 import { Arzt, Benutzer, Store } from '../models';
 import { ergaenzeStartdaten, mitStandard } from './seed-erweiterung';
 
@@ -52,8 +53,8 @@ function aerzte(): Arzt[] {
 export const AERZTE: Arzt[] = aerzte();
 
 export function erzeugeStartdaten(): Store {
-  return ergaenzeStartdaten({
-    version: 6,
+  return familienfaelleEinspielen(ergaenzeStartdaten({
+    version: 7,
     zaehler: 1200,
     benutzer: ([
       {
@@ -255,5 +256,5 @@ export function erzeugeStartdaten(): Store {
     passwortResetTokens: [],
     postausgang: [],
     dateien: [],
-  } as any);
+  } as any));
 }

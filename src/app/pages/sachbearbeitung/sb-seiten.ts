@@ -112,6 +112,16 @@ export class SbEingangComponent implements OnInit {
           @if (v.rueckfrage) { <div class="hinweis warnung"><strong>Offene Rückfrage:</strong> {{ v.rueckfrage }} (Frist {{ v.rueckfrageFrist | datum }})</div> }
           @if (v.daten['antwortRueckfrage']) { <div class="hinweis info"><strong>Antwort des Versicherten:</strong> {{ v.daten['antwortRueckfrage'] }}</div> }
           @if (v.ablehnungsgrund) { <div class="hinweis fehler"><strong>Ablehnungsgrund:</strong> {{ v.ablehnungsgrund }}</div> }
+          @if (personen().length) {
+            <h3>Angemeldete Personen und Vorprüfung</h3>
+            <div class="tabelle-wrapper"><table class="tabelle klein">
+              <thead><tr><th>Person</th><th>Beziehung</th><th>Geburtsdatum</th><th>Beginn</th><th>Vorprüfung</th><th>Gründe</th></tr></thead>
+              <tbody>@for (p of personen(); track p.index) {
+                <tr><td>{{ p.vorname }} {{ p.nachname }}</td><td>{{ p.beziehung }}</td><td>{{ p.geburtsdatum | datum }}</td><td>{{ p.beginn | datum }}</td>
+                  <td><span class="badge" [class.gruen]="p.einstufung === 'MOEGLICH'" [class.rot]="p.einstufung === 'NICHT_MOEGLICH'">{{ einstufungText[p.einstufung] || '–' }}</span></td>
+                  <td>@for (g of p.gruende; track $index) { <div>{{ g.text }}</div> } @empty { – }</td></tr>
+              }</tbody></table></div>
+          }
           <h3>Unterlagen</h3>
           <ul class="liste-ohne">@for (a of v.anhaenge; track a.id) { <li class="klein"><vp-symbol name="file-text" [groesse]="15" /> <button type="button" class="btn link" (click)="anhangOeffnen(a, v.vorgangsnummer)">{{ a.name }}</button> ({{ a.groesseBytes | groesse }}, {{ a.hochgeladenAm | datum }})</li> } @empty { <li class="leer">Keine Unterlagen</li> }</ul>
         </section>
@@ -140,6 +150,17 @@ export class SbEingangComponent implements OnInit {
           @if (entscheidung === 'GENEHMIGT' && betragsTyp()) {
             <div class="feld mt"><label for="sb-betrag" class="pflicht">Bewilligter Betrag (€)</label><input id="sb-betrag" type="number" step="0.01" min="0" [(ngModel)]="betrag" />
               @if (betrag > (sitzung.benutzer()?.freigabeLimit || 0)) { <span class="feldfehler">Übersteigt Ihr Freigabelimit – Teamleitung erforderlich.</span> }</div>
+          }
+          @if (entscheidung === 'GENEHMIGT' && personen().length > 1) {
+            <fieldset class="mt"><legend>Einzelne Personen ablehnen</legend>
+              @for (p of personen(); track p.index) {
+                <label class="auswahl"><input type="checkbox" [(ngModel)]="ablehnung[p.familienmitgliedId].an" /> {{ p.vorname }} {{ p.nachname }} nicht familienversichern</label>
+                @if (ablehnung[p.familienmitgliedId].an) {
+                  <div class="feld"><label [for]="'sb-grund-' + p.index" class="pflicht">Begründung für {{ p.vorname }}</label>
+                    <input [id]="'sb-grund-' + p.index" [(ngModel)]="ablehnung[p.familienmitgliedId].grund" /></div>
+                }
+              }
+            </fieldset>
           }
           @if (entscheidung === 'GENEHMIGT' && v.typ === 'PFLEGEGRAD') {
             <div class="feld mt"><label for="sb-pg" class="pflicht">Festgestellter Pflegegrad laut Gutachten</label><select id="sb-pg" [(ngModel)]="pflegegrad"><option [ngValue]="1">1</option><option [ngValue]="2">2</option><option [ngValue]="3">3</option><option [ngValue]="4">4</option><option [ngValue]="5">5</option></select></div>
@@ -182,6 +203,19 @@ export class SbVorgangComponent implements OnInit {
     const feld = v ? ERWARTET[v.typ] : undefined;
     return feld && v!.daten[feld] !== undefined ? Number(v!.daten[feld]) : null;
   });
+  readonly einstufungText: Record<string, string> = { MOEGLICH: 'voraussichtlich möglich', NICHT_MOEGLICH: 'nicht möglich', PRUEFUNG: 'Prüfung erforderlich' };
+  /** Abgelehnte Personen eines Antrags auf Familienversicherung, mit Begründung */
+  ablehnung: Record<string, { an: boolean; grund: string }> = {};
+  /** Personen eines Antrags auf Familienversicherung samt Vorprüfung */
+  readonly personen = computed(() => {
+    const d = this.v()?.daten;
+    if (!d || !Array.isArray(d['personen'])) return [];
+    return (d['personen'] as any[]).map((p, i) => {
+      const vp = d['vorpruefung']?.[i] ?? {};
+      return { index: i, familienmitgliedId: p.familienmitgliedId as string, vorname: p.vorname, nachname: p.nachname, beziehung: p.beziehung,
+        geburtsdatum: p.geburtsdatum, beginn: vp.beginn ?? p.beginn, einstufung: vp.einstufung as string, gruende: (vp.gruende ?? []) as { text: string }[] };
+    });
+  });
   readonly daten = computed(() => {
     const v = this.v();
     if (!v) return [];
@@ -202,6 +236,7 @@ export class SbVorgangComponent implements OnInit {
   private setzen(v: SbVorgangDetail) {
     this.v.set(v);
     this.betrag = this.erwartet() ?? v.betragBeantragt ?? 0;
+    for (const p of this.personen()) this.ablehnung[p.familienmitgliedId] ??= { an: false, grund: '' };
   }
 
   private async aktion(f: () => Promise<SbVorgangDetail>, meldung: string) {
@@ -226,7 +261,8 @@ export class SbVorgangComponent implements OnInit {
     if (this.entscheidung === 'RUECKFRAGE') {
       this.aktion(() => this.api.rueckfrage(this.id(), this.begruendung), 'Rückfrage gesendet.');
     } else {
-      const zusatz = this.v()!.typ === 'PFLEGEGRAD' ? { pflegegrad: this.pflegegrad } : undefined;
+      const abgelehnt = Object.entries(this.ablehnung).filter(([, a]) => a.an).map(([familienmitgliedId, a]) => ({ familienmitgliedId, grund: a.grund }));
+      const zusatz = this.v()!.typ === 'PFLEGEGRAD' ? { pflegegrad: this.pflegegrad } : abgelehnt.length ? { abgelehnt } : undefined;
       this.aktion(() => this.api.entscheiden(this.id(), this.entscheidung as 'GENEHMIGT' | 'ABGELEHNT', this.betragsTyp() ? Number(this.betrag) : undefined, this.begruendung, zusatz),
         'Entscheidung gespeichert. Der Versicherte wurde informiert.');
     }

@@ -44,7 +44,7 @@ type Aktion = 'sperren' | 'ersatz' | 'foto' | 'pin' | 'aktivieren' | 'versand' |
           <div class="zeile mt"><h2>{{ k.inhaber }}</h2><vp-status [wert]="k.status" /></div>
           <dl class="daten">
             <dt>Gültig bis</dt><dd>{{ k.gueltigBis | datum }}</dd>
-            <dt>Lichtbild</dt><dd>{{ k.fotoVorhanden ? 'vorhanden' : 'fehlt' }}</dd>
+            <dt>Lichtbild</dt><dd>{{ k.fotoVorhanden ? 'vorhanden' : k.lichtbildErforderlich === false ? 'nicht erforderlich (unter 15 Jahren)' : 'fehlt' }}</dd>
             @if (k.sperrgrund) { <dt>Gesperrt</dt><dd>{{ k.gesperrtAm | datum }} ({{ gruende[k.sperrgrund] }})</dd> }
           </dl>
           <div class="aktionen">
@@ -54,7 +54,7 @@ type Aktion = 'sperren' | 'ersatz' | 'foto' | 'pin' | 'aktivieren' | 'versand' |
                 <button class="btn klein" type="button" (click)="starten(k, 'foto')">{{ k.fotoVorhanden ? 'Foto aktualisieren' : 'Foto hochladen' }}</button>
                 <button class="btn klein" type="button" (click)="starten(k, 'pin')">PIN anfordern</button>
               }
-              @case ('GESPERRT') { @if (!ersatzBestellt(k)) { <button class="btn klein primaer" type="button" (click)="starten(k, 'ersatz')">Ersatzkarte bestellen</button> } }
+              @case ('GESPERRT') { @if (!ersatzBestellt(k) && k.sperrgrund !== 'VERSICHERUNGSENDE') { <button class="btn klein primaer" type="button" (click)="starten(k, 'ersatz')">Ersatzkarte bestellen</button> } }
               @case ('ABGELAUFEN') { <button class="btn klein primaer" type="button" (click)="starten(k, 'ersatz')">Neue Karte bestellen</button> }
               @case ('IN_PRODUKTION') { <button class="btn klein" type="button" (click)="starten(k, 'versand')">Versandstatus</button> }
               @case ('VERSENDET') {
@@ -141,7 +141,7 @@ export class GesundheitskarteComponent implements OnInit {
   readonly versand = signal<any>(null);
   readonly foto = signal<Anhang[]>([]);
   readonly eebOffen = signal(false);
-  readonly gruende: Record<string, string> = { VERLUST: 'Verlust', DIEBSTAHL: 'Diebstahl', DEFEKT: 'Defekt', NAMENSAENDERUNG: 'Namensänderung' };
+  readonly gruende: Record<string, string> = { VERLUST: 'Verlust', DIEBSTAHL: 'Diebstahl', DEFEKT: 'Defekt', NAMENSAENDERUNG: 'Namensänderung', VERSICHERUNGSENDE: 'Ende der Versicherung' };
   readonly aktiveKarten = computed(() => this.karten().filter(k => ['AKTIV', 'GESPERRT', 'IN_PRODUKTION', 'VERSENDET'].includes(k.status)));
   readonly ohneKarte = computed(() => this.familie().filter(f => f.status === 'AKTIV' && !this.karten().some(k => k.familienmitgliedId === f.id && k.status !== 'GESPERRT')));
 

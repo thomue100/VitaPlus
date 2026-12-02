@@ -62,11 +62,25 @@ export function antragPruefen(daten: Record<string, any>, kontext: Kontext, lauf
   return ergebnis;
 }
 
+function dienstTage(p: Record<string, any>): number {
+  let tage = 0;
+  for (const d of Array.isArray(p['dienste']) ? p['dienste'] : []) {
+    if (/^d{4}-d{2}-d{2}/.test(d?.von || '') && /^d{4}-d{2}-d{2}/.test(d?.bis || '')) {
+      tage += Math.max(0, Math.round((Date.parse(d.bis) - Date.parse(d.von)) / 86_400_000) + 1);
+    }
+  }
+  return tage;
+}
+
 /** Gespeicherte Angaben zu einer angemeldeten Person (Status beantragt) */
 export function mitgliedAus(p: Record<string, any>, e: Ergebnis): Partial<Familienmitglied> {
   return {
     vorname: p['vorname'], nachname: p['nachname'], geburtsdatum: p['geburtsdatum'], geschlecht: p['geschlecht'], beziehung: p['beziehung'],
     einkommenMonat: gesamteinkommen(p, e.beginn), inAusbildung: AUSBILDUNG.includes(p['taetigkeit']), anderweitigVersichert: false,
     beginn: e.beginn, endeVoraussichtlich: e.endeVoraussichtlich, ...(p['ausbildungEnde'] ? { ausbildungEnde: p['ausbildungEnde'] } : {}),
-  };
+    ...(p['taetigkeit'] ? { taetigkeit: p['taetigkeit'] } : {}),
+    // Ohne Altersgrenze nur bei Behinderung, wenn sich die Person nicht selbst unterhalten kann
+    behinderung: p['behinderung'] === true && p['selbstUnterhalt'] !== 'JA',
+    ...(dienstTage(p) > 0 ? { dienstTage: dienstTage(p) } : {}),
+  } as Partial<Familienmitglied>;
 }

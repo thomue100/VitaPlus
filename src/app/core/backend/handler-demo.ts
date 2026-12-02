@@ -1,11 +1,12 @@
 import { RUECKFRAGE_FRIST_TAGE } from '../konfiguration';
-import { addTage, heuteIso, jetztIso, toIso } from '../util/datum';
+import { addTage, heuteIso, jetztIso, parseIso, toIso, zeitVersatz, zeitVersatzSetzen } from '../util/datum';
 import { Anfrage, ApiFehler, anrede, eingangErfassen, euro, postfachNachricht, Route, statusSetzen } from './api-kontext';
 import { dokumentenablage } from './dokumentenablage';
 import { neuAufsetzen, neueId, neueVorgangsnummer, sitzungen } from './db';
 import { protokollieren } from './fachlogik';
 import { hintergrundverarbeitung } from './verarbeitung';
 import { zeitgesteuerteUebergaenge } from './handler-vorgaenge';
+import { fristenNachholen } from './familienfristen';
 import { AusgehendeNachricht, Vorgang } from '../models';
 
 /**
@@ -42,13 +43,30 @@ function postausgangGelesen(a: Anfrage) {
 function status(a: Anfrage) {
   const offen = a.store.vorgaenge.filter(v => v.verarbeitung && !v.verarbeitung.manuell && ['EINGEREICHT', 'IN_BEARBEITUNG'].includes(v.status)).length;
   const auszahlung = a.store.vorgaenge.filter(v => v.verarbeitung && ['GENEHMIGT', 'TEILWEISE_GENEHMIGT'].includes(v.status) && (v.betragErstattet || 0) > 0).length;
-  return { stoerung: !!a.store.system.stoerung, inVerarbeitung: offen, auszahlungOffen: auszahlung, angemeldet: !!a.benutzer, rolle: a.benutzer?.rolle };
+  return { stoerung: !!a.store.system.stoerung, inVerarbeitung: offen, auszahlungOffen: auszahlung, angemeldet: !!a.benutzer, rolle: a.benutzer?.rolle,
+    heute: heuteIso(), zeitVersatzTage: zeitVersatz() };
 }
 
 function zuruecksetzen() {
   neuAufsetzen();
   dokumentenablage.allesLoeschen();
   return { ok: true };
+}
+
+/** Demo-Zeit verschieben: tage relativ, bis auf ein Datum, zuruecksetzen auf heute; Fälliges wird bei den nächsten Anfragen nachgeholt. */
+function demoZeit(a: Anfrage) {
+  const d = a.body || {};
+  const echt = new Date(); echt.setHours(0, 0, 0, 0);
+  let neu: number;
+  if (d.zuruecksetzen) neu = 0;
+  else if (d.bis) neu = Math.round((parseIso(d.bis).getTime() - echt.getTime()) / 86_400_000);
+  else neu = zeitVersatz() + (Number(d.tage) || 0);
+  if (neu < 0) throw new ApiFehler(400, 'Die Demo-Zeit kann nicht vor das heutige Datum gestellt werden.', 'tage');
+  if (neu > 3660) throw new ApiFehler(400, 'Höchstens zehn Jahre in die Zukunft.', 'tage');
+  a.store.system.zeitVersatzTage = neu;
+  zeitVersatzSetzen(neu);
+  if (a.benutzer) fristenNachholen(a.store, a.benutzer);
+  return status(a);
 }
 
 /** Zeitraffer: lässt die Hintergrundverarbeitung so laufen, als wäre eine Stunde vergangen. */
@@ -143,6 +161,7 @@ export const DEMO_ROUTEN: Route[] = [
   { methode: 'GET', muster: '/api/demo/status', handler: status, oeffentlich: true },
   { methode: 'POST', muster: '/api/demo/zuruecksetzen', handler: zuruecksetzen, oeffentlich: true },
   { methode: 'POST', muster: '/api/demo/zeitraffer', handler: zeitraffer, oeffentlich: true },
+  { methode: 'POST', muster: '/api/demo/zeit', handler: demoZeit, oeffentlich: true },
   { methode: 'POST', muster: '/api/demo/stoerung', handler: stoerung, oeffentlich: true },
   { methode: 'POST', muster: '/api/demo/szenario', handler: szenario, oeffentlich: true },
 ];

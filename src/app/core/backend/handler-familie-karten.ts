@@ -4,21 +4,22 @@ import { addMonate, alterAm, heute, heuteIso, jetztIso, parseIso } from '../util
 import { Anfrage, ApiFehler, anrede, pflicht, postfachNachricht, Route, statusSetzen, voller, eingangErfassen } from './api-kontext';
 import { neueId, neueVorgangsnummer } from './db';
 import { Kontext, PARTNER, pruefen } from './familienregeln';
+import { ende, fristenNachholen } from './familienfristen';
 import { anhaengePruefen } from './handler-vorgaenge';
 
 const KIND_BEZIEHUNGEN = ['KIND', 'STIEFKIND', 'ENKELKIND'];
 
 function familieListe(a: Anfrage) {
+  // Fälliges nachholen: Nachweis-Anfragen, Ende ohne Nachweis, Bestandsprüfung
+  fristenNachholen(a.store, a.benutzer);
   return a.store.familie
     .filter(f => f.hauptversicherterId === a.benutzer!.id)
     .map(f => ({ ...f, alter: alterAm(f.geburtsdatum), endetAm: voraussichtlichesEnde(f) }));
 }
 
 function voraussichtlichesEnde(f: Familienmitglied): string | null {
-  if (!KIND_BEZIEHUNGEN.includes(f.beziehung) || f.status !== 'AKTIV') return null;
-  const g = parseIso(f.geburtsdatum);
-  const grenze = f.inAusbildung ? 25 : 18;
-  return new Date(g.getFullYear() + grenze, g.getMonth(), g.getDate() - 1).toLocaleDateString('sv-SE');
+  if (f.status !== 'AKTIV') return null;
+  return ende(f)?.datum ?? null;
 }
 
 /** Rahmen der Prüfung aus Konto und gespeicherten Angehörigen (wie FamilienversicherungController.kontext). */

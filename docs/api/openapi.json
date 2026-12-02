@@ -2297,6 +2297,9 @@
                     },
                     "stoerung": {
                       "type": "boolean"
+                    },
+                    "zeitVersatzTage": {
+                      "type": "number"
                     }
                   },
                   "required": [
@@ -2413,6 +2416,9 @@
                     },
                     "stoerung": {
                       "type": "boolean"
+                    },
+                    "zeitVersatzTage": {
+                      "type": "number"
                     }
                   },
                   "required": [
@@ -7333,13 +7339,21 @@
                         "SACHBEARBEITER",
                         "ADMIN"
                       ]
+                    },
+                    "heute": {
+                      "type": "string"
+                    },
+                    "zeitVersatzTage": {
+                      "type": "number"
                     }
                   },
                   "required": [
                     "stoerung",
                     "inVerarbeitung",
                     "auszahlungOffen",
-                    "angemeldet"
+                    "angemeldet",
+                    "heute",
+                    "zeitVersatzTage"
                   ]
                 }
               }
@@ -7402,13 +7416,21 @@
                         "SACHBEARBEITER",
                         "ADMIN"
                       ]
+                    },
+                    "heute": {
+                      "type": "string"
+                    },
+                    "zeitVersatzTage": {
+                      "type": "number"
                     }
                   },
                   "required": [
                     "stoerung",
                     "inVerarbeitung",
                     "auszahlungOffen",
-                    "angemeldet"
+                    "angemeldet",
+                    "heute",
+                    "zeitVersatzTage"
                   ]
                 }
               }
@@ -7481,6 +7503,98 @@
           },
           "401": {
             "description": "Nicht angemeldet oder Sitzung abgelaufen\n- Bitte melden Sie sich zuerst als Versicherte/r an.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {},
+          {
+            "sitzung": []
+          }
+        ]
+      }
+    },
+    "/api/demo/zeit": {
+      "post": {
+        "tags": [
+          "Demo-Umgebung"
+        ],
+        "operationId": "postDemoZeit",
+        "summary": "Demo-Zeit verschieben: tage relativ, bis auf ein Datum, zuruecksetzen auf heute; Fälliges wird bei den nächsten Anfragen nachgeholt.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "zuruecksetzen": {},
+                  "bis": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "tage": {
+                    "type": "number"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Erfolg",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "stoerung": {
+                      "type": "boolean"
+                    },
+                    "inVerarbeitung": {
+                      "type": "number"
+                    },
+                    "auszahlungOffen": {
+                      "type": "number"
+                    },
+                    "angemeldet": {
+                      "type": "boolean"
+                    },
+                    "rolle": {
+                      "type": "string",
+                      "enum": [
+                        "VERSICHERTER",
+                        "SACHBEARBEITER",
+                        "ADMIN"
+                      ]
+                    },
+                    "heute": {
+                      "type": "string"
+                    },
+                    "zeitVersatzTage": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "stoerung",
+                    "inVerarbeitung",
+                    "auszahlungOffen",
+                    "angemeldet",
+                    "heute",
+                    "zeitVersatzTage"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Ungültige Anfrage\n- Die Demo-Zeit kann nicht vor das heutige Datum gestellt werden.\n- Höchstens zehn Jahre in die Zukunft.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -27264,6 +27378,10 @@
           },
           "hochgeladenAm": {
             "type": "string"
+          },
+          "feld": {
+            "type": "string",
+            "description": "Dateifeld des Formulars, zu dem die Datei gehört (z. B. „nachweisGeburt“)"
           }
         },
         "required": [
@@ -29043,6 +29161,10 @@
           },
           "fotoVorhanden": {
             "type": "boolean"
+          },
+          "lichtbildErforderlich": {
+            "type": "boolean",
+            "description": "Lichtbild erst ab 15 Jahren erforderlich"
           },
           "sperrgrund": {
             "type": "string",

@@ -36,7 +36,9 @@ export function ausFragebogen(f: Familienmitglied, d: Record<string, any>): Reco
     : status === 'SCHULE' && !volljaehrig ? 'SCHULE' : 'NICHT_ERWERBSTAETIG';
   const einkommen = status === 'MINIJOB' ? { minijob: betrag } : status === 'SELBSTSTAENDIG' ? { gewinnJahr: betrag * 12 } : { arbeitsentgelt: betrag };
   return {
-    beziehung: f.beziehung, vorname: f.vorname, nachname: f.nachname, geburtsdatum: f.geburtsdatum, wohnsitzDeutschland: !d['wohnsitzAusland'],
+    // Nach Scheidung bzw. Aufhebung der Lebenspartnerschaft ist die Person kein Ehe- oder Lebenspartner mehr
+    beziehung: d['geschieden'] === true && ['EHEPARTNER', 'LEBENSPARTNER'].includes(f.beziehung) ? 'GESCHIEDEN' : f.beziehung,
+    vorname: f.vorname, nachname: f.nachname, geburtsdatum: f.geburtsdatum, wohnsitzDeutschland: !d['wohnsitzAusland'],
     // Beschäftigte und anderweitig Versicherte haben eine eigene Versicherung
     vorversicherung: d['anderweitigVersichert'] || status === 'BESCHAEFTIGT' ? 'GESETZLICH' : 'KEINE',
     beginn: heuteIso(), taetigkeit, ...(d['ausbildungEnde'] ? { ausbildungEnde: d['ausbildungEnde'] } : {}),

@@ -1,9 +1,10 @@
+import { zeitVersatzSetzen } from '../util/datum';
 import { Store } from '../models';
 import { erzeugeStartdaten } from './seed';
 
 const SPEICHER_SCHLUESSEL = 'vp_db';
 const SITZUNG_SCHLUESSEL = 'vp_sessions';
-export const AKTUELLE_VERSION = 6;
+export const AKTUELLE_VERSION = 7;
 
 let cache: Store | null = null;
 
@@ -22,6 +23,7 @@ export function db(): Store {
       const geladen = JSON.parse(roh) as Store;
       if (geladen.version === AKTUELLE_VERSION) {
         cache = geladen;
+        zeitVersatzSetzen(cache.system.zeitVersatzTage);
         return cache;
       }
     }
@@ -29,6 +31,7 @@ export function db(): Store {
     // beschädigter Speicher -> neu initialisieren
   }
   cache = erzeugeStartdaten();
+  zeitVersatzSetzen(0);
   persistieren();
   return cache;
 }
@@ -36,6 +39,7 @@ export function db(): Store {
 /** Setzt den Datenbestand auf den Auslieferungszustand zurück und beendet alle Sitzungen. */
 export function neuAufsetzen(): Store {
   cache = erzeugeStartdaten();
+  zeitVersatzSetzen(0);
   persistieren();
   localStorage.removeItem(SITZUNG_SCHLUESSEL);
   return cache;

@@ -29,12 +29,15 @@ const BEZIEHUNG: Record<string, string> = { EHEPARTNER: 'Ehepartner/in', LEBENSP
         <tbody>
           @for (f of familie(); track f.id) {
             <tr><td>{{ f.vorname }} {{ f.nachname }}</td><td>{{ beziehung[f.beziehung] }}</td><td>{{ f.geburtsdatum | datum }} ({{ f.alter }})</td>
-              <td>{{ f.versichertennummer || '–' }}</td><td><vp-status [wert]="f.status" /></td>
+              <td>{{ f.versichertennummer || '–' }}</td><td><vp-status [wert]="f.status" />
+                @if ($any(f).ablehnungsgrund) { <div class="klein leise">{{ $any(f).ablehnungsgrund }}</div> }
+                @if (f.status === 'BEENDET' && $any(f).endeGrund) { <div class="klein leise">{{ $any(f).endeGrund }}</div> }
+                @if (f.status === 'AKTIV' && $any(f).nachweisAnfrage?.vorgangId) { <div class="klein"><a [routerLink]="['/vorgaenge', $any(f).nachweisAnfrage.vorgangId]">Nachweis angefordert bis {{ $any(f).nachweisAnfrage.frist | datum }}</a></div> }</td>
               <td>{{ f.status === 'BEENDET' ? (f.abgemeldetAm | datum) : f.endetAm ? (f.endetAm | datum) + '*' : '–' }}</td>
               <td>@if (f.status === 'AKTIV') { <button class="btn link klein" type="button" (click)="abmeldenStarten(f)">Abmelden</button> }</td></tr>
           } @empty { <tr><td colspan="7" class="leer">Es sind keine Angehörigen familienversichert.</td></tr> }
         </tbody></table></div>
-      @if (mitEnde()) { <p class="klein leise">* voraussichtlich – bei Schul-/Berufsausbildung oder Studium verlängert sich die Familienversicherung bis zum 25. Lebensjahr.</p> }
+      @if (mitEnde()) { <p class="klein leise">* voraussichtlich – mit 18, ohne Erwerbstätigkeit mit 23, in Schule, Ausbildung oder Studium mit deren Ende, spätestens mit 25 (verlängert um Dienstzeiten). Rechtzeitig vorher fragen wir nach Nachweisen.</p> }
       <p class="klein"><a routerLink="/antraege/neu/FAMILIE_FRAGEBOGEN">Änderungen zu Angehörigen melden (Einkommen, Ausbildung, eigene Versicherung)</a></p>
     </section>
 

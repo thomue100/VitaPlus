@@ -757,6 +757,7 @@ export const FORMULARE: FormularDef[] = [
       f.betrag('einkommen', 'Regelmäßiges monatliches Gesamteinkommen', { min: 0, pflichtWenn: { feld: 'status', in: ['MINIJOB', 'BESCHAEFTIGT', 'SELBSTSTAENDIG'] },
         hilfe: 'Bei Minijob, Beschäftigung oder Selbstständigkeit ist die Angabe Pflicht.' }),
       f.check('wohnsitzAusland', 'Die Person ist ins Ausland gezogen'),
+      f.check('geschieden', 'Die Ehe bzw. eingetragene Lebenspartnerschaft wurde geschieden bzw. aufgehoben', { hilfe: 'Nur bei Ehe- oder Lebenspartnern.' }),
       f.check('anderweitigVersichert', 'Die Person ist inzwischen anderweitig versichert'),
     ] }],
   },

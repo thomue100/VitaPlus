@@ -5,6 +5,7 @@ import { alterAm, formatDatum, heute, parseIso, tageZwischen } from '../util/dat
 import { Anfrage, ApiFehler, anrede, euro, ohnePasswort, postfachNachricht, Route, statusSetzen, versenden, voller } from './api-kontext';
 import { db, sitzungen } from './db';
 import { OFFENE_STATUS } from './handler-vorgaenge';
+import { kartenSperren } from './familienfristen';
 import { protokollieren } from './fachlogik';
 import { RUECKFRAGE_FRIST_TAGE } from '../konfiguration';
 import { addTage, toIso } from '../util/datum';
@@ -240,7 +241,7 @@ function externeBestaetigung(a: Anfrage, v: Vorgang, an: { name: string; email: 
     `Guten Tag ${an.name},\n\n${nachricht || `wir haben Ihr Anliegen „${v.titel}“ bearbeitet.`}\n\nIhre VitaPlus`);
 }
 
-interface Folge { status?: 'GENEHMIGT' | 'VERSENDET'; text?: string; nachricht?: string }
+interface Folge { status?: 'GENEHMIGT' | 'VERSENDET' | 'TEILWEISE_GENEHMIGT'; text?: string; nachricht?: string }
 
 /** Angemeldete Personen eines Vorgangs: alle Personen eines Antrags bzw. die eine Person einer Geburtsmeldung */
 function angemeldete(a: Anfrage, v: Vorgang) {
@@ -263,6 +264,8 @@ function mitgliedAktivieren(a: Anfrage, vers: Benutzer, f: Familienmitglied) {
     id: 'k' + f.id, benutzerId: vers.id, familienmitgliedId: f.id, inhaber: `${f.vorname} ${f.nachname}`,
     kartennummer: `80276 ${f.versichertennummer.substring(1, 6)} ${f.versichertennummer.substring(6)}0 ${anzahl}`,
     gueltigBis: `${heute().getFullYear() + 5}-12-31`, status: 'VERSENDET', fotoVorhanden: false,
+    // Ein Lichtbild ist erst ab 15 Jahren erforderlich
+    lichtbildErforderlich: alterAm(f.geburtsdatum) >= 15,
   });
 }
 
@@ -276,9 +279,43 @@ function nachGenehmigung(a: Anfrage, v: Vorgang, zusatz: Record<string, any>): F
       return { status: 'VERSENDET', text: 'Karte produziert und versendet', nachricht: 'Ihre neue Gesundheitskarte ist unterwegs. Bitte aktivieren Sie sie nach Erhalt in der Online-Geschäftsstelle.' };
     }
     case 'FAMILIENVERSICHERUNG':
-    case 'GEBURT':
-      familienmitgliedAktivieren(a, v);
-      return { nachricht: 'Die Familienversicherung ist eingerichtet. Die Gesundheitskarte senden wir Ihnen in den nächsten Tagen zu.' };
+    case 'GEBURT': {
+      if (!vers) return {};
+      // Einzelne Personen eines Antrags kann die Sachbearbeitung mit Begründung ablehnen
+      const abgelehnt = new Map<string, string>();
+      for (const x of Array.isArray(zusatz['abgelehnt']) ? zusatz['abgelehnt'] : []) {
+        const grund = String(x?.grund || '').trim();
+        if (grund.length < 10) throw new ApiFehler(400, 'Bitte begründen Sie jede Ablehnung (mindestens 10 Zeichen).', 'zusatz');
+        abgelehnt.set(x.familienmitgliedId, grund);
+      }
+      const personen = angemeldete(a, v);
+      if (personen.length && personen.every(p => abgelehnt.has(p.id))) throw new ApiFehler(400, 'Werden alle Personen abgelehnt, lehnen Sie bitte den ganzen Antrag ab.', 'zusatz');
+      let ja = '', nein = '', lichtbild = false;
+      for (const p of personen as (Familienmitglied & Record<string, any>)[]) {
+        const name = `${p.vorname} ${p.nachname}`;
+        if (abgelehnt.has(p.id)) {
+          p.status = 'ABGELEHNT';
+          p['ablehnungsgrund'] = abgelehnt.get(p.id);
+          nein += `
+- ${name}: ${abgelehnt.get(p.id)}`;
+          continue;
+        }
+        if (p.status !== 'AKTIV') mitgliedAktivieren(a, vers, p);
+        ja += `
+- ${name} ab ${formatDatum(p['beginn'] || p.geburtsdatum)}, Versichertennummer ${p.versichertennummer}`;
+        if (alterAm(p.geburtsdatum) >= 15) lichtbild = true;
+      }
+      const text = `Familienversichert sind:${ja}
+
+Auch in der Pflegeversicherung sind sie beitragsfrei mitversichert (§ 25 SGB XI). Die Gesundheitskarte senden wir Ihnen in den nächsten Tagen zu.`
+        + (lichtbild ? ' Für Personen ab 15 Jahren benötigen wir dafür ein Lichtbild – bitte laden Sie es unter „Gesundheitskarte“ hoch.' : '')
+        + (nein ? `
+
+Nicht familienversichert werden kann:${nein}
+
+Gegen diese Entscheidung können Sie innerhalb eines Monats nach Bekanntgabe Widerspruch einlegen – direkt online in Ihrem Vorgang. Eine eigene Versicherung ist möglich, etwa als freiwilliges Mitglied.` : '');
+      return nein ? { status: 'TEILWEISE_GENEHMIGT', text: `Teilweise bewilligt: ${personen.length - abgelehnt.size} von ${personen.length} Personen`, nachricht: text } : { nachricht: text };
+    }
     case 'NAMENSAENDERUNG': {
       if (!vers) return {};
       vers.nachname = d['neuerName'];
@@ -364,7 +401,10 @@ function nachGenehmigung(a: Anfrage, v: Vorgang, zusatz: Record<string, any>): F
     case 'FAMILIE_FRAGEBOGEN':
       if (d['voraussetzungEntfallen']) {
         const f = a.store.familie.find(x => x.id === d['familienmitgliedId']);
-        if (f) { f.status = 'BEENDET'; f.abgemeldetAm = toIso(new Date(heute().getFullYear(), heute().getMonth() + 1, 0)); }
+        if (f) {
+          f.status = 'BEENDET'; f.abgemeldetAm = toIso(new Date(heute().getFullYear(), heute().getMonth() + 1, 0));
+          kartenSperren(a.store, f.id, f.abgemeldetAm!);
+        }
         return { text: 'Familienversicherung beendet (Voraussetzungen entfallen)', nachricht: 'nach Prüfung Ihrer Angaben endet die Familienversicherung zum Monatsende. Wir beraten Sie gern zu einer eigenen Versicherung.' };
       }
       return { text: 'Familienversicherung besteht fort' };

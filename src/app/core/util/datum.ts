@@ -1,5 +1,23 @@
-export function heute(): Date {
+/** Demo-Zeit: Versatz in Tagen gegenüber dem echten Datum (Simulation aus dem Datenbestand, echtes Backend aus /api/demo/status) */
+let zeitVersatzTage = 0;
+
+export function zeitVersatzSetzen(tage: number | undefined) {
+  zeitVersatzTage = Number(tage) || 0;
+}
+
+export function zeitVersatz(): number {
+  return zeitVersatzTage;
+}
+
+/** Jetzt in der Demo-Zeit */
+function jetztDemo(): Date {
   const d = new Date();
+  if (zeitVersatzTage) d.setDate(d.getDate() + zeitVersatzTage);
+  return d;
+}
+
+export function heute(): Date {
+  const d = jetztDemo();
   d.setHours(0, 0, 0, 0);
   return d;
 }
@@ -9,7 +27,7 @@ export function heuteIso(): string {
 }
 
 export function jetztIso(): string {
-  const d = new Date();
+  const d = jetztDemo();
   const pad = (n: number) => String(n).padStart(2, '0');
   return `${toIso(d)}T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
 }

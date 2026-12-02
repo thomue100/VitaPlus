@@ -275,7 +275,9 @@ export interface Gesundheitskarte {
   gueltigBis: string;
   status: KartenStatus;
   fotoVorhanden: boolean;
-  sperrgrund?: 'VERLUST' | 'DIEBSTAHL' | 'DEFEKT' | 'NAMENSAENDERUNG';
+  /** Lichtbild erst ab 15 Jahren erforderlich */
+  lichtbildErforderlich?: boolean;
+  sperrgrund?: 'VERLUST' | 'DIEBSTAHL' | 'DEFEKT' | 'NAMENSAENDERUNG' | 'VERSICHERUNGSENDE';
   gesperrtAm?: string;
 }
 
@@ -351,7 +353,7 @@ export interface Store {
   gesundheitsziele: Gesundheitsziel[];
   challengeTeilnahmen: { benutzerId: string; challengeId: string; seit: string; fortschritt: number }[];
   krankengeldZahlungen: KrankengeldZahlung[];
-  system: { wartungsmodus: boolean; wartungstext: string; version: string; stoerung?: boolean };
+  system: { wartungsmodus: boolean; wartungstext: string; version: string; stoerung?: boolean; zeitVersatzTage?: number };
   seitenaufrufe: { seite: string; zeitpunkt: string }[];
   passwortResetTokens: { token: string; benutzerId: string; gueltigBis: string }[];
   /** Simulierter Versand über externe Kanäle (E-Mail-Gateway, SMS-Gateway, Druckstraße) */
