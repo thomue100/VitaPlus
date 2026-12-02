@@ -86,6 +86,36 @@ function anmeldungAusweis(_a: Anfrage): Anmeldung {
   throw new ApiFehler(501, NICHT_VERFUEGBAR, undefined, CODE);
 }
 
+/** Gesperrten Zugang mit dem Code aus dem Brief entsperren (kennung, code; 30 Tage gültig, 5 Versuche) */
+function entsperren(_a: Anfrage): { ok: boolean } {
+  throw new ApiFehler(501, NICHT_VERFUEGBAR, undefined, CODE);
+}
+
+/** WebAuthn-Optionen (challenge base64url, 5 Minuten gültig) für Registrierung bzw. Anmeldung mit Passkey */
+function passkeyOptionen(_a: Anfrage): Record<string, unknown> {
+  throw new ApiFehler(501, NICHT_VERFUEGBAR, undefined, CODE);
+}
+
+/** Passkey hinzufügen (credential: Antwort von navigator.credentials.create in base64url, name) */
+function passkeyRegistrieren(_a: Anfrage): { id: string; name: string } {
+  throw new ApiFehler(501, NICHT_VERFUEGBAR, undefined, CODE);
+}
+
+/** Hinterlegte Passkeys */
+function passkeyListe(_a: Anfrage): { id: string; name: string; erstellt: string; zuletzt: string | null }[] {
+  throw new ApiFehler(501, NICHT_VERFUEGBAR, undefined, CODE);
+}
+
+/** Passkey entfernen */
+function passkeyEntfernen(_a: Anfrage): { ok: boolean } {
+  throw new ApiFehler(501, NICHT_VERFUEGBAR, undefined, CODE);
+}
+
+/** Anmeldung mit Passkey (credential: Antwort von navigator.credentials.get in base64url) */
+function passkeyAnmelden(_a: Anfrage): Anmeldung {
+  throw new ApiFehler(501, NICHT_VERFUEGBAR, undefined, CODE);
+}
+
 /** GesundheitsID mit Online-Ausweis einrichten (code, einwilligung) */
 function gesundheitsIdEinrichten(_a: Anfrage): EpaAkte {
   throw new ApiFehler(501, NICHT_VERFUEGBAR, undefined, CODE);
@@ -150,6 +180,13 @@ export const NUR_BACKEND_ROUTEN: Route[] = [
   { methode: 'GET', muster: '/api/demo/testausweise', handler: demoTestausweise, oeffentlich: true },
   { methode: 'POST', muster: '/api/demo/testausweise/:id/entsperren', handler: demoAusweisEntsperren, oeffentlich: true },
   { methode: 'POST', muster: '/api/auth/ausweis', handler: anmeldungAusweis, oeffentlich: true },
+  { methode: 'POST', muster: '/api/auth/entsperren', handler: entsperren, oeffentlich: true },
+  { methode: 'POST', muster: '/api/auth/passkey/optionen', handler: passkeyOptionen, oeffentlich: true },
+  { methode: 'POST', muster: '/api/auth/passkey', handler: passkeyAnmelden, oeffentlich: true },
+  { methode: 'POST', muster: '/api/konto/passkeys/optionen', handler: passkeyOptionen },
+  { methode: 'POST', muster: '/api/konto/passkeys', handler: passkeyRegistrieren },
+  { methode: 'GET', muster: '/api/konto/passkeys', handler: passkeyListe },
+  { methode: 'DELETE', muster: '/api/konto/passkeys/:id', handler: passkeyEntfernen },
   { methode: 'POST', muster: '/api/epa/gesundheitsid', handler: gesundheitsIdEinrichten, rolle: 'VERSICHERTER' },
   { methode: 'DELETE', muster: '/api/epa/gesundheitsid', handler: gesundheitsIdWiderrufen, rolle: 'VERSICHERTER' },
   { methode: 'GET', muster: '/api/feiertage', handler: feiertage, oeffentlich: true },

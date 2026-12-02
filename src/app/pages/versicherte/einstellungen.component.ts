@@ -13,6 +13,7 @@ import { DatumPipe } from '../../shared/pipes';
 import { serverfehlerSetzen, VpValidatoren } from '../../shared/validatoren';
 import { anEchtesBackend } from '../../core/laufzeit';
 import { AuthenticatorAppComponent } from './authenticator-app.component';
+import { passkeyErzeugen, passkeysMoeglich } from '../../core/util/webauthn';
 
 type Bereich = 'sicherheit' | 'benachrichtigungen' | 'darstellung' | 'datenschutz' | 'konto';
 
@@ -63,6 +64,17 @@ const EREIGNIS: Record<string, string> = {
             @if (b.zweiFaktorAktiv) { <button class="btn gefahr" type="button" (click)="zweiFaktor(false)">Deaktivieren</button> }
             @else { <button class="btn primaer" type="button" (click)="zweiFaktor(true)">{{ zfCodeGesendet() ? 'Code bestätigen' : 'Aktivieren' }}</button> }
           </section>
+          }
+          @if (passkeysVerfuegbar) {
+            <section class="karte"><h2>Passkeys</h2>
+              <p class="klein">Mit einem Passkey melden Sie sich ohne Passwort an – bestätigt mit Fingerabdruck, Gesichtserkennung oder Geräte-PIN. Der private Schlüssel verlässt Ihr Gerät nie.</p>
+              <ul class="liste-ohne">@for (p of passkeys(); track p.id) {
+                <li class="zeile"><span><strong>{{ p.name }}</strong><br /><span class="klein leise">hinzugefügt {{ p.erstellt | datum }}{{ p.zuletzt ? ', zuletzt genutzt ' + (p.zuletzt | datum) : '' }}</span></span>
+                  <button class="btn link klein" type="button" (click)="passkeyEntfernen(p.id)">Entfernen</button></li>
+              } @empty { <li class="leer">Noch kein Passkey hinterlegt.</li> }</ul>
+              <div class="feld mt"><label for="pk-name">Name des Geräts</label><input id="pk-name" [(ngModel)]="passkeyName" [ngModelOptions]="{ standalone: true }" placeholder="z. B. Laptop" maxlength="60" /></div>
+              <button class="btn" type="button" (click)="passkeyHinzufuegen()">Passkey hinzufügen</button>
+            </section>
           }
         </div>
         <section class="karte"><h2>Aktive Sitzungen</h2>
@@ -175,6 +187,35 @@ export class EinstellungenComponent implements OnInit {
     altesPasswort: ['', Validators.required], neuesPasswort: ['', [Validators.required, VpValidatoren.passwort]], wiederholung: ['', Validators.required],
   }, { validators: VpValidatoren.gleich('neuesPasswort', 'wiederholung') });
 
+  /** Passkeys nur mit dem echten Backend und unterstützendem Browser */
+  readonly passkeysVerfuegbar = anEchtesBackend('GET', '/api/konto/passkeys') && passkeysMoeglich();
+  readonly passkeys = signal<{ id: string; name: string; erstellt: string; zuletzt: string | null }[]>([]);
+  passkeyName = '';
+
+  async passkeysLaden() {
+    this.passkeys.set(await this.api.get('/api/konto/passkeys'));
+  }
+
+  async passkeyHinzufuegen() {
+    try {
+      const optionen = await this.api.post<any>('/api/konto/passkeys/optionen', {});
+      const credential = await passkeyErzeugen(optionen);
+      await this.api.post('/api/konto/passkeys', { credential, name: this.passkeyName });
+      this.passkeyName = '';
+      await this.passkeysLaden();
+      this.ui.erfolg('Der Passkey wurde hinzugefügt. Sie können sich damit ab sofort ohne Passwort anmelden.');
+    } catch (e: any) {
+      this.ui.fehler(e?.name === 'NotAllowedError' ? 'Das Hinzufügen des Passkeys wurde abgebrochen.'
+        : e?.name === 'InvalidStateError' ? 'Auf diesem Gerät ist bereits ein Passkey für Ihr Konto gespeichert.' : fehlertext(e));
+    }
+  }
+
+  async passkeyEntfernen(id: string) {
+    await this.api.delete('/api/konto/passkeys/' + encodeURIComponent(id));
+    await this.passkeysLaden();
+    this.ui.erfolg('Der Passkey wurde entfernt. Löschen Sie ihn auch in der Passwortverwaltung Ihres Geräts.');
+  }
+
   async ngOnInit() {
     const b = this.sitzung.benutzer()!;
     this.bn = structuredClone(b.benachrichtigungen || {});
@@ -186,6 +227,7 @@ export class EinstellungenComponent implements OnInit {
       this.geraete.set(g);
       this.offeneVorgaenge.set(ue.offen);
       this.protokollLaden();
+      if (this.passkeysVerfuegbar) this.passkeysLaden();
     }
   }
 

@@ -6,6 +6,7 @@ import { SitzungService } from '../../core/services/sitzung.service';
 import { FeldfehlerComponent } from '../../shared/bausteine';
 import { SymbolComponent } from '../../shared/symbol.component';
 import { anEchtesBackend, laufzeit } from '../../core/laufzeit';
+import { passkeysMoeglich } from '../../core/util/webauthn';
 import { DEMO_TOTP, totp, totpRestSekunden } from '../../core/util/totp';
 
 @Component({
@@ -36,7 +37,7 @@ import { DEMO_TOTP, totp, totpRestSekunden } from '../../core/util/totp';
         @if (fehler()) {
           <div class="hinweis fehler" role="alert">
             {{ fehler() }}
-            @if (gesperrt()) { <p class="mt"><a routerLink="/passwort-vergessen">Passwort zurücksetzen und Zugang entsperren</a></p> }
+            @if (gesperrt()) { <p class="mt">@if (briefCodeVerfuegbar) { <a routerLink="/anmelden/entsperren">Mit dem Brief-Code entsperren</a> · } <a routerLink="/passwort-vergessen">Passwort zurücksetzen und Zugang entsperren</a></p> }
             @if (nichtAktiviert()) { <p class="mt"><a routerLink="/aktivieren">Jetzt mit Aktivierungscode freischalten</a></p> }
           </div>
         }
@@ -59,6 +60,7 @@ import { DEMO_TOTP, totp, totpRestSekunden } from '../../core/util/totp';
         </form>
         <div class="trenner"><span>oder sicher anmelden mit</span></div>
         <div class="alternativen">
+          @if (passkeyVerfuegbar) { <button class="btn" type="button" (click)="mitPasskey()" [disabled]="laedt()"><vp-symbol name="fingerprint" [groesse]="18" /> Mit Passkey anmelden</button> }
           @if (identitaetsdienst) {
             <a class="btn" routerLink="/ausweis" [queryParams]="{ zweck: 'ANMELDUNG_GESUNDHEITSID' }"><vp-symbol name="fingerprint" [groesse]="18" /> GesundheitsID</a>
             <a class="btn" routerLink="/ausweis" [queryParams]="{ zweck: 'ANMELDUNG_EID' }"><vp-symbol name="id-card" [groesse]="18" /> Mit Online-Ausweis anmelden</a>
@@ -226,6 +228,24 @@ export class AnmeldenComponent implements OnInit, OnDestroy {
     kennung: ['', [Validators.required]],
     passwort: ['', [Validators.required]],
   });
+
+  /** Passkeys nur mit dem echten Backend und unterstützendem Browser */
+  readonly passkeyVerfuegbar = anEchtesBackend('POST', '/api/auth/passkey') && passkeysMoeglich();
+  readonly briefCodeVerfuegbar = anEchtesBackend('POST', '/api/auth/entsperren');
+
+  async mitPasskey() {
+    this.laedt.set(true);
+    this.fehler.set(null);
+    try {
+      await this.sitzung.anmeldenMitPasskey();
+      this.router.navigateByUrl(this.ziel() || this.sitzung.startseite());
+    } catch (e: any) {
+      this.fehler.set(e?.name === 'NotAllowedError' || e?.message === 'Abgebrochen' ? 'Die Anmeldung mit Passkey wurde abgebrochen.' : fehlertext(e, 'Die Anmeldung mit Passkey ist fehlgeschlagen.'));
+      this.gesperrt.set(e?.error?.code === 'GESPERRT');
+    } finally {
+      this.laedt.set(false);
+    }
+  }
 
   async anmelden() {
     this.form.markAllAsTouched();

@@ -182,7 +182,7 @@ export const STATUS_TEXT: Record<string, string> = {
 };
 
 export const SESSION_TIMEOUT_MINUTEN = 15;
-export const MAX_LOGIN_FEHLVERSUCHE = 3;
+export const MAX_LOGIN_FEHLVERSUCHE = 5;
 export const MAX_OFFENE_TERMINE = 3;
 export const MAX_ANHANG_BYTES = 5 * 1024 * 1024;
 export const ERLAUBTE_DATEITYPEN = ['application/pdf', 'image/jpeg', 'image/png'];

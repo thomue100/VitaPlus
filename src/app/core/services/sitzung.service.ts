@@ -1,4 +1,5 @@
 import { HttpClient } from '@angular/common/http';
+import { passkeyVerwenden } from '../util/webauthn';
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
@@ -48,6 +49,15 @@ export class SitzungService {
   /** Anmeldung mit dem Code des Identitätsdienstes (Online-Ausweis bzw. GesundheitsID) */
   async anmeldenMitAusweis(code: string, verfahren: 'GESUNDHEITSID' | 'EID'): Promise<LoginAntwort> {
     const a = await firstValueFrom(this.http.post<LoginAntwort>('/api/auth/ausweis', { code, verfahren }));
+    this.abschliessen(a);
+    return a;
+  }
+
+  /** Anmeldung mit Passkey (ohne Kennung und Passwort) */
+  async anmeldenMitPasskey(): Promise<LoginAntwort> {
+    const optionen = await firstValueFrom(this.http.post<any>('/api/auth/passkey/optionen', {}));
+    const credential = await passkeyVerwenden(optionen);
+    const a = await firstValueFrom(this.http.post<LoginAntwort>('/api/auth/passkey', { credential }));
     this.abschliessen(a);
     return a;
   }
