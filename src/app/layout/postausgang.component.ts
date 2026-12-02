@@ -70,6 +70,10 @@ import { Tab, TabList, TabPanel, Tabs } from '@angular/aria/tabs';
             <p class="klein leise">Die Kasse verschickt einen Fragebogen mit Einmal-PIN an die angemeldete versicherte Person. Den Brief mit PIN finden Sie im Postausgang.</p>
             <div class="werkzeug-liste">
               <button type="button" class="btn klein" (click)="demoAktion('/api/demo/einmalformulare', { typ: 'UNFALLFRAGEBOGEN', anlass: 'Uns liegt eine Abrechnung mit dem Hinweis auf einen Unfall vor (Notaufnahme).' }, 'Abrechnung mit Unfallhinweis eingegangen – Fragebogen per Brief verschickt')" [disabled]="beschaeftigt()">Abrechnung mit Unfallhinweis eingegangen</button>
+              <button type="button" class="btn klein" (click)="demoAktion('/api/demo/einmalformulare', { typ: 'BESTANDSPRUEFUNG_FAMILIE', anlass: 'Bestandsprüfung der Familienversicherung (anlassbezogen)' }, 'Fragebogen zur Bestandsprüfung per Brief verschickt')" [disabled]="beschaeftigt()">Bestandsprüfung Familienversicherung</button>
+              <button type="button" class="btn klein" (click)="demoAktion('/api/demo/einmalformulare', { typ: 'STATUSKLAERUNG', anlass: 'Ihr Arbeitgeber hat Sie zum Ende der Beschäftigung abgemeldet.' }, 'Abmeldung durch den Arbeitgeber – Fragebogen per Brief verschickt')" [disabled]="beschaeftigt()">Abmeldung durch Arbeitgeber</button>
+              <button type="button" class="btn klein" (click)="demoAktion('/api/demo/einmalformulare', { typ: 'STATUSKLAERUNG', anlass: 'Die Agentur für Arbeit hat das Ende Ihres Leistungsbezugs gemeldet.' }, 'Ende des Leistungsbezugs – Fragebogen per Brief verschickt')" [disabled]="beschaeftigt()">Ende Leistungsbezug</button>
+              <button type="button" class="btn klein" (click)="demoAktion('/api/demo/einmalformulare', { typ: 'EINKOMMENSANFRAGE', anlass: 'Überprüfung Ihrer Beiträge als freiwilliges Mitglied (§ 240 SGB V)' }, 'Einkommensanfrage per Brief verschickt')" [disabled]="beschaeftigt()">Einkommensanfrage (freiwillig Versicherte)</button>
             </div>
 
             <h3>Testausweise</h3>

@@ -408,6 +408,22 @@ Gegen diese Entscheidung können Sie innerhalb eines Monats nach Bekanntgabe Wid
         return { text: 'Familienversicherung beendet (Voraussetzungen entfallen)', nachricht: 'nach Prüfung Ihrer Angaben endet die Familienversicherung zum Monatsende. Wir beraten Sie gern zu einer eigenen Versicherung.' };
       }
       return { text: 'Familienversicherung besteht fort' };
+    case 'BESTANDSPRUEFUNG_FAMILIE': {
+      // Fragebogen mit Brief-PIN: Familienversicherung der Personen beenden, deren Voraussetzungen entfallen sind
+      const ende = toIso(new Date(heute().getFullYear(), heute().getMonth() + 1, 0));
+      const beendet: string[] = [];
+      for (const p of d['auswertung']?.personen || []) {
+        if (p.einstufung !== 'NICHT_MOEGLICH') continue;
+        const f = a.store.familie.find(x => x.id === p.id && x.status === 'AKTIV');
+        if (!f) continue;
+        f.status = 'BEENDET'; f.abgemeldetAm = ende; (f as any).endeGrund = 'Ende nach Bestandsprüfung (Voraussetzungen entfallen)';
+        kartenSperren(a.store, f.id, ende);
+        beendet.push(`${f.vorname} ${f.nachname}`);
+      }
+      if (!beendet.length) return { text: 'Familienversicherung besteht fort' };
+      return { text: `Familienversicherung beendet: ${beendet.join(', ')}`,
+        nachricht: `nach Prüfung Ihrer Angaben endet die Familienversicherung von ${beendet.join(', ')} zum Monatsende (§ 10 SGB V). Wir bieten eine eigene Versicherung an und beraten Sie gern.` };
+    }
     case 'MITGLIEDSANTRAG': {
       const nr = neueVersichertennummer(String(d['nachname'] || 'X'));
       const [strasse, hausnummer] = String(d['strasse'] || '').match(/^(.*?)\s+(\d+\s*[a-zA-Z]?)$/)?.slice(1) ?? [d['strasse'], ''];

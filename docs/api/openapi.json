@@ -8446,7 +8446,17 @@
             }
           },
           "400": {
-            "description": "Ungültige Anfrage\n- Die Demo-Zeit kann nicht vor das heutige Datum gestellt werden.\n- Höchstens zehn Jahre in die Zukunft.",
+            "description": "Ungültige Anfrage\n- Die Demo-Zeit kann nicht vor das heutige Datum gestellt werden.\n- Höchstens zehn Jahre in die Zukunft.\n- Fragebögen gehen nur an Versicherte.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Konflikt mit dem aktuellen Zustand\nCodes: BEREITS_OFFEN\n- Zu diesem Fragebogen ist bereits ein Brief unterwegs. Erzeugen Sie bei Bedarf einen neuen Brief.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -10588,6 +10598,16 @@
               }
             }
           },
+          "400": {
+            "description": "Ungültige Anfrage\n- Fragebögen gehen nur an Versicherte.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
           "401": {
             "description": "Nicht angemeldet oder Sitzung abgelaufen\nCodes: SITZUNG_ABGELAUFEN\n- Ihre Sitzung ist abgelaufen. Bitte melden Sie sich erneut an.",
             "content": {
@@ -10600,6 +10620,16 @@
           },
           "403": {
             "description": "Keine Berechtigung\n- Keine Berechtigung für diese Funktion.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Konflikt mit dem aktuellen Zustand\nCodes: BEREITS_OFFEN\n- Zu diesem Fragebogen ist bereits ein Brief unterwegs. Erzeugen Sie bei Bedarf einen neuen Brief.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -32784,7 +32814,7 @@
         "required": [
           "feld"
         ],
-        "description": "Vergleich eines Wertes. 'feld' ist ein Punktpfad relativ zur Ebene der Bedingung (Formular bzw. Listeneintrag),\r\nz. B. 'einkommen.minijob', ein berechneter Wert ('_alter') oder Kontextdaten ('_kontext.partnerVorhanden')."
+        "description": "Vergleich eines Wertes. 'feld' ist ein Punktpfad relativ zur Ebene der Bedingung (Formular bzw. Listeneintrag),\nz. B. 'einkommen.minijob', ein berechneter Wert ('_alter') oder Kontextdaten ('_kontext.partnerVorhanden')."
       },
       "Vollmacht": {
         "type": "object",

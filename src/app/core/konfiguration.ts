@@ -10,7 +10,7 @@ export const BEITRAG = {
   pflegeAbschlagProKind: 0.25,
   pflegeAbschlagMaxKinder: 5,
   bemessungsgrenzeMonat: 5812.5,
-  mindestbemessungSelbststaendig: 1248.33,
+  mindestbemessungSelbststaendig: 1318.33,
   studentBeitragKv: 92.25,
   studentBeitragPv: 33.9,
 };

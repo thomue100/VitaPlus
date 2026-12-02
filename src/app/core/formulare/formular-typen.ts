@@ -110,6 +110,8 @@ export interface FormularDef {
   suchbegriffe: string[];
   lebenslagen: string[];
   hinweis?: string;
+  /** Fragebögen mit Brief-PIN: Folge bei Nichtbeantwortung (Brief und Seite) */
+  folgeHinweis?: string;
   automatischErledigt?: boolean;
   /** Berechnete Werte auf Formularebene */
   berechnet?: Berechnung[];

@@ -1,6 +1,6 @@
-import { Benutzer, Einmalformular, Store } from '../models';
+import { Anhang, Benutzer, Einmalformular, Store } from '../models';
 import { einmalformular as einmalDef, EINMALFORMULARE } from '../formulare/einmal-katalog';
-import { FormularDef } from '../formulare/formular-typen';
+import { FeldDef, FormularDef } from '../formulare/formular-typen';
 import { bereinige, pruefeFormular } from '../formulare/formular-pruefung';
 import { formatDatum, heuteIso, jetztIso } from '../util/datum';
 import { bundesland, istArbeitstag, plusWerktage, POSTLAUFZEIT_WERKTAGE } from '../util/kalender';
@@ -11,6 +11,7 @@ import { formularKontext } from './handler-familie-karten';
 import { neuerVorgang } from './handler-vorgaenge';
 import { laufzeit } from '../laufzeit';
 import { formularBeschreibung, kontextFuer } from './formularservice';
+import { absendenAuswerten, folgeAuswerten } from './einmal-auswertung';
 
 /**
  * Einmalformulare in der Simulation – gleiche Regeln wie im Backend (de.vitaplus.einmal): PIN nur als PBKDF2-Hash,
@@ -141,7 +142,8 @@ function brief(b: Benutzer, def: FormularDef, kennung: string, anlass: string, p
 
 // ------------------------------------------------------------------ Anstoßen, neue PIN, Fristen
 
-export async function anstossen(s: Store, b: Benutzer, typ: string, anlass: string | undefined, von: string, festePin?: string): Promise<Einmalformular> {
+export async function anstossen(s: Store, b: Benutzer, typ: string, anlass: string | undefined, von: string, festePin?: string,
+  vorbelegung?: Record<string, any>): Promise<Einmalformular> {
   if (b.rolle !== 'VERSICHERTER') throw new ApiFehler(400, 'Fragebögen gehen nur an Versicherte.');
   const def = definition(typ);
   let text = anlass?.trim() || def.hinweis || def.titel;
@@ -155,7 +157,7 @@ export async function anstossen(s: Store, b: Benutzer, typ: string, anlass: stri
   const pin = festePin ?? neuePin();
   const e: Einmalformular = {
     id: neueId('ef'), kennung: neueKennung(), benutzerId: b.id, typ, anlass: text, status: 'VERSENDET', pinHash: await pinHash(pin), fehlversuche: 0,
-    versendet: heute, zustellung, gueltigBis, erinnert: null, daten: null, von, erstellt: jetztIso(),
+    versendet: heute, zustellung, gueltigBis, erinnert: null, daten: null, kontext: vorbelegung ?? null, von, erstellt: jetztIso(),
   };
   liste(s).unshift(e);
   brief(b, def, e.kennung, text, pin, gueltigBis, false);
@@ -220,11 +222,14 @@ function folge(s: Store, e: Einmalformular) {
   const b = s.benutzer.find(x => x.id === e.benutzerId)!;
   const def = definition(e.typ);
   const daten: Record<string, any> = { einmalformular: e.kennung, ergebnis: 'NICHT_BEANTWORTET' };
-  const text = folgeFachlich(s, e, b, def, daten);
   const v = neuerVorgang(b, e.typ as any, `${def.kurz} – nicht beantwortet`, daten, []);
   v.zustaendig = def.zustaendig;
   statusSetzen(v, 'EINGEREICHT', 'Frist abgelaufen, Fragebogen nicht beantwortet', 'Fristenüberwachung');
   eingangErfassen(s, v);
+  // Fachliche Folge je Fragebogen (z. B. Ende der Familienversicherung, Höchstbeitrag, Anschlussversicherung)
+  const fachlich = folgeAuswerten(s, b, e.typ, v);
+  const text = fachlich ?? folgeFachlich(s, e, b, def, daten);
+  if (fachlich) statusSetzen(v, 'GENEHMIGT', 'Folge bei Nichtbeantwortung umgesetzt', 'Fristenüberwachung');
   // Die Folge entscheidet das Team selbst – keine automatische Entscheidung
   if (v.verarbeitung) v.verarbeitung.manuell = true;
   e.vorgangId = v.id;
@@ -335,12 +340,21 @@ export async function zugang(a: Anfrage): Promise<Einmalformular> {
 
 // ------------------------------------------------------------------ Ansicht, Zwischenspeichern, Absenden
 
+/** Startwerte, solange nichts gespeichert ist: Vorbelegung beim Anstoßen, bei der Bestandsprüfung die familienversicherten Angehörigen */
+function vorbelegungVon(a: Anfrage, e: Einmalformular, b: Benutzer): Record<string, any> {
+  const d: Record<string, any> = { ...(e.kontext ?? {}) };
+  if (e.typ === 'BESTANDSPRUEFUNG_FAMILIE' && !d['angehoerige']) {
+    d['angehoerige'] = a.store.familie.filter(f => f.hauptversicherterId === b.id && f.status === 'AKTIV').map(f => ({ angehoeriger: f.id }));
+  }
+  return d;
+}
+
 export function ansichtVon(a: Anfrage, e: Einmalformular) {
   const b = a.store.benutzer.find(x => x.id === e.benutzerId)!;
   const def = definition(e.typ);
   return {
     kennung: e.kennung, typ: e.typ, titel: def.titel, anlass: e.anlass, frist: e.gueltigBis, status: e.status, folge: folgeText(def), name: voller(b),
-    daten: e.daten ?? {}, kontext: formularKontext(a, b), hatKonto: b.konto === 'AKTIV',
+    daten: e.daten ?? vorbelegungVon(a, e, b), kontext: formularKontext(a, b), hatKonto: b.konto === 'AKTIV',
   };
 }
 
@@ -393,6 +407,32 @@ export async function zwischenspeichern(a: Anfrage) {
   return { ok: true };
 }
 
+/** Personenfelder (auch in Listen) dürfen nur die Person selbst oder ihre eigenen familienversicherten Angehörigen nennen */
+function personenPruefen(felder: FeldDef[], daten: Record<string, any>, erlaubt: Set<string>) {
+  for (const feld of felder) {
+    const wert = daten?.[feld.name];
+    if ((feld.typ === 'person' || feld.typ === 'kind') && typeof wert === 'string' && wert) {
+      if (!erlaubt.has(wert) || (feld.typ === 'kind' && wert === 'SELBST')) throw new ApiFehler(400, 'Bitte wählen Sie eine Person aus der Liste.', feld.name, 'VALIDIERUNG');
+    }
+    if (feld.typ === 'liste' && Array.isArray(wert)) for (const eintrag of wert) personenPruefen(feld.unterfelder ?? [], eintrag, erlaubt);
+    if (feld.typ === 'gruppe' && wert && typeof wert === 'object') personenPruefen(feld.unterfelder ?? [], wert, erlaubt);
+  }
+}
+
+/** Dateien der Dateifelder übernehmen: nur ohne Eigentümer (Upload ohne Konto) oder der Person selbst – nie Dateien anderer */
+function dateienUebernehmen(a: Anfrage, def: FormularDef, daten: Record<string, any>, b: Benutzer): Anhang[] {
+  const alle: Anhang[] = [];
+  for (const feld of def.schritte.flatMap(x => x.felder).filter(x => x.typ === 'datei')) {
+    for (const d of daten[feld.name] || []) {
+      const datei = (a.store.dateien || []).find(x => x.id === d?.id);
+      if (!datei || (datei.benutzerId && datei.benutzerId !== b.id)) throw new ApiFehler(400, 'Eine Datei liegt uns nicht vor. Bitte laden Sie sie erneut hoch.', feld.name, 'DATEI_UNBEKANNT');
+      if (!datei.benutzerId) datei.benutzerId = b.id;
+      alle.push({ id: datei.id, name: datei.name, groesseBytes: datei.groesseBytes, mimeType: datei.mimeType, hochgeladenAm: datei.hochgeladenAm, feld: feld.name } as any);
+    }
+  }
+  return alle;
+}
+
 export function absendenFuer(a: Anfrage, e: Einmalformular, roh: any, weg: 'BRIEF' | 'KONTO') {
   const b = a.store.benutzer.find(x => x.id === e.benutzerId)!;
   const def = definition(e.typ);
@@ -401,13 +441,31 @@ export function absendenFuer(a: Anfrage, e: Einmalformular, roh: any, weg: 'BRIE
   const fehler = pruefeFormular(def, daten, undefined, kontext);
   if (fehler.length) throw new ApiFehler(400, fehler[0].meldung, fehler[0].feld, 'VALIDIERUNG', fehler);
   const bereinigt: Record<string, any> = { ...bereinige(def, daten, kontext), einmalformular: e.kennung };
-  const v = neuerVorgang(b, e.typ as any, def.kurz, bereinigt, []);
+  const erlaubt = new Set(['SELBST', ...a.store.familie.filter(f => f.hauptversicherterId === b.id && f.status === 'AKTIV').map(f => f.id)]);
+  for (const schritt of def.schritte) personenPruefen(schritt.felder, bereinigt, erlaubt);
+  const anhaenge = dateienUebernehmen(a, def, bereinigt, b);
+  const v = neuerVorgang(b, e.typ as any, def.kurz, bereinigt, anhaenge);
   v.zustaendig = def.zustaendig;
   statusSetzen(v, 'EINGEREICHT', weg === 'BRIEF' ? 'Fragebogen mit Brief-PIN beantwortet' : 'Fragebogen im Online-Konto beantwortet', voller(b));
   eingangErfassen(a.store, v);
+  // Fachliche Auswertung: sofort erledigt oder Prüfung durch das Team (keine automatische Entscheidung)
+  const aw = absendenAuswerten(a, b, e.typ, bereinigt, v);
+  v.daten['auswertung'] = aw.ergebnis;
+  if (v.verarbeitung) v.verarbeitung.manuell = true;
+  if (aw.status) {
+    statusSetzen(v, aw.status, aw.statusText!, 'Automatische Prüfung');
+    (v as any).bescheidAm = heuteIso();
+  }
+  versenden('BRIEF', anschrift(b), `Ihre Antwort: ${def.titel}`, `${anrede(b)},\n\n${aw.brief}\n\nVorgangsnummer: ${v.vorgangsnummer}\n\nMit freundlichen Grüßen\nIhre VitaPlus`,
+    undefined, { id: b.id, ohneAnmeldung: true });
   Object.assign(e, { status: 'ABGESENDET', pinHash: null, daten: bereinigt, vorgangId: v.id, abgesendet: jetztIso(), weg });
   a.store.einmalZugaenge = zugaenge(a.store).filter(z => z.einmalformularId !== e.id);
   protokollieren({ benutzerId: b.id, ereignis: 'EINMALFORMULAR_ABGESENDET', details: `${e.kennung} beantwortet (${weg === 'BRIEF' ? 'Brief-PIN' : 'Online-Konto'})` });
+  // Anschlussversicherung: Beitrag nach den Einnahmen – Einkommensanfrage gleich mitschicken
+  if (e.typ === 'STATUSKLAERUNG' && aw.ergebnis['ergebnis'] === 'ANSCHLUSSVERSICHERUNG') {
+    void anstossen(a.store, b, 'EINKOMMENSANFRAGE', 'Ihre Versicherung setzt sich als freiwillige Mitgliedschaft fort. Bitte teilen Sie uns Ihre Einnahmen mit.',
+      'Mitgliedschaft & Beiträge').then(() => persistieren()).catch(() => undefined);
+  }
   return { vorgangId: v.id, vorgangsnummer: v.vorgangsnummer, eingang: jetztIso(), titel: def.titel, daten: bereinigt };
 }
 
@@ -431,7 +489,8 @@ export async function demoAnstossen(a: Anfrage) {
   const vnr = String(a.body?.versichertennummer ?? '').trim().toUpperCase();
   const b = a.benutzer?.rolle === 'VERSICHERTER' ? a.benutzer : a.store.benutzer.find(x => (x.versichertennummer ?? '').toUpperCase() === vnr);
   if (!b) throw new ApiFehler(404, 'Versicherte Person nicht gefunden.', 'versichertennummer');
-  const e = await anstossen(a.store, b, a.body?.typ, a.body?.anlass, 'Demo');
+  const vorbelegung = a.body?.typ === 'STATUSKLAERUNG' ? { endeDatum: plusTageIso(heuteIso(), -1) } : undefined;
+  const e = await anstossen(a.store, b, a.body?.typ, a.body?.anlass, 'Demo', undefined, vorbelegung);
   return { id: e.id, kennung: e.kennung, gueltigBis: e.gueltigBis };
 }
 

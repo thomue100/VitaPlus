@@ -67,6 +67,8 @@ async function demoZeit(a: Anfrage) {
   a.store.system.zeitVersatzTage = neu;
   zeitVersatzSetzen(neu);
   if (a.benutzer) fristenNachholen(a.store, a.benutzer);
+  // Personen ohne Online-Konto fragen nie selbst an: Jährliches (Bestandsprüfung) für sie mit nachholen
+  for (const p of a.store.benutzer.filter(x => x.rolle === 'VERSICHERTER' && x.konto !== 'AKTIV')) fristenNachholen(a.store, p);
   // Fragebögen aller Personen im Testbestand (auch ohne Online-Konto)
   await einmalNachholenAlle();
   return status(a);

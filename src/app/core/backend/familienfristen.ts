@@ -1,3 +1,4 @@
+import { persistieren } from './db';
 import { Benutzer, Familienmitglied, Store, Vorgang } from '../models';
 import { formatDatum, heuteIso } from '../util/datum';
 import { anrede, postfachNachricht, statusSetzen, versenden } from './api-kontext';
@@ -111,7 +112,12 @@ export function fristenNachholen(s: Store, b: Benutzer | undefined) {
       continue;
     }
     const offen = s.vorgaenge.some(v => v.benutzerId === b.id && v.typ === 'FAMILIE_FRAGEBOGEN' && v.status === 'RUECKFRAGE' && v.daten['familienmitgliedId'] === f.id);
-    if (plusMonate(f['letzteBestandspruefung'], 12) <= heute && !offen) {
+    if (plusMonate(f['letzteBestandspruefung'], 12) <= heute && !offen && b.konto !== 'AKTIV') {
+      // Ohne Online-Konto erreicht die Person das Postfach nicht: ein Fragebogen mit Brief-PIN für alle Angehörigen
+      void import('./handler-einmalformulare').then(m => m.anstossen(s, b, 'BESTANDSPRUEFUNG_FAMILIE', 'Jährliche Bestandsprüfung der Familienversicherung',
+        'Mitgliedschaft & Beiträge')).then(() => persistieren()).catch(() => undefined);
+      f['letzteBestandspruefung'] = heute;
+    } else if (plusMonate(f['letzteBestandspruefung'], 12) <= heute && !offen) {
       const frist = fristende(plusTage(heute, ANTWORT_TAGE), land);
       anfragen(s, b, f, 'BESTANDSPRUEFUNG', frist, `einmal im Jahr prüfen wir, ob die Voraussetzungen der Familienversicherung weiter vorliegen. Bitte beantworten Sie bis `
         + `${formatDatum(frist)} den Fragebogen für ${f.vorname} ${f.nachname} (Einkommen, Ausbildung, eigene Versicherung, Wohnsitz).`);
