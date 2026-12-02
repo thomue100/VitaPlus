@@ -76,7 +76,7 @@ import { DEMO_TOTP, totp, totpRestSekunden } from '../../core/util/totp';
             <p class="leise klein">Ein Klick trägt die Zugangsdaten ein. Sicherheitscodes per SMS finden Sie unten rechts unter „Demo: E-Mail, SMS &amp; Testdaten“.</p>
           }
           <ul>
-            @for (t of testzugaenge; track t.kennung) {
+            @for (t of sichtbareTestzugaenge; track t.kennung) {
               <li><button type="button" class="testzugang" (click)="eintragen(t.kennung, t.passwort)">
                 <span class="initialen klein-initialen" [style.background]="t.farbe">{{ t.kuerzel }}</span>
                 <span><strong>{{ t.name }}</strong><span class="leise klein">{{ authenticatorApp ? t.rolleApp ?? t.rolle : t.rolle }}</span>
@@ -160,10 +160,18 @@ export class AnmeldenComponent implements OnInit, OnDestroy {
     { name: 'Paul Weber', rolle: 'Bevollmächtigter für Erika Weber', kennung: 'paul.weber@example.de', passwort: 'Paul#Weber90', kuerzel: 'PW', farbe: '#c2507a' },
     { name: 'Sandra Hoffmann', rolle: 'Familienversicherung: Ablehnung mit Widerspruch, Rückfrage offen', kennung: 'sandra.hoffmann@example.de', passwort: 'Sandra#Hoff26', kuerzel: 'SH', farbe: '#2f7d4f' },
     { name: 'Ayşe Yılmaz', rolle: 'Fünf Angehörige: Studium kurz vor 25, Freiwilligendienst, Behinderung, Stiefkind', kennung: 'ayse.yilmaz@example.de', passwort: 'Ayse!Yilmaz26', kuerzel: 'AY', farbe: '#a4572a' },
+    { name: 'Gertrud Lehmann', rolle: 'Rentnerin (KVdR), Zuzahlungsbefreiung, zwei Jahre Vorgeschichte', kennung: 'gertrud.lehmann@example.de', passwort: 'Gertrud#Leh51', kuerzel: 'GL', farbe: '#6a4c93', nurEcht: true },
+    { name: 'Leon Hartmann', rolle: 'Student, studentischer Beitrag', kennung: 'leon.hartmann@example.de', passwort: 'Leon!Hart03', kuerzel: 'LH', farbe: '#2a7f62', nurEcht: true },
+    { name: 'Markus Becker', rolle: 'Selbstständig, freiwillig versichert', kennung: 'markus.becker@example.de', passwort: 'Markus#Beck80', kuerzel: 'MB', farbe: '#b5651d', nurEcht: true },
+    { name: 'Helga Wagner', rolle: 'Pflegegrad 3, Vollmacht für die Tochter', kennung: 'helga.wagner@example.de', passwort: 'Helga!Wag39', kuerzel: 'HW', farbe: '#7a5c58', nurEcht: true },
+    { name: 'Claudia Wagner', rolle: 'Angestellte, bevollmächtigte Tochter von Helga', kennung: 'claudia.wagner@example.de', passwort: 'Claudia#Wag67', kuerzel: 'CW', farbe: '#3d6b99', nurEcht: true },
+    { name: 'Julia Neumann', rolle: 'Familie mit zwei Kindern', kennung: 'julia.neumann@example.de', passwort: 'Julia!Neu87', kuerzel: 'JN', farbe: '#c0392b', nurEcht: true },
     { name: 'Jonas Klein', rolle: 'Student, Zugang gesperrt', kennung: 'jonas.klein@example.de', passwort: 'Jonas#Klein9', kuerzel: 'JK', farbe: '#d9822b' },
     { name: 'Sabine Müller', rolle: 'Sachbearbeitung Leistungen (mit SMS-Code)', rolleApp: 'Sachbearbeitung Leistungen (mit Authenticator-App)', kennung: 'sabine.mueller@vitaplus.de', passwort: 'Sachbearbeitung1!', kuerzel: 'SM', farbe: '#5b6b73' },
     { name: 'Administration', rolle: 'Betrieb und Monitoring (mit SMS-Code)', rolleApp: 'Betrieb und Monitoring (mit Authenticator-App)', kennung: 'admin@vitaplus.de', passwort: 'Administration1!', kuerzel: 'AD', farbe: '#1d3b4a' },
-  ] as { name: string; rolle: string; rolleApp?: string; kennung: string; passwort: string; kuerzel: string; farbe: string }[];
+  ] as { name: string; rolle: string; rolleApp?: string; kennung: string; passwort: string; kuerzel: string; farbe: string; nurEcht?: boolean }[];
+  /** Weitere Testpersonen mit Vorgeschichte gibt es nur im echten Backend */
+  readonly sichtbareTestzugaenge = this.testzugaenge.filter(t => !t.nurEcht || anEchtesBackend('POST', '/api/auth/login'));
 
   /** Echtes Backend: Zweiter Faktor über die Authenticator-App; die Liste zeigt die aktuellen Codes der Demo-Zugänge. */
   readonly authenticatorApp = anEchtesBackend('POST', '/api/auth/login');
