@@ -49,14 +49,15 @@ import { Tab, TabList, TabPanel, Tabs } from '@angular/aria/tabs';
               <button type="button" class="btn klein link" (click)="demoZeit({ zuruecksetzen: true })" [disabled]="beschaeftigt()">Zurück auf heute</button>
             </div>
 
-            <h3>Arztpraxis &amp; Arbeitgeber</h3>
+            <h3>Arztpraxis, Arbeitgeber &amp; Bank</h3>
             @if (echteDemoWerkzeuge) {
-              <p class="klein leise">Simuliert, was Praxis und Arbeitgeber elektronisch übermitteln – für die angemeldete versicherte Person.</p>
+              <p class="klein leise">Simuliert, was Praxis, Arbeitgeber und Bank elektronisch übermitteln – für die angemeldete versicherte Person.</p>
               <div class="werkzeug-liste">
                 <button type="button" class="btn klein" (click)="demoAktion('/api/demo/eau', { art: 'ERST', tage: 14 }, 'eAU der Praxis eingegangen')" [disabled]="beschaeftigt()">eAU: Erstbescheinigung (14 Tage)</button>
                 <button type="button" class="btn klein" (click)="demoAktion('/api/demo/eau', { art: 'ERST', tage: 28 }, 'eAU der Praxis eingegangen')" [disabled]="beschaeftigt()">eAU: Erstbescheinigung (28 Tage)</button>
                 <button type="button" class="btn klein" (click)="demoAktion('/api/demo/eau', { art: 'FOLGE', tage: 28 }, 'Folgebescheinigung eingegangen')" [disabled]="beschaeftigt()">eAU: Folgebescheinigung (28 Tage)</button>
                 <button type="button" class="btn klein" (click)="demoAktion('/api/demo/entgeltbescheinigung', {}, 'Entgeltbescheinigung des Arbeitgebers eingegangen')" [disabled]="beschaeftigt()">Entgeltbescheinigung des Arbeitgebers</button>
+                <button type="button" class="btn klein" (click)="demoAktion('/api/demo/ruecklastschrift', {}, 'Die Bank hat die letzte Lastschrift zurückgegeben')" [disabled]="beschaeftigt()">Bank: Rücklastschrift</button>
               </div>
               <p class="klein leise">Krankengeld gibt es ab der 7. Woche: zweimal 28 Tage bescheinigen (dazwischen Demo-Datum vorstellen), dann Entgeltbescheinigung.</p>
             } @else {

@@ -117,7 +117,27 @@ function sbAbwesenheit(_a: Anfrage): Abwesenheit {
   throw new ApiFehler(501, NICHT_VERFUEGBAR, undefined, CODE);
 }
 
+/** Freiwillig Versicherte: Einkommen laut Steuerbescheid melden (jahreseinkommen, dateiId) */
+function beitragEinkommen(_a: Anfrage): Vorgang {
+  throw new ApiFehler(501, NICHT_VERFUEGBAR, undefined, CODE);
+}
+
+/** SEPA-Lastschriftmandat erteilen (iban, kontoinhaber, einwilligung) bzw. widerrufen */
+function sepaMandat(_a: Anfrage): { iban: string; kontoinhaber: string; sepaMandat: boolean; mandatsreferenz?: string; mandatErteiltAm?: string } {
+  throw new ApiFehler(501, NICHT_VERFUEGBAR, undefined, CODE);
+}
+
+/** Demo: Rückstand überweisen bzw. die Bank gibt die letzte Lastschrift zurück */
+function beitragskonto(_a: Anfrage): { soll: number; gezahlt: number; offen: number; ueberfaellig: number; mahnstufe: number } {
+  throw new ApiFehler(501, NICHT_VERFUEGBAR, undefined, CODE);
+}
+
 export const NUR_BACKEND_ROUTEN: Route[] = [
+  { methode: 'POST', muster: '/api/beitraege/einkommen', handler: beitragEinkommen, rolle: 'VERSICHERTER' },
+  { methode: 'POST', muster: '/api/beitraege/sepa-mandat', handler: sepaMandat, rolle: 'VERSICHERTER' },
+  { methode: 'DELETE', muster: '/api/beitraege/sepa-mandat', handler: sepaMandat, rolle: 'VERSICHERTER' },
+  { methode: 'POST', muster: '/api/beitraege/rueckstand/zahlen', handler: beitragskonto, rolle: 'VERSICHERTER' },
+  { methode: 'POST', muster: '/api/demo/ruecklastschrift', handler: beitragskonto, rolle: 'VERSICHERTER' },
   { methode: 'POST', muster: '/api/sb/vorgaenge/:id/vier-augen', handler: sbVierAugen, rolle: 'SACHBEARBEITER' },
   { methode: 'GET', muster: '/api/sb/abwesenheit', handler: sbAbwesenheit, rolle: 'SACHBEARBEITER' },
   { methode: 'PUT', muster: '/api/sb/abwesenheit', handler: sbAbwesenheit, rolle: 'SACHBEARBEITER' },

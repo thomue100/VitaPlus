@@ -5,7 +5,10 @@ import { Api } from '../../core/services/api.service';
 import { SitzungService } from '../../core/services/sitzung.service';
 import { DatumPipe, EuroPipe } from '../../shared/pipes';
 import { pdfHerunterladen } from '../../shared/pdf';
-import { StatusComponent } from '../../shared/bausteine';
+import { DateienComponent, StatusComponent } from '../../shared/bausteine';
+import { UiService } from '../../core/services/ui.service';
+import { fehlertext } from '../../core/services/auth.interceptor';
+import { Anhang } from '../../core/models';
 
 @Component({
   selector: 'vp-krankengeld',
@@ -127,7 +130,7 @@ const ZAHLUNGSWEG: Record<string, string> = { ARBEITGEBER: 'über Ihren Arbeitge
 
 @Component({
   selector: 'vp-beitraege',
-  imports: [RouterLink, DatumPipe, EuroPipe],
+  imports: [RouterLink, DatumPipe, EuroPipe, FormsModule, DateienComponent],
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <div class="seitenkopf"><div><h1>Beiträge</h1><p class="leise">Beitragshöhe, Zahlungen und Bescheinigungen</p></div>
@@ -136,7 +139,47 @@ const ZAHLUNGSWEG: Record<string, string> = { ARBEITGEBER: 'über Ihren Arbeitge
       @if (b.kontostand?.mahnstufe) {
         <div class="hinweis fehler" role="alert"><strong>Zahlungsrückstand:</strong> {{ b.kontostand.ueberfaellig | euro }} überfällig seit {{ b.kontostand.aeltesteFaelligkeit | datum }} (Mahnstufe {{ b.kontostand.mahnstufe }}).
           Weitere Säumniszuschläge: ca. {{ b.kontostand.saeumniszuschlagVorschau | euro }}.
-          <div class="aktionen"><a class="btn klein" routerLink="/antraege/neu/RATENZAHLUNG">Ratenzahlung beantragen</a><a class="btn klein" routerLink="/antraege/neu/STUNDUNG">Stundung beantragen</a></div></div>
+          <div class="aktionen"><a class="btn klein" routerLink="/antraege/neu/RATENZAHLUNG">Ratenzahlung beantragen</a><a class="btn klein" routerLink="/antraege/neu/STUNDUNG">Stundung beantragen</a>
+            @if (b.freiwillig) { <button class="btn klein primaer" type="button" (click)="rueckstandZahlen()">Rückstand jetzt überweisen (Demo)</button> }</div></div>
+      }
+      @if (b.freiwillig; as fw) {
+        @if (fw.einkommensanfrage; as a) {
+          <section class="karte hervor"><h2>Einkommensnachweis {{ a.daten.steuerjahr }}</h2>
+            <p>{{ a.rueckfrage }}</p>
+            <div class="feldgruppe">
+              <div class="feld"><label for="fw-eink" class="pflicht">Summe der Einkünfte laut Steuerbescheid (€ im Jahr)</label>
+                <input id="fw-eink" type="number" min="0" step="1" [(ngModel)]="jahreseinkommen" /></div>
+              <div class="breit"><vp-dateien label="Einkommensteuerbescheid" [pflicht]="true" [max]="1" [(dateien)]="steuerbescheid" /></div>
+            </div>
+            <div class="aktionen"><button class="btn primaer" type="button" (click)="einkommenSenden()" [disabled]="!jahreseinkommen || !steuerbescheid().length">Nachweis einreichen</button></div>
+          </section>
+        }
+        @if (fw.hoechstbeitragSeit) { <div class="hinweis warnung">Seit {{ fw.hoechstbeitragSeit | datum }} zahlen Sie den Höchstbeitrag, weil uns kein Einkommensnachweis vorlag. Reichen Sie den Steuerbescheid nach, setzen wir den Beitrag rückwirkend neu fest.</div> }
+        <div class="raster-2">
+          <section class="karte"><h2>SEPA-Lastschriftmandat</h2>
+            @if (fw.mandat?.sepaMandat) {
+              <dl class="daten">
+                <dt>Mandatsreferenz</dt><dd>{{ fw.mandat.mandatsreferenz }}</dd>
+                <dt>Gläubiger-ID</dt><dd>{{ fw.glaeubigerId }}</dd>
+                <dt>Konto</dt><dd>{{ fw.mandat.iban.slice(0, 4) }} **** **** {{ fw.mandat.iban.slice(-4) }} ({{ fw.mandat.kontoinhaber }})</dd>
+                <dt>Erteilt am</dt><dd>{{ fw.mandat.mandatErteiltAm | datum }}</dd>
+              </dl>
+              @if (fw.naechsteFaelligkeit; as n) { <p class="klein">Nächste Lastschrift: <strong>{{ n.betrag | euro }}</strong> am {{ n.datum | datum }}{{ n.angekuendigt ? ' (angekündigt)' : '' }}</p> }
+              <button class="btn link klein" type="button" (click)="mandatWiderrufen()">Mandat widerrufen</button>
+            } @else {
+              <p class="klein">Erteilen Sie uns ein SEPA-Lastschriftmandat – wir kündigen jede Abbuchung vorher an.</p>
+              <div class="feld"><label for="fw-iban" class="pflicht">IBAN</label><input id="fw-iban" [(ngModel)]="mandatIban" autocomplete="off" /></div>
+              <div class="feld"><label for="fw-inhaber" class="pflicht">Kontoinhaber/in</label><input id="fw-inhaber" [(ngModel)]="mandatInhaber" /></div>
+              <label class="auswahl klein"><input type="checkbox" [(ngModel)]="mandatZustimmung" /> Ich ermächtige die VitaPlus (Gläubiger-ID {{ fw.glaeubigerId }}), Zahlungen von meinem Konto mittels Lastschrift einzuziehen. Zugleich weise ich mein Kreditinstitut an, die Lastschriften einzulösen. Ich kann innerhalb von acht Wochen ab Belastungsdatum die Erstattung verlangen.</label>
+              <div class="aktionen"><button class="btn klein primaer" type="button" (click)="mandatErteilen()" [disabled]="!mandatZustimmung">Mandat erteilen</button></div>
+            }
+          </section>
+          <section class="karte"><h2>Freiwillige Versicherung</h2>
+            <p>Monatsbeitrag: <strong>{{ fw.monatsbeitrag | euro }}</strong></p>
+            <p class="klein leise">Die Beiträge richten sich nach Ihren gesamten Einnahmen (§ 240 SGB V). Einmal im Jahr fragen wir Ihren Einkommensteuerbescheid an; ohne Nachweis gilt der Höchstbeitrag.</p>
+            @if (fw.mahnung) { <p class="klein"><span class="badge rot">Mahnstufe {{ fw.mahnung.stufe }}</span> seit {{ fw.mahnung.am | datum }}</p> }
+          </section>
+        </div>
       }
       <div class="raster-2">
         <section class="karte hervor"><h2>Ihr monatlicher Beitrag</h2>
@@ -216,7 +259,42 @@ const ZAHLUNGSWEG: Record<string, string> = { ARBEITGEBER: 'über Ihren Arbeitge
 })
 export class BeitraegeComponent implements OnInit {
   private api = inject(Api);
+  private ui = inject(UiService);
   readonly b = signal<any>(null);
+  readonly steuerbescheid = signal<Anhang[]>([]);
+  jahreseinkommen: number | null = null;
+  mandatIban = '';
+  mandatInhaber = '';
+  mandatZustimmung = false;
+
+  private async ausfuehren(f: () => Promise<unknown>, meldung: string) {
+    try {
+      await f();
+      this.ui.erfolg(meldung);
+      this.b.set(await this.api.get('/api/beitraege'));
+    } catch (e) {
+      this.ui.fehler(fehlertext(e));
+    }
+  }
+
+  einkommenSenden() {
+    return this.ausfuehren(() => this.api.post('/api/beitraege/einkommen', { jahreseinkommen: this.jahreseinkommen, dateiId: this.steuerbescheid()[0]?.id }),
+      'Danke! Ihren neuen Beitragsbescheid finden Sie im Postfach.');
+  }
+
+  mandatErteilen() {
+    return this.ausfuehren(() => this.api.post('/api/beitraege/sepa-mandat', { iban: this.mandatIban, kontoinhaber: this.mandatInhaber, einwilligung: this.mandatZustimmung }),
+      'Ihr SEPA-Lastschriftmandat ist erteilt.');
+  }
+
+  async mandatWiderrufen() {
+    if (!(await this.ui.bestaetigen('Mandat widerrufen', 'Künftige Beiträge überweisen Sie dann selbst. Fortfahren?', { bestaetigen: 'Widerrufen', gefaehrlich: true }))) return;
+    await this.ausfuehren(() => this.api.delete('/api/beitraege/sepa-mandat'), 'Das Mandat ist widerrufen.');
+  }
+
+  rueckstandZahlen() {
+    return this.ausfuehren(() => this.api.post('/api/beitraege/rueckstand/zahlen', {}), 'Überweisung ausgeführt – der Rückstand ist ausgeglichen.');
+  }
   readonly buchungsart = BUCHUNGSART;
   readonly zahlungsweg = ZAHLUNGSWEG;
   readonly meldegrund: Record<string, string> = { ANMELDUNG: 'Anmeldung', JAHRESMELDUNG: 'Jahresmeldung', ABMELDUNG: 'Abmeldung', UNTERBRECHUNG: 'Unterbrechung (Krankengeld)' };

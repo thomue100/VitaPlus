@@ -4989,6 +4989,300 @@
         "x-rolle": "VERSICHERTER"
       }
     },
+    "/api/beitraege/einkommen": {
+      "post": {
+        "tags": [
+          "Nur echtes Backend (Simulation: 501)"
+        ],
+        "operationId": "postBeitraegeEinkommen",
+        "summary": "Freiwillig Versicherte: Einkommen laut Steuerbescheid melden (jahreseinkommen, dateiId)",
+        "responses": {
+          "201": {
+            "description": "Erfolg",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Vorgang"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Nicht angemeldet oder Sitzung abgelaufen\nCodes: SITZUNG_ABGELAUFEN\n- Ihre Sitzung ist abgelaufen. Bitte melden Sie sich erneut an.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Keine Berechtigung\n- Keine Berechtigung für diese Funktion.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "In der Simulation nicht verfügbar",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sitzung": []
+          }
+        ],
+        "x-rolle": "VERSICHERTER"
+      }
+    },
+    "/api/beitraege/rueckstand/zahlen": {
+      "post": {
+        "tags": [
+          "Nur echtes Backend (Simulation: 501)"
+        ],
+        "operationId": "postBeitraegeRueckstandZahlen",
+        "summary": "Demo: Rückstand überweisen bzw. die Bank gibt die letzte Lastschrift zurück",
+        "responses": {
+          "201": {
+            "description": "Erfolg",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "soll": {
+                      "type": "number"
+                    },
+                    "gezahlt": {
+                      "type": "number"
+                    },
+                    "offen": {
+                      "type": "number"
+                    },
+                    "ueberfaellig": {
+                      "type": "number"
+                    },
+                    "mahnstufe": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "soll",
+                    "gezahlt",
+                    "offen",
+                    "ueberfaellig",
+                    "mahnstufe"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Nicht angemeldet oder Sitzung abgelaufen\nCodes: SITZUNG_ABGELAUFEN\n- Ihre Sitzung ist abgelaufen. Bitte melden Sie sich erneut an.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Keine Berechtigung\n- Keine Berechtigung für diese Funktion.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "In der Simulation nicht verfügbar",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sitzung": []
+          }
+        ],
+        "x-rolle": "VERSICHERTER"
+      }
+    },
+    "/api/beitraege/sepa-mandat": {
+      "delete": {
+        "tags": [
+          "Nur echtes Backend (Simulation: 501)"
+        ],
+        "operationId": "deleteBeitraegeSepaMandat",
+        "summary": "SEPA-Lastschriftmandat erteilen (iban, kontoinhaber, einwilligung) bzw. widerrufen",
+        "responses": {
+          "200": {
+            "description": "Erfolg",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "iban": {
+                      "type": "string"
+                    },
+                    "kontoinhaber": {
+                      "type": "string"
+                    },
+                    "sepaMandat": {
+                      "type": "boolean"
+                    },
+                    "mandatsreferenz": {
+                      "type": "string"
+                    },
+                    "mandatErteiltAm": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "iban",
+                    "kontoinhaber",
+                    "sepaMandat"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Nicht angemeldet oder Sitzung abgelaufen\nCodes: SITZUNG_ABGELAUFEN\n- Ihre Sitzung ist abgelaufen. Bitte melden Sie sich erneut an.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Keine Berechtigung\n- Keine Berechtigung für diese Funktion.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "In der Simulation nicht verfügbar",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sitzung": []
+          }
+        ],
+        "x-rolle": "VERSICHERTER"
+      },
+      "post": {
+        "tags": [
+          "Nur echtes Backend (Simulation: 501)"
+        ],
+        "operationId": "postBeitraegeSepaMandat",
+        "summary": "SEPA-Lastschriftmandat erteilen (iban, kontoinhaber, einwilligung) bzw. widerrufen",
+        "responses": {
+          "201": {
+            "description": "Erfolg",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "iban": {
+                      "type": "string"
+                    },
+                    "kontoinhaber": {
+                      "type": "string"
+                    },
+                    "sepaMandat": {
+                      "type": "boolean"
+                    },
+                    "mandatsreferenz": {
+                      "type": "string"
+                    },
+                    "mandatErteiltAm": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "iban",
+                    "kontoinhaber",
+                    "sepaMandat"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Nicht angemeldet oder Sitzung abgelaufen\nCodes: SITZUNG_ABGELAUFEN\n- Ihre Sitzung ist abgelaufen. Bitte melden Sie sich erneut an.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Keine Berechtigung\n- Keine Berechtigung für diese Funktion.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "In der Simulation nicht verfügbar",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sitzung": []
+          }
+        ],
+        "x-rolle": "VERSICHERTER"
+      }
+    },
     "/api/benachrichtigungen": {
       "get": {
         "tags": [
@@ -7539,6 +7833,87 @@
             "sitzung": []
           }
         ]
+      }
+    },
+    "/api/demo/ruecklastschrift": {
+      "post": {
+        "tags": [
+          "Nur echtes Backend (Simulation: 501)"
+        ],
+        "operationId": "postDemoRuecklastschrift",
+        "summary": "Demo: Rückstand überweisen bzw. die Bank gibt die letzte Lastschrift zurück",
+        "responses": {
+          "201": {
+            "description": "Erfolg",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "soll": {
+                      "type": "number"
+                    },
+                    "gezahlt": {
+                      "type": "number"
+                    },
+                    "offen": {
+                      "type": "number"
+                    },
+                    "ueberfaellig": {
+                      "type": "number"
+                    },
+                    "mahnstufe": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "soll",
+                    "gezahlt",
+                    "offen",
+                    "ueberfaellig",
+                    "mahnstufe"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Nicht angemeldet oder Sitzung abgelaufen\nCodes: SITZUNG_ABGELAUFEN\n- Ihre Sitzung ist abgelaufen. Bitte melden Sie sich erneut an.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Keine Berechtigung\n- Keine Berechtigung für diese Funktion.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "In der Simulation nicht verfügbar",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sitzung": []
+          }
+        ],
+        "x-rolle": "VERSICHERTER"
       }
     },
     "/api/demo/status": {
