@@ -847,7 +847,7 @@ export const FORMULARE: FormularDef[] = [
       f.wahl('thema', 'Thema', o(['ALLGEMEIN', 'Allgemeine Fragen'], ['LEISTUNG', 'Leistungen'], ['BEITRAG', 'Beiträge'], ['PFLEGE', 'Pflege'], ['ONLINE', 'Online-Geschäftsstelle'])),
       { name: 'telefon', label: 'Telefonnummer für den Rückruf', typ: 'telefon', pflicht: true },
       f.datum('datum', 'Wunschtag', { nichtVergangenheit: true, maxTageVoraus: 14 }),
-      f.wahl('zeitfenster', 'Zeitfenster', o(['08-10', '08:00–10:00 Uhr'], ['10-12', '10:00–12:00 Uhr'], ['12-14', '12:00–14:00 Uhr'], ['14-16', '14:00–16:00 Uhr'], ['16-18', '16:00–18:00 Uhr'])),
+      f.wahl('zeitfenster', 'Zeitfenster', o(['08-10', '08:00–10:00 Uhr'], ['10-12', '10:00–12:00 Uhr'], ['12-14', '12:00–14:00 Uhr'], ['14-16', '14:00–16:00 Uhr'], ['16-18', '16:00–18:00 Uhr'], ['18-20', '18:00–20:00 Uhr'])),
       f.lang('anliegen', 'Worum geht es?', { pflicht: false, minLaenge: 0, maxLaenge: 300 }),
     ] }],
   },

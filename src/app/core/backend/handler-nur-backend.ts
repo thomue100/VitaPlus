@@ -40,7 +40,16 @@ function demoEntgeltbescheinigung(_a: Anfrage): { vorgangId: string; brutto: num
   throw new ApiFehler(501, NICHT_VERFUEGBAR, undefined, CODE);
 }
 
+/**
+ * Gesetzliche Feiertage und Servicezeit je Bundesland
+ * Query: land (Kürzel wie BY oder Name; ohne Angabe Bundesland der angemeldeten Person bzw. bundesweit), jahr
+ */
+function feiertage(_a: Anfrage): { land: string; jahr: number; feiertage: { datum: string; name: string }[]; servicezeit: boolean; naechsteServicezeit: string } {
+  throw new ApiFehler(501, NICHT_VERFUEGBAR, undefined, CODE);
+}
+
 export const NUR_BACKEND_ROUTEN: Route[] = [
+  { methode: 'GET', muster: '/api/feiertage', handler: feiertage, oeffentlich: true },
   { methode: 'POST', muster: '/api/demo/eau', handler: demoEau, rolle: 'VERSICHERTER' },
   { methode: 'POST', muster: '/api/demo/entgeltbescheinigung', handler: demoEntgeltbescheinigung, rolle: 'VERSICHERTER' },
   { methode: 'GET', muster: '/api/aerzte', handler: arztsuche, oeffentlich: true },

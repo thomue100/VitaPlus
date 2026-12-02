@@ -3,6 +3,7 @@ import { formatDatum, heuteIso } from '../util/datum';
 import { anrede, postfachNachricht, statusSetzen, versenden } from './api-kontext';
 import { neuerVorgang } from './handler-vorgaenge';
 import { PARTNER, plusMonate, plusTage, vollendung } from './familienregeln';
+import { bundesland, fristende } from '../util/kalender';
 
 /**
  * Fristen der Familienversicherung ohne Zeitsteuerung (wie Familienfristen.java): Bei Anfragen des Mitglieds wird
@@ -83,6 +84,7 @@ export function kartenSperren(s: Store, familienmitgliedId: string, gesperrtAm: 
 export function fristenNachholen(s: Store, b: Benutzer | undefined) {
   if (!b || b.rolle !== 'VERSICHERTER') return;
   const heute = heuteIso();
+  const land = bundesland(b);
   for (const f of s.familie.filter(x => x.hauptversicherterId === b.id && x.status === 'AKTIV') as Person[]) {
     const e = ende(f);
     const anfrage = f['nachweisAnfrage'];
@@ -94,7 +96,8 @@ export function fristenNachholen(s: Store, b: Benutzer | undefined) {
       }
       if (!gefragt && tageZwischen(heute, e.datum) <= VORLAUF_TAGE) {
         const fruehestens = plusTage(heute, ANTWORT_TAGE);
-        const frist = e.datum > fruehestens ? e.datum : fruehestens;
+        // Fristende nach § 26 SGB X auf den nächsten Arbeitstag im Bundesland verschoben
+        const frist = fristende(e.datum > fruehestens ? e.datum : fruehestens, land);
         const v = anfragen(s, b, f, 'ENDE', frist, `die Familienversicherung von ${f.vorname} endet voraussichtlich am ${formatDatum(e.datum)} wegen ${e.grund}. `
           + 'Besteht weiterhin Anspruch – etwa wegen Schule, Ausbildung, Studium, Freiwilligendienst oder einer Behinderung –, beantworten Sie bitte bis '
           + `${formatDatum(frist)} den Fragebogen und reichen Sie einen Nachweis ein. Ohne Nachweis endet die Familienversicherung.`);
@@ -109,7 +112,7 @@ export function fristenNachholen(s: Store, b: Benutzer | undefined) {
     }
     const offen = s.vorgaenge.some(v => v.benutzerId === b.id && v.typ === 'FAMILIE_FRAGEBOGEN' && v.status === 'RUECKFRAGE' && v.daten['familienmitgliedId'] === f.id);
     if (plusMonate(f['letzteBestandspruefung'], 12) <= heute && !offen) {
-      const frist = plusTage(heute, ANTWORT_TAGE);
+      const frist = fristende(plusTage(heute, ANTWORT_TAGE), land);
       anfragen(s, b, f, 'BESTANDSPRUEFUNG', frist, `einmal im Jahr prüfen wir, ob die Voraussetzungen der Familienversicherung weiter vorliegen. Bitte beantworten Sie bis `
         + `${formatDatum(frist)} den Fragebogen für ${f.vorname} ${f.nachname} (Einkommen, Ausbildung, eigene Versicherung, Wohnsitz).`);
       f['letzteBestandspruefung'] = heute;

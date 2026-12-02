@@ -9492,6 +9492,83 @@
         ]
       }
     },
+    "/api/feiertage": {
+      "get": {
+        "tags": [
+          "Nur echtes Backend (Simulation: 501)"
+        ],
+        "operationId": "getFeiertage",
+        "summary": "Gesetzliche Feiertage und Servicezeit je Bundesland",
+        "description": "Gesetzliche Feiertage und Servicezeit je Bundesland\nQuery: land (Kürzel wie BY oder Name; ohne Angabe Bundesland der angemeldeten Person bzw. bundesweit), jahr",
+        "responses": {
+          "200": {
+            "description": "Erfolg",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "land": {
+                      "type": "string"
+                    },
+                    "jahr": {
+                      "type": "number"
+                    },
+                    "feiertage": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "datum": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "datum",
+                          "name"
+                        ]
+                      }
+                    },
+                    "servicezeit": {
+                      "type": "boolean"
+                    },
+                    "naechsteServicezeit": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "land",
+                    "jahr",
+                    "feiertage",
+                    "servicezeit",
+                    "naechsteServicezeit"
+                  ]
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "In der Simulation nicht verfügbar",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {},
+          {
+            "sitzung": []
+          }
+        ]
+      }
+    },
     "/api/formulare": {
       "get": {
         "tags": [

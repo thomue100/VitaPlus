@@ -195,7 +195,8 @@ export class PostausgangComponent implements OnInit, OnDestroy {
   async zeitraffer() {
     this.beschaeftigt.set(true);
     try {
-      const r = await this.api.post<{ schritte: number }>('/api/demo/zeitraffer');
+      const r = await this.api.post<{ schritte: number; hinweis?: string }>('/api/demo/zeitraffer');
+      if (r.hinweis) this.ui.info(r.hinweis);
       this.ui.erfolg(r.schritte ? 'Eine Stunde ist vergangen – offene Vorgänge wurden weiterbearbeitet.' : 'Eine Stunde ist vergangen. Es gab nichts weiterzubearbeiten.');
       await this.statusLaden();
       this.neuLadenNachAktion();

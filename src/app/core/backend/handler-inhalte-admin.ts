@@ -131,7 +131,7 @@ function kontakt(a: Anfrage) {
   return {
     telefon: { nummer: '0800 123 456 0', kostenfrei: true, offen: istOffen(SERVICEZEITEN.telefon), zeiten: 'Mo–Fr 8–20 Uhr, Sa 9–14 Uhr' },
     notfall: { nummer: '0800 123 456 9', text: 'Medizinische Hotline – rund um die Uhr' },
-    chat: { offen: istOffen(SERVICEZEITEN.chat), zeiten: 'Mo–Fr 8–18 Uhr' },
+    chat: { offen: istOffen(SERVICEZEITEN.chat), zeiten: 'Mo–Fr 8–20 Uhr' },
     ausland: '+49 30 99887 0',
     ansprechpartner: berater ? { name: voller(berater), team: berater.team, telefon: '030 99887-' + (100 + Number(berater.id.substring(1))), email: berater.email } : null,
     zustaendig: b ? { leistungen: 'Leistungen', beitraege: 'Mitgliedschaft & Beiträge', pflege: 'Pflegekasse' } : null,
@@ -154,7 +154,7 @@ function chat(a: Anfrage) {
     if (!e?.erteilt) a.store.einwilligungen.push({ id: neueId('ew'), benutzerId: a.benutzer.id, code: 'DIGITALER_ASSISTENT', erteilt: true, zeitpunkt: jetztIso(), historie: [{ zeitpunkt: jetztIso(), erteilt: true, kanal: 'Chat' }] });
   }
   if (a.body?.live) {
-    if (!istOffen(SERVICEZEITEN.chat)) return { von: 'SYSTEM', text: 'Unser Live-Chat ist Mo–Fr von 8 bis 18 Uhr besetzt. Möchten Sie einen Rückruf vereinbaren?', links: [{ text: 'Rückruf vereinbaren', ziel: '/antraege/neu/RUECKRUF' }], kontext: {} };
+    if (!istOffen(SERVICEZEITEN.chat)) return { von: 'SYSTEM', text: 'Unser Service-Team ist montags bis freitags von 8 bis 20 Uhr für Sie da – außer an Feiertagen. Möchten Sie einen Rückruf vereinbaren?', links: [{ text: 'Rückruf vereinbaren', ziel: '/antraege/neu/RUECKRUF' }], kontext: {} };
     return liveAntwort(text, a.benutzer);
   }
   return antworten(text, a.body?.kontext, a.store, a.benutzer);

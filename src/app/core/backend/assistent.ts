@@ -303,7 +303,7 @@ function uebergabe(k: ChatKontext): ChatAntwort {
   const offen = oeffnungszeit(SERVICEZEITEN.chat);
   return offen
     ? { von: 'BOT', text: 'Gern verbinde ich Sie mit einer Kollegin oder einem Kollegen aus dem Kundenservice. Die Wartezeit beträgt derzeit etwa 2 Minuten.', uebergabe: true, kontext: { ...k, erwartet: undefined } }
-    : { von: 'BOT', text: 'Unser Live-Chat ist Mo–Fr von 8 bis 18 Uhr besetzt. Gern rufen wir Sie zu Ihrer Wunschzeit zurück, oder Sie vereinbaren einen Termin – telefonisch, per Video oder in der Geschäftsstelle.',
+    : { von: 'BOT', text: 'Unser Service-Team ist montags bis freitags von 8 bis 20 Uhr für Sie da – außer an Feiertagen. Gern rufen wir Sie zu Ihrer Wunschzeit zurück, oder Sie vereinbaren einen Termin – telefonisch, per Video oder in der Geschäftsstelle.',
       links: [{ text: 'Rückruf vereinbaren', ziel: '/antraege/neu/RUECKRUF' }, { text: 'Termin buchen', ziel: '/termine' }, { text: 'Kontakt', ziel: '/kontakt' }], kontext: { ...k, erwartet: undefined } };
 }
 

@@ -260,8 +260,8 @@ export const CHALLENGES = [
 
 export const SERVICEZEITEN = {
   telefon: { wochentage: [1, 2, 3, 4, 5], von: '08:00', bis: '20:00', samstagVon: '09:00', samstagBis: '14:00' },
-  chat: { wochentage: [1, 2, 3, 4, 5], von: '08:00', bis: '18:00' },
-  rueckruf: { wochentage: [1, 2, 3, 4, 5], von: '08:00', bis: '18:00' },
+  chat: { wochentage: [1, 2, 3, 4, 5], von: '08:00', bis: '20:00' },
+  rueckruf: { wochentage: [1, 2, 3, 4, 5], von: '08:00', bis: '20:00' },
 };
 
 export const BINDUNGSFRIST_MONATE = 12;
