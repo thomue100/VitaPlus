@@ -151,6 +151,8 @@ export class AnmeldenComponent implements OnInit, OnDestroy {
     { name: 'Max Mustermann', rolle: 'Selbstständig, Zwei-Faktor-Anmeldung per SMS', rolleApp: 'Selbstständig, Anmeldung mit Authenticator-App', kennung: 'max.mustermann@example.de', passwort: 'Sicher#2026', kuerzel: 'MM', farbe: '#1d6fb8' },
     { name: 'Dr. Erika Weber', rolle: 'Rentnerin, Pflegegrad 2', kennung: 'erika.weber@example.de', passwort: 'Erika!Weber1', kuerzel: 'EW', farbe: '#7c5cc4' },
     { name: 'Paul Weber', rolle: 'Bevollmächtigter für Erika Weber', kennung: 'paul.weber@example.de', passwort: 'Paul#Weber90', kuerzel: 'PW', farbe: '#c2507a' },
+    { name: 'Sandra Hoffmann', rolle: 'Familienversicherung: Ablehnung mit Widerspruch, Rückfrage offen', kennung: 'sandra.hoffmann@example.de', passwort: 'Sandra#Hoff26', kuerzel: 'SH', farbe: '#2f7d4f' },
+    { name: 'Ayşe Yılmaz', rolle: 'Fünf Angehörige: Studium kurz vor 25, Freiwilligendienst, Behinderung, Stiefkind', kennung: 'ayse.yilmaz@example.de', passwort: 'Ayse!Yilmaz26', kuerzel: 'AY', farbe: '#a4572a' },
     { name: 'Jonas Klein', rolle: 'Student, Zugang gesperrt', kennung: 'jonas.klein@example.de', passwort: 'Jonas#Klein9', kuerzel: 'JK', farbe: '#d9822b' },
     { name: 'Sabine Müller', rolle: 'Sachbearbeitung Leistungen (mit SMS-Code)', rolleApp: 'Sachbearbeitung Leistungen (mit Authenticator-App)', kennung: 'sabine.mueller@vitaplus.de', passwort: 'Sachbearbeitung1!', kuerzel: 'SM', farbe: '#5b6b73' },
     { name: 'Administration', rolle: 'Betrieb und Monitoring (mit SMS-Code)', rolleApp: 'Betrieb und Monitoring (mit Authenticator-App)', kennung: 'admin@vitaplus.de', passwort: 'Administration1!', kuerzel: 'AD', farbe: '#1d3b4a' },
