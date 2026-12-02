@@ -23,7 +23,7 @@ const BEZIEHUNG: Record<string, string> = {
     <p class="brotkrumen"><a routerLink="/familie">Familie</a> › Angehörige anmelden</p>
     @if (def(); as d) {
       <div class="seitenkopf"><div><h1>{{ d.titel }}</h1>
-        <p class="leise">Zuständig: Team {{ d.zustaendig }}, Bearbeitungsdauer in der Regel bis zu {{ d.bearbeitungTage }} Tage. Die Pflegeversicherung folgt der Krankenversicherung automatisch.</p></div></div>
+        <p class="leise">Zuständig: Team {{ d.zustaendig }}, Bearbeitungsdauer in der Regel bis zu {{ d.bearbeitungTage }} Arbeitstage. Die Pflegeversicherung folgt der Krankenversicherung automatisch.</p></div></div>
       <vp-formular [definition]="d" [pruefvorlage]="vorpruefung" />
     } @else if (fehler()) { <div class="hinweis fehler">{{ fehler() }}</div> }
 

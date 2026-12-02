@@ -129,6 +129,7 @@ const EREIGNIS: Record<string, string> = {
       @case ('konto') {
         <section class="karte"><h2>Online-Konto löschen</h2>
           <p>Ihre Mitgliedschaft bei der VitaPlus bleibt bestehen. Sie erhalten Bescheide und Informationen anschließend wieder per Post. Nachrichten im Postfach werden gelöscht – Beitragsbescheide ausgenommen.</p>
+          <p class="klein">Ihre Sozialdaten (Vorgänge, Bescheide, Abrechnungsdaten) löschen wir damit nicht: Sie unterliegen gesetzlichen Aufbewahrungsfristen, in der Regel bis zu zehn Jahre (§ 304 SGB V, § 110a SGB IV). Vorher können Sie eine <a routerLink="/datenschutz-center">Kopie Ihrer Daten</a> anfordern. Nach dem Löschen werden Sie abgemeldet.</p>
           @if (offeneVorgaenge()) { <div class="hinweis warnung">Sie haben noch {{ offeneVorgaenge() }} offene Vorgänge. Antworten erhalten Sie nach der Löschung per Post.</div> }
           <div class="feld mb"><label for="del-pw" class="pflicht">Passwort zur Bestätigung</label><input id="del-pw" type="password" [(ngModel)]="loeschPasswort" [ngModelOptions]="{ standalone: true }" /></div>
           <button class="btn gefahr primaer" type="button" (click)="kontoLoeschen()" [disabled]="!loeschPasswort">Online-Konto endgültig löschen</button>

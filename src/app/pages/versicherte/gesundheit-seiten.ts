@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, input, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { EpaAkte } from '../../core/models';
@@ -106,6 +106,17 @@ export class VorsorgeComponent implements OnInit {
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <div class="seitenkopf"><div><h1>Elektronische Patientenakte (ePA)</h1><p class="leise">Ihre Gesundheitsdaten – sicher an einem Ort. Sie entscheiden, wer zugreifen darf.</p></div></div>
+    <details class="karte epa-info">
+      <summary><strong>So funktioniert die ePA</strong> – Informationen nach § 343 SGB V</summary>
+      <ul>
+        <li><strong>Für alle:</strong> Seit 2025 erhalten alle gesetzlich Versicherten automatisch eine elektronische Patientenakte, es sei denn, sie widersprechen. Die Nutzung ist freiwillig.</li>
+        <li><strong>Inhalt:</strong> Befunde, Arztbriefe, Medikationsliste, Abrechnungsdaten der Krankenkasse und Dokumente, die Sie selbst einstellen. Die Krankenkasse kann die Inhalte nicht lesen.</li>
+        <li><strong>Zugriff:</strong> Praxen und Krankenhäuser dürfen nach dem Einlesen Ihrer Gesundheitskarte in der Regel 90 Tage, Apotheken 3 Tage zugreifen. Sie können Zugriffe verkürzen, verlängern oder ganz ausschließen.</li>
+        <li><strong>Widerspruch:</strong> Sie können der ePA insgesamt, der Medikationsliste oder der Datenfreigabe für die Forschung jederzeit widersprechen und den Widerspruch zurücknehmen. Bei einem Widerspruch gegen die ePA werden die gespeicherten Daten gelöscht.</li>
+        <li><strong>Vertretung:</strong> Sie können bis zu fünf Personen als Vertretung bestimmen – unter „Vollmachten“ mit dem Umfang „Elektronische Patientenakte“.</li>
+        <li><strong>Ohne App:</strong> Wenn Sie die ePA-App nicht nutzen, hilft Ihnen die Ombudsstelle der VitaPlus bei Widersprüchen und Auskünften (Telefon 0800 123 456 0).</li>
+      </ul>
+    </details>
     @if (epa(); as e) {
       <div class="raster-3">
         <section class="karte hervor"><h2>Status</h2>
@@ -143,7 +154,7 @@ export class VorsorgeComponent implements OnInit {
           @if (!e.appGekoppelt && e.status === 'AKTIV') { <button class="btn klein" type="button" (click)="aktion('APP_KOPPELN')">App koppeln</button> }</section>
       </div>
       @if (e.status === 'AKTIV') {
-        <section class="karte"><h2>Zugriffsberechtigungen</h2>
+        <section class="karte"><h2>Zugriffsberechtigungen <span class="badge gelb" title="Die Praxen und ihre Zugriffe sind simuliert">Demo</span></h2>
           <p class="klein leise">Wenn Sie Ihre Gesundheitskarte in einer Praxis einlesen, erhält diese automatisch für 90 Tage Zugriff (Apotheken: 3 Tage).</p>
           <div class="tabelle-wrapper"><table class="tabelle"><thead><tr><th>Einrichtung</th><th>Art</th><th>Berechtigt bis</th><th>Quelle</th><th>Status</th><th></th></tr></thead><tbody>
             @for (b of e.berechtigungen; track b.id) {
@@ -294,8 +305,10 @@ const BEREICH: Record<string, string> = { AERZTLICH: 'Ärztlich', ZAHNAERZTLICH:
       <section class="karte">
         <p>Abgerechnete Kosten im Zeitraum: <strong>{{ d.summe | euro }}</strong></p>
         <div class="tabelle-wrapper"><table class="tabelle"><thead><tr><th>Datum</th><th>Quartal</th><th>Person</th><th>Bereich</th><th>Leistungserbringer</th><th>Leistung</th><th class="betrag">Betrag</th></tr></thead><tbody>
-          @for (x of d.eintraege; track x.id) { <tr><td>{{ x.datum | datum }}</td><td>{{ x.quartal }}</td><td>{{ x.person }}</td><td>{{ bereich[x.bereich] }}</td><td>{{ x.leistungserbringer }}</td><td>{{ x.beschreibung }}</td><td class="betrag">{{ x.betrag | euro }}</td></tr> }
-          @empty { <tr><td colspan="7" class="leer">Keine abgerechneten Leistungen im gewählten Zeitraum.</td></tr> }
+          @for (q of quartale(); track q.quartal) {
+            <tr class="zwischenkopf"><th colspan="6" scope="rowgroup">Quartal {{ q.quartal }}</th><th class="betrag">{{ q.summe | euro }}</th></tr>
+            @for (x of q.eintraege; track x.id) { <tr><td>{{ x.datum | datum }}</td><td>{{ x.quartal }}</td><td>{{ x.person }}</td><td>{{ bereich[x.bereich] }}</td><td>{{ x.leistungserbringer }}</td><td>{{ x.beschreibung }}</td><td class="betrag">{{ x.betrag | euro }}</td></tr> }
+          } @empty { <tr><td colspan="7" class="leer">Keine abgerechneten Leistungen im gewählten Zeitraum.</td></tr> }
         </tbody></table></div>
         <p class="klein leise">Abrechnungsdaten liegen uns in der Regel erst 6–9 Monate nach dem Quartal vor. Unstimmigkeiten? <a routerLink="/postfach/neu">Teilen Sie es uns mit.</a></p>
       </section>
@@ -305,6 +318,18 @@ export class PatientenquittungComponent implements OnInit {
   private api = inject(Api);
   private sitzung = inject(SitzungService);
   readonly d = signal<any>(null);
+  /** Leistungen je Quartal (neuestes zuerst) mit Summe */
+  readonly quartale = computed(() => {
+    const gruppen = new Map<string, { quartal: string; summe: number; eintraege: any[] }>();
+    for (const x of this.d()?.eintraege ?? []) {
+      const g = gruppen.get(x.quartal) ?? { quartal: x.quartal, summe: 0, eintraege: [] as any[] };
+      g.summe += Number(x.betrag) || 0;
+      g.eintraege.push(x);
+      gruppen.set(x.quartal, g);
+    }
+    const schluessel = (q: string) => { const [n, j] = q.split('/'); return Number(j) * 10 + Number(n); };
+    return [...gruppen.values()].sort((a, b) => schluessel(b.quartal) - schluessel(a.quartal));
+  });
   readonly bereiche = Object.entries(BEREICH);
   readonly bereich = BEREICH;
   f = { von: `${new Date().getFullYear() - 1}-01-01`, bis: new Date().toLocaleDateString('sv-SE'), bereich: '', person: '' };
@@ -319,7 +344,8 @@ export class PatientenquittungComponent implements OnInit {
     const dp = new DatumPipe();
     const e = new EuroPipe();
     pdfHerunterladen('Patientenquittung', [`${b.vorname} ${b.nachname}, Versichertennummer ${b.versichertennummer}`, `Zeitraum ${dp.transform(this.f.von)} bis ${dp.transform(this.f.bis)}`, '',
-      ...this.d().eintraege.map((x: any) => `${dp.transform(x.datum)}  ${x.person}  ${BEREICH[x.bereich]}  ${x.leistungserbringer}: ${x.beschreibung}  ${e.transform(x.betrag)}`),
+      ...this.quartale().flatMap(q => [`Quartal ${q.quartal} – Summe ${e.transform(q.summe)}`,
+        ...q.eintraege.map((x: any) => `  ${dp.transform(x.datum)}  ${x.person}  ${BEREICH[x.bereich]}  ${x.leistungserbringer}: ${x.beschreibung}  ${e.transform(x.betrag)}`), '']),
       '', `Summe: ${e.transform(this.d().summe)}`], `Patientenquittung_${this.f.von}_${this.f.bis}.pdf`);
   }
 }

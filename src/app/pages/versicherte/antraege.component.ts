@@ -51,7 +51,7 @@ const SONDERSEITEN: { titel: string; text: string; route: string; kategorie: For
         @for (f of g.formulare; track f.code) {
           <a class="kachel" [class.deaktiviert]="!f.verfuegbar" [routerLink]="f.verfuegbar ? ['/antraege/neu', f.code] : null" [attr.aria-disabled]="!f.verfuegbar" [attr.tabindex]="f.verfuegbar ? null : -1">
             <span class="titel">{{ f.titel }}</span><br />
-            <span class="klein leise">{{ f.verfuegbar ? 'Bearbeitung ca. ' + f.bearbeitungTage + ' Tage' : 'Für Ihre Versicherungsart nicht verfügbar' }}</span></a>
+            <span class="klein leise">{{ f.verfuegbar ? 'Bearbeitung ca. ' + f.bearbeitungTage + ' Arbeitstage' : 'Für Ihre Versicherungsart nicht verfügbar' }}</span></a>
         }
         @for (s of g.sonder; track s.route) { <a class="kachel" [routerLink]="s.route"><span class="titel">{{ s.titel }}</span><br /><span class="klein leise">{{ s.text }}</span></a> }
       </div>

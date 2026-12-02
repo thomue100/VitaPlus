@@ -346,3 +346,4 @@ main { padding-bottom: 4.5rem; }
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
 }
 vp-formular { display: block; max-width: 760px; }
+.tabelle tr.zwischenkopf th { background: var(--vp-flaeche, #f1f5f4); text-align: left; font-weight: 600; }

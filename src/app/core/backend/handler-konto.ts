@@ -217,7 +217,7 @@ function datenexport(a: Anfrage) {
 
 // ---------------------------------------------------------------- Vollmachten & Vertretung
 
-const UMFAENGE = ['POSTFACH', 'ANTRAEGE', 'AUSKUNFT', 'PFLEGE', 'BEITRAEGE', 'ALLES'];
+const UMFAENGE = ['POSTFACH', 'ANTRAEGE', 'AUSKUNFT', 'PFLEGE', 'BEITRAEGE', 'EPA', 'ALLES'];
 
 function vollmachten(a: Anfrage) {
   const b = a.benutzer!;
