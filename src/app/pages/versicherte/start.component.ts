@@ -138,6 +138,8 @@ export class StartComponent implements OnInit {
   readonly bonus = signal<BonusDaten | null>(null);
   readonly termin = signal<Termin | null>(null);
   readonly beitrag = signal<any>(null);
+  /** Fragebögen, die die Kasse angestoßen hat (auch per Brief mit PIN beantwortbar) */
+  readonly frageboegen = signal<{ kennung: string; titel: string; frist: string }[]>([]);
   readonly tarifName = computed(() => TARIFE[this.sitzung.benutzer()!.tarif].name);
   readonly bonusJahr = computed(() => this.bonus()?.jahre.find(j => j.jahr === this.jahr));
 
@@ -150,6 +152,9 @@ export class StartComponent implements OnInit {
   readonly aufgaben = computed(() => {
     const b = this.sitzung.benutzer()!;
     const l: { art: 'dringend' | 'fehler' | 'normal'; symbol: string; text: string; link: string; linkText: string; frist?: string }[] = [];
+    for (const f of this.frageboegen()) {
+      l.push({ art: 'dringend', symbol: 'clipboard-list', text: `Bitte beantworten Sie den Fragebogen „${f.titel}“.`, link: '/fragebogen/' + f.kennung, linkText: 'Fragebogen beantworten', frist: f.frist });
+    }
     for (const r of this.uebersicht()?.offeneRueckfragen || []) {
       l.push({ art: 'dringend', symbol: 'triangle-alert', text: `Für „${r.titel}“ (${r.vorgangsnummer}) fehlen noch Unterlagen.`, link: '/vorgaenge/' + r.id, linkText: 'Unterlagen nachreichen', frist: r.frist });
     }
@@ -170,6 +175,7 @@ export class StartComponent implements OnInit {
       this.postfach.zaehlerAktualisieren(),
     ]);
     this.uebersicht.set(u);
+    this.api.get('/api/einmalformulare').then(l => this.frageboegen.set(l)).catch(() => this.frageboegen.set([]));
     this.karte.set(karten.find(k => !k.familienmitgliedId && k.status !== 'GESPERRT') || karten.find(k => !k.familienmitgliedId) || null);
     this.bonus.set(bonus);
     this.beitrag.set(beitrag);

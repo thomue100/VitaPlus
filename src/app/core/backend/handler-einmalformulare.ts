@@ -434,3 +434,42 @@ export async function demoAnstossen(a: Anfrage) {
   const e = await anstossen(a.store, b, a.body?.typ, a.body?.anlass, 'Demo');
   return { id: e.id, kennung: e.kennung, gueltigBis: e.gueltigBis };
 }
+
+// ------------------------------------------------------------------ Online-Konto (derselbe Fragebogen als Aufgabe)
+
+async function eigenes(a: Anfrage): Promise<Einmalformular> {
+  const b = a.benutzer!;
+  await nachholen(a.store, b.id);
+  const kennung = String(a.params['kennung'] ?? '').toUpperCase();
+  const e = liste(a.store).find(x => x.kennung === kennung && x.benutzerId === b.id && OFFEN.includes(x.status));
+  if (!e) throw new ApiFehler(404, 'Dieser Fragebogen ist nicht (mehr) offen.');
+  return e;
+}
+
+export async function kontoListe(a: Anfrage) {
+  const b = a.benutzer!;
+  await nachholen(a.store, b.id);
+  return liste(a.store).filter(e => e.benutzerId === b.id && OFFEN.includes(e.status))
+    .map(e => ({ kennung: e.kennung, typ: e.typ, titel: definition(e.typ).titel, anlass: e.anlass, frist: e.gueltigBis, status: e.status }));
+}
+
+export async function kontoAnsicht(a: Anfrage) {
+  return ansichtVon(a, await eigenes(a));
+}
+
+export async function kontoDefinition(a: Anfrage) {
+  return beschreibungVon(a, await eigenes(a));
+}
+
+export async function kontoPruefung(a: Anfrage) {
+  return pruefungVon(a, await eigenes(a));
+}
+
+export async function kontoZwischenstand(a: Anfrage) {
+  zwischenspeichernFuer(await eigenes(a), a.body?.daten);
+  return { ok: true };
+}
+
+export async function kontoAbsenden(a: Anfrage) {
+  return absendenFuer(a, await eigenes(a), a.body?.daten, 'KONTO');
+}

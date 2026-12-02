@@ -9025,6 +9025,326 @@
         ]
       }
     },
+    "/api/einmalformulare": {
+      "get": {
+        "tags": [
+          "einmal-routen"
+        ],
+        "operationId": "getEinmalformulare",
+        "summary": "GET /api/einmalformulare",
+        "responses": {
+          "200": {
+            "description": "Erfolg",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "Nicht angemeldet oder Sitzung abgelaufen\nCodes: SITZUNG_ABGELAUFEN\n- Ihre Sitzung ist abgelaufen. Bitte melden Sie sich erneut an.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Keine Berechtigung\n- Keine Berechtigung für diese Funktion.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sitzung": []
+          }
+        ],
+        "x-rolle": "VERSICHERTER"
+      }
+    },
+    "/api/einmalformulare/{kennung}": {
+      "get": {
+        "tags": [
+          "einmal-routen"
+        ],
+        "operationId": "getEinmalformulareKennung",
+        "summary": "GET /api/einmalformulare/:kennung",
+        "parameters": [
+          {
+            "name": "kennung",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Erfolg",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "Nicht angemeldet oder Sitzung abgelaufen\nCodes: SITZUNG_ABGELAUFEN\n- Ihre Sitzung ist abgelaufen. Bitte melden Sie sich erneut an.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Keine Berechtigung\n- Keine Berechtigung für diese Funktion.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sitzung": []
+          }
+        ],
+        "x-rolle": "VERSICHERTER"
+      }
+    },
+    "/api/einmalformulare/{kennung}/absenden": {
+      "post": {
+        "tags": [
+          "einmal-routen"
+        ],
+        "operationId": "postEinmalformulareKennungAbsenden",
+        "summary": "POST /api/einmalformulare/:kennung/absenden",
+        "parameters": [
+          {
+            "name": "kennung",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Erfolg",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "Nicht angemeldet oder Sitzung abgelaufen\nCodes: SITZUNG_ABGELAUFEN\n- Ihre Sitzung ist abgelaufen. Bitte melden Sie sich erneut an.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Keine Berechtigung\n- Keine Berechtigung für diese Funktion.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sitzung": []
+          }
+        ],
+        "x-rolle": "VERSICHERTER"
+      }
+    },
+    "/api/einmalformulare/{kennung}/definition": {
+      "get": {
+        "tags": [
+          "einmal-routen"
+        ],
+        "operationId": "getEinmalformulareKennungDefinition",
+        "summary": "GET /api/einmalformulare/:kennung/definition",
+        "parameters": [
+          {
+            "name": "kennung",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Erfolg",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "Nicht angemeldet oder Sitzung abgelaufen\nCodes: SITZUNG_ABGELAUFEN\n- Ihre Sitzung ist abgelaufen. Bitte melden Sie sich erneut an.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Keine Berechtigung\n- Keine Berechtigung für diese Funktion.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sitzung": []
+          }
+        ],
+        "x-rolle": "VERSICHERTER"
+      }
+    },
+    "/api/einmalformulare/{kennung}/pruefung": {
+      "post": {
+        "tags": [
+          "einmal-routen"
+        ],
+        "operationId": "postEinmalformulareKennungPruefung",
+        "summary": "POST /api/einmalformulare/:kennung/pruefung",
+        "parameters": [
+          {
+            "name": "kennung",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Erfolg",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "Nicht angemeldet oder Sitzung abgelaufen\nCodes: SITZUNG_ABGELAUFEN\n- Ihre Sitzung ist abgelaufen. Bitte melden Sie sich erneut an.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Keine Berechtigung\n- Keine Berechtigung für diese Funktion.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sitzung": []
+          }
+        ],
+        "x-rolle": "VERSICHERTER"
+      }
+    },
+    "/api/einmalformulare/{kennung}/zwischenstand": {
+      "put": {
+        "tags": [
+          "einmal-routen"
+        ],
+        "operationId": "putEinmalformulareKennungZwischenstand",
+        "summary": "PUT /api/einmalformulare/:kennung/zwischenstand",
+        "parameters": [
+          {
+            "name": "kennung",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Erfolg",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "Nicht angemeldet oder Sitzung abgelaufen\nCodes: SITZUNG_ABGELAUFEN\n- Ihre Sitzung ist abgelaufen. Bitte melden Sie sich erneut an.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Keine Berechtigung\n- Keine Berechtigung für diese Funktion.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sitzung": []
+          }
+        ],
+        "x-rolle": "VERSICHERTER"
+      }
+    },
     "/api/einwilligungen": {
       "get": {
         "tags": [

@@ -5,7 +5,8 @@ import { Anfrage, Route } from './api-kontext';
  * damit sie nicht im Start-Bundle liegt.
  */
 const logik = () => import('./handler-einmalformulare');
-type Name = 'freischalten' | 'ansicht' | 'beschreibung' | 'pruefung' | 'zwischenspeichern' | 'absenden' | 'abmelden' | 'neuerBrief' | 'demoAnstossen';
+type Name = 'freischalten' | 'ansicht' | 'beschreibung' | 'pruefung' | 'zwischenspeichern' | 'absenden' | 'abmelden' | 'neuerBrief' | 'demoAnstossen'
+  | 'kontoListe' | 'kontoAnsicht' | 'kontoDefinition' | 'kontoPruefung' | 'kontoZwischenstand' | 'kontoAbsenden';
 const spaeter = (name: Name) => async (a: Anfrage) => (await logik())[name](a);
 
 export const EINMAL_ROUTEN: Route[] = [
@@ -18,6 +19,12 @@ export const EINMAL_ROUTEN: Route[] = [
   { methode: 'POST', muster: '/api/einmalformular/neuer-brief', handler: spaeter('neuerBrief'), oeffentlich: true },
   { methode: 'POST', muster: '/api/einmalformular/abmelden', handler: spaeter('abmelden'), oeffentlich: true },
   { methode: 'POST', muster: '/api/demo/einmalformulare', handler: spaeter('demoAnstossen'), oeffentlich: true },
+  { methode: 'GET', muster: '/api/einmalformulare', handler: spaeter('kontoListe'), rolle: 'VERSICHERTER' },
+  { methode: 'GET', muster: '/api/einmalformulare/:kennung', handler: spaeter('kontoAnsicht'), rolle: 'VERSICHERTER' },
+  { methode: 'GET', muster: '/api/einmalformulare/:kennung/definition', handler: spaeter('kontoDefinition'), rolle: 'VERSICHERTER' },
+  { methode: 'POST', muster: '/api/einmalformulare/:kennung/pruefung', handler: spaeter('kontoPruefung'), rolle: 'VERSICHERTER' },
+  { methode: 'PUT', muster: '/api/einmalformulare/:kennung/zwischenstand', handler: spaeter('kontoZwischenstand'), rolle: 'VERSICHERTER' },
+  { methode: 'POST', muster: '/api/einmalformulare/:kennung/absenden', handler: spaeter('kontoAbsenden'), rolle: 'VERSICHERTER' },
 ];
 
 /** Fälliges der Person nachholen (Anmeldung) */

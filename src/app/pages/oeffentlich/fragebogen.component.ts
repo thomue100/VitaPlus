@@ -1,7 +1,7 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, inject, input, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { fehlertext } from '../../core/services/auth.interceptor';
 import { Eingangsbestaetigung, FormularDefinition, Pruefergebnis } from '../../core/services/formular-api.service';
@@ -40,14 +40,16 @@ const SPEICHER = 'vp_fragebogen';
       <button type="button" class="btn link" (click)="beenden()">Beenden</button></div>
       @if (!fertig()) {
         <div class="hinweis info"><strong>Anlass:</strong> {{ a.anlass }}
-          <p class="klein mt">Ihre Angaben werden automatisch zwischengespeichert. Sie können jederzeit aufhören und später mit derselben PIN weitermachen.</p></div>
+          <p class="klein mt">Ihre Angaben werden automatisch zwischengespeichert. Sie können jederzeit aufhören und später {{ id() ? 'hier oder mit der PIN aus dem Brief' : 'mit derselben PIN' }} weitermachen.</p></div>
       }
       @if (def(); as d) {
         <vp-formular [definition]="d" [startdaten]="a.daten" [kanal]="kanal" (fertig)="abgeschlossen($event)" />
       }
-      @if (fertig() && a.hatKonto) {
+      @if (fertig() && a.hatKonto && !id()) {
         <p class="hinweis info">Sie haben ein Online-Konto: Den Vorgang finden Sie nach der Anmeldung unter „Meine Vorgänge“.</p>
       }
+    } @else if (id()) {
+      @if (fehler()) { <div class="hinweis fehler" role="alert">{{ fehler() }}</div> <a class="btn" routerLink="/start">Zur Übersicht</a> }
     } @else {
       <section class="karte schmal">
         <h1>Fragebogen mit Brief-PIN beantworten</h1>
@@ -105,6 +107,15 @@ export class FragebogenComponent implements OnInit {
   private http = inject(HttpClient);
   /** Vorgangskennung aus dem Link im Brief (nie die PIN) */
   readonly kennungAusLink = input<string | undefined>(undefined, { alias: 'kennung' });
+  /** Im Online-Konto: Vorgangskennung aus der Route (/fragebogen/:id), angemeldet statt PIN */
+  readonly id = input<string | undefined>(undefined);
+  private router = inject(Router);
+
+  /** Brief-Weg: Zugang im eigenen Kopf; Konto-Weg: normale Anmeldung */
+  private basis() {
+    const id = this.id();
+    return id ? `/api/einmalformulare/${encodeURIComponent(id)}` : '/api/einmalformular';
+  }
 
   readonly ansicht = signal<Ansicht | null>(null);
   readonly def = signal<FormularDefinition | null>(null);
@@ -134,21 +145,25 @@ export class FragebogenComponent implements OnInit {
   }
 
   private kopf() {
-    return { headers: new HttpHeaders({ 'X-VP-Einmal': this.token ?? '' }) };
+    return this.id() ? {} : { headers: new HttpHeaders({ 'X-VP-Einmal': this.token ?? '' }) };
   }
 
   readonly kanal: FormularKanal = {
-    pruefen: (daten, schritt) => firstValueFrom(this.http.post<Pruefergebnis>('/api/einmalformular/pruefung', { daten, schritt }, this.kopf())),
+    pruefen: (daten, schritt) => firstValueFrom(this.http.post<Pruefergebnis>(`${this.basis()}/pruefung`, { daten, schritt }, this.kopf())),
     einreichen: async daten => {
-      const r = await firstValueFrom(this.http.post<{ vorgangId: string; vorgangsnummer: string }>('/api/einmalformular/absenden', { daten }, this.kopf()));
+      const r = await firstValueFrom(this.http.post<{ vorgangId: string; vorgangsnummer: string }>(`${this.basis()}/absenden`, { daten }, this.kopf()));
       return { id: r.vorgangId, vorgangsnummer: r.vorgangsnummer, status: 'EINGEREICHT' } as Eingangsbestaetigung;
     },
     zwischenspeichern: async daten => {
-      await firstValueFrom(this.http.put('/api/einmalformular/zwischenstand', { daten }, this.kopf()));
+      await firstValueFrom(this.http.put(`${this.basis()}/zwischenstand`, { daten }, this.kopf()));
     },
   };
 
   async ngOnInit() {
+    if (this.id()) {
+      await this.laden();
+      return;
+    }
     const k = this.kennungAusLink();
     if (k && /^FB-[A-Z0-9]{4}-[A-Z0-9]{4}$/i.test(k)) this.kennung = k.toUpperCase();
     // Zugang nur für diesen Tab (sessionStorage) – nach dem Schließen ist erneut die PIN nötig
@@ -184,8 +199,8 @@ export class FragebogenComponent implements OnInit {
   private async laden() {
     try {
       const [a, d] = await Promise.all([
-        firstValueFrom(this.http.get<Ansicht>('/api/einmalformular', this.kopf())),
-        firstValueFrom(this.http.get<FormularDefinition>('/api/einmalformular/definition', this.kopf())),
+        firstValueFrom(this.http.get<Ansicht>(this.basis(), this.kopf())),
+        firstValueFrom(this.http.get<FormularDefinition>(`${this.basis()}/definition`, this.kopf())),
       ]);
       this.def.set(d);
       this.ansicht.set(a);
@@ -202,6 +217,10 @@ export class FragebogenComponent implements OnInit {
   }
 
   async beenden() {
+    if (this.id()) {
+      this.router.navigateByUrl('/start');
+      return;
+    }
     if (this.token) await firstValueFrom(this.http.post('/api/einmalformular/abmelden', {}, this.kopf())).catch(() => undefined);
     this.zuruecksetzen();
   }

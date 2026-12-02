@@ -34,6 +34,7 @@ export const routes: Routes = [
   // Versicherte
   {
     path: '', canActivate: [angemeldetGuard, versicherterGuard], children: [
+      { path: 'fragebogen/:id', title: 'Fragebogen beantworten – VitaPlus', loadComponent: () => import('./pages/oeffentlich/fragebogen.component').then(m => m.FragebogenComponent) },
       { path: 'start', title: 'Übersicht – VitaPlus', loadComponent: () => import('./pages/versicherte/start.component').then(m => m.StartComponent) },
       { path: 'profil', title: 'Persönliche Daten – VitaPlus', loadComponent: () => import('./pages/versicherte/profil.component').then(m => m.ProfilComponent) },
       { path: 'versicherung', title: 'Meine Versicherung – VitaPlus', loadComponent: () => import('./pages/versicherte/versicherung.component').then(m => m.VersicherungComponent) },
