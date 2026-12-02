@@ -9083,6 +9083,157 @@
         "x-rolle": "VERSICHERTER"
       }
     },
+    "/api/erstattung/beleg": {
+      "post": {
+        "tags": [
+          "Nur echtes Backend (Simulation: 501)"
+        ],
+        "operationId": "postErstattungBeleg",
+        "summary": "Beleg einer Kostenerstattung lesen (dateiId): Vorschlag für Betrag, Rechnungsdatum, Rechnungsnummer und Rechnungssteller",
+        "description": "Beleg einer Kostenerstattung lesen (dateiId): Vorschlag für Betrag, Rechnungsdatum, Rechnungsnummer und Rechnungssteller\naus der Textebene von PDFs, Hinweis und Duplikatwarnung (gleiche Datei bzw. gleiche Angaben)",
+        "responses": {
+          "201": {
+            "description": "Erfolg",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "lesbar": {
+                      "type": "boolean"
+                    },
+                    "vollstaendig": {
+                      "type": "boolean"
+                    },
+                    "fehlend": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "hinweis": {
+                      "anyOf": [
+                        {
+                          "type": "null"
+                        },
+                        {
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "duplikat": {
+                      "anyOf": [
+                        {
+                          "type": "null"
+                        },
+                        {
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "vorschlag": {
+                      "type": "object",
+                      "properties": {
+                        "betrag": {
+                          "anyOf": [
+                            {
+                              "type": "null"
+                            },
+                            {
+                              "type": "number"
+                            }
+                          ]
+                        },
+                        "rechnungsdatum": {
+                          "anyOf": [
+                            {
+                              "type": "null"
+                            },
+                            {
+                              "type": "string"
+                            }
+                          ]
+                        },
+                        "rechnungsnummer": {
+                          "anyOf": [
+                            {
+                              "type": "null"
+                            },
+                            {
+                              "type": "string"
+                            }
+                          ]
+                        },
+                        "leistungserbringer": {
+                          "anyOf": [
+                            {
+                              "type": "null"
+                            },
+                            {
+                              "type": "string"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "betrag",
+                        "rechnungsdatum",
+                        "rechnungsnummer",
+                        "leistungserbringer"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "lesbar",
+                    "vollstaendig",
+                    "fehlend",
+                    "hinweis",
+                    "duplikat",
+                    "vorschlag"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Nicht angemeldet oder Sitzung abgelaufen\nCodes: SITZUNG_ABGELAUFEN\n- Ihre Sitzung ist abgelaufen. Bitte melden Sie sich erneut an.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Keine Berechtigung\n- Keine Berechtigung für diese Funktion.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "In der Simulation nicht verfügbar",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sitzung": []
+          }
+        ],
+        "x-rolle": "VERSICHERTER"
+      }
+    },
     "/api/erstattung/budget": {
       "get": {
         "tags": [

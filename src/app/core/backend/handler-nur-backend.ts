@@ -96,7 +96,17 @@ function gesundheitsIdWiderrufen(_a: Anfrage): EpaAkte {
   throw new ApiFehler(501, NICHT_VERFUEGBAR, undefined, CODE);
 }
 
+/**
+ * Beleg einer Kostenerstattung lesen (dateiId): Vorschlag für Betrag, Rechnungsdatum, Rechnungsnummer und Rechnungssteller
+ * aus der Textebene von PDFs, Hinweis und Duplikatwarnung (gleiche Datei bzw. gleiche Angaben)
+ */
+function belegLesen(_a: Anfrage): { lesbar: boolean; vollstaendig: boolean; fehlend: string[]; hinweis: string | null; duplikat: string | null;
+  vorschlag: { betrag: number | null; rechnungsdatum: string | null; rechnungsnummer: string | null; leistungserbringer: string | null } } {
+  throw new ApiFehler(501, NICHT_VERFUEGBAR, undefined, CODE);
+}
+
 export const NUR_BACKEND_ROUTEN: Route[] = [
+  { methode: 'POST', muster: '/api/erstattung/beleg', handler: belegLesen, rolle: 'VERSICHERTER' },
   { methode: 'GET', muster: '/api/demo-idp/ausweise', handler: idpAusweise, oeffentlich: true },
   { methode: 'POST', muster: '/api/demo-idp/vorgaenge', handler: idpStarten, oeffentlich: true },
   { methode: 'POST', muster: '/api/demo-idp/vorgaenge/:id/ausweis', handler: idpAuflegen, oeffentlich: true },

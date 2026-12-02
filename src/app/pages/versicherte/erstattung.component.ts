@@ -10,6 +10,8 @@ import { UiService } from '../../core/services/ui.service';
 import { Budget, Person, VorgangApi } from '../../core/services/vorgang-api.service';
 import { berechneErstattung } from '../../core/util/berechnungen';
 import { addMonate, alterAm, heute, toIso } from '../../core/util/datum';
+import { anEchtesBackend } from '../../core/laufzeit';
+import { Api } from '../../core/services/api.service';
 import { DateienComponent, FeldfehlerComponent, StatusComponent } from '../../shared/bausteine';
 import { EuroPipe } from '../../shared/pipes';
 import { serverfehlerSetzen, VpValidatoren } from '../../shared/validatoren';
@@ -60,8 +62,14 @@ import { DatumEingabeComponent } from '../../shared/datum-eingabe.component';
               <div class="feld"><label for="er-ziel" class="pflicht">Reiseziel</label><input id="er-ziel" formControlName="reiseziel" /><vp-feldfehler [control]="form.controls.reiseziel" /></div>
             }
             <div class="feld breit"><label for="er-bem">Bemerkung (optional)</label><textarea id="er-bem" formControlName="bemerkung" maxlength="500" rows="2"></textarea></div>
-            <div class="breit"><vp-dateien label="Rechnung und Belege" [pflicht]="true" [max]="5" [(dateien)]="belege" /></div>
+            <div class="breit"><vp-dateien label="Rechnung und Belege" [pflicht]="true" [max]="5" [(dateien)]="belege" (dateienChange)="belegeGeaendert($event)" /></div>
           </div>
+          @if (belegHinweis(); as h) {
+            <div class="hinweis" [class.info]="!h.duplikat" [class.warnung]="!!h.duplikat" role="status">
+              @if (h.duplikat) { <strong>{{ h.duplikat }}</strong><br /> }
+              {{ h.text }}@if (h.uebernommen.length) { <br /><span class="klein">Übernommen: {{ h.uebernommen.join(', ') }}</span> }
+            </div>
+          }
           @if (belegFehler()) { <div class="hinweis fehler">Bitte laden Sie mindestens einen Beleg hoch.</div> }
           @if (fehler()) { <div class="hinweis fehler" role="alert">{{ fehler() }}</div> }
           <div class="aktionen"><button class="btn primaer" type="submit" [disabled]="sendet() || !sitzung.benutzer()?.bank">Rechnung einreichen</button></div>
@@ -108,6 +116,11 @@ export class ErstattungComponent implements OnInit, HatUngespeicherteAenderungen
   readonly sendet = signal(false);
   readonly belegFehler = signal(false);
   readonly werte = signal<any>({});
+  /** Ergebnis der automatischen Belegerkennung (nur echtes Backend) */
+  readonly belegHinweis = signal<{ text: string; duplikat: string | null; uebernommen: string[] } | null>(null);
+  private readonly belegleser = anEchtesBackend('POST', '/api/erstattung/beleg');
+  private readonly gelesen = new Set<string>();
+  private gApi = inject(Api);
 
   form = this.fb.nonNullable.group({
     leistung: ['', Validators.required], patientId: ['SELBST'], rechnungsdatum: ['', [Validators.required, VpValidatoren.nichtZukunft]],
@@ -124,6 +137,35 @@ export class ErstattungComponent implements OnInit, HatUngespeicherteAenderungen
     const alter = person ? alterAm(person.geburtsdatum) : 30;
     return berechneErstattung(w.leistung, this.tarif(), Number(w.betrag), b?.bereitsErstattet || 0, b?.anzahl || 0, alter);
   });
+
+  /** Neu hochgeladene Belege lesen und leere Felder mit dem Vorschlag füllen */
+  async belegeGeaendert(liste: Anhang[]) {
+    if (!this.belegleser) return;
+    for (const a of liste) {
+      if (this.gelesen.has(a.id)) continue;
+      this.gelesen.add(a.id);
+      try {
+        const r = await this.gApi.post<{ lesbar: boolean; hinweis: string | null; duplikat: string | null;
+          vorschlag: { betrag: number | null; rechnungsdatum: string | null; rechnungsnummer: string | null; leistungserbringer: string | null } }>(
+          '/api/erstattung/beleg', { dateiId: a.id });
+        const uebernommen: string[] = [];
+        const c = this.form.controls;
+        const setzen = (name: string, feld: { value: unknown; setValue: (v: any) => void; markAsDirty: () => void }, wert: unknown) => {
+          if (wert === null || wert === undefined || wert === '' || (feld.value !== null && feld.value !== '')) return;
+          feld.setValue(wert);
+          feld.markAsDirty();
+          uebernommen.push(name);
+        };
+        setzen('Rechnungsdatum', c.rechnungsdatum, r.vorschlag.rechnungsdatum);
+        setzen('Rechnungsnummer', c.rechnungsnummer, r.vorschlag.rechnungsnummer);
+        setzen('Rechnungsbetrag', c.betrag, r.vorschlag.betrag);
+        setzen('Leistungserbringer', c.leistungserbringer, r.vorschlag.leistungserbringer);
+        this.belegHinweis.set({ text: r.hinweis ?? '', duplikat: r.duplikat, uebernommen });
+      } catch {
+        // Erkennung ist ein Komfort – Fehler blockieren das Einreichen nicht
+      }
+    }
+  }
 
   async ngOnInit() {
     this.personen.set(await this.api.personen());
