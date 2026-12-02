@@ -76,6 +76,7 @@ export const routes: Routes = [
     path: 'sachbearbeitung', canActivate: [angemeldetGuard, sachbearbeitungGuard], children: [
       { path: '', title: 'Postkorb – VitaPlus', loadComponent: () => import('./pages/sachbearbeitung/sb-seiten').then(m => m.SbEingangComponent) },
       { path: 'vorgang/:id', title: 'Vorgang bearbeiten – VitaPlus', loadComponent: () => import('./pages/sachbearbeitung/sb-seiten').then(m => m.SbVorgangComponent) },
+      { path: 'frageboegen', title: 'Fragebögen – VitaPlus', loadComponent: () => import('./pages/sachbearbeitung/sb-frageboegen.component').then(m => m.SbFrageboegenComponent) },
       { path: 'versicherte', title: 'Versichertensuche – VitaPlus', loadComponent: () => import('./pages/sachbearbeitung/sb-seiten').then(m => m.SbVersicherteComponent) },
     ],
   },

@@ -1,9 +1,9 @@
 import { Benutzer, Einmalformular, Store } from '../models';
-import { einmalformular as einmalDef } from '../formulare/einmal-katalog';
+import { einmalformular as einmalDef, EINMALFORMULARE } from '../formulare/einmal-katalog';
 import { FormularDef } from '../formulare/formular-typen';
 import { bereinige, pruefeFormular } from '../formulare/formular-pruefung';
 import { formatDatum, heuteIso, jetztIso } from '../util/datum';
-import { bundesland, plusWerktage, POSTLAUFZEIT_WERKTAGE } from '../util/kalender';
+import { bundesland, istArbeitstag, plusWerktage, POSTLAUFZEIT_WERKTAGE } from '../util/kalender';
 import { Anfrage, ApiFehler, eingangErfassen, Route, statusSetzen, versenden, voller } from './api-kontext';
 import { neueId, persistieren } from './db';
 import { protokollieren } from './fachlogik';
@@ -472,4 +472,75 @@ export async function kontoZwischenstand(a: Anfrage) {
 
 export async function kontoAbsenden(a: Anfrage) {
   return absendenFuer(a, await eigenes(a), a.body?.daten, 'KONTO');
+}
+
+// ------------------------------------------------------------------ Sachbearbeitung
+
+const GELB_ARBEITSTAGE = 3;
+
+function ampel(e: Einmalformular, b: Benutzer | undefined): string | null {
+  if (!OFFEN.includes(e.status)) return null;
+  const heute = heuteIso();
+  if (heute > e.gueltigBis) return 'ROT';
+  const land = b ? bundesland(b) : undefined;
+  let tage = 0;
+  for (let d = plusTageIso(heute, 1); d <= e.gueltigBis && tage <= GELB_ARBEITSTAGE; d = plusTageIso(d, 1)) if (istArbeitstag(d, land)) tage++;
+  return tage <= GELB_ARBEITSTAGE ? 'GELB' : 'GRUEN';
+}
+
+export async function sbListe(a: Anfrage) {
+  await nachholenAlle(a.store);
+  const status = a.query.get('status') || '';
+  const typ = a.query.get('typ') || '';
+  const q = (a.query.get('q') || '').trim().toLowerCase();
+  const eintraege = liste(a.store).filter(e => !status || (status === 'OFFEN' ? OFFEN.includes(e.status) : e.status === status))
+    .filter(e => !typ || e.typ === typ)
+    .map(e => ({ e, b: a.store.benutzer.find(x => x.id === e.benutzerId) }))
+    .filter(({ e, b }) => !q || [b ? voller(b) : '', b?.versichertennummer ?? '', e.kennung].some(t => t.toLowerCase().includes(q)))
+    .map(({ e, b }) => ({
+      id: e.id, kennung: e.kennung, typ: e.typ, titel: definition(e.typ).kurz, name: b ? voller(b) : '', versichertennummer: b?.versichertennummer ?? '',
+      onlineKonto: b?.konto === 'AKTIV', anlass: e.anlass, status: e.status, versendet: e.versendet, frist: e.gueltigBis, erinnert: e.erinnert ?? null,
+      fehlversuche: e.fehlversuche, weg: e.weg ?? null, vorgangId: e.vorgangId ?? null, von: e.von ?? null, ampel: ampel(e, b),
+    }));
+  return { eintraege, typen: EINMALFORMULARE.map(d => ({ code: d.code, titel: d.titel })) };
+}
+
+export async function sbAnstossen(a: Anfrage) {
+  const vnr = String(a.body?.versichertennummer ?? '').trim().toUpperCase();
+  if (!vnr) throw new ApiFehler(400, 'Bitte geben Sie die Versichertennummer an.', 'versichertennummer');
+  const b = a.store.benutzer.find(x => x.rolle === 'VERSICHERTER' && (x.versichertennummer ?? '').toUpperCase() === vnr);
+  if (!b) throw new ApiFehler(404, 'Zu dieser Versichertennummer gibt es keine versicherte Person.', 'versichertennummer');
+  const typ = String(a.body?.typ ?? '').trim();
+  if (!typ) throw new ApiFehler(400, 'Bitte wählen Sie einen Fragebogen.', 'typ');
+  const anlass = String(a.body?.anlass ?? '').trim();
+  if (anlass.length < 5) throw new ApiFehler(400, 'Bitte geben Sie den Anlass an (wird im Brief genannt).', 'anlass');
+  const e = await anstossen(a.store, b, typ, anlass, voller(a.benutzer!));
+  return { id: e.id, kennung: e.kennung, gueltigBis: e.gueltigBis };
+}
+
+function sbEintrag(a: Anfrage): Einmalformular {
+  const e = liste(a.store).find(x => x.id === a.params['id']);
+  if (!e) throw new ApiFehler(404, 'Fragebogen nicht gefunden.');
+  return e;
+}
+
+export async function sbSperren(a: Anfrage) {
+  const e = sbEintrag(a);
+  const art = a.body?.art ?? 'GESPERRT';
+  if (art !== 'GESPERRT' && art !== 'WIDERRUFEN') throw new ApiFehler(400, 'Unbekannte Aktion.', 'art');
+  if (!OFFEN.includes(e.status)) throw new ApiFehler(409, 'Dieser Fragebogen ist nicht mehr offen.');
+  e.status = art;
+  e.pinHash = null;
+  a.store.einmalZugaenge = zugaenge(a.store).filter(z => z.einmalformularId !== e.id);
+  protokollieren({ benutzerId: e.benutzerId, ereignis: art === 'GESPERRT' ? 'EINMALFORMULAR_GESPERRT' : 'EINMALFORMULAR_WIDERRUFEN',
+    details: `${e.kennung} ${art === 'GESPERRT' ? 'gesperrt' : 'widerrufen'} durch ${voller(a.benutzer!)}` });
+  return { ok: true };
+}
+
+export async function sbNeuerBrief(a: Anfrage) {
+  const e = sbEintrag(a);
+  if (!OFFEN.includes(e.status) && e.status !== 'GESPERRT') {
+    throw new ApiFehler(409, 'Für einen abgesendeten, abgelaufenen oder widerrufenen Fragebogen gibt es keinen neuen Brief. Stoßen Sie ihn neu an.');
+  }
+  return { ok: true, gueltigBis: await pinErneuern(a.store, e, false) };
 }

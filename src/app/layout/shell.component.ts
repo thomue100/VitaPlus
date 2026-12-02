@@ -155,6 +155,7 @@ export class ShellComponent implements OnInit {
   readonly sbNavigation = [
     { route: '/sachbearbeitung', symbol: 'inbox', text: 'Postkorb' },
     { route: '/sachbearbeitung/versicherte', symbol: 'search', text: 'Versichertensuche' },
+    { route: '/sachbearbeitung/frageboegen', symbol: 'clipboard-list', text: 'Fragebögen' },
   ];
 
   readonly adminNavigation = [
