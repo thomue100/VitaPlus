@@ -29,7 +29,7 @@ const BEREICHE = {
   'handler-auth': 'Anmeldung & Registrierung', 'handler-profil': 'Persönliche Daten', 'handler-vorgaenge': 'Vorgänge & Anträge',
   'handler-familie-karten': 'Familie & Gesundheitskarte', 'handler-bonus-termine': 'Bonus, Kurse & Termine', 'handler-postfach-dokumente': 'Postfach & Dokumente',
   'handler-sachbearbeitung': 'Sachbearbeitung', 'handler-formulare': 'Formulare', formularservice: 'Formulare', 'handler-demo': 'Demo-Umgebung',
-  'handler-konto': 'Konto & Einstellungen', 'handler-versicherung': 'Versicherung & Beiträge', 'handler-inhalte-admin': 'Inhalte, Chat & Betrieb', 'handler-dateien': 'Dateien',
+  'handler-konto': 'Konto & Einstellungen', 'handler-nur-backend': 'Nur echtes Backend (Simulation: 501)', 'handler-versicherung': 'Versicherung & Beiträge', 'handler-inhalte-admin': 'Inhalte, Chat & Betrieb', 'handler-dateien': 'Dateien',
 };
 
 // ------------------------------------------------------------------ Typen → JSON Schema
@@ -240,7 +240,7 @@ for (const datei of quellen) {
 
 // ------------------------------------------------------------------ OpenAPI zusammensetzen
 const STATUSTEXT = { 400: 'Ungültige Anfrage', 401: 'Nicht angemeldet oder Sitzung abgelaufen', 403: 'Keine Berechtigung', 404: 'Nicht gefunden', 409: 'Konflikt mit dem aktuellen Zustand',
-  410: 'Nicht mehr verfügbar', 413: 'Inhalt zu groß', 415: 'Nicht unterstütztes Format', 422: 'Fachlich nicht verarbeitbar', 423: 'Gesperrt', 429: 'Zu viele Anfragen', 503: 'Dienst nicht verfügbar' };
+  410: 'Nicht mehr verfügbar', 413: 'Inhalt zu groß', 415: 'Nicht unterstütztes Format', 422: 'Fachlich nicht verarbeitbar', 423: 'Gesperrt', 429: 'Zu viele Anfragen', 501: 'In der Simulation nicht verfügbar', 503: 'Dienst nicht verfügbar' };
 
 const pfade = {};
 for (const r of routen.sort((x, y) => x.muster.localeCompare(y.muster) || x.methode.localeCompare(y.methode))) {

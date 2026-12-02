@@ -92,11 +92,35 @@ export class PostfachApi {
   }
 }
 
+/** Praxis aus OpenStreetMap (© OpenStreetMap-Mitwirkende, ODbL) */
+export interface Praxis {
+  id: string;
+  art: string;
+  name: string;
+  fachrichtungen: string[];
+  strasse?: string | null;
+  hausnummer?: string | null;
+  plz?: string | null;
+  ort?: string | null;
+  telefon?: string | null;
+  webseite?: string | null;
+  oeffnungszeiten?: string | null;
+  rollstuhl?: string | null;
+  lat: number;
+  lon: number;
+  entfernungKm?: number;
+  favorit: boolean;
+}
+
 export interface ArztSuche {
+  verfuegbar: boolean;
+  stand?: { geladenAm: string; praxen: number } | null;
+  mittelpunkt?: { plz: string | null; ort: string | null; lat: number; lon: number };
+  umkreis?: number;
   treffer: number;
   seite: number;
   seiten: number;
-  ergebnisse: (Arzt & { favorit: boolean })[];
+  ergebnisse: Praxis[];
 }
 
 @Injectable({ providedIn: 'root' })
@@ -110,7 +134,7 @@ export class ArztApi {
     return firstValueFrom(this.http.get<ArztSuche>('/api/aerzte', { params }));
   }
   favoriten() {
-    return firstValueFrom(this.http.get<(Arzt & { favorit: boolean })[]>('/api/aerzte/favoriten'));
+    return firstValueFrom(this.http.get<Praxis[]>('/api/aerzte/favoriten'));
   }
   favorit(id: string, setzen: boolean) {
     return firstValueFrom(setzen ? this.http.post(`/api/aerzte/${id}/favorit`, {}) : this.http.delete(`/api/aerzte/${id}/favorit`));

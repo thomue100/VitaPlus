@@ -43,6 +43,9 @@
       "name": "Konto & Einstellungen"
     },
     {
+      "name": "Nur echtes Backend (Simulation: 501)"
+    },
+    {
       "name": "Versicherung & Beiträge"
     },
     {
@@ -2474,107 +2477,28 @@
     "/api/aerzte": {
       "get": {
         "tags": [
-          "Postfach & Dokumente"
+          "Nur echtes Backend (Simulation: 501)"
         ],
         "operationId": "getAerzte",
-        "summary": "GET /api/aerzte",
+        "summary": "Arzt- und Praxissuche mit OpenStreetMap-Daten (© OpenStreetMap-Mitwirkende, ODbL)",
+        "description": "Arzt- und Praxissuche mit OpenStreetMap-Daten (© OpenStreetMap-Mitwirkende, ODbL)\nQuery: ort (PLZ, PLZ-Anfang oder Ort; ohne Angabe die PLZ der angemeldeten Person), umkreis (2, 5, 10, 25, 50 km),\nfachrichtung, q (Name oder Stichwort, z. B. Hausarzt), rollstuhl=true, seite. Sortiert nach Entfernung, 20 je Seite.\nOhne geladene Daten: verfuegbar=false.",
         "responses": {
           "200": {
             "description": "Erfolg",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "treffer": {
-                      "type": "number"
-                    },
-                    "seite": {
-                      "type": "number"
-                    },
-                    "seiten": {
-                      "type": "number"
-                    },
-                    "ergebnisse": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "favorit": {
-                            "type": "boolean"
-                          },
-                          "id": {
-                            "type": "string"
-                          },
-                          "titel": {
-                            "type": "string"
-                          },
-                          "vorname": {
-                            "type": "string"
-                          },
-                          "nachname": {
-                            "type": "string"
-                          },
-                          "fachrichtung": {
-                            "type": "string"
-                          },
-                          "strasse": {
-                            "type": "string"
-                          },
-                          "plz": {
-                            "type": "string"
-                          },
-                          "ort": {
-                            "type": "string"
-                          },
-                          "telefon": {
-                            "type": "string"
-                          },
-                          "barrierefrei": {
-                            "type": "boolean"
-                          },
-                          "onlineTermin": {
-                            "type": "boolean"
-                          },
-                          "sprachen": {
-                            "type": "array",
-                            "items": {
-                              "type": "string"
-                            }
-                          },
-                          "sprechzeiten": {
-                            "type": "string"
-                          },
-                          "neuePatienten": {
-                            "type": "boolean"
-                          }
-                        },
-                        "required": [
-                          "favorit",
-                          "id",
-                          "titel",
-                          "vorname",
-                          "nachname",
-                          "fachrichtung",
-                          "strasse",
-                          "plz",
-                          "ort",
-                          "telefon",
-                          "barrierefrei",
-                          "onlineTermin",
-                          "sprachen",
-                          "sprechzeiten",
-                          "neuePatienten"
-                        ]
-                      }
-                    }
-                  },
-                  "required": [
-                    "treffer",
-                    "seite",
-                    "seiten",
-                    "ergebnisse"
-                  ]
+                  "$ref": "#/components/schemas/ArztSuche"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "In der Simulation nicht verfügbar",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
                 }
               }
             }
@@ -2591,10 +2515,10 @@
     "/api/aerzte/{id}/favorit": {
       "delete": {
         "tags": [
-          "Postfach & Dokumente"
+          "Nur echtes Backend (Simulation: 501)"
         ],
         "operationId": "deleteAerzteIdFavorit",
-        "summary": "DELETE /api/aerzte/:id/favorit",
+        "summary": "Praxis merken bzw. Merken aufheben",
         "parameters": [
           {
             "name": "id",
@@ -2634,18 +2558,8 @@
               }
             }
           },
-          "404": {
-            "description": "Nicht gefunden\n- Arzt nicht gefunden.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Konflikt mit dem aktuellen Zustand\n- Sie können höchstens 10 Favoriten speichern.",
+          "501": {
+            "description": "In der Simulation nicht verfügbar",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -2663,10 +2577,10 @@
       },
       "post": {
         "tags": [
-          "Postfach & Dokumente"
+          "Nur echtes Backend (Simulation: 501)"
         ],
         "operationId": "postAerzteIdFavorit",
-        "summary": "POST /api/aerzte/:id/favorit",
+        "summary": "Praxis merken bzw. Merken aufheben",
         "parameters": [
           {
             "name": "id",
@@ -2706,18 +2620,8 @@
               }
             }
           },
-          "404": {
-            "description": "Nicht gefunden\n- Arzt nicht gefunden.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Konflikt mit dem aktuellen Zustand\n- Sie können höchstens 10 Favoriten speichern.",
+          "501": {
+            "description": "In der Simulation nicht verfügbar",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -2737,10 +2641,10 @@
     "/api/aerzte/favoriten": {
       "get": {
         "tags": [
-          "Postfach & Dokumente"
+          "Nur echtes Backend (Simulation: 501)"
         ],
         "operationId": "getAerzteFavoriten",
-        "summary": "GET /api/aerzte/favoriten",
+        "summary": "Gemerkte Praxen (höchstens 10)",
         "responses": {
           "200": {
             "description": "Erfolg",
@@ -2749,74 +2653,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "type": "object",
-                    "properties": {
-                      "favorit": {
-                        "type": "boolean"
-                      },
-                      "id": {
-                        "type": "string"
-                      },
-                      "titel": {
-                        "type": "string"
-                      },
-                      "vorname": {
-                        "type": "string"
-                      },
-                      "nachname": {
-                        "type": "string"
-                      },
-                      "fachrichtung": {
-                        "type": "string"
-                      },
-                      "strasse": {
-                        "type": "string"
-                      },
-                      "plz": {
-                        "type": "string"
-                      },
-                      "ort": {
-                        "type": "string"
-                      },
-                      "telefon": {
-                        "type": "string"
-                      },
-                      "barrierefrei": {
-                        "type": "boolean"
-                      },
-                      "onlineTermin": {
-                        "type": "boolean"
-                      },
-                      "sprachen": {
-                        "type": "array",
-                        "items": {
-                          "type": "string"
-                        }
-                      },
-                      "sprechzeiten": {
-                        "type": "string"
-                      },
-                      "neuePatienten": {
-                        "type": "boolean"
-                      }
-                    },
-                    "required": [
-                      "favorit",
-                      "id",
-                      "titel",
-                      "vorname",
-                      "nachname",
-                      "fachrichtung",
-                      "strasse",
-                      "plz",
-                      "ort",
-                      "telefon",
-                      "barrierefrei",
-                      "onlineTermin",
-                      "sprachen",
-                      "sprechzeiten",
-                      "neuePatienten"
-                    ]
+                    "$ref": "#/components/schemas/Praxis"
                   }
                 }
               }
@@ -2824,6 +2661,16 @@
           },
           "401": {
             "description": "Nicht angemeldet oder Sitzung abgelaufen\nCodes: SITZUNG_ABGELAUFEN\n- Ihre Sitzung ist abgelaufen. Bitte melden Sie sich erneut an.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "In der Simulation nicht verfügbar",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -27437,6 +27284,98 @@
           "eingang"
         ]
       },
+      "ArztSuche": {
+        "type": "object",
+        "properties": {
+          "verfuegbar": {
+            "type": "boolean"
+          },
+          "stand": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "geladenAm": {
+                    "type": "string"
+                  },
+                  "praxen": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "geladenAm",
+                  "praxen"
+                ]
+              }
+            ]
+          },
+          "mittelpunkt": {
+            "type": "object",
+            "properties": {
+              "plz": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              },
+              "ort": {
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              },
+              "lat": {
+                "type": "number"
+              },
+              "lon": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "plz",
+              "ort",
+              "lat",
+              "lon"
+            ]
+          },
+          "umkreis": {
+            "type": "number"
+          },
+          "treffer": {
+            "type": "number"
+          },
+          "seite": {
+            "type": "number"
+          },
+          "seiten": {
+            "type": "number"
+          },
+          "ergebnisse": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Praxis"
+            }
+          }
+        },
+        "required": [
+          "verfuegbar",
+          "treffer",
+          "seite",
+          "seiten",
+          "ergebnisse"
+        ]
+      },
       "AusgehendeNachricht": {
         "type": "object",
         "properties": {
@@ -29172,7 +29111,8 @@
               "NAMENSAENDERUNG",
               "VERLUST",
               "DIEBSTAHL",
-              "DEFEKT"
+              "DEFEKT",
+              "VERSICHERUNGSENDE"
             ]
           },
           "gesperrtAm": {
@@ -29843,6 +29783,128 @@
           "entlastungGenutzt",
           "verhinderungKurzzeitGenutzt"
         ]
+      },
+      "Praxis": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "art": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "fachrichtungen": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "strasse": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "hausnummer": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "plz": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "ort": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "telefon": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "webseite": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "oeffnungszeiten": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "rollstuhl": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "lat": {
+            "type": "number"
+          },
+          "lon": {
+            "type": "number"
+          },
+          "entfernungKm": {
+            "type": "number"
+          },
+          "favorit": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "art",
+          "name",
+          "fachrichtungen",
+          "lat",
+          "lon",
+          "favorit"
+        ],
+        "description": "Praxis aus OpenStreetMap (© OpenStreetMap-Mitwirkende, ODbL)"
       },
       "Problem": {
         "type": "object",

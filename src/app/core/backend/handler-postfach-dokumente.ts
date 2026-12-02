@@ -5,7 +5,6 @@ import { addTage, alterAm, formatDatum, heute, heuteIso, jetztIso, parseIso, tag
 import { Anfrage, ApiFehler, anrede, euro, pflicht, postfachNachricht, Route, voller } from './api-kontext';
 import { neueId } from './db';
 import { anhaengePruefen } from './handler-vorgaenge';
-import { AERZTE } from './seed';
 
 // ---------------------------------------------------------------- Postfach
 
@@ -131,53 +130,6 @@ function nachrichtenZumVorgang(a: Anfrage) {
     .map(n => ({ id: n.id, betreff: n.betreff, datum: n.datum, ordner: n.ordner, absender: n.absender, gelesen: n.gelesen, kategorie: n.kategorie }));
 }
 
-// ---------------------------------------------------------------- Arztsuche
-
-function aerzte(a: Anfrage) {
-  const q = a.query;
-  const fach = q.get('fachrichtung');
-  const ort = (q.get('ort') || '').trim().toLowerCase();
-  const name = (q.get('name') || '').trim().toLowerCase();
-  const sprache = q.get('sprache');
-  const seite = Math.max(1, Number(q.get('seite')) || 1);
-  const proSeite = 10;
-  let l = AERZTE.filter(x => !fach || x.fachrichtung === fach)
-    .filter(x => !ort || x.plz.startsWith(ort) || x.ort.toLowerCase().includes(ort))
-    .filter(x => !name || `${x.vorname} ${x.nachname}`.toLowerCase().includes(name) || x.nachname.toLowerCase().startsWith(name))
-    .filter(x => q.get('barrierefrei') !== 'true' || x.barrierefrei)
-    .filter(x => q.get('onlineTermin') !== 'true' || x.onlineTermin)
-    .filter(x => q.get('neuePatienten') !== 'true' || x.neuePatienten)
-    .filter(x => !sprache || x.sprachen.includes(sprache));
-  const sortierung = q.get('sortierung') || 'NAME';
-  l = [...l].sort((x, y) => sortierung === 'PLZ' ? x.plz.localeCompare(y.plz) || x.nachname.localeCompare(y.nachname) : x.nachname.localeCompare(y.nachname, 'de'));
-  const favoriten = a.benutzer ? a.store.arztFavoriten[a.benutzer.id] || [] : [];
-  return {
-    treffer: l.length,
-    seite,
-    seiten: Math.max(1, Math.ceil(l.length / proSeite)),
-    ergebnisse: l.slice((seite - 1) * proSeite, seite * proSeite).map(x => ({ ...x, favorit: favoriten.includes(x.id) })),
-  };
-}
-
-function favoriten(a: Anfrage) {
-  const ids = a.store.arztFavoriten[a.benutzer!.id] || [];
-  return AERZTE.filter(x => ids.includes(x.id)).map(x => ({ ...x, favorit: true }));
-}
-
-function favoritSetzen(a: Anfrage) {
-  const id = a.params['id'];
-  if (!AERZTE.some(x => x.id === id)) throw new ApiFehler(404, 'Arzt nicht gefunden.');
-  const l = a.store.arztFavoriten[a.benutzer!.id] || [];
-  if (a.methode === 'DELETE') {
-    a.store.arztFavoriten[a.benutzer!.id] = l.filter(x => x !== id);
-  } else {
-    if (l.length >= 10) throw new ApiFehler(409, 'Sie können höchstens 10 Favoriten speichern.');
-    if (!l.includes(id)) l.push(id);
-    a.store.arztFavoriten[a.benutzer!.id] = l;
-  }
-  return { ok: true };
-}
-
 // ---------------------------------------------------------------- Dokumente
 
 const EU_LAENDER = ['Belgien', 'Bulgarien', 'Dänemark', 'Estland', 'Finnland', 'Frankreich', 'Griechenland', 'Irland', 'Island', 'Italien',
@@ -282,10 +234,6 @@ export const POSTFACH_DOKUMENT_ROUTEN: Route[] = [
   { methode: 'DELETE', muster: '/api/nachrichten/:id', handler: nachrichtLoeschen, rolle: 'VERSICHERTER' },
   { methode: 'POST', muster: '/api/nachrichten', handler: senden, rolle: 'VERSICHERTER' },
   { methode: 'GET', muster: '/api/vorgaenge/:id/nachrichten', handler: nachrichtenZumVorgang, rolle: 'VERSICHERTER' },
-  { methode: 'GET', muster: '/api/aerzte', handler: aerzte, oeffentlich: true },
-  { methode: 'GET', muster: '/api/aerzte/favoriten', handler: favoriten },
-  { methode: 'POST', muster: '/api/aerzte/:id/favorit', handler: favoritSetzen },
-  { methode: 'DELETE', muster: '/api/aerzte/:id/favorit', handler: favoritSetzen },
   { methode: 'GET', muster: '/api/dokumente', handler: dokumentTypen, rolle: 'VERSICHERTER' },
   { methode: 'POST', muster: '/api/dokumente', handler: dokumentErstellen, rolle: 'VERSICHERTER' },
 ];

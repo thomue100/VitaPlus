@@ -21,6 +21,7 @@ import { DATEI_ROUTEN } from './handler-dateien';
 import { KONTO_ROUTEN } from './handler-konto';
 import { VERSICHERUNG_ROUTEN } from './handler-versicherung';
 import { fehlerErfassen, INHALT_ADMIN_ROUTEN, messpunktErfassen } from './handler-inhalte-admin';
+import { NUR_BACKEND_ROUTEN } from './handler-nur-backend';
 
 const ROUTEN: Route[] = [
   ...AUTH_ROUTEN,
@@ -37,6 +38,7 @@ const ROUTEN: Route[] = [
   ...KONTO_ROUTEN,
   ...VERSICHERUNG_ROUTEN,
   ...INHALT_ADMIN_ROUTEN,
+  ...NUR_BACKEND_ROUTEN,
 ];
 
 interface Treffer {
@@ -71,7 +73,7 @@ const STOERUNG_BETROFFEN = [/^POST \/api\/antraege$/, /^PUT \/api\/antraege\/[^/
 const TITEL: Record<number, string> = {
   400: 'Ungültige Anfrage', 401: 'Nicht angemeldet', 403: 'Keine Berechtigung', 404: 'Nicht gefunden', 409: 'Konflikt',
   410: 'Nicht mehr verfügbar', 413: 'Inhalt zu groß', 415: 'Nicht unterstütztes Format', 422: 'Nicht verarbeitbar',
-  423: 'Gesperrt', 429: 'Zu viele Anfragen', 500: 'Interner Fehler', 503: 'Dienst nicht verfügbar',
+  423: 'Gesperrt', 429: 'Zu viele Anfragen', 500: 'Interner Fehler', 501: 'Nicht verfügbar', 503: 'Dienst nicht verfügbar',
 };
 
 /** Fehlerantwort im Format „Problem Details for HTTP APIs“ (RFC 9457), wie es auch Spring Boot liefert. */

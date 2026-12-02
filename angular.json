@@ -52,6 +52,7 @@
               }
             ],
             "styles": [
+              { "input": "node_modules/leaflet/dist/leaflet.css", "bundleName": "leaflet", "inject": false },
               "@fontsource/fira-sans/400.css",
               "@fontsource/fira-sans/400-italic.css",
               "@fontsource/fira-sans/500.css",
@@ -59,6 +60,7 @@
               "src/styles.scss"
             ],
             "allowedCommonJsDependencies": [
+              "leaflet",
               "lodash",
               "ajv",
               "ajv-formats"
