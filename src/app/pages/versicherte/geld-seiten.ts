@@ -5,10 +5,11 @@ import { Api } from '../../core/services/api.service';
 import { SitzungService } from '../../core/services/sitzung.service';
 import { DatumPipe, EuroPipe } from '../../shared/pipes';
 import { pdfHerunterladen } from '../../shared/pdf';
+import { StatusComponent } from '../../shared/bausteine';
 
 @Component({
   selector: 'vp-krankengeld',
-  imports: [RouterLink, DatumPipe, EuroPipe],
+  imports: [RouterLink, DatumPipe, EuroPipe, StatusComponent],
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <div class="seitenkopf"><div><h1>Krankengeld</h1><p class="leise">Lohnersatz bei längerer Arbeitsunfähigkeit</p></div><a class="btn" routerLink="/krankmeldung">Krankmeldung erfassen</a></div>
@@ -19,9 +20,27 @@ import { pdfHerunterladen } from '../../shared/pdf';
           höchstens {{ k.regeln.maxProzentNetto }} % des Nettoentgelts – bis zu {{ k.regeln.maxWochen }} Wochen.</p></div>
         <div class="karte"><h2>Ihr Krankengeld (Schätzung)</h2><p class="kennzahl">{{ k.schaetzungTag | euro }}</p><p class="klein leise">brutto pro Kalendertag, vor Abzug der Sozialversicherungsbeiträge</p></div>
         <div class="karte"><h2>Fälle mit Krankengeld</h2>
-          <ul class="liste-ohne">@for (f of k.faelle; track f.id) { <li><a [routerLink]="['/vorgaenge', f.id]">{{ f.titel }}</a> <span class="klein leise">({{ f.kettenTage }} Tage)</span></li> }
+          <ul class="liste-ohne">@for (f of k.faelle; track f.id) {
+            <li><a [routerLink]="['/vorgaenge', f.id]">{{ f.titel }}</a> @if (f.status) { <vp-status [wert]="f.status" /> }
+              @if (f.kettenTage) { <span class="klein leise">({{ f.kettenTage }} Tage)</span> }
+              @if (f.status === 'RUECKFRAGE') { <br /><span class="klein">Wir warten auf die Entgeltbescheinigung Ihres Arbeitgebers.</span> }
+              @if (f.bezahltBis && f.beginn && f.bezahltBis >= f.beginn) { <br /><span class="klein leise">gezahlt bis {{ f.bezahltBis | datum }}</span> }
+              @if (f.endeAm) { <br /><span class="klein leise">beendet am {{ f.endeAm | datum }}</span> }</li> }
             @empty { <li class="leer">Keine</li> }</ul></div>
       </div>
+      @if (berechneterFall(k); as f) {
+        <section class="karte"><h2>Ihre Berechnung ({{ f.titel }})</h2>
+          <dl class="daten">
+            <dt>Regelentgelt je Kalendertag</dt><dd>{{ f.berechnung.regelentgeltTag | euro }}</dd>
+            <dt>Krankengeld brutto</dt><dd>{{ f.berechnung.bruttoTag | euro }} <span class="klein leise">({{ f.berechnung.begrenzung }})</span></dd>
+            <dt>Rentenversicherung</dt><dd>− {{ f.berechnung.rentenversicherungTag | euro }}</dd>
+            <dt>Arbeitslosenversicherung</dt><dd>− {{ f.berechnung.arbeitslosenversicherungTag | euro }}</dd>
+            <dt>Pflegeversicherung ({{ f.berechnung.pflegeSatz }} %)</dt><dd>− {{ f.berechnung.pflegeversicherungTag | euro }}</dd>
+            <dt>Auszahlung je Kalendertag</dt><dd class="fett">{{ f.berechnung.auszahlungTag | euro }}</dd>
+          </dl>
+          <p class="klein leise">Die Beiträge werden aus 80 % des Regelentgelts berechnet; Krankenversicherungsbeiträge fallen nicht an. Wir zahlen alle 14 Tage nachträglich.</p>
+        </section>
+      }
       <section class="karte"><h2>Zahlungen</h2>
         <div class="tabelle-wrapper"><table class="tabelle"><thead><tr><th>Zeitraum</th><th>Tage</th><th class="betrag">Brutto</th><th class="betrag">Abzüge</th><th class="betrag">Ausgezahlt</th><th>Datum</th><th></th></tr></thead><tbody>
           @for (z of k.zahlungen; track z.id) {
@@ -35,6 +54,7 @@ import { pdfHerunterladen } from '../../shared/pdf';
 })
 export class KrankengeldComponent implements OnInit {
   private api = inject(Api);
+  berechneterFall = (k: any) => (k.faelle as any[]).find(f => f.berechnung) ?? null;
   private sitzung = inject(SitzungService);
   readonly k = signal<any>(null);
   async ngOnInit() {

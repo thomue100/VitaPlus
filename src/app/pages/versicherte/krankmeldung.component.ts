@@ -25,6 +25,12 @@ import { DatumEingabeComponent } from '../../shared/datum-eingabe.component';
       <form class="karte formular" [formGroup]="form" (ngSubmit)="melden()" novalidate>
         <h2>Neue Krankmeldung</h2>
         <div class="feldgruppe">
+          <div class="feld breit"><label for="au-grund" class="pflicht">Warum reichen Sie die Bescheinigung selbst ein?</label>
+            <select id="au-grund" formControlName="grundOhneEau"><option value="">Bitte wählen</option>
+              <option value="PRIVATARZT">Behandlung bei einer Privatärztin / einem Privatarzt</option>
+              <option value="AUSLAND">Behandlung im Ausland</option>
+              <option value="KEINE_EAU">Die Praxis konnte keine eAU übermitteln</option></select>
+            <vp-feldfehler [control]="form.controls.grundOhneEau" /></div>
           <fieldset class="breit"><legend>Art der Bescheinigung</legend><div class="auswahlgruppe zeile">
             <label class="auswahl"><input type="radio" formControlName="erstbescheinigung" [value]="true" /> Erstbescheinigung</label>
             <label class="auswahl"><input type="radio" formControlName="erstbescheinigung" [value]="false" /> Folgebescheinigung</label></div></fieldset>
@@ -51,7 +57,7 @@ import { DatumEingabeComponent } from '../../shared/datum-eingabe.component';
     }
     <section class="karte"><h2>Ihre Krankmeldungen</h2>
       <ul class="liste-ohne">@for (v of bisherige(); track v.id) {
-        <li class="zeile"><a [routerLink]="['/vorgaenge', v.id]">{{ v.titel }}</a><span>{{ v.daten['tage'] }} Tage <vp-status [wert]="v.status" /></span></li>
+        <li class="zeile"><a [routerLink]="['/vorgaenge', v.id]">{{ v.titel }}</a><span>@if (v.daten['quelle'] === 'EAU') { <span class="badge blau" title="elektronisch von der Praxis übermittelt">eAU</span> } {{ v.daten['tage'] }} Tage <vp-status [wert]="v.status" /></span></li>
       } @empty { <li class="leer">Keine Krankmeldungen vorhanden.</li> }</ul>
     </section>`,
 })
@@ -65,7 +71,7 @@ export class KrankmeldungComponent implements OnInit {
   readonly fehler = signal<string | null>(null);
   readonly werte = signal<any>({});
   form = this.fb.nonNullable.group({
-    erstbescheinigung: [true], vorgaengerId: [''], von: [heuteIso(), Validators.required], bis: ['', Validators.required], arzt: ['', Validators.required],
+    grundOhneEau: ['', Validators.required], erstbescheinigung: [true], vorgaengerId: [''], von: [heuteIso(), Validators.required], bis: ['', Validators.required], arzt: ['', Validators.required],
     unfall: [false], arbeitsunfall: [false], stationaer: [false],
   });
   readonly dauer = computed(() => (this.werte().von && this.werte().bis ? tageZwischen(this.werte().von, this.werte().bis) + 1 : 0));

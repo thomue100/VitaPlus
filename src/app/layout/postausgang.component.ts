@@ -6,6 +6,7 @@ import { fehlertext } from '../core/services/auth.interceptor';
 import { UiService } from '../core/services/ui.service';
 import { SymbolComponent } from '../shared/symbol.component';
 import { formatDatum, zeitVersatzSetzen } from '../core/util/datum';
+import { anEchtesBackend } from '../core/laufzeit';
 import { Tab, TabList, TabPanel, Tabs } from '@angular/aria/tabs';
 
 /**
@@ -47,6 +48,20 @@ import { Tab, TabList, TabPanel, Tabs } from '@angular/aria/tabs';
               <button type="button" class="btn klein" (click)="demoZeit({ bis: jahreswechsel() })" [disabled]="beschaeftigt()">Zum 31.12.</button>
               <button type="button" class="btn klein link" (click)="demoZeit({ zuruecksetzen: true })" [disabled]="beschaeftigt()">Zurück auf heute</button>
             </div>
+
+            <h3>Arztpraxis &amp; Arbeitgeber</h3>
+            @if (echteDemoWerkzeuge) {
+              <p class="klein leise">Simuliert, was Praxis und Arbeitgeber elektronisch übermitteln – für die angemeldete versicherte Person.</p>
+              <div class="werkzeug-liste">
+                <button type="button" class="btn klein" (click)="demoAktion('/api/demo/eau', { art: 'ERST', tage: 14 }, 'eAU der Praxis eingegangen')" [disabled]="beschaeftigt()">eAU: Erstbescheinigung (14 Tage)</button>
+                <button type="button" class="btn klein" (click)="demoAktion('/api/demo/eau', { art: 'ERST', tage: 28 }, 'eAU der Praxis eingegangen')" [disabled]="beschaeftigt()">eAU: Erstbescheinigung (28 Tage)</button>
+                <button type="button" class="btn klein" (click)="demoAktion('/api/demo/eau', { art: 'FOLGE', tage: 28 }, 'Folgebescheinigung eingegangen')" [disabled]="beschaeftigt()">eAU: Folgebescheinigung (28 Tage)</button>
+                <button type="button" class="btn klein" (click)="demoAktion('/api/demo/entgeltbescheinigung', {}, 'Entgeltbescheinigung des Arbeitgebers eingegangen')" [disabled]="beschaeftigt()">Entgeltbescheinigung des Arbeitgebers</button>
+              </div>
+              <p class="klein leise">Krankengeld gibt es ab der 7. Woche: zweimal 28 Tage bescheinigen (dazwischen Demo-Datum vorstellen), dann Entgeltbescheinigung.</p>
+            } @else {
+              <p class="klein leise">Nur mit dem echten Backend verfügbar.</p>
+            }
 
             <h3>Testfälle vorbereiten</h3>
             @if (status()?.rolle === 'VERSICHERTER') {
@@ -204,6 +219,20 @@ export class PostausgangComponent implements OnInit, OnDestroy {
   jahreswechsel(): string {
     const h = this.status()?.heute || new Date().toLocaleDateString('sv-SE');
     return `${h.slice(0, 4)}-12-31`;
+  }
+
+  readonly echteDemoWerkzeuge = anEchtesBackend('POST', '/api/demo/eau');
+
+  /** Simulierte Übermittlung von Praxis oder Arbeitgeber */
+  async demoAktion(pfad: string, eingabe: object, meldung: string) {
+    this.beschaeftigt.set(true);
+    try {
+      await this.api.post(pfad, eingabe);
+      this.ui.erfolg(meldung);
+      this.neuLadenNachAktion();
+    } catch (e) {
+      this.ui.fehler(fehlertext(e));
+    } finally { this.beschaeftigt.set(false); }
   }
 
   async szenario(code: string) {

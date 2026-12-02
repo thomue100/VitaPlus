@@ -162,6 +162,13 @@ export class SbEingangComponent implements OnInit {
               }
             </fieldset>
           }
+          @if (entscheidung === 'GENEHMIGT' && v.typ === 'KRANKENGELD') {
+            <p class="klein mt">Werte aus der eingereichten Entgeltbescheinigung (letzter abgerechneter Monat):</p>
+            <div class="feldgruppe">
+              <div class="feld"><label for="sb-kg-brutto" class="pflicht">Bruttoarbeitsentgelt (€)</label><input id="sb-kg-brutto" type="number" step="0.01" min="0" [(ngModel)]="kgBrutto" /></div>
+              <div class="feld"><label for="sb-kg-netto" class="pflicht">Nettoarbeitsentgelt (€)</label><input id="sb-kg-netto" type="number" step="0.01" min="0" [(ngModel)]="kgNetto" /></div>
+            </div>
+          }
           @if (entscheidung === 'GENEHMIGT' && v.typ === 'PFLEGEGRAD') {
             <div class="feld mt"><label for="sb-pg" class="pflicht">Festgestellter Pflegegrad laut Gutachten</label><select id="sb-pg" [(ngModel)]="pflegegrad"><option [ngValue]="1">1</option><option [ngValue]="2">2</option><option [ngValue]="3">3</option><option [ngValue]="4">4</option><option [ngValue]="5">5</option></select></div>
           }
@@ -192,6 +199,8 @@ export class SbVorgangComponent implements OnInit {
   entscheidung = '';
   betrag = 0;
   begruendung = '';
+  kgBrutto: number | null = null;
+  kgNetto: number | null = null;
   pflegegrad = 2;
   notiz = '';
 
@@ -262,7 +271,8 @@ export class SbVorgangComponent implements OnInit {
       this.aktion(() => this.api.rueckfrage(this.id(), this.begruendung), 'Rückfrage gesendet.');
     } else {
       const abgelehnt = Object.entries(this.ablehnung).filter(([, a]) => a.an).map(([familienmitgliedId, a]) => ({ familienmitgliedId, grund: a.grund }));
-      const zusatz = this.v()!.typ === 'PFLEGEGRAD' ? { pflegegrad: this.pflegegrad } : abgelehnt.length ? { abgelehnt } : undefined;
+      const zusatz = this.v()!.typ === 'PFLEGEGRAD' ? { pflegegrad: this.pflegegrad } : this.v()!.typ === 'KRANKENGELD' ? { brutto: this.kgBrutto, netto: this.kgNetto }
+        : abgelehnt.length ? { abgelehnt } : undefined;
       this.aktion(() => this.api.entscheiden(this.id(), this.entscheidung as 'GENEHMIGT' | 'ABGELEHNT', this.betragsTyp() ? Number(this.betrag) : undefined, this.begruendung, zusatz),
         'Entscheidung gespeichert. Der Versicherte wurde informiert.');
     }

@@ -181,6 +181,8 @@ export class VorgangComponent implements OnInit {
     const label = (k: string) => feld(k)?.label;
     const text = (k: string, w: unknown) => {
       if (k === 'leistung') return ERSTATTUNGEN.find(e => e.code === w)?.bezeichnung;
+      if (k === 'quelle') return w === 'EAU' ? 'elektronisch von der Praxis (eAU)' : w === 'SELBST' ? 'selbst eingereicht' : undefined;
+      if (k === 'grundOhneEau') return ({ PRIVATARZT: 'Behandlung privatärztlich', AUSLAND: 'Behandlung im Ausland', KEINE_EAU: 'Praxis ohne eAU' } as Record<string, string>)[String(w)];
       if (k === 'voraussichtlich' && typeof w === 'number') return new EuroPipe().transform(w);
       const f = feld(k);
       if (f?.typ === 'person') return w === 'SELBST' ? 'Ich selbst' : v.daten['personName'] || String(w);
@@ -256,6 +258,8 @@ export class VorgangComponent implements OnInit {
 }
 
 const ANZEIGE: Record<string, string> = {
+  arbeitsunfaehigSeit: 'Arbeitsunfähig seit', beginn: 'Beginn', bezahltBis: 'Gezahlt bis', endeAm: 'Beendet am', arbeitgeber: 'Arbeitgeber',
+  quelle: 'Eingang', grundOhneEau: 'Selbst eingereicht, weil',
   leistung: 'Leistung', rechnungsdatum: 'Rechnungsdatum', rechnungsnummer: 'Rechnungsnummer', leistungserbringer: 'Leistungserbringer', patient: 'Patient/in',
   von: 'Von', bis: 'Bis', arzt: 'Arzt/Ärztin', tage: 'Tage', kettenTage: 'Tage gesamt', personName: 'Person', voraussichtlich: 'Voraussichtliche Erstattung',
   festzuschussProzent: 'Festzuschuss (%)', festzuschuss: 'Festzuschuss (€)', weitergeleitetAn: 'Weitergeleitet an', erstattung: 'Erstattung (€)', erstattbar: 'Erstattungsfähig (€)',

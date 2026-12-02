@@ -1,4 +1,5 @@
 import type { ArztSuche, Praxis } from '../services/service-api.service';
+import type { Vorgang } from '../models';
 import { Anfrage, ApiFehler, Route } from './api-kontext';
 
 /**
@@ -29,7 +30,19 @@ function praxisMerken(_a: Anfrage): { ok: boolean } {
   throw new ApiFehler(501, NICHT_VERFUEGBAR, undefined, CODE);
 }
 
+/** Demo: Arztpraxis übermittelt eine eAU (art ERST oder FOLGE, tage 1–28) */
+function demoEau(_a: Anfrage): Vorgang {
+  throw new ApiFehler(501, NICHT_VERFUEGBAR, undefined, CODE);
+}
+
+/** Demo: Arbeitgeber übermittelt die Entgeltbescheinigung zum offenen Krankengeldfall */
+function demoEntgeltbescheinigung(_a: Anfrage): { vorgangId: string; brutto: number; netto: number } {
+  throw new ApiFehler(501, NICHT_VERFUEGBAR, undefined, CODE);
+}
+
 export const NUR_BACKEND_ROUTEN: Route[] = [
+  { methode: 'POST', muster: '/api/demo/eau', handler: demoEau, rolle: 'VERSICHERTER' },
+  { methode: 'POST', muster: '/api/demo/entgeltbescheinigung', handler: demoEntgeltbescheinigung, rolle: 'VERSICHERTER' },
   { methode: 'GET', muster: '/api/aerzte', handler: arztsuche, oeffentlich: true },
   { methode: 'GET', muster: '/api/aerzte/favoriten', handler: gemerktePraxen },
   { methode: 'POST', muster: '/api/aerzte/:id/favorit', handler: praxisMerken },

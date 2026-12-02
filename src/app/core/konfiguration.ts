@@ -153,6 +153,7 @@ export const VORGANG_TYP_TEXT: Record<VorgangTyp, string> = {
   ZAHNERSATZ: 'Zahnersatz',
   MUTTERSCHAFTSGELD: 'Mutterschaftsgeld',
   KINDERKRANKENGELD: 'Kinderkrankengeld',
+  KRANKENGELD: 'Krankengeld',
   HILFSMITTEL: 'Hilfsmittel',
 };
 
