@@ -1,5 +1,5 @@
 import type { ArztSuche, Praxis } from '../services/service-api.service';
-import type { Vorgang } from '../models';
+import type { EpaAkte, Vorgang } from '../models';
 import { Anfrage, ApiFehler, Route } from './api-kontext';
 
 /**
@@ -48,7 +48,64 @@ function feiertage(_a: Anfrage): { land: string; jahr: number; feiertage: { datu
   throw new ApiFehler(501, NICHT_VERFUEGBAR, undefined, CODE);
 }
 
+type Testausweis = { id: string; name: string; dokument: string; nummer: string; fehlversuche: number; gesperrt: boolean; pin?: string };
+type Anmeldung = { zweiFaktorErforderlich: boolean; token: string; benutzer: unknown; letzterLogin: string | null; ziel: string | null; verfahren: string | null };
+
+/** Demo-Identitätsdienst: Testausweise für das simulierte Lesegerät (ohne PIN) */
+function idpAusweise(_a: Anfrage): Testausweis[] {
+  throw new ApiFehler(501, NICHT_VERFUEGBAR, undefined, CODE);
+}
+
+/** Demo-Identitätsdienst: Identifizierung starten (zweck ANMELDUNG_EID, ANMELDUNG_GESUNDHEITSID oder GESUNDHEITSID) */
+function idpStarten(_a: Anfrage): { id: string; zweck: string; anbieter: string; daten: string[]; gueltigMinuten: number } {
+  throw new ApiFehler(501, NICHT_VERFUEGBAR, undefined, CODE);
+}
+
+/** Demo-Identitätsdienst: Ausweis aufgelegt (ausweisId) */
+function idpAuflegen(_a: Anfrage): { dokument: string; verbleibendeVersuche: number } {
+  throw new ApiFehler(501, NICHT_VERFUEGBAR, undefined, CODE);
+}
+
+/** Demo-Identitätsdienst: PIN prüfen; drei Fehlversuche sperren den Ausweis; Erfolg liefert einen einmaligen Code */
+function idpPin(_a: Anfrage): { code: string; zweck: string } {
+  throw new ApiFehler(501, NICHT_VERFUEGBAR, undefined, CODE);
+}
+
+/** Demo-Bereich: Testausweise mit PIN */
+function demoTestausweise(_a: Anfrage): Testausweis[] {
+  throw new ApiFehler(501, NICHT_VERFUEGBAR, undefined, CODE);
+}
+
+/** Demo-Bereich: Testausweis entsperren (wie mit der PUK) */
+function demoAusweisEntsperren(_a: Anfrage): { ok: boolean } {
+  throw new ApiFehler(501, NICHT_VERFUEGBAR, undefined, CODE);
+}
+
+/** Anmeldung mit dem Code des Identitätsdienstes (verfahren EID oder GESUNDHEITSID) */
+function anmeldungAusweis(_a: Anfrage): Anmeldung {
+  throw new ApiFehler(501, NICHT_VERFUEGBAR, undefined, CODE);
+}
+
+/** GesundheitsID mit Online-Ausweis einrichten (code, einwilligung) */
+function gesundheitsIdEinrichten(_a: Anfrage): EpaAkte {
+  throw new ApiFehler(501, NICHT_VERFUEGBAR, undefined, CODE);
+}
+
+/** Einwilligung zur GesundheitsID widerrufen */
+function gesundheitsIdWiderrufen(_a: Anfrage): EpaAkte {
+  throw new ApiFehler(501, NICHT_VERFUEGBAR, undefined, CODE);
+}
+
 export const NUR_BACKEND_ROUTEN: Route[] = [
+  { methode: 'GET', muster: '/api/demo-idp/ausweise', handler: idpAusweise, oeffentlich: true },
+  { methode: 'POST', muster: '/api/demo-idp/vorgaenge', handler: idpStarten, oeffentlich: true },
+  { methode: 'POST', muster: '/api/demo-idp/vorgaenge/:id/ausweis', handler: idpAuflegen, oeffentlich: true },
+  { methode: 'POST', muster: '/api/demo-idp/vorgaenge/:id/pin', handler: idpPin, oeffentlich: true },
+  { methode: 'GET', muster: '/api/demo/testausweise', handler: demoTestausweise, oeffentlich: true },
+  { methode: 'POST', muster: '/api/demo/testausweise/:id/entsperren', handler: demoAusweisEntsperren, oeffentlich: true },
+  { methode: 'POST', muster: '/api/auth/ausweis', handler: anmeldungAusweis, oeffentlich: true },
+  { methode: 'POST', muster: '/api/epa/gesundheitsid', handler: gesundheitsIdEinrichten, rolle: 'VERSICHERTER' },
+  { methode: 'DELETE', muster: '/api/epa/gesundheitsid', handler: gesundheitsIdWiderrufen, rolle: 'VERSICHERTER' },
   { methode: 'GET', muster: '/api/feiertage', handler: feiertage, oeffentlich: true },
   { methode: 'POST', muster: '/api/demo/eau', handler: demoEau, rolle: 'VERSICHERTER' },
   { methode: 'POST', muster: '/api/demo/entgeltbescheinigung', handler: demoEntgeltbescheinigung, rolle: 'VERSICHERTER' },

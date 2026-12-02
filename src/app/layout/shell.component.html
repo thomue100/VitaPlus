@@ -149,7 +149,7 @@
 </footer>
 
 @if (sitzung.benutzer()?.rolle !== 'SACHBEARBEITER' && sitzung.benutzer()?.rolle !== 'ADMIN') { <vp-chat /> }
-@if (demo) { <vp-postausgang /> }
+@if (demo) { @defer (on idle) { <vp-postausgang /> } }
 <vp-dokument-betrachter />
 <vp-cookie-hinweis />
 @if (warnen()) {

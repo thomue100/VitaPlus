@@ -1,6 +1,6 @@
-import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { EpaAkte } from '../../core/models';
 import { Api } from '../../core/services/api.service';
 import { fehlertext } from '../../core/services/auth.interceptor';
@@ -8,6 +8,7 @@ import { SitzungService } from '../../core/services/sitzung.service';
 import { UiService } from '../../core/services/ui.service';
 import { StatusComponent } from '../../shared/bausteine';
 import { DatumPipe, EuroPipe } from '../../shared/pipes';
+import { anEchtesBackend } from '../../core/laufzeit';
 import { pdfHerunterladen } from '../../shared/pdf';
 import { SymbolComponent } from '../../shared/symbol.component';
 import { DatumEingabeComponent } from '../../shared/datum-eingabe.component';
@@ -112,11 +113,30 @@ export class VorsorgeComponent implements OnInit {
           @if (e.status === 'AKTIV') { <button class="btn gefahr klein" type="button" (click)="aktion('WIDERSPRECHEN', 'Der ePA widersprechen', 'Ihre ePA und alle gespeicherten Dokumente werden gelöscht. Fortfahren?')">Der ePA widersprechen</button> }
           @else { <button class="btn klein" type="button" (click)="aktion('WIDERSPRUCH_ZURUECK')">Widerspruch zurücknehmen</button> }</section>
         <section class="karte"><h2>GesundheitsID</h2>
+          @if (identitaetsdienst) {
+            @if (e.gesundheitsId === 'AKTIV') {
+              <p><span class="badge gruen">eingerichtet</span></p>
+              @if ($any(e).gesundheitsIdDaten; as g) {
+                <dl class="daten klein">
+                  <dt>Kennung</dt><dd>{{ g.kennung }}</dd>
+                  <dt>Eingerichtet am</dt><dd>{{ g.eingerichtetAm | datum }}</dd>
+                  <dt>Identität geprüft mit</dt><dd>{{ g.identifizierung }}</dd>
+                </dl>
+                <details class="klein"><summary>Ihre Einwilligung</summary><p>{{ g.einwilligungText }}</p></details>
+              }
+              <button class="btn gefahr klein mt" type="button" (click)="gidWiderrufen()">Einwilligung widerrufen</button>
+            } @else {
+              <p>Mit der GesundheitsID melden Sie sich sicher bei der Online-Geschäftsstelle und in der ePA-App an. Wir prüfen Ihre Identität einmalig mit dem Online-Ausweis.</p>
+              <label class="auswahl klein"><input type="checkbox" [(ngModel)]="gidEinwilligung" /> {{ gidEinwilligungText }}</label>
+              <button class="btn klein mt" type="button" (click)="gidEinrichten()" [disabled]="!gidEinwilligung">Mit Online-Ausweis einrichten</button>
+            }
+          } @else {
           <p>{{ e.gesundheitsId === 'AKTIV' ? 'eingerichtet' : e.gesundheitsId === 'BEANTRAGT' ? 'beantragt – bitte PIN festlegen' : 'nicht eingerichtet' }}</p>
           @switch (e.gesundheitsId) {
             @case ('KEINE') { <button class="btn klein" type="button" (click)="aktion('GESUNDHEITSID_BEANTRAGEN')">GesundheitsID einrichten</button> }
             @case ('BEANTRAGT') { <div class="feld"><label for="gid-pin">6-stellige PIN festlegen</label><input id="gid-pin" type="password" maxlength="6" inputmode="numeric" [(ngModel)]="pin" /></div>
               <button class="btn klein mt" type="button" (click)="aktion('GESUNDHEITSID_AKTIVIEREN')">Aktivieren</button> }
+          }
           }</section>
         <section class="karte"><h2>ePA-App</h2>
           <p>{{ e.appGekoppelt ? 'Die VitaPlus ePA-App ist mit Ihrer Akte verbunden.' : 'Mit der App sehen Sie Ihre Dokumente und vergeben Berechtigungen.' }}</p>
@@ -154,13 +174,46 @@ export class VorsorgeComponent implements OnInit {
 export class EpaComponent implements OnInit {
   private api = inject(Api);
   private ui = inject(UiService);
+  private router = inject(Router);
   readonly epa = signal<EpaAkte | null>(null);
+  /** Rücksprung vom Identitätsdienst */
+  readonly gesundheitsidCode = input<string>('');
+  readonly identitaetsdienst = anEchtesBackend('POST', '/api/epa/gesundheitsid');
+  readonly gidEinwilligungText = 'Ich willige ein, dass die VitaPlus für mich eine GesundheitsID (digitale Identität nach § 291 Abs. 8 SGB V) einrichtet und meine Identität dafür mit meinem Online-Ausweis prüft. Meine Einwilligung kann ich jederzeit widerrufen; die GesundheitsID wird dann gelöscht.';
+  gidEinwilligung = false;
   pin = '';
   neueEinrichtung = '';
   neuBis = '';
 
   async ngOnInit() {
     this.epa.set(await this.api.get('/api/epa'));
+    const code = this.gesundheitsidCode();
+    if (code) {
+      let eingewilligt = false;
+      try { eingewilligt = sessionStorage.getItem('vp_gid_einwilligung') === '1'; sessionStorage.removeItem('vp_gid_einwilligung'); } catch { /* ohne Speicher */ }
+      this.router.navigate([], { queryParams: {}, replaceUrl: true });
+      try {
+        this.epa.set(await this.api.post('/api/epa/gesundheitsid', { code, einwilligung: eingewilligt }));
+        this.ui.erfolg('Ihre GesundheitsID ist eingerichtet.');
+      } catch (e) {
+        this.ui.fehler(fehlertext(e));
+      }
+    }
+  }
+
+  gidEinrichten() {
+    try { sessionStorage.setItem('vp_gid_einwilligung', '1'); } catch { /* ohne Speicher */ }
+    this.router.navigate(['/ausweis'], { queryParams: { zweck: 'GESUNDHEITSID' } });
+  }
+
+  async gidWiderrufen() {
+    if (!(await this.ui.bestaetigen('Einwilligung widerrufen', 'Ihre GesundheitsID wird gelöscht und die ePA-App abgemeldet. Ihre ePA bleibt bestehen.', { gefaehrlich: true, bestaetigen: 'Ja, widerrufen' }))) return;
+    try {
+      this.epa.set(await this.api.delete('/api/epa/gesundheitsid'));
+      this.ui.erfolg('Ihre GesundheitsID wurde gelöscht.');
+    } catch (e) {
+      this.ui.fehler(fehlertext(e));
+    }
   }
 
   async aktion(aktion: string, titel?: string, text?: string, extra: Record<string, any> = {}) {

@@ -3433,6 +3433,43 @@
         "x-rolle": "VERSICHERTER"
       }
     },
+    "/api/auth/ausweis": {
+      "post": {
+        "tags": [
+          "Nur echtes Backend (Simulation: 501)"
+        ],
+        "operationId": "postAuthAusweis",
+        "summary": "Anmeldung mit dem Code des Identitätsdienstes (verfahren EID oder GESUNDHEITSID)",
+        "responses": {
+          "201": {
+            "description": "Erfolg",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Anmeldung"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "In der Simulation nicht verfügbar",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {},
+          {
+            "sitzung": []
+          }
+        ]
+      }
+    },
     "/api/auth/extern": {
       "post": {
         "tags": [
@@ -7087,6 +7124,228 @@
         "x-rolle": "VERSICHERTER"
       }
     },
+    "/api/demo-idp/ausweise": {
+      "get": {
+        "tags": [
+          "Nur echtes Backend (Simulation: 501)"
+        ],
+        "operationId": "getDemoIdpAusweise",
+        "summary": "Demo-Identitätsdienst: Testausweise für das simulierte Lesegerät (ohne PIN)",
+        "responses": {
+          "200": {
+            "description": "Erfolg",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Testausweis"
+                  }
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "In der Simulation nicht verfügbar",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {},
+          {
+            "sitzung": []
+          }
+        ]
+      }
+    },
+    "/api/demo-idp/vorgaenge": {
+      "post": {
+        "tags": [
+          "Nur echtes Backend (Simulation: 501)"
+        ],
+        "operationId": "postDemoIdpVorgaenge",
+        "summary": "Demo-Identitätsdienst: Identifizierung starten (zweck ANMELDUNG_EID, ANMELDUNG_GESUNDHEITSID oder GESUNDHEITSID)",
+        "responses": {
+          "201": {
+            "description": "Erfolg",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "zweck": {
+                      "type": "string"
+                    },
+                    "anbieter": {
+                      "type": "string"
+                    },
+                    "daten": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "gueltigMinuten": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "zweck",
+                    "anbieter",
+                    "daten",
+                    "gueltigMinuten"
+                  ]
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "In der Simulation nicht verfügbar",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {},
+          {
+            "sitzung": []
+          }
+        ]
+      }
+    },
+    "/api/demo-idp/vorgaenge/{id}/ausweis": {
+      "post": {
+        "tags": [
+          "Nur echtes Backend (Simulation: 501)"
+        ],
+        "operationId": "postDemoIdpVorgaengeIdAusweis",
+        "summary": "Demo-Identitätsdienst: Ausweis aufgelegt (ausweisId)",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Erfolg",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "dokument": {
+                      "type": "string"
+                    },
+                    "verbleibendeVersuche": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "dokument",
+                    "verbleibendeVersuche"
+                  ]
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "In der Simulation nicht verfügbar",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {},
+          {
+            "sitzung": []
+          }
+        ]
+      }
+    },
+    "/api/demo-idp/vorgaenge/{id}/pin": {
+      "post": {
+        "tags": [
+          "Nur echtes Backend (Simulation: 501)"
+        ],
+        "operationId": "postDemoIdpVorgaengeIdPin",
+        "summary": "Demo-Identitätsdienst: PIN prüfen; drei Fehlversuche sperren den Ausweis; Erfolg liefert einen einmaligen Code",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Erfolg",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "zweck": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "zweck"
+                  ]
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "In der Simulation nicht verfügbar",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {},
+          {
+            "sitzung": []
+          }
+        ]
+      }
+    },
     "/api/demo/eau": {
       "post": {
         "tags": [
@@ -7480,6 +7739,101 @@
           },
           "401": {
             "description": "Nicht angemeldet oder Sitzung abgelaufen\n- Bitte melden Sie sich zuerst als Versicherte/r an.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {},
+          {
+            "sitzung": []
+          }
+        ]
+      }
+    },
+    "/api/demo/testausweise": {
+      "get": {
+        "tags": [
+          "Nur echtes Backend (Simulation: 501)"
+        ],
+        "operationId": "getDemoTestausweise",
+        "summary": "Demo-Bereich: Testausweise mit PIN",
+        "responses": {
+          "200": {
+            "description": "Erfolg",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Testausweis"
+                  }
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "In der Simulation nicht verfügbar",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {},
+          {
+            "sitzung": []
+          }
+        ]
+      }
+    },
+    "/api/demo/testausweise/{id}/entsperren": {
+      "post": {
+        "tags": [
+          "Nur echtes Backend (Simulation: 501)"
+        ],
+        "operationId": "postDemoTestausweiseIdEntsperren",
+        "summary": "Demo-Bereich: Testausweis entsperren (wie mit der PUK)",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Erfolg",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "ok"
+                  ]
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "In der Simulation nicht verfügbar",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -8462,6 +8816,118 @@
           },
           "409": {
             "description": "Konflikt mit dem aktuellen Zustand\n- Sie haben der ePA bereits widersprochen.\n- Es liegt kein Widerspruch vor.\n- Berechtigungen können Sie nur über die ePA-App verwalten. Bitte koppeln Sie zuerst die App.\n- Bitte koppeln Sie zuerst die ePA-App.\n- Die GesundheitsID ist bereits beantragt oder aktiv.\n- Für die GesundheitsID benötigen wir Ihre Mobilnummer.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sitzung": []
+          }
+        ],
+        "x-rolle": "VERSICHERTER"
+      }
+    },
+    "/api/epa/gesundheitsid": {
+      "delete": {
+        "tags": [
+          "Nur echtes Backend (Simulation: 501)"
+        ],
+        "operationId": "deleteEpaGesundheitsid",
+        "summary": "Einwilligung zur GesundheitsID widerrufen",
+        "responses": {
+          "200": {
+            "description": "Erfolg",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EpaAkte"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Nicht angemeldet oder Sitzung abgelaufen\nCodes: SITZUNG_ABGELAUFEN\n- Ihre Sitzung ist abgelaufen. Bitte melden Sie sich erneut an.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Keine Berechtigung\n- Keine Berechtigung für diese Funktion.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "In der Simulation nicht verfügbar",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sitzung": []
+          }
+        ],
+        "x-rolle": "VERSICHERTER"
+      },
+      "post": {
+        "tags": [
+          "Nur echtes Backend (Simulation: 501)"
+        ],
+        "operationId": "postEpaGesundheitsid",
+        "summary": "GesundheitsID mit Online-Ausweis einrichten (code, einwilligung)",
+        "responses": {
+          "201": {
+            "description": "Erfolg",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EpaAkte"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Nicht angemeldet oder Sitzung abgelaufen\nCodes: SITZUNG_ABGELAUFEN\n- Ihre Sitzung ist abgelaufen. Bitte melden Sie sich erneut an.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Keine Berechtigung\n- Keine Berechtigung für diese Funktion.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "In der Simulation nicht verfügbar",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -27446,6 +27912,56 @@
           "hochgeladenAm"
         ]
       },
+      "Anmeldung": {
+        "type": "object",
+        "properties": {
+          "zweiFaktorErforderlich": {
+            "type": "boolean"
+          },
+          "token": {
+            "type": "string"
+          },
+          "benutzer": {},
+          "letzterLogin": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "ziel": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "verfahren": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "required": [
+          "zweiFaktorErforderlich",
+          "token",
+          "benutzer",
+          "letzterLogin",
+          "ziel",
+          "verfahren"
+        ]
+      },
       "Arbeitgebermeldung": {
         "type": "object",
         "properties": {
@@ -30262,6 +30778,40 @@
           "uhrzeit",
           "status",
           "gebuchtAm"
+        ]
+      },
+      "Testausweis": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "dokument": {
+            "type": "string"
+          },
+          "nummer": {
+            "type": "string"
+          },
+          "fehlversuche": {
+            "type": "number"
+          },
+          "gesperrt": {
+            "type": "boolean"
+          },
+          "pin": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "dokument",
+          "nummer",
+          "fehlversuche",
+          "gesperrt"
         ]
       },
       "Vergleich": {

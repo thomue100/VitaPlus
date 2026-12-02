@@ -63,6 +63,21 @@ import { Tab, TabList, TabPanel, Tabs } from '@angular/aria/tabs';
               <p class="klein leise">Nur mit dem echten Backend verfügbar.</p>
             }
 
+            <h3>Testausweise</h3>
+            @if (echteDemoWerkzeuge) {
+              <p class="klein leise">Für „Mit Online-Ausweis anmelden“ und die GesundheitsID. Drei falsche PINs sperren den Ausweis.</p>
+              @if (testausweise().length) {
+                <ul class="liste-ohne klein">
+                  @for (a of testausweise(); track a.id) {
+                    <li class="zeile"><span>{{ a.name }} – PIN <code>{{ a.pin }}</code>@if (a.gesperrt) { <span class="badge rot">gesperrt</span> }</span>
+                      @if (a.gesperrt) { <button type="button" class="btn link klein" (click)="ausweisEntsperren(a.id)" [disabled]="beschaeftigt()">Entsperren (PUK)</button> }</li>
+                  }
+                </ul>
+              } @else { <button type="button" class="btn klein" (click)="testausweiseLaden()">Testausweise anzeigen</button> }
+            } @else {
+              <p class="klein leise">Nur mit dem echten Backend verfügbar.</p>
+            }
+
             <h3>Testfälle vorbereiten</h3>
             @if (status()?.rolle === 'VERSICHERTER') {
               <p class="klein leise">Legt für den angemeldeten Versicherten einen passenden Vorgang an.</p>
@@ -223,6 +238,27 @@ export class PostausgangComponent implements OnInit, OnDestroy {
   }
 
   readonly echteDemoWerkzeuge = anEchtesBackend('POST', '/api/demo/eau');
+
+  readonly testausweise = signal<{ id: string; name: string; pin: string; gesperrt: boolean }[]>([]);
+
+  async testausweiseLaden() {
+    try {
+      this.testausweise.set(await this.api.get('/api/demo/testausweise'));
+    } catch (e) {
+      this.ui.fehler(fehlertext(e));
+    }
+  }
+
+  async ausweisEntsperren(id: string) {
+    this.beschaeftigt.set(true);
+    try {
+      await this.api.post(`/api/demo/testausweise/${id}/entsperren`, {});
+      this.ui.erfolg('Testausweis entsperrt.');
+      await this.testausweiseLaden();
+    } catch (e) {
+      this.ui.fehler(fehlertext(e));
+    } finally { this.beschaeftigt.set(false); }
+  }
 
   /** Simulierte Übermittlung von Praxis oder Arbeitgeber */
   async demoAktion(pfad: string, eingabe: object, meldung: string) {

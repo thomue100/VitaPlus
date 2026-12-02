@@ -59,8 +59,13 @@ import { DEMO_TOTP, totp, totpRestSekunden } from '../../core/util/totp';
         </form>
         <div class="trenner"><span>oder sicher anmelden mit</span></div>
         <div class="alternativen">
-          <a class="btn" routerLink="/anmelden/identitaet" [queryParams]="{ verfahren: 'GESUNDHEITSID' }"><vp-symbol name="fingerprint" [groesse]="18" /> GesundheitsID</a>
-          <a class="btn" routerLink="/anmelden/identitaet" [queryParams]="{ verfahren: 'EID' }"><vp-symbol name="id-card" [groesse]="18" /> Online-Ausweis</a>
+          @if (identitaetsdienst) {
+            <a class="btn" routerLink="/ausweis" [queryParams]="{ zweck: 'ANMELDUNG_GESUNDHEITSID' }"><vp-symbol name="fingerprint" [groesse]="18" /> GesundheitsID</a>
+            <a class="btn" routerLink="/ausweis" [queryParams]="{ zweck: 'ANMELDUNG_EID' }"><vp-symbol name="id-card" [groesse]="18" /> Mit Online-Ausweis anmelden</a>
+          } @else {
+            <a class="btn" routerLink="/anmelden/identitaet" [queryParams]="{ verfahren: 'GESUNDHEITSID' }"><vp-symbol name="fingerprint" [groesse]="18" /> GesundheitsID</a>
+            <a class="btn" routerLink="/anmelden/identitaet" [queryParams]="{ verfahren: 'EID' }"><vp-symbol name="id-card" [groesse]="18" /> Online-Ausweis</a>
+          }
         </div>
         @if (demo) {
         <details class="testzugaenge">
@@ -146,6 +151,8 @@ import { DEMO_TOTP, totp, totpRestSekunden } from '../../core/util/totp';
 })
 export class AnmeldenComponent implements OnInit, OnDestroy {
   readonly demo = laufzeit.demo;
+  /** Echtes Backend: Identitätsdienst mit Testausweisen statt der vereinfachten Identifizierung */
+  readonly identitaetsdienst = anEchtesBackend('POST', '/api/auth/ausweis');
   readonly testzugaenge = [
     { name: 'Anna Schmidt', rolle: 'Angestellte, Tarif Komfort, Familie mitversichert', kennung: 'anna.schmidt@example.de', passwort: 'VitaPlus2026!', kuerzel: 'AS', farbe: '#0b6e69' },
     { name: 'Max Mustermann', rolle: 'Selbstständig, Zwei-Faktor-Anmeldung per SMS', rolleApp: 'Selbstständig, Anmeldung mit Authenticator-App', kennung: 'max.mustermann@example.de', passwort: 'Sicher#2026', kuerzel: 'MM', farbe: '#1d6fb8' },
