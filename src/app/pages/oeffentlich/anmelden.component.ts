@@ -16,7 +16,7 @@ import { DEMO_TOTP, totp, totpRestSekunden } from '../../core/util/totp';
   template: `
     <div class="anmelde-buehne">
       <section class="buehne-text" aria-labelledby="willkommen">
-        <h1 id="willkommen">Online-Geschäftsstelle der VitaPlus</h1>
+        <h1 id="willkommen">Test-Online-Geschäftsstelle der (fiktiven) VitaPlus</h1>
         <p class="einleitung">Reichen Sie Rechnungen ein, laden Sie Bescheinigungen herunter und verfolgen Sie Ihre Anträge, wann es Ihnen passt.</p>
         <h2 class="vorteile-titel">Nach der Anmeldung können Sie</h2>
         <ul class="vorteile">
