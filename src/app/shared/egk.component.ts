@@ -47,7 +47,7 @@ import { LogoComponent } from './logo.component';
     .chip i { position: absolute; background: rgba(120, 80, 10, .35); }
     .chip i:nth-child(1) { left: 0; right: 0; top: 33%; height: 1px; } .chip i:nth-child(2) { left: 0; right: 0; top: 66%; height: 1px; } .chip i:nth-child(3) { top: 0; bottom: 0; left: 50%; width: 1px; }
     .nfc { width: 7%; opacity: .8; transform: rotate(0deg); }
-    .foto { margin-left: auto; width: 15%; } .foto svg, .foto-bild { width: 100%; aspect-ratio: 5 / 6; display: block; border-radius: 4px; object-fit: cover; }
+    .foto { margin-left: auto; width: 15%; flex: 0 0 15%; } .foto svg { width: 100%; aspect-ratio: 5 / 6; display: block; border-radius: 4px; } .foto-bild { width: 100%; height: auto; aspect-ratio: 5 / 6; display: block; border-radius: 4px; object-fit: cover; flex: 0 0 15%; }
     .daten { position: relative; display: flex; flex-direction: column; gap: .1em; }
     .name { font-weight: 700; font-size: 1.15em; }
     .nummer { font-family: 'Source Code Pro', ui-monospace, Menlo, monospace; letter-spacing: .14em; font-size: 1.15em; }
