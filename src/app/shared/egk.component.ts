@@ -20,7 +20,9 @@ import { LogoComponent } from './logo.component';
     <div class="mitte">
       <span class="chip" aria-hidden="true"><i></i><i></i><i></i></span>
       <svg class="nfc" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7.5a6 6 0 0 1 0 9M12 5a9.5 9.5 0 0 1 0 14M5 10a2.5 2.5 0 0 1 0 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-      @if (foto()) {
+      @if (fotoUrl()) {
+        <img class="foto foto-bild" [src]="fotoUrl()!" alt="Lichtbild der versicherten Person" />
+      } @else if (foto()) {
         <span class="foto" aria-hidden="true"><svg viewBox="0 0 40 48"><rect width="40" height="48" rx="3" fill="#d7ebe7"/><circle cx="20" cy="18" r="8" fill="#8bb5ae"/><path d="M6 46c1-9 7-14 14-14s13 5 14 14z" fill="#8bb5ae"/></svg></span>
       }
     </div>
@@ -45,7 +47,7 @@ import { LogoComponent } from './logo.component';
     .chip i { position: absolute; background: rgba(120, 80, 10, .35); }
     .chip i:nth-child(1) { left: 0; right: 0; top: 33%; height: 1px; } .chip i:nth-child(2) { left: 0; right: 0; top: 66%; height: 1px; } .chip i:nth-child(3) { top: 0; bottom: 0; left: 50%; width: 1px; }
     .nfc { width: 7%; opacity: .8; transform: rotate(0deg); }
-    .foto { margin-left: auto; width: 15%; } .foto svg { width: 100%; display: block; border-radius: 4px; }
+    .foto { margin-left: auto; width: 15%; } .foto svg, .foto-bild { width: 100%; aspect-ratio: 5 / 6; display: block; border-radius: 4px; object-fit: cover; }
     .daten { position: relative; display: flex; flex-direction: column; gap: .1em; }
     .name { font-weight: 700; font-size: 1.15em; }
     .nummer { font-family: 'Source Code Pro', ui-monospace, Menlo, monospace; letter-spacing: .14em; font-size: 1.15em; }
@@ -60,6 +62,7 @@ export class EgkComponent {
   readonly gueltigBis = input<string | undefined>(undefined);
   readonly status = input('AKTIV');
   readonly foto = input(true);
+  readonly fotoUrl = input<string | null>(null);
 
   readonly inaktiv = computed(() => ['GESPERRT', 'ABGELAUFEN'].includes(this.status()));
   readonly statusText = computed(() => this.status() === 'GESPERRT' ? 'Gesperrt' : 'Abgelaufen');
