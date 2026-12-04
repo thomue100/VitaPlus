@@ -221,6 +221,9 @@ function fotoAktualisieren(a: Anfrage) {
   if (foto.mimeType === 'application/pdf') throw new ApiFehler(415, 'Das Lichtbild muss als JPG oder PNG hochgeladen werden.', 'foto');
   if (foto.groesseBytes < 20000) throw new ApiFehler(400, 'Das Foto hat eine zu geringe Auflösung.', 'foto');
   k.fotoVorhanden = true;
+  // Die hochgeladene Datei dauerhaft mit der Karte verknüpfen, damit die Kartenansicht
+  // sie nach dem Neuladen über /api/dateien/:id/inhalt authentifiziert abrufen kann.
+  k.fotoDateiId = foto.id;
   if (a.body?.neueKarte) {
     k.status = 'GESPERRT';
     k.sperrgrund = undefined;
