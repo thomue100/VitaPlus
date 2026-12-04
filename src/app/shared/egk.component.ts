@@ -40,8 +40,8 @@ import { LogoComponent } from './logo.component';
     :host(.gesperrt) { filter: grayscale(.85); opacity: .8; }
     .muster { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
     .kopfzeile { position: relative; display: flex; justify-content: space-between; align-items: center; }
-    .kopfzeile vp-logo { transform: scale(.78); transform-origin: left center; }
-    .art { font-size: .78em; letter-spacing: .12em; text-transform: uppercase; opacity: .85; }
+    .kopfzeile vp-logo { transform: scale(.78); transform-origin: left center; flex: 0 1 auto; min-width: 0; }
+    .art { flex: 0 0 auto; white-space: nowrap; font-size: .72em; letter-spacing: .08em; text-transform: uppercase; opacity: .85; }
     .mitte { position: relative; display: flex; align-items: center; gap: 4%; }
     .chip { width: 15%; aspect-ratio: 1.3; border-radius: 6px; background: linear-gradient(135deg, #f7dc8b, #d6a84a 60%, #f2cf74); position: relative; overflow: hidden; box-shadow: inset 0 0 0 1px rgba(120, 80, 10, .35); }
     .chip i { position: absolute; background: rgba(120, 80, 10, .35); }
