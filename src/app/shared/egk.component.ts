@@ -39,9 +39,9 @@ import { LogoComponent } from './logo.component';
       display: flex; flex-direction: column; justify-content: space-between; font-size: clamp(.62rem, 2.6cqw, .9rem); container-type: inline-size; }
     :host(.gesperrt) { filter: grayscale(.85); opacity: .8; }
     .muster { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-    .kopfzeile { position: relative; display: flex; justify-content: space-between; align-items: center; }
-    .kopfzeile vp-logo { transform: scale(.78); transform-origin: left center; }
-    .art { font-size: .78em; letter-spacing: .12em; text-transform: uppercase; opacity: .85; }
+    .kopfzeile { position: relative; display: flex; justify-content: space-between; align-items: center; gap: .35rem; min-width: 0; }
+    .kopfzeile vp-logo { transform: scale(.72); transform-origin: left center; flex: 0 1 auto; min-width: 0; }
+    .art { flex: 0 0 auto; white-space: nowrap; text-align: right; font-size: .64em; letter-spacing: .035em; text-transform: uppercase; opacity: .85; }
     .mitte { position: relative; display: flex; align-items: center; gap: 4%; }
     .chip { width: 15%; aspect-ratio: 1.3; border-radius: 6px; background: linear-gradient(135deg, #f7dc8b, #d6a84a 60%, #f2cf74); position: relative; overflow: hidden; box-shadow: inset 0 0 0 1px rgba(120, 80, 10, .35); }
     .chip i { position: absolute; background: rgba(120, 80, 10, .35); }
