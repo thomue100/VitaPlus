@@ -21,7 +21,7 @@ import { LogoComponent } from './logo.component';
       <span class="chip" aria-hidden="true"><i></i><i></i><i></i></span>
       <svg class="nfc" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7.5a6 6 0 0 1 0 9M12 5a9.5 9.5 0 0 1 0 14M5 10a2.5 2.5 0 0 1 0 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
       @if (fotoUrl()) {
-        <img class="foto foto-bild" [src]="fotoUrl()!" alt="Lichtbild der versicherten Person" />
+        <span class="foto"><img class="foto-bild" [src]="fotoUrl()!" alt="Lichtbild der versicherten Person" /></span>
       } @else if (foto()) {
         <span class="foto" aria-hidden="true"><svg viewBox="0 0 40 48"><rect width="40" height="48" rx="3" fill="#d7ebe7"/><circle cx="20" cy="18" r="8" fill="#8bb5ae"/><path d="M6 46c1-9 7-14 14-14s13 5 14 14z" fill="#8bb5ae"/></svg></span>
       }
@@ -47,7 +47,7 @@ import { LogoComponent } from './logo.component';
     .chip i { position: absolute; background: rgba(120, 80, 10, .35); }
     .chip i:nth-child(1) { left: 0; right: 0; top: 33%; height: 1px; } .chip i:nth-child(2) { left: 0; right: 0; top: 66%; height: 1px; } .chip i:nth-child(3) { top: 0; bottom: 0; left: 50%; width: 1px; }
     .nfc { width: 7%; opacity: .8; transform: rotate(0deg); }
-    .foto { margin-left: auto; width: 15%; flex: 0 0 15%; } .foto svg { width: 100%; aspect-ratio: 5 / 6; display: block; border-radius: 4px; } .foto-bild { width: 100%; height: auto; aspect-ratio: 5 / 6; display: block; border-radius: 4px; object-fit: cover; flex: 0 0 15%; }
+    .foto { margin-left: auto; width: 15%; flex: 0 0 15%; aspect-ratio: 5 / 6; display: block; overflow: hidden; border-radius: 4px; position: relative; } .foto svg, .foto-bild { position: absolute; inset: 0; width: 100%; height: 100%; display: block; border-radius: inherit; object-fit: cover; }
     .daten { position: relative; display: flex; flex-direction: column; gap: .1em; }
     .name { font-weight: 700; font-size: 1.15em; }
     .nummer { font-family: 'Source Code Pro', ui-monospace, Menlo, monospace; letter-spacing: .14em; font-size: 1.15em; }
