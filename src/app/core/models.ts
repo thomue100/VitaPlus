@@ -275,6 +275,8 @@ export interface Gesundheitskarte {
   gueltigBis: string;
   status: KartenStatus;
   fotoVorhanden: boolean;
+  /** ID der dauerhaft gespeicherten Lichtbilddatei (Backend) */
+  fotoDateiId?: string;
   /** Lichtbild erst ab 15 Jahren erforderlich */
   lichtbildErforderlich?: boolean;
   sperrgrund?: 'VERLUST' | 'DIEBSTAHL' | 'DEFEKT' | 'NAMENSAENDERUNG' | 'VERSICHERUNGSENDE';
