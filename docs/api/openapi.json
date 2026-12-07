@@ -12585,7 +12585,8 @@
                     "type": "object",
                     "properties": {
                       "mimeType": {},
-                      "groesseBytes": {}
+                      "groesseBytes": {},
+                      "id": {}
                     }
                   },
                   "neueKarte": {}
@@ -31788,6 +31789,10 @@
           },
           "fotoVorhanden": {
             "type": "boolean"
+          },
+          "fotoDateiId": {
+            "type": "string",
+            "description": "ID der dauerhaft gespeicherten Lichtbilddatei (Backend)"
           },
           "lichtbildErforderlich": {
             "type": "boolean",

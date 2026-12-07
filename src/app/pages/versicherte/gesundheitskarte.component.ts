@@ -1,7 +1,8 @@
-import { ChangeDetectionStrategy, Component, computed, inject, OnDestroy, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Anhang, Gesundheitskarte } from '../../core/models';
+import { KartenfotoService } from '../../core/services/kartenfoto.service';
 import { Api } from '../../core/services/api.service';
 import { fehlertext } from '../../core/services/auth.interceptor';
 import { UiService } from '../../core/services/ui.service';
@@ -40,7 +41,7 @@ type Aktion = 'sperren' | 'ersatz' | 'foto' | 'pin' | 'aktivieren' | 'versand' |
     <div class="raster kartenraster">
       @for (k of karten(); track k.id) {
         <article class="karte kartenansicht">
-          <vp-egk [name]="k.inhaber" [versichertennummer]="k.kartennummer" [gueltigBis]="k.gueltigBis" [status]="k.status" [foto]="k.fotoVorhanden" [fotoUrl]="fotoUrls()[k.id] || null" />
+          <vp-egk [name]="k.inhaber" [versichertennummer]="k.kartennummer" [gueltigBis]="k.gueltigBis" [status]="k.status" [foto]="k.fotoVorhanden" [fotoDateiId]="k.fotoDateiId" />
           <div class="zeile mt"><h2>{{ k.inhaber }}</h2><vp-status [wert]="k.status" /></div>
           <dl class="daten">
             <dt>Gültig bis</dt><dd>{{ k.gueltigBis | datum }}</dd>
@@ -128,11 +129,12 @@ type Aktion = 'sperren' | 'ersatz' | 'foto' | 'pin' | 'aktivieren' | 'versand' |
     <p class="klein leise">Auf der Rückseite Ihrer Gesundheitskarte finden Sie die Europäische Krankenversicherungskarte (EHIC). Eine provisorische Ersatzbescheinigung erhalten Sie unter <a routerLink="/dokumente">Dokumente</a>.</p>`,
   styles: [`.aktionsbereich{border-top:1px solid var(--vp-rand);margin-top:1rem;padding-top:1rem}`],
 })
-export class GesundheitskarteComponent implements OnInit, OnDestroy {
+export class GesundheitskarteComponent implements OnInit {
   private kartenApi = inject(KartenApi);
   private familieApi = inject(FamilieApi);
   private api = inject(Api);
   private ui = inject(UiService);
+  private fotos = inject(KartenfotoService);
 
   readonly karten = signal<Gesundheitskarte[]>([]);
   readonly familie = signal<FamilienEintrag[]>([]);
@@ -140,7 +142,6 @@ export class GesundheitskarteComponent implements OnInit, OnDestroy {
   readonly aktion = signal<Aktion>(null);
   readonly versand = signal<any>(null);
   readonly foto = signal<Anhang[]>([]);
-  readonly fotoUrls = signal<Record<string, string>>({});
   readonly eebOffen = signal(false);
   readonly gruende: Record<string, string> = { VERLUST: 'Verlust', DIEBSTAHL: 'Diebstahl', DEFEKT: 'Defekt', NAMENSAENDERUNG: 'Namensänderung', VERSICHERUNGSENDE: 'Ende der Versicherung' };
   readonly aktiveKarten = computed(() => this.karten().filter(k => ['AKTIV', 'GESPERRT', 'IN_PRODUKTION', 'VERSENDET'].includes(k.status)));
@@ -159,31 +160,12 @@ export class GesundheitskarteComponent implements OnInit, OnDestroy {
     this.laden();
   }
 
-  ngOnDestroy() {
-    Object.values(this.fotoUrls()).forEach(url => URL.revokeObjectURL(url));
-  }
-
   async laden() {
     const [k, f] = await Promise.all([this.kartenApi.liste(), this.familieApi.liste()]);
+    this.fotos.vorladen(k.map(x => x.fotoDateiId));
     this.karten.set(k);
     this.familie.set(f);
     this.eeb.karteId = this.eeb.karteId || k.find(x => !x.familienmitgliedId)?.id || '';
-
-    // Das Backend liefert die dauerhaft gespeicherte Datei-ID. Den Bildinhalt separat und
-    // authentifiziert laden; die Kartenansicht bekommt anschließend eine lokale Blob-URL.
-    const bisher = this.fotoUrls();
-    const neueUrls: Record<string, string> = {};
-    await Promise.all(k.map(async karte => {
-      if (!karte.fotoDateiId) return;
-      try {
-        const blob = await this.api.datei(`/api/dateien/${encodeURIComponent(karte.fotoDateiId)}/inhalt`);
-        neueUrls[karte.id] = URL.createObjectURL(blob);
-      } catch {
-        // Bei älteren Karten ohne abrufbare Datei bleibt die bisherige Platzhalterdarstellung erhalten.
-      }
-    }));
-    Object.values(bisher).forEach(url => URL.revokeObjectURL(url));
-    this.fotoUrls.set(neueUrls);
   }
 
   ersatzBestellt(k: Gesundheitskarte) {
@@ -239,7 +221,12 @@ export class GesundheitskarteComponent implements OnInit, OnDestroy {
       this.ui.fehler('Bitte wählen Sie ein Foto aus.');
       return;
     }
-    this.ausfuehren(() => this.api.post(`/api/karten/${k.id}/foto`, { foto: this.foto()[0], neueKarte: this.neueKarte }), 'Ihr Foto wurde übermittelt.');
+    const foto = this.foto()[0];
+    this.ausfuehren(async () => {
+      await this.api.post(`/api/karten/${k.id}/foto`, { foto, neueKarte: this.neueKarte });
+      // Das neue Lichtbild schon laden, während die Kartenliste neu abgerufen wird
+      this.fotos.vorladen([foto.id]);
+    }, 'Ihr Foto wurde übermittelt.');
   }
 
   pin(k: Gesundheitskarte) {

@@ -273,6 +273,7 @@ function karteErstbestellen(a: Anfrage) {
   const k: Gesundheitskarte = { id: neueId('k'), benutzerId: b.id, familienmitgliedId: f.id, inhaber: `${f.vorname} ${f.nachname}`,
     kartennummer: `80276 ${String(Math.floor(Math.random() * 99999)).padStart(5, '0')} ${String(Math.floor(Math.random() * 99999)).padStart(5, '0')} 1`,
     gueltigBis: toIso(addMonate(heute(), 60)), status: 'IN_PRODUKTION', fotoVorhanden: !!a.body?.foto };
+  if (a.body?.foto?.id) k.fotoDateiId = a.body.foto.id;
   a.store.karten.push(k);
   return k;
 }

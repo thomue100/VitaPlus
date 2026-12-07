@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import { TARIFE } from '../../core/konfiguration';
 import { Gesundheitskarte, Termin } from '../../core/models';
 import { Api } from '../../core/services/api.service';
+import { KartenfotoService } from '../../core/services/kartenfoto.service';
 import { BonusApi, BonusDaten, PostfachApi, TerminApi } from '../../core/services/service-api.service';
 import { SitzungService } from '../../core/services/sitzung.service';
 import { KartenApi } from '../../core/services/versicherten-api.service';
@@ -18,7 +19,8 @@ import { BearbeitungsstandComponent } from '../../shared/bearbeitungsstand.compo
   imports: [RouterLink, DatumPipe, UebersetzungPipe, SymbolComponent, EgkComponent, BearbeitungsstandComponent],
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
-    @let b = sitzung.benutzer()!;
+    <!-- Beim Abmelden ist der Benutzer schon weg, bevor die Seite verlassen wird -->
+    @if (sitzung.benutzer(); as b) {
     <div class="startkopf">
         <h1>{{ gruss() | t }}, {{ b.anrede === 'FRAU' ? 'Frau' : b.anrede === 'HERR' ? 'Herr' : '' }} {{ b.titel ? b.titel + ' ' : '' }}{{ b.nachname }}</h1>
         @if (sitzung.letzterLogin()) { <p class="leise klein">Ihre letzte Anmeldung war am {{ sitzung.letzterLogin() | datum: true }}. Waren Sie das nicht? <a routerLink="/einstellungen/sicherheit">Sitzungen prüfen</a></p> }
@@ -44,7 +46,7 @@ import { BearbeitungsstandComponent } from '../../shared/bearbeitungsstand.compo
         <h2 id="vers-titel">Ihre Versicherung</h2>
         <div class="kartenbereich">
           <vp-egk [name]="(b.titel ? b.titel + ' ' : '') + b.vorname + ' ' + b.nachname" [versichertennummer]="b.versichertennummer || ''" [kartennummer]="tarifName()"
-                  [gueltigBis]="karte()?.gueltigBis" [status]="karte()?.status || 'AKTIV'" [foto]="karte()?.fotoVorhanden ?? true" />
+                  [gueltigBis]="karte()?.gueltigBis" [status]="karte()?.status || 'AKTIV'" [foto]="karteGeladen() ? !!karte()?.fotoVorhanden : null" [fotoDateiId]="karte()?.fotoDateiId" />
         </div>
         <dl class="daten kompakt">
           <dt>Tarif</dt><dd>{{ tarifName() }}</dd>
@@ -76,7 +78,8 @@ import { BearbeitungsstandComponent } from '../../shared/bearbeitungsstand.compo
           <li><a [routerLink]="k.route"><vp-symbol [name]="k.symbol" [groesse]="20" /><span><span class="anliegen-titel">{{ k.titel }}</span><span class="klein leise">{{ k.text }}</span></span></a></li>
         }
       </ul>
-    </section>`,
+    </section>
+    }`,
   styles: [`
     .startkopf { margin-bottom: 1.5rem; }
     .startkopf h1 { margin-bottom: .4rem; }
@@ -135,6 +138,8 @@ export class StartComponent implements OnInit {
   ];
   readonly uebersicht = signal<VorgangUebersicht | null>(null);
   readonly karte = signal<Gesundheitskarte | null>(null);
+  readonly karteGeladen = signal(false);
+  private fotos = inject(KartenfotoService);
   readonly bonus = signal<BonusDaten | null>(null);
   readonly termin = signal<Termin | null>(null);
   readonly beitrag = signal<any>(null);
@@ -170,13 +175,19 @@ export class StartComponent implements OnInit {
   });
 
   async ngOnInit() {
-    const [u, karten, bonus, termine, beitrag] = await Promise.all([
-      this.vorgangApi.uebersicht(), this.kartenApi.liste(), this.bonusApi.laden(), this.terminApi.liste(), this.api.get('/api/beitraege'),
+    // Die Karte samt Lichtbild nicht auf die übrigen Anfragen warten lassen
+    const kartenGeladen = this.kartenApi.liste().then(karten => {
+      const k = karten.find(k => !k.familienmitgliedId && k.status !== 'GESPERRT') || karten.find(k => !k.familienmitgliedId) || null;
+      this.fotos.vorladen([k?.fotoDateiId]);
+      this.karte.set(k);
+      this.karteGeladen.set(true);
+    });
+    const [u, , bonus, termine, beitrag] = await Promise.all([
+      this.vorgangApi.uebersicht(), kartenGeladen, this.bonusApi.laden(), this.terminApi.liste(), this.api.get('/api/beitraege'),
       this.postfach.zaehlerAktualisieren(),
     ]);
     this.uebersicht.set(u);
     this.api.get('/api/einmalformulare').then(l => this.frageboegen.set(l)).catch(() => this.frageboegen.set([]));
-    this.karte.set(karten.find(k => !k.familienmitgliedId && k.status !== 'GESPERRT') || karten.find(k => !k.familienmitgliedId) || null);
     this.bonus.set(bonus);
     this.beitrag.set(beitrag);
     this.termin.set(termine.filter(t => t.status === 'GEBUCHT' && t.datum >= heuteIso()).sort((a, b) => a.datum.localeCompare(b.datum))[0] || null);

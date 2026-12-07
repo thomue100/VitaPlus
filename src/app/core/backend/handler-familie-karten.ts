@@ -203,6 +203,9 @@ function ersatzBestellen(a: Anfrage) {
     kartennummer: neueKartennummer(), gueltigBis: addMonate(heute(), 60).toLocaleDateString('sv-SE'),
     status: 'IN_PRODUKTION', fotoVorhanden: k.fotoVorhanden || !!foto,
   };
+  // Wie im Backend: neues Lichtbild übernehmen, sonst das bisherige der gesperrten Karte
+  const fotoDateiId = foto?.id ?? k.fotoDateiId;
+  if (fotoDateiId) neu.fotoDateiId = fotoDateiId;
   (v.daten as any).neueKarteId = neu.id;
   a.store.karten.push(neu);
   eingangErfassen(a.store, v as any);

@@ -28,8 +28,13 @@ async function hochladen(a: Anfrage): Promise<Anhang> {
   const d: Datei = { id: neueId(), name: datei.name.substring(0, 120), groesseBytes: datei.size, mimeType: typ, hochgeladenAm: new Date().toISOString(), benutzerId: a.benutzer?.id };
   await dokumentenablage.speichern(d.id, datei);
   (a.store.dateien ??= []).push(d);
-  // Ältere Einträge begrenzen, damit der Speicher des Browsers nicht vollläuft
-  if (a.store.dateien.length > 300) a.store.dateien.splice(0, a.store.dateien.length - 300);
+  // Ältere Einträge begrenzen, damit der Speicher des Browsers nicht vollläuft.
+  // Lichtbilder von Gesundheitskarten bleiben erhalten, sie werden dauerhaft angezeigt.
+  if (a.store.dateien.length > 300) {
+    const kartenfotos = new Set(a.store.karten.map(k => k.fotoDateiId).filter(Boolean));
+    let zuviel = a.store.dateien.length - 300;
+    a.store.dateien = a.store.dateien.filter(x => zuviel <= 0 || kartenfotos.has(x.id) || (zuviel--, false));
+  }
   return metadaten(d);
 }
 
