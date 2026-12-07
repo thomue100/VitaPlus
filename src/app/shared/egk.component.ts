@@ -14,6 +14,7 @@ import { LogoComponent } from './logo.component';
       <path d="M0 175 C 90 140, 180 215, 320 150 L320 202 L0 202 Z" fill="rgba(255,255,255,.07)"/>
       <circle cx="290" cy="20" r="70" fill="rgba(255,255,255,.06)"/>
     </svg>
+    <div class="flaeche">
     <div class="kopfzeile">
       <vp-logo [hell]="true" />
       <span class="art">Gesundheitskarte</span>
@@ -35,15 +36,19 @@ import { LogoComponent } from './logo.component';
       <span class="fuss"><span>{{ kartennummer() }}</span>@if (gueltigBis()) { <span>gültig bis {{ gueltigText() }}</span> }</span>
     </div>
     @if (inaktiv()) { <span class="stempel">{{ statusText() }}</span> }
+    </div>
   `,
   styles: [`
-    :host { position: relative; display: block; aspect-ratio: 85.6 / 54; width: 100%; max-width: 380px; border-radius: 16px; overflow: hidden; color: #fff; padding: 5% 6%;
+    :host { position: relative; display: block; aspect-ratio: 85.6 / 54; width: 100%; max-width: 380px; border-radius: 16px; overflow: hidden; color: #fff;
       background: linear-gradient(135deg, #07524e 0%, #0b6e69 45%, #1fa696 100%); box-shadow: 0 10px 24px rgba(7, 60, 56, .28), inset 0 1px 0 rgba(255,255,255,.2);
-      display: flex; flex-direction: column; justify-content: space-between; font-size: clamp(.62rem, 2.6cqw, .9rem); container-type: inline-size; }
+      container-type: inline-size; }
+    /* Die Karte skaliert wie ein Bild: Schrift und Abstände beziehen sich auf die Kartenbreite (cqw gilt erst innerhalb des Containers).
+       Bei 320 px Breite entspricht das der bisherigen Darstellung auf der Übersicht (14,4 px). */
+    .flaeche { position: absolute; inset: 0; padding: 5cqw 6cqw; display: flex; flex-direction: column; justify-content: space-between; font-size: 4.5cqw; }
     :host(.gesperrt) { filter: grayscale(.85); opacity: .8; }
     .muster { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
     .kopfzeile { position: relative; display: flex; justify-content: space-between; align-items: center; }
-    .kopfzeile vp-logo { transform: scale(.78); transform-origin: left center; }
+    .kopfzeile vp-logo { transform: scale(.78); transform-origin: left center; --logo-einheit: 5cqw; }
     .art { font-size: .78em; letter-spacing: .12em; text-transform: uppercase; opacity: .85; }
     .mitte { position: relative; display: flex; align-items: center; gap: 4%; }
     .chip { width: 15%; aspect-ratio: 1.3; border-radius: 6px; background: linear-gradient(135deg, #f7dc8b, #d6a84a 60%, #f2cf74); position: relative; overflow: hidden; box-shadow: inset 0 0 0 1px rgba(120, 80, 10, .35); }

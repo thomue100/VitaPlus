@@ -14,9 +14,10 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
     </svg>
     <span class="wort">Vita<strong>Plus</strong></span>`,
   styles: [`
-    :host { display: inline-flex; align-items: center; gap: .5rem; }
-    .marke { width: 2.1rem; height: 2.1rem; flex-shrink: 0; }
-    .wort { font-size: 1.45rem; letter-spacing: -.025em; color: var(--vp-text); font-weight: 500; }
+    /* --logo-einheit: Grundgröße (Standard 1rem); die Gesundheitskarte setzt sie relativ zur Kartenbreite */
+    :host { display: inline-flex; align-items: center; gap: calc(.5 * var(--logo-einheit, 1rem)); }
+    .marke { width: calc(2.1 * var(--logo-einheit, 1rem)); height: calc(2.1 * var(--logo-einheit, 1rem)); flex-shrink: 0; }
+    .wort { font-size: calc(1.45 * var(--logo-einheit, 1rem)); letter-spacing: -.025em; color: var(--vp-text); font-weight: 500; }
     .wort strong { color: var(--vp-primaer); font-weight: 800; }
     :host(.hell) .wort { color: #fff; } :host(.hell) .wort strong { color: #8fe0d2; }
   `],
