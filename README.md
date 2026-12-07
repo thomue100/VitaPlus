@@ -77,10 +77,41 @@ Der Knopf „Demo: E-Mail, SMS & Testdaten“ öffnet zwei Reiter:
 - **E-Mail & SMS:** alles, was die Kasse verschickt (Sicherheitscodes, Bestätigungen, Briefe, Benachrichtigungen)
 - **Testdaten:** eine Stunde vorspulen (Hintergrundverarbeitung, Zahlläufe und Antworten des Service-Teams laufen sofort weiter),
   Beispielfälle für das angemeldete Konto anlegen (offene Rückfrage, Ablehnung, Teilerstattung), eine Störung simulieren
-  (Antragsannahme antwortet mit HTTP 503) und alle Daten auf den Ausgangszustand zurücksetzen
+  (Antragsannahme antwortet mit HTTP 503) und alle Daten auf den Ausgangszustand zurücksetzen. Außerdem: Fragebögen per Brief
+  anstoßen (siehe unten) und – nur mit dem echten Backend – das Demo-Datum um 30 Tage, ein Jahr oder bis zum 31.12. vorspulen
 
 Hochgeladene Dateien werden im Browser (IndexedDB) gespeichert und lassen sich im Dokumentbetrachter öffnen.
 Angefangene Formulare werden sieben Tage lang lokal zwischengespeichert.
+
+## Fragebögen mit Brief-PIN
+
+Die Kasse fragt Angaben gezielt nach: Die Person bekommt einen Brief mit Vorgangskennung (`FB-XXXX-XXXX`) und Einmal-PIN.
+Damit beantwortet sie genau diesen einen Fragebogen, auch ohne Benutzerkonto.
+
+| Fragebogen | Anlass | Wenn-dann-Logik (Beispiele) |
+|---|---|---|
+| Bestandsprüfung Familienversicherung | jährlich für Familienversicherte ohne Online-Konto oder durch die Sachbearbeitung | Status je Angehöriger (Ausbildung → Enddatum, Minijob/Beschäftigung → Einkommen) |
+| Unfallfragebogen | Abrechnung mit Unfallhinweis | Unfallart blendet ganze Schritte ein: Verkehrsunfall, Arbeits-/Wegeunfall, Schule, Tier, Gewalt, Behandlungsfehler |
+| Einkommensanfrage | freiwillig Versicherte ohne Online-Konto, einmal im Jahr | Einnahmenliste nur bei Einnahmen, Steuerbescheid nur bei dieser Nachweisart |
+| Statusklärung „Wie sind Sie künftig versichert?“ | Abmeldung durch Arbeitgeber, Ende des Leistungsbezugs | Folge (Beschäftigung, Leistung, Studium, Rente, Familie, Ausland, privat) mit eigenem Schritt |
+
+Die Fragebögen stehen in `core/formulare/einmal-katalog.ts`. Sie nutzen dieselbe Formulartechnik wie die Anträge (siehe Formularkatalog), `npm run api:vertrag` schreibt sie mit in `docs/api/formularkatalog.json`.
+
+**Drei Wege**
+- **Brief-PIN** (`/fragebogen`, Link im Brief: `/fragebogen?kennung=…`): Versichertennummer und PIN eingeben. Groß-/Kleinschreibung und Trennzeichen in der PIN sind egal. Danach gilt ein eigener Zugang nur für diesen Fragebogen (Kopfzeile `X-VP-Einmal`, keine Anmeldung). „Neuen Brief anfordern“ verlangt Versichertennummer und Geburtsdatum und antwortet immer gleich.
+- **Online-Konto:** Offene Fragebögen erscheinen auf der Startseite unter „Für Sie zu erledigen“ und öffnen sich unter `/fragebogen/<Kennung>`. Es ist derselbe Fragebogen mit demselben Zwischenstand: Eine im Konto begonnene Antwort lässt sich mit der Brief-PIN fortsetzen und umgekehrt.
+- **Sachbearbeitung** (`/sachbearbeitung/frageboegen`): Fragebögen anstoßen, Liste mit Frist-Ampel, Status und Weg der Antwort, neuen Brief erzeugen, PIN sperren, widerrufen. Pro Person und Fragebogen ist nur ein Brief gleichzeitig unterwegs.
+
+**Ablauf**
+1. Brief: Zustellung nach zwei Werktagen Postlaufzeit, Frist 30 Tage ab Zustellung. Die Angaben werden automatisch zwischengespeichert.
+2. Ohne Antwort geht 14 Tage nach Zustellung einmal eine Erinnerung mit neuer PIN und neuer Frist raus. Die alte PIN gilt dann nicht mehr.
+3. Nach Fristablauf: Status „abgelaufen“ und ein Folgebrief mit der fachlichen Folge, z. B. Ende der Familienversicherung oder Höchstbeitrag.
+4. Nach dem Absenden ist die PIN verbraucht. Die Antwort wird ein Vorgang und automatisch ausgewertet, z. B. Unfall → Ersatzanspruch oder Unfallversicherung.
+5. Nach fünf falschen PINs ist der Fragebogen gesperrt, dann hilft nur ein neuer Brief.
+
+**Ausprobieren:** Als Versicherte/r anmelden, Demo-Umgebung → Testdaten → „Fragebögen per Brief“ (Unfall, Bestandsprüfung,
+Abmeldung durch Arbeitgeber, Ende Leistungsbezug, Einkommensanfrage). Der Brief mit PIN steht danach im Reiter „E-Mail, SMS & Briefe“.
+Erinnerung und Fristablauf lassen sich mit dem echten Backend über „+ 30 Tage“ prüfen: einmal vorspulen bringt die Erinnerung, zweimal weiter ist auch die neue Frist abgelaufen.
 
 ## Backend-Anbindung
 
