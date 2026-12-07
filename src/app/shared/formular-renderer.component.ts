@@ -16,6 +16,7 @@ import { DEUTSCH } from './json-forms/fehlertexte';
 import { VP_RENDERER } from './json-forms/vp-renderer';
 import { pdfHerunterladen } from './pdf';
 import { SymbolComponent } from './symbol.component';
+import { formatDatumZeit } from '../core/util/datum';
 
 interface Zeile { label: string; wert: string }
 
@@ -465,7 +466,7 @@ export class FormularRendererComponent implements OnInit {
   }
 
   zeitText(iso: string) {
-    return new Date(iso).toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' }) + ' Uhr';
+    return formatDatumZeit(iso);
   }
 
   eingangsbestaetigungHerunterladen() {

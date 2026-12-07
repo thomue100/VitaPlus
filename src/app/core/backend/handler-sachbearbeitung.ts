@@ -8,7 +8,7 @@ import { OFFENE_STATUS } from './handler-vorgaenge';
 import { kartenSperren } from './familienfristen';
 import { protokollieren } from './fachlogik';
 import { RUECKFRAGE_FRIST_TAGE } from '../konfiguration';
-import { addTage, toIso } from '../util/datum';
+import { addTage, jetztIso, toIso } from '../util/datum';
 
 const SLA_TAGE: Partial<Record<string, number>> = { KOSTENERSTATTUNG: 10, FAMILIENVERSICHERUNG: 14, ZAHNERSATZ: 21, ERSATZKARTE: 3 };
 
@@ -104,7 +104,7 @@ function uebernehmen(a: Anfrage) {
   v.bearbeiterId = a.benutzer!.id;
   if (v.verarbeitung) v.verarbeitung.manuell = true;
   if (v.status === 'EINGEREICHT') statusSetzen(v, 'IN_BEARBEITUNG', 'Vorgang übernommen', voller(a.benutzer!));
-  else v.historie.push({ zeitpunkt: new Date().toISOString().substring(0, 19), status: v.status, text: vorher ? 'Vorgang neu zugewiesen' : 'Vorgang übernommen', von: voller(a.benutzer!) });
+  else v.historie.push({ zeitpunkt: jetztIso(), status: v.status, text: vorher ? 'Vorgang neu zugewiesen' : 'Vorgang übernommen', von: voller(a.benutzer!) });
   return detail(a);
 }
 

@@ -63,7 +63,7 @@ export function zeitgesteuerteUebergaenge(s: Store) {
   for (const v of s.vorgaenge) {
     if (v.status === 'RUECKFRAGE' && v.rueckfrageFrist && parseIso(v.rueckfrageFrist) < heute() && !v.daten['erinnert']) {
       v.daten['erinnert'] = true;
-      s.benachrichtigungen.push({ id: 'bn' + v.id + 'e', benutzerId: v.benutzerId, zeitpunkt: new Date().toISOString().substring(0, 19), kategorie: 'FRIST',
+      s.benachrichtigungen.push({ id: 'bn' + v.id + 'e', benutzerId: v.benutzerId, zeitpunkt: jetztIso(), kategorie: 'FRIST',
         titel: 'Frist abgelaufen', text: `Die Frist für Ihre Unterlagen zu ${v.vorgangsnummer} ist abgelaufen. Bitte reichen Sie diese umgehend nach.`, link: `/vorgaenge/${v.id}`, gelesen: false });
     }
   }

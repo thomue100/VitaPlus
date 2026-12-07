@@ -1,3 +1,4 @@
+import { ScrollbereichDirective } from '../../shared/scrollbereich.directive';
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -17,7 +18,7 @@ const KATEGORIEN: Record<string, string> = { VORSORGE: 'Vorsorge', BEWEGUNG: 'Be
 
 @Component({
   selector: 'vp-bonus',
-  imports: [DatumEingabeComponent, FormsModule, RouterLink, DateienComponent, StatusComponent, DatumPipe, EuroPipe],
+  imports: [ScrollbereichDirective, DatumEingabeComponent, FormsModule, RouterLink, DateienComponent, StatusComponent, DatumPipe, EuroPipe],
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <section class="seitenbuehne">

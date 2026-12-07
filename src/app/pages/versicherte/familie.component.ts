@@ -8,13 +8,14 @@ import { FeldfehlerComponent, StatusComponent } from '../../shared/bausteine';
 import { DatumPipe } from '../../shared/pipes';
 import { serverfehlerSetzen } from '../../shared/validatoren';
 import { DatumEingabeComponent } from '../../shared/datum-eingabe.component';
+import { ScrollbereichDirective } from '../../shared/scrollbereich.directive';
 
 const BEZIEHUNG: Record<string, string> = { EHEPARTNER: 'Ehepartner/in', LEBENSPARTNER: 'Lebenspartner/in', KIND: 'Kind', STIEFKIND: 'Stiefkind', ENKELKIND: 'Enkelkind',
   PFLEGEKIND: 'Pflegekind', ADOPTIONSPFLEGE: 'Kind in Adoptionspflege' };
 
 @Component({
   selector: 'vp-familie',
-  imports: [DatumEingabeComponent, ReactiveFormsModule, RouterLink, FeldfehlerComponent, StatusComponent, DatumPipe],
+  imports: [ScrollbereichDirective, DatumEingabeComponent, ReactiveFormsModule, RouterLink, FeldfehlerComponent, StatusComponent, DatumPipe],
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <div class="seitenkopf"><div><h1>Familienversicherung</h1><p class="leise">Ehe- und Lebenspartner sowie Kinder ohne eigenes Einkommen sind bei Ihnen beitragsfrei mitversichert.</p></div>

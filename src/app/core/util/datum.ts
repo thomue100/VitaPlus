@@ -16,20 +16,19 @@ function jetztDemo(): Date {
   return d;
 }
 
+/** Heutiges Datum (Demo-Zeit) nach Berliner Kalender, als Date um 0 Uhr – wie im Java-Backend, unabhängig von der Zeitzone des Browsers */
 export function heute(): Date {
-  const d = jetztDemo();
-  d.setHours(0, 0, 0, 0);
-  return d;
+  const [y, m, d] = jetztIso().substring(0, 10).split('-').map(Number);
+  return new Date(y, m - 1, d);
 }
 
 export function heuteIso(): string {
   return toIso(heute());
 }
 
+/** Jetzt (Demo-Zeit) als Berliner Ortszeit ohne Zone, z. B. „2026-12-07T16:20:00“ – dieselbe Form wie zeit.jetztIso() im Java-Backend */
 export function jetztIso(): string {
-  const d = jetztDemo();
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return `${toIso(d)}T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+  return ortszeit(jetztDemo().toISOString()).substring(0, 19);
 }
 
 export function toIso(d: Date): string {
@@ -92,8 +91,37 @@ function osterSonntag(jahr: number): Date {
   return new Date(jahr, monat - 1, tag);
 }
 
+/** Zeitzone der Anzeige: Die VitaPlus ist eine deutsche Kasse, fachliche Zeiten kommen als Berliner Ortszeit. */
+const ANZEIGE_ZONE = 'Europe/Berlin';
+const MIT_ZONE = /(?:Z|[+-]\d{2}:?\d{2})$/;
+let berlinFormat: Intl.DateTimeFormat | undefined;
+
+/**
+ * Einheitliche Grundlage aller Datums- und Zeitanzeigen. Die Schnittstelle liefert zwei Formen:
+ * fachliche Zeitpunkte als Berliner Ortszeit ohne Zone („2026-12-07T16:20:00“) und technische als UTC mit Zone
+ * („2026-12-07T15:20:00.000Z“: Sitzungen, Uploads, Monitoring). Zeitpunkte mit Zone werden in Berliner Ortszeit
+ * umgerechnet (inkl. Sommerzeit), alle anderen bleiben unverändert. Ergebnis: „JJJJ-MM-TTTHH:mm:ss“ bzw. die Eingabe.
+ */
+export function ortszeit(iso: string): string {
+  if (iso.length < 16 || !MIT_ZONE.test(iso)) return iso;
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return iso;
+  berlinFormat ??= new Intl.DateTimeFormat('de-DE', { timeZone: ANZEIGE_ZONE, year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' });
+  const t: Record<string, string> = {};
+  for (const p of berlinFormat.formatToParts(d)) t[p.type] = p.value;
+  return `${t['year']}-${t['month']}-${t['day']}T${t['hour']}:${t['minute']}:${t['second']}`;
+}
+
 export function formatDatum(iso?: string): string {
   if (!iso) return '';
-  const [y, m, d] = iso.substring(0, 10).split('-');
+  const [y, m, d] = ortszeit(iso).substring(0, 10).split('-');
   return `${d}.${m}.${y}`;
+}
+
+/** „07.12.2026, 16:20 Uhr“ (Berliner Ortszeit); ohne Uhrzeit in der Eingabe nur das Datum */
+export function formatDatumZeit(iso?: string): string {
+  if (!iso) return '';
+  const o = ortszeit(iso);
+  return o.length < 16 ? formatDatum(o) : `${formatDatum(o)}, ${o.substring(11, 16)} Uhr`;
 }

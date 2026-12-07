@@ -1,3 +1,4 @@
+import { ScrollbereichDirective } from '../../shared/scrollbereich.directive';
 import { ChangeDetectionStrategy, Component, computed, inject, input, isDevMode, OnInit, signal } from '@angular/core';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -28,7 +29,7 @@ const EREIGNIS: Record<string, string> = {
 
 @Component({
   selector: 'vp-einstellungen',
-  imports: [ReactiveFormsModule, FormsModule, RouterLink, FeldfehlerComponent, PasswortStaerkeComponent, DatumPipe, AuthenticatorAppComponent],
+  imports: [ScrollbereichDirective, ReactiveFormsModule, FormsModule, RouterLink, FeldfehlerComponent, PasswortStaerkeComponent, DatumPipe, AuthenticatorAppComponent],
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     @let b = sitzung.benutzer()!;

@@ -1,3 +1,4 @@
+import { ScrollbereichDirective } from '../../shared/scrollbereich.directive';
 import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -20,7 +21,7 @@ const FAMILIENSTAND: Record<string, string> = { LEDIG: 'ledig', VERHEIRATET: 've
 
 @Component({
   selector: 'vp-profil',
-  imports: [DatumEingabeComponent, ReactiveFormsModule, RouterLink, FeldfehlerComponent, DateienComponent, DatumPipe],
+  imports: [ScrollbereichDirective, DatumEingabeComponent, ReactiveFormsModule, RouterLink, FeldfehlerComponent, DateienComponent, DatumPipe],
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     @let b = sitzung.benutzer()!;

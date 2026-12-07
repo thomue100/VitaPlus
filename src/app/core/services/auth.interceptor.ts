@@ -2,6 +2,7 @@ import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { catchError, throwError } from 'rxjs';
+import { HINTERGRUND } from './hintergrund';
 import { SitzungService } from './sitzung.service';
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
@@ -9,7 +10,9 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const router = inject(Router);
   const token = sitzung.token;
   const anfrage = token ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } }) : req;
-  if (token && !req.url.includes('/auth/') && !req.url.includes('/api/takt') && !req.url.includes('/api/demo/')) sitzung.aktivitaet();
+  // Nur Anfragen aus Handlungen der Person verlängern die Sitzung – Hintergrundabfragen (HINTERGRUND) und Demo-Werkzeuge nicht
+  const imHintergrund = req.context.get(HINTERGRUND) || req.url.includes('/api/takt') || req.url.includes('/api/demo/');
+  if (token && !req.url.includes('/auth/') && !imHintergrund) sitzung.aktivitaet();
   return next(anfrage).pipe(
     catchError((e: HttpErrorResponse) => {
       if (e.status === 401 && e.error?.code === 'SITZUNG_ABGELAUFEN' && sitzung.angemeldet()) {

@@ -1,13 +1,15 @@
-<a class="skip-link" href="#inhalt">Zum Inhalt springen</a>
+<!-- href allein würde wegen <base href="/"> nach „/#inhalt“ (Startseite) navigieren; der Klick setzt den Fokus direkt -->
+<a class="skip-link" href="#inhalt" (click)="zumInhalt($event)">Zum Inhalt springen</a>
 
 <header class="vp-kopf">
   <div class="kopf-innen">
     @if (sitzung.angemeldet()) {
       <button class="nav-umschalter" type="button" (click)="navOffen.set(!navOffen())" [attr.aria-expanded]="navOffen()" aria-controls="hauptnavigation"><vp-symbol name="menu" [groesse]="22" /> <span class="sr-only">Menü</span></button>
     }
-    <a class="logo" [routerLink]="sitzung.istSachbearbeitung() ? '/sachbearbeitung' : sitzung.benutzer()?.rolle === 'ADMIN' ? '/admin' : '/start'" aria-label="VitaPlus – zur Startseite">
+    <a class="logo" [routerLink]="sitzung.istSachbearbeitung() ? '/sachbearbeitung' : sitzung.benutzer()?.rolle === 'ADMIN' ? '/admin' : '/start'">
+      <!-- Zugänglicher Name aus dem sichtbaren Text plus Zusatz (WCAG 2.5.3 „Label in Name“) -->
       <vp-logo />
-      <span class="logo-zusatz">Online-Geschäftsstelle</span>
+      <span class="logo-zusatz"> Online-Geschäftsstelle</span><span class="sr-only"> – zur Startseite</span>
     </a>
 
     <form class="suche" role="search" (ngSubmit)="suchen()">
@@ -31,9 +33,10 @@
           </a>
         }
         <div class="benutzermenue">
-          <button type="button" class="benutzerknopf" ngMenuTrigger [menu]="benutzermenue" aria-label="Benutzermenü">
+          <!-- Kein aria-label: Der sichtbare Name muss Teil des zugänglichen Namens sein (WCAG 2.5.3) -->
+          <button type="button" class="benutzerknopf" ngMenuTrigger [menu]="benutzermenue">
             <span class="initialen" aria-hidden="true">{{ initialen() }}</span>
-            <span class="benutzername">{{ sitzung.benutzer()?.vorname }} {{ sitzung.benutzer()?.nachname }}</span>
+            <span class="benutzername">{{ sitzung.benutzer()?.vorname }} {{ sitzung.benutzer()?.nachname }}</span><span class="sr-only">, Benutzermenü</span>
             <vp-symbol name="chevron-down" [groesse]="16" />
           </button>
           <!-- Menü nach WAI-ARIA (Angular Aria): Pfeiltasten, Pos1/Ende, Buchstabensuche, Escape -->
@@ -119,7 +122,7 @@
       <div class="fuss-marke">
         <vp-logo [hell]="true" />
         <p>Ihre gesetzliche Krankenkasse – persönlich vor Ort und digital für Sie da.</p>
-        <p class="fuss-kontakt"><vp-symbol name="phone" [groesse]="17" /> 0800 848 27 58 <span>kostenfrei, Mo–Fr 8–20 Uhr</span></p>
+        <p class="fuss-kontakt"><vp-symbol name="phone" [groesse]="17" /> <a [href]="kontaktTel" class="fuss-telefon">{{ kontakt.telefon }}</a> <span>kostenfrei, {{ kontakt.telefonZeiten }}</span></p>
       </div>
       <nav aria-label="Service">
         <h2>Service</h2>

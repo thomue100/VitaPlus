@@ -1,5 +1,6 @@
 import { inject, Pipe, PipeTransform } from '@angular/core';
 import { STATUS_TEXT, VORGANG_TYP_TEXT } from '../core/konfiguration';
+import { formatDatum, formatDatumZeit } from '../core/util/datum';
 import { formular } from '../core/formulare/formular-katalog';
 import { SitzungService } from '../core/services/sitzung.service';
 import { uebersetze } from '../core/services/sprache';
@@ -21,12 +22,10 @@ export class TypTextPipe implements PipeTransform {
 
 @Pipe({ name: 'datum' })
 export class DatumPipe implements PipeTransform {
+  /** Zeitpunkte mit Zone (UTC) werden in Berliner Ortszeit umgerechnet, siehe {@link ortszeit} */
   transform(iso?: string | null, mitZeit = false): string {
     if (!iso) return '–';
-    const [y, m, d] = iso.substring(0, 10).split('-');
-    const datum = `${d}.${m}.${y}`;
-    if (!mitZeit || iso.length < 16) return datum;
-    return `${datum}, ${iso.substring(11, 16)} Uhr`;
+    return mitZeit ? formatDatumZeit(iso) : formatDatum(iso);
   }
 }
 

@@ -1,3 +1,4 @@
+import { ScrollbereichDirective } from '../../shared/scrollbereich.directive';
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -18,7 +19,7 @@ import { anhangOeffner } from '../../shared/dokumente/anhang-oeffnen';
 import { DatumEingabeComponent } from '../../shared/datum-eingabe.component';
 @Component({
   selector: 'vp-dokumente',
-  imports: [DatumEingabeComponent, FormsModule, RouterLink, DatumPipe, SymbolComponent],
+  imports: [ScrollbereichDirective, DatumEingabeComponent, FormsModule, RouterLink, DatumPipe, SymbolComponent],
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <div class="seitenkopf"><div><h1>Dokumente & Bescheinigungen</h1><p class="leise">Bescheinigungen sofort als PDF – und alle Ihre Dokumente an einem Ort</p></div></div>

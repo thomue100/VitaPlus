@@ -12,6 +12,8 @@ import { UebersetzungPipe } from '../shared/pipes';
 import { ChatComponent } from './chat.component';
 import { PostausgangComponent } from './postausgang.component';
 import { laufzeit } from '../core/laufzeit';
+import { KONTAKT, telLink } from '../core/konfiguration';
+import { jetztIso } from '../core/util/datum';
 import { Menu, MenuContent, MenuItem, MenuTrigger } from '@angular/aria/menu';
 import { ModalDirective } from '../shared/modal.directive';
 import { CookieHinweisComponent, statistikErlaubt } from './cookie-hinweis.component';
@@ -32,6 +34,9 @@ interface NavGruppe { schluessel: string; symbol: string; eintraege: NavEintrag[
 export class ShellComponent implements OnInit {
   /** Demo-Werkzeuge laut Laufzeitkonfiguration */
   readonly demo = laufzeit.demo;
+  /** Kontaktdaten aus der zentralen Konfiguration (wie Kontaktseite und Impressum) */
+  readonly kontakt = KONTAKT;
+  readonly kontaktTel = telLink(KONTAKT.telefon);
   readonly sitzung = inject(SitzungService);
   readonly ui = inject(UiService);
   /** Anfragen an das echte Backend, die noch auf den Serverstart warten */
@@ -183,9 +188,10 @@ export class ShellComponent implements OnInit {
   private async takt() {
     if (this.sitzung.benutzer()?.rolle !== 'VERSICHERTER' || document.hidden) return;
     try {
-      const r = await this.api.get<{ ungelesen: number; postfachUngelesen: number; neu: { titel: string; text: string }[]; stand: string }>('/api/takt', { seit: this.taktStand || undefined });
+      const r = await this.api.get<{ ungelesen: number; postfachUngelesen: number; neu: { titel: string; text: string }[]; stand: string }>('/api/takt', { seit: this.taktStand || undefined }, { hintergrund: true });
       if (this.taktStand) for (const n of r.neu) this.ui.info(`${n.titel}: ${n.text}`);
-      this.taktStand = r.stand || this.taktStand || new Date().toISOString().substring(0, 19);
+      // Stand in derselben Form wie das Backend (Ortszeit ohne Zone), nicht UTC
+      this.taktStand = r.stand || this.taktStand || jetztIso();
       this.benachrichtigung.ungelesen.set(r.ungelesen);
       this.postfach.ungelesen.set(r.postfachUngelesen);
     } catch {
@@ -238,6 +244,14 @@ export class ShellComponent implements OnInit {
 
   abmelden() {
     this.sitzung.abmelden('manuell');
+  }
+
+  /** Sprunglink: Fokus auf den Hauptinhalt der aktuellen Seite, ohne Navigation */
+  zumInhalt(e: Event) {
+    e.preventDefault();
+    const inhalt = document.getElementById('inhalt');
+    inhalt?.focus({ preventScroll: true });
+    inhalt?.scrollIntoView({ block: 'start' });
   }
 
   menuepunkt(wert: string | undefined) {

@@ -39,7 +39,7 @@
   </section>
 } @else {
   <nav class="schrittleiste" aria-label="Fortschritt">
-    <div class="balken" role="progressbar" [attr.aria-valuenow]="fortschritt()" aria-valuemin="0" aria-valuemax="100"><span [style.width.%]="fortschritt()"></span></div>
+    <div class="balken" role="progressbar" aria-label="Fortschritt im Formular" [attr.aria-valuenow]="fortschritt()" aria-valuemin="0" aria-valuemax="100"><span [style.width.%]="fortschritt()"></span></div>
     <ol class="schritte">
       @for (i of sichtbareSchritte(); track i) {
         <li [class.aktiv]="i === schritt()" [class.erledigt]="i < schritt()" [attr.aria-current]="i === schritt() ? 'step' : null">

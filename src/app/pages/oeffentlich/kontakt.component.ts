@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { telLink } from '../../core/konfiguration';
 import { Api } from '../../core/services/api.service';
 import { fehlertext } from '../../core/services/auth.interceptor';
 import { SitzungService } from '../../core/services/sitzung.service';
@@ -16,11 +17,11 @@ import { SymbolComponent } from '../../shared/symbol.component';
     <div class="seitenkopf"><div><h1>Kontakt</h1><p class="leise">Wir sind für Sie da – auf dem Weg, der Ihnen am liebsten ist.</p></div></div>
     @if (k(); as k) {
       <div class="raster-3">
-        <div class="karte"><h2 class="mit-symbol"><vp-symbol name="phone" [groesse]="22" /> Telefon</h2><p class="kennzahl">{{ k.telefon.nummer }}</p>
+        <div class="karte"><h2 class="mit-symbol"><vp-symbol name="phone" [groesse]="22" /> Telefon</h2><p class="kennzahl"><a [href]="tel(k.telefon.nummer)">{{ k.telefon.nummer }}</a></p>
           <p>{{ k.telefon.zeiten }} – kostenfrei</p>
           <span class="badge" [class.gruen]="k.telefon.offen" [class.rot]="!k.telefon.offen">{{ k.telefon.offen ? 'Jetzt erreichbar' : 'Derzeit geschlossen' }}</span>
-          <p class="mt klein">Aus dem Ausland: {{ k.ausland }}</p>
-          <p class="klein"><strong>{{ k.notfall.text }}:</strong> {{ k.notfall.nummer }}</p></div>
+          <p class="mt klein">Aus dem Ausland: <a class="nowrap" [href]="tel(k.ausland)">{{ k.ausland }}</a></p>
+          <p class="klein"><strong>{{ k.notfall.text }}:</strong> <a class="nowrap" [href]="tel(k.notfall.nummer)">{{ k.notfall.nummer }}</a></p></div>
         <div class="karte"><h2 class="mit-symbol"><vp-symbol name="mail" [groesse]="22" /> Nachricht</h2><p>Schreiben Sie uns sicher über Ihr Postfach – mit Anhängen und Eingangsbestätigung.</p>
           <a class="btn primaer" [routerLink]="sitzung.angemeldet() ? '/postfach/neu' : '/anmelden'">Nachricht schreiben</a>
           <p class="mt klein">Chat: {{ k.chat.zeiten }} <span class="badge" [class.gruen]="k.chat.offen">{{ k.chat.offen ? 'online' : 'offline' }}</span></p></div>
@@ -53,6 +54,7 @@ export class KontaktComponent implements OnInit {
   private ui = inject(UiService);
   readonly sitzung = inject(SitzungService);
   readonly k = signal<any>(null);
+  readonly tel = telLink;
   readonly sterne = signal(0);
   readonly feedbackGesendet = signal(false);
   feedbackText = '';

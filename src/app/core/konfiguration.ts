@@ -265,6 +265,37 @@ export const SERVICEZEITEN = {
   rueckruf: { wochentage: [1, 2, 3, 4, 5], von: '08:00', bis: '20:00' },
 };
 
+type Servicezeit = { wochentage: number[]; von: string; bis: string; samstagVon?: string; samstagBis?: string };
+
+/** „Mo–Fr 8–20 Uhr, Sa 9–14 Uhr“ aus einer Servicezeit (dieselben Werte, mit denen „jetzt erreichbar“ berechnet wird) */
+export function servicezeitText(z: Servicezeit): string {
+  const h = (t: string) => String(Number(t.substring(0, 2))) + (t.substring(3) === '00' ? '' : ':' + t.substring(3));
+  const werktage = z.wochentage.join() === '1,2,3,4,5' ? 'Mo–Fr' : z.wochentage.map(t => ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'][t]).join(', ');
+  const samstag = z.samstagVon && z.samstagBis ? `, Sa ${h(z.samstagVon)}–${h(z.samstagBis)} Uhr` : '';
+  return `${werktage} ${h(z.von)}–${h(z.bis)} Uhr${samstag}`;
+}
+
+/**
+ * Kontaktdaten der (fiktiven) VitaPlus – einzige Quelle für Footer, Kontaktseite (Simulation), Impressum und Hinweise.
+ * Das Java-Backend liefert dieselben Werte über /api/kontakt (InhalteController).
+ */
+export const KONTAKT = {
+  telefon: '0800 123 456 0',
+  telefonZeiten: servicezeitText(SERVICEZEITEN.telefon),
+  chatZeiten: servicezeitText(SERVICEZEITEN.chat),
+  medizinischeHotline: '0800 123 456 9',
+  ausland: '+49 30 99887 0',
+  email: 'service@vitaplus.de',
+  datenschutzEmail: 'datenschutz@vitaplus.de',
+  ombudsstelleEmail: 'ombudsstelle@vitaplus.de',
+  anschrift: 'Friedrichstraße 112, 10117 Berlin',
+};
+
+/** Telefonnummer für tel:-Links (ohne Leerzeichen) */
+export function telLink(nummer: string): string {
+  return 'tel:' + nummer.replace(/[^\d+]/g, '');
+}
+
 export const BINDUNGSFRIST_MONATE = 12;
 export const RUECKFRAGE_FRIST_TAGE = 14;
 

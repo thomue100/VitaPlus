@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { KONTAKT } from '../../core/konfiguration';
 import { EpaAkte } from '../../core/models';
 import { Api } from '../../core/services/api.service';
 import { fehlertext } from '../../core/services/auth.interceptor';
@@ -12,6 +13,7 @@ import { anEchtesBackend } from '../../core/laufzeit';
 import { pdfHerunterladen } from '../../shared/pdf';
 import { SymbolComponent } from '../../shared/symbol.component';
 import { DatumEingabeComponent } from '../../shared/datum-eingabe.component';
+import { ScrollbereichDirective } from '../../shared/scrollbereich.directive';
 
 @Component({
   selector: 'vp-vorsorge',
@@ -102,7 +104,7 @@ export class VorsorgeComponent implements OnInit {
 
 @Component({
   selector: 'vp-epa',
-  imports: [DatumEingabeComponent, FormsModule, RouterLink, DatumPipe],
+  imports: [ScrollbereichDirective, DatumEingabeComponent, FormsModule, RouterLink, DatumPipe],
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <div class="seitenkopf"><div><h1>Elektronische Patientenakte (ePA)</h1><p class="leise">Ihre Gesundheitsdaten – sicher an einem Ort. Sie entscheiden, wer zugreifen darf.</p></div></div>
@@ -114,7 +116,7 @@ export class VorsorgeComponent implements OnInit {
         <li><strong>Zugriff:</strong> Praxen und Krankenhäuser dürfen nach dem Einlesen Ihrer Gesundheitskarte in der Regel 90 Tage, Apotheken 3 Tage zugreifen. Sie können Zugriffe verkürzen, verlängern oder ganz ausschließen.</li>
         <li><strong>Widerspruch:</strong> Sie können der ePA insgesamt, der Medikationsliste oder der Datenfreigabe für die Forschung jederzeit widersprechen und den Widerspruch zurücknehmen. Bei einem Widerspruch gegen die ePA werden die gespeicherten Daten gelöscht.</li>
         <li><strong>Vertretung:</strong> Sie können bis zu fünf Personen als Vertretung bestimmen – unter „Vollmachten“ mit dem Umfang „Elektronische Patientenakte“.</li>
-        <li><strong>Ohne App:</strong> Wenn Sie die ePA-App nicht nutzen, hilft Ihnen die Ombudsstelle der VitaPlus bei Widersprüchen und Auskünften (Telefon 0800 123 456 0).</li>
+        <li><strong>Ohne App:</strong> Wenn Sie die ePA-App nicht nutzen, hilft Ihnen die Ombudsstelle der VitaPlus bei Widersprüchen und Auskünften (Telefon {{ kontakt.telefon }}).</li>
       </ul>
     </details>
     @if (epa(); as e) {
@@ -183,6 +185,7 @@ export class VorsorgeComponent implements OnInit {
     }`,
 })
 export class EpaComponent implements OnInit {
+  readonly kontakt = KONTAKT;
   private api = inject(Api);
   private ui = inject(UiService);
   private router = inject(Router);
@@ -246,7 +249,7 @@ export class EpaComponent implements OnInit {
 
 @Component({
   selector: 'vp-digital',
-  imports: [RouterLink, StatusComponent, DatumPipe, EuroPipe],
+  imports: [ScrollbereichDirective, RouterLink, StatusComponent, DatumPipe, EuroPipe],
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <div class="seitenkopf"><div><h1>Digitale Gesundheit</h1><p class="leise">E-Rezept, eAU, Apps auf Rezept und Behandlungsprogramme</p></div></div>
@@ -272,12 +275,13 @@ export class EpaComponent implements OnInit {
         } @empty { <li class="leer">Keine</li> }</ul></section>
       <section class="karte"><h2>Telemedizin & Beratung</h2><ul>
         <li>Videosprechstunde mit unseren Beraterinnen und Beratern – <a routerLink="/termine">Termin buchen</a></li>
-        <li>Medizinische Hotline rund um die Uhr: 0800 123 456 9</li>
+        <li>Medizinische Hotline rund um die Uhr: {{ kontakt.medizinischeHotline }}</li>
         <li>Arzneimittelberatung durch unsere Apothekerinnen und Apotheker – <a routerLink="/postfach/neu">Frage stellen</a></li>
       </ul></section>
     }`,
 })
 export class DigitalComponent implements OnInit {
+  readonly kontakt = KONTAKT;
   private api = inject(Api);
   readonly d = signal<any>(null);
   async ngOnInit() {
@@ -289,7 +293,7 @@ const BEREICH: Record<string, string> = { AERZTLICH: 'Ärztlich', ZAHNAERZTLICH:
 
 @Component({
   selector: 'vp-patientenquittung',
-  imports: [DatumEingabeComponent, FormsModule, RouterLink, DatumPipe, EuroPipe],
+  imports: [ScrollbereichDirective, DatumEingabeComponent, FormsModule, RouterLink, DatumPipe, EuroPipe],
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <div class="seitenkopf"><div><h1>Patientenquittung</h1><p class="leise">Welche Leistungen wurden für Sie abgerechnet? (§ 305 SGB V)</p></div>

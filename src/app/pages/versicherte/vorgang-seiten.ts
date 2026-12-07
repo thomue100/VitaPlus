@@ -1,3 +1,4 @@
+import { ScrollbereichDirective } from '../../shared/scrollbereich.directive';
 import { ChangeDetectionStrategy, Component, computed, inject, input, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -20,7 +21,7 @@ import { BearbeitungsstandComponent } from '../../shared/bearbeitungsstand.compo
 import { anhangOeffner } from '../../shared/dokumente/anhang-oeffnen';
 @Component({
   selector: 'vp-vorgaenge',
-  imports: [FormsModule, RouterLink, StatusComponent, DatumPipe, EuroPipe, TypTextPipe],
+  imports: [ScrollbereichDirective, FormsModule, RouterLink, StatusComponent, DatumPipe, EuroPipe, TypTextPipe],
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <div class="seitenkopf"><div><h1>Meine Vorgänge</h1><p class="leise">Alle Anträge und Meldungen mit aktuellem Bearbeitungsstand</p></div><a class="btn primaer" routerLink="/antraege">Neuer Antrag</a></div>

@@ -1,3 +1,4 @@
+import { ScrollbereichDirective } from '../../shared/scrollbereich.directive';
 import { ChangeDetectionStrategy, Component, inject, OnDestroy, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TEAMS } from '../../core/konfiguration';
@@ -12,7 +13,7 @@ import { DatumEingabeComponent } from '../../shared/datum-eingabe.component';
 
 @Component({
   selector: 'vp-admin-monitoring',
-  imports: [DatumPipe],
+  imports: [ScrollbereichDirective, DatumPipe],
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <div class="seitenkopf"><div><h1>Betrieb & Monitoring</h1><p class="leise">Verfügbarkeit, Antwortzeiten und Fehler der Online-Geschäftsstelle, aktualisiert {{ stand() | datum: true }}</p></div>
@@ -45,13 +46,14 @@ export class AdminMonitoringComponent implements OnInit, OnDestroy {
   private timer?: ReturnType<typeof setInterval>;
   ngOnInit() {
     this.laden();
-    this.timer = setInterval(() => this.laden(), 30000);
+    // Selbsttätige Aktualisierung: verlängert die Sitzung nicht (sonst liefe eine untätige Admin-Sitzung nie ab)
+    this.timer = setInterval(() => this.laden(true), 30000);
   }
   ngOnDestroy() {
     clearInterval(this.timer);
   }
-  async laden() {
-    this.m.set(await this.api.get('/api/admin/monitoring'));
+  async laden(hintergrund = false) {
+    this.m.set(await this.api.get('/api/admin/monitoring', undefined, { hintergrund }));
     const d = new Date();
     this.stand.set(`${d.toLocaleDateString('sv-SE')}T${d.toTimeString().substring(0, 8)}`);
   }
@@ -63,7 +65,7 @@ export class AdminMonitoringComponent implements OnInit, OnDestroy {
 
 @Component({
   selector: 'vp-admin-kennzahlen',
-  imports: [],
+  imports: [ScrollbereichDirective, ],
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <h1>Service-Kennzahlen</h1>
@@ -95,7 +97,7 @@ export class AdminKennzahlenComponent implements OnInit {
 
 @Component({
   selector: 'vp-admin-mitarbeitende',
-  imports: [FormsModule, EuroPipe],
+  imports: [ScrollbereichDirective, FormsModule, EuroPipe],
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <div class="seitenkopf"><div><h1>Mitarbeitende & Rollen</h1></div><button class="btn primaer" type="button" (click)="neuOffen.set(true)">Mitarbeiter/in anlegen</button></div>
@@ -171,7 +173,7 @@ export class AdminMitarbeitendeComponent implements OnInit {
 
 @Component({
   selector: 'vp-admin-inhalte',
-  imports: [DatumEingabeComponent, FormsModule, DatumPipe],
+  imports: [ScrollbereichDirective, DatumEingabeComponent, FormsModule, DatumPipe],
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <h1>Inhalte verwalten</h1>
@@ -273,7 +275,7 @@ export class AdminInhalteComponent implements OnInit {
 
 @Component({
   selector: 'vp-admin-protokolle',
-  imports: [FormsModule, DatumPipe],
+  imports: [ScrollbereichDirective, FormsModule, DatumPipe],
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <h1>Protokolle</h1>

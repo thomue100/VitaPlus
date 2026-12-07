@@ -1,5 +1,6 @@
 import { inject } from '@angular/core';
 import { Anhang } from '../../core/models';
+import { formatDatumZeit } from '../../core/util/datum';
 import { Api } from '../../core/services/api.service';
 import { fehlertext } from '../../core/services/auth.interceptor';
 import { UiService } from '../../core/services/ui.service';
@@ -26,7 +27,7 @@ export function anhangOeffner() {
 }
 
 function archivkopie(a: Anhang, bezug?: string): Blob {
-  const datum = new Date(a.hochgeladenAm).toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' });
+  const datum = formatDatumZeit(a.hochgeladenAm);
   return erzeugePdf(`Archivkopie – ${a.name}`, [
     'Dokumentenarchiv der VitaPlus',
     '',

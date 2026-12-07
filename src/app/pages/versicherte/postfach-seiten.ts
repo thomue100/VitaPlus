@@ -1,3 +1,4 @@
+import { ScrollbereichDirective } from '../../shared/scrollbereich.directive';
 import { ChangeDetectionStrategy, Component, inject, input, OnInit, signal } from '@angular/core';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -19,7 +20,7 @@ export const KATEGORIEN: Record<string, string> = { ALLGEMEIN: 'Allgemeine Anfra
 
 @Component({
   selector: 'vp-postfach',
-  imports: [FormsModule, RouterLink, DatumPipe, SymbolComponent],
+  imports: [ScrollbereichDirective, FormsModule, RouterLink, DatumPipe, SymbolComponent],
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <div class="seitenkopf"><div><h1>Postfach</h1><p class="leise">Sichere Kommunikation mit der VitaPlus</p></div><a class="btn primaer" routerLink="/postfach/neu">Neue Nachricht</a></div>

@@ -1,3 +1,4 @@
+import { ScrollbereichDirective } from '../../shared/scrollbereich.directive';
 import { ChangeDetectionStrategy, Component, computed, inject, input, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -20,7 +21,7 @@ import { Api } from '../../core/services/api.service';
 import { anEchtesBackend } from '../../core/laufzeit';
 @Component({
   selector: 'vp-sb-eingang',
-  imports: [FormsModule, StatusComponent, DatumPipe, EuroPipe],
+  imports: [ScrollbereichDirective, FormsModule, StatusComponent, DatumPipe, EuroPipe],
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <div class="seitenkopf"><div><h1>Postkorb</h1><p class="leise">{{ sitzung.benutzer()?.vorname }} {{ sitzung.benutzer()?.nachname }}, Team {{ sitzung.benutzer()?.team || '–' }}{{ sitzung.benutzer()?.teamleitung ? ' (Teamleitung)' : '' }}
@@ -129,7 +130,7 @@ export class SbEingangComponent implements OnInit {
 
 @Component({
   selector: 'vp-sb-vorgang',
-  imports: [FormsModule, RouterLink, StatusComponent, DatumPipe, EuroPipe, TypTextPipe, StatusTextPipe, DateigroessePipe, SymbolComponent],
+  imports: [ScrollbereichDirective, FormsModule, RouterLink, StatusComponent, DatumPipe, EuroPipe, TypTextPipe, StatusTextPipe, DateigroessePipe, SymbolComponent],
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <p class="brotkrumen"><a routerLink="/sachbearbeitung">Postkorb</a> › {{ v()?.vorgangsnummer }}</p>
@@ -353,7 +354,7 @@ export class SbVorgangComponent implements OnInit {
 
 @Component({
   selector: 'vp-sb-versicherte',
-  imports: [FormsModule, DatumPipe],
+  imports: [ScrollbereichDirective, FormsModule, DatumPipe],
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <h1>Versichertensuche</h1>

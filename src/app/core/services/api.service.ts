@@ -1,18 +1,20 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
+import { hintergrund } from './hintergrund';
 
 /** Generischer Zugriff auf die REST-Schnittstelle der Online-Geschäftsstelle. */
 @Injectable({ providedIn: 'root' })
 export class Api {
   private http = inject(HttpClient);
 
-  get<T = any>(url: string, params?: Record<string, string | number | boolean | undefined | null>) {
+  /** @param optionen.hintergrund selbsttätige Abfrage (z. B. alle 30 s) – verlängert die Sitzung nicht */
+  get<T = any>(url: string, params?: Record<string, string | number | boolean | undefined | null>, optionen?: { hintergrund?: boolean }) {
     let p = new HttpParams();
     Object.entries(params || {}).forEach(([k, v]) => {
       if (v !== undefined && v !== null && v !== '') p = p.set(k, String(v));
     });
-    return firstValueFrom(this.http.get<T>(url, { params: p }));
+    return firstValueFrom(this.http.get<T>(url, { params: p, context: optionen?.hintergrund ? hintergrund() : undefined }));
   }
   post<T = any>(url: string, body: any = {}) {
     return firstValueFrom(this.http.post<T>(url, body));

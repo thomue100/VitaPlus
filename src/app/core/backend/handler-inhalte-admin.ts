@@ -1,4 +1,4 @@
-import { SERVICEZEITEN, TEAMS, VORGANG_TYP_TEXT } from '../konfiguration';
+import { KONTAKT, SERVICEZEITEN, TEAMS, VORGANG_TYP_TEXT } from '../konfiguration';
 import { FORMULARE } from '../formulare/formular-katalog';
 import { LEISTUNGEN } from '../inhalte/leistungen';
 import { Benutzer } from '../models';
@@ -130,17 +130,17 @@ function kontakt(a: Anfrage) {
   const b = a.benutzer;
   const berater = b?.kundenberaterId ? a.store.benutzer.find(x => x.id === b.kundenberaterId) : undefined;
   return {
-    telefon: { nummer: '0800 123 456 0', kostenfrei: true, offen: istOffen(SERVICEZEITEN.telefon), zeiten: 'Mo–Fr 8–20 Uhr, Sa 9–14 Uhr' },
-    notfall: { nummer: '0800 123 456 9', text: 'Medizinische Hotline – rund um die Uhr' },
-    chat: { offen: istOffen(SERVICEZEITEN.chat), zeiten: 'Mo–Fr 8–20 Uhr' },
-    ausland: '+49 30 99887 0',
+    telefon: { nummer: KONTAKT.telefon, kostenfrei: true, offen: istOffen(SERVICEZEITEN.telefon), zeiten: KONTAKT.telefonZeiten },
+    notfall: { nummer: KONTAKT.medizinischeHotline, text: 'Medizinische Hotline – rund um die Uhr' },
+    chat: { offen: istOffen(SERVICEZEITEN.chat), zeiten: KONTAKT.chatZeiten },
+    ausland: KONTAKT.ausland,
     ansprechpartner: berater ? { name: voller(berater), team: berater.team, telefon: '030 99887-' + (100 + Number(berater.id.substring(1))), email: berater.email } : null,
     zustaendig: b ? { leistungen: 'Leistungen', beitraege: 'Mitgliedschaft & Beiträge', pflege: 'Pflegekasse' } : null,
     aufsicht: [
       { name: 'Bundesamt für Soziale Sicherung', aufgabe: 'Aufsicht über bundesunmittelbare Krankenkassen', adresse: 'Friedrich-Ebert-Allee 38, 53113 Bonn' },
       { name: 'Die Bundesbeauftragte für den Datenschutz und die Informationsfreiheit', aufgabe: 'Datenschutzaufsicht', adresse: 'Graurheindorfer Straße 153, 53117 Bonn' },
       { name: 'Unabhängige Patientenberatung Deutschland', aufgabe: 'Kostenlose, unabhängige Beratung', adresse: 'Telefon 0800 011 77 22' },
-      { name: 'Ombudsperson der VitaPlus', aufgabe: 'Schlichtung bei Konflikten', adresse: 'ombudsstelle@vitaplus.de' },
+      { name: 'Ombudsperson der VitaPlus', aufgabe: 'Schlichtung bei Konflikten', adresse: KONTAKT.ombudsstelleEmail },
     ],
   };
 }

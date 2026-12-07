@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { KONTAKT } from '../../core/konfiguration';
 import { Api } from '../../core/services/api.service';
 import { fehlertext } from '../../core/services/auth.interceptor';
 import { UiService } from '../../core/services/ui.service';
@@ -14,11 +15,11 @@ const SEITEN: Record<string, InfoSeite> = {
     { ueberschrift: 'Welche Daten verarbeiten wir?', text: ['Stammdaten (Name, Anschrift, Geburtsdatum, Versichertennummer), Daten zur Mitgliedschaft und zu Beiträgen, Leistungsdaten sowie die Inhalte Ihrer Nachrichten und Anträge.'] },
     { ueberschrift: 'Speicherdauer', text: ['Sozialdaten speichern wir so lange, wie es für die Aufgabenerfüllung erforderlich ist, längstens bis zum Ablauf der gesetzlichen Aufbewahrungsfristen (in der Regel 4 bis 10 Jahre). Nachrichten im Papierkorb werden nach 30 Tagen endgültig gelöscht.'] },
     { ueberschrift: 'Ihre Rechte', text: ['Sie haben das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch. Nutzen Sie dafür das Datenschutz-Center in der Online-Geschäftsstelle.'] },
-    { ueberschrift: 'Datenschutzbeauftragte', text: ['VitaPlus Krankenkasse, Datenschutzbeauftragte, Friedrichstraße 112, 10117 Berlin, datenschutz@vitaplus.de'] },
+    { ueberschrift: 'Datenschutzbeauftragte', text: [`VitaPlus Krankenkasse, Datenschutzbeauftragte, ${KONTAKT.anschrift}, ${KONTAKT.datenschutzEmail}`] },
     { ueberschrift: 'Cookies und Nutzungsanalyse', text: ['Wir setzen ausschließlich technisch notwendige Speichermechanismen ein. Eine pseudonyme Nutzungsanalyse erfolgt nur mit Ihrer Einwilligung, die Sie in den Einstellungen jederzeit widerrufen können.'] },
   ] },
   impressum: { titel: 'Impressum', abschnitte: [
-    { text: ['VitaPlus Krankenkasse', 'Körperschaft des öffentlichen Rechts', 'Friedrichstraße 112, 10117 Berlin', 'Telefon 0800 123 456 0 (kostenfrei)', 'E-Mail service@vitaplus.de'] },
+    { text: ['VitaPlus Krankenkasse', 'Körperschaft des öffentlichen Rechts', KONTAKT.anschrift, `Telefon ${KONTAKT.telefon} (kostenfrei, ${KONTAKT.telefonZeiten})`, `E-Mail ${KONTAKT.email}`] },
     { ueberschrift: 'Vertreten durch', text: ['Den Vorstand: Dr. Miriam Lange (Vorsitzende), Tobias Hartmann'] },
     { ueberschrift: 'Aufsichtsbehörde', text: ['Bundesamt für Soziale Sicherung, Friedrich-Ebert-Allee 38, 53113 Bonn'] },
     { ueberschrift: 'Hinweis', text: ['Die VitaPlus ist eine fiktive Krankenkasse. Alle Personen, Daten und Beträge in dieser Anwendung sind frei erfunden.'] },

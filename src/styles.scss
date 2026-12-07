@@ -61,6 +61,11 @@ p { margin: .25rem 0 .75rem; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .skip-link { position: absolute; left: -9999px; top: 0; background: #fff; padding: .5rem 1rem; z-index: 1000; }
 .skip-link:focus { left: 1rem; }
+/* Buchstabenleiste (Glossar): Klickziele mindestens 24 × 24 px (WCAG 2.5.8) */
+.buchstaben { display: flex; flex-wrap: wrap; gap: .25rem; margin: 0 0 1rem; }
+.buchstaben a { min-width: 2rem; min-height: 2rem; display: inline-flex; align-items: center; justify-content: center; }
+/* Ziel des Sprunglinks: per Skript fokussierbar, ohne dauerhaften Rahmen um die ganze Seite */
+main#inhalt:focus { outline: none; }
 
 .leise { color: var(--vp-text-leise); }
 .klein { font-size: .875rem; }

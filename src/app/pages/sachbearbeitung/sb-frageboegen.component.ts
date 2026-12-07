@@ -5,6 +5,7 @@ import { Api } from '../../core/services/api.service';
 import { fehlertext } from '../../core/services/auth.interceptor';
 import { UiService } from '../../core/services/ui.service';
 import { DatumPipe } from '../../shared/pipes';
+import { ScrollbereichDirective } from '../../shared/scrollbereich.directive';
 
 interface Eintrag {
   id: string;
@@ -34,7 +35,7 @@ const STATUS_TEXT: Record<string, string> = {
 /** Sachbearbeitung: Fragebögen mit Brief-PIN anstoßen und überwachen. */
 @Component({
   selector: 'vp-sb-frageboegen',
-  imports: [FormsModule, RouterLink, DatumPipe],
+  imports: [ScrollbereichDirective, FormsModule, RouterLink, DatumPipe],
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <h1>Fragebögen mit Brief-PIN</h1>

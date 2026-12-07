@@ -9,10 +9,11 @@ import { DateienComponent, StatusComponent } from '../../shared/bausteine';
 import { UiService } from '../../core/services/ui.service';
 import { fehlertext } from '../../core/services/auth.interceptor';
 import { Anhang } from '../../core/models';
+import { ScrollbereichDirective } from '../../shared/scrollbereich.directive';
 
 @Component({
   selector: 'vp-krankengeld',
-  imports: [RouterLink, DatumPipe, EuroPipe, StatusComponent],
+  imports: [ScrollbereichDirective, RouterLink, DatumPipe, EuroPipe, StatusComponent],
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <div class="seitenkopf"><div><h1>Krankengeld</h1><p class="leise">Lohnersatz bei längerer Arbeitsunfähigkeit</p></div><a class="btn" routerLink="/krankmeldung">Krankmeldung erfassen</a></div>
@@ -81,7 +82,7 @@ const ZUZAHLUNGSARTEN: Record<string, string> = { ARZNEIMITTEL: 'Arzneimittel', 
 
 @Component({
   selector: 'vp-zuzahlungen',
-  imports: [RouterLink, FormsModule, DatumPipe, EuroPipe],
+  imports: [ScrollbereichDirective, RouterLink, FormsModule, DatumPipe, EuroPipe],
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <div class="seitenkopf"><div><h1>Zuzahlungen</h1><p class="leise">Ihre gesetzlichen Eigenanteile und Ihre persönliche Belastungsgrenze</p></div>
@@ -93,7 +94,7 @@ const ZUZAHLUNGSARTEN: Record<string, string> = { ARZNEIMITTEL: 'Arzneimittel', 
         <div class="karte"><h2>Ihre Belastungsgrenze</h2><p class="kennzahl">{{ z.schaetzung.grenze | euro }}</p>
           <p class="klein leise">{{ z.schaetzung.prozent }} % Ihrer Bruttoeinnahmen{{ z.schaetzung.chroniker ? ' (chronisch krank)' : '' }} – Schätzung</p></div>
         <div class="karte hervor"><h2>Fortschritt</h2>
-          <div class="balken" role="progressbar" [attr.aria-valuenow]="z.schaetzung.prozentErreicht" aria-valuemin="0" aria-valuemax="100"><span [style.width.%]="z.schaetzung.prozentErreicht"></span></div>
+          <div class="balken" role="progressbar" aria-label="Fortschritt bis zur Belastungsgrenze" [attr.aria-valuenow]="z.schaetzung.prozentErreicht" aria-valuemin="0" aria-valuemax="100"><span [style.width.%]="z.schaetzung.prozentErreicht"></span></div>
           <p class="klein">{{ z.schaetzung.prozentErreicht }} % erreicht</p>
           @if (z.schaetzung.erreicht && !z.befreit) { <a class="btn primaer klein" routerLink="/antraege/neu/ZUZAHLUNGSBEFREIUNG">Befreiung beantragen</a> }
           @else if (!z.befreit) { <a class="klein" routerLink="/rechner/zuzahlung">Belastungsgrenze genau berechnen</a> }</div>
@@ -130,7 +131,7 @@ const ZAHLUNGSWEG: Record<string, string> = { ARBEITGEBER: 'über Ihren Arbeitge
 
 @Component({
   selector: 'vp-beitraege',
-  imports: [RouterLink, DatumPipe, EuroPipe, FormsModule, DateienComponent],
+  imports: [ScrollbereichDirective, RouterLink, DatumPipe, EuroPipe, FormsModule, DateienComponent],
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <div class="seitenkopf"><div><h1>Beiträge</h1><p class="leise">Beitragshöhe, Zahlungen und Bescheinigungen</p></div>
