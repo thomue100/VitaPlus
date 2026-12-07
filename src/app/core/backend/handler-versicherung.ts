@@ -1,3 +1,4 @@
+import type { Ersatzbescheinigung, Vorsorgeuntersuchung, ZieleUebersicht } from '../api-typen';
 import { BEITRAG, BONUS_KATALOG, CHALLENGES, DIGA_LISTE, DMP_PROGRAMME, KRANKENGELD, PFLEGE, TARIFE } from '../konfiguration';
 import { Gesundheitskarte } from '../models';
 import { berechneBeitrag } from '../util/berechnungen';
@@ -247,7 +248,7 @@ function pinAnfordern(a: Anfrage) {
   return v;
 }
 
-function ersatzbescheinigung(a: Anfrage) {
+function ersatzbescheinigung(a: Anfrage): Ersatzbescheinigung {
   const b = a.benutzer!;
   const { karteId, praxis, behandlungsdatum } = a.body || {};
   const k = a.store.karten.find(x => x.id === karteId && x.benutzerId === b.id);
@@ -333,7 +334,7 @@ const VORSORGE = [
   { code: 'GRIPPE', titel: 'Grippeschutzimpfung', ab: 60, bis: 120, intervall: 'jährlich im Herbst', bonus: 'IMPFUNG' },
 ];
 
-function vorsorge(a: Anfrage) {
+function vorsorge(a: Anfrage): Vorsorgeuntersuchung[] {
   const b = a.benutzer!;
   const alter = alterAm(b.geburtsdatum);
   const jahr = String(heute().getFullYear());
@@ -343,7 +344,7 @@ function vorsorge(a: Anfrage) {
   }));
 }
 
-function ziele(a: Anfrage) {
+function ziele(a: Anfrage): ZieleUebersicht {
   return {
     ziele: a.store.gesundheitsziele.filter(z => z.benutzerId === a.benutzer!.id),
     challenges: CHALLENGES.map(c => ({ ...c, teilnahme: a.store.challengeTeilnahmen.find(t => t.benutzerId === a.benutzer!.id && t.challengeId === c.id) || null })),

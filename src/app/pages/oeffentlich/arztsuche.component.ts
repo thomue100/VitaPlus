@@ -7,6 +7,7 @@ import { ArztApi, ArztSuche, Praxis } from '../../core/services/service-api.serv
 import { SitzungService } from '../../core/services/sitzung.service';
 import { UiService } from '../../core/services/ui.service';
 import { formatDatum } from '../../core/util/datum';
+import { apiFehler } from '../../core/api-typen';
 
 /** Fachrichtungen wie in der Aufbereitung der OpenStreetMap-Daten (werkzeuge/osm/aufbereiten.mjs im Backend) */
 const ARZT_FACHRICHTUNGEN = ['Allgemeinmedizin', 'Anästhesiologie', 'Arbeitsmedizin', 'Augenheilkunde', 'Chirurgie', 'Endokrinologie und Diabetologie',
@@ -164,7 +165,8 @@ export class ArztsucheComponent implements OnInit, OnDestroy {
       this.ergebnis.set(e);
       if (e.stand) this.stand.set(e.stand);
       this.karteAktualisieren();
-    } catch (e: any) {
+    } catch (ausnahme) {
+      const e = apiFehler(ausnahme);
       if (e?.error?.feld === 'ort' || e?.status === 404) this.ortFehler.set(fehlertext(e));
       else this.ui.fehler(fehlertext(e));
     } finally {

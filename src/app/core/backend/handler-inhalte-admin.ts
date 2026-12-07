@@ -1,6 +1,7 @@
 import { KONTAKT, SERVICEZEITEN, TEAMS, VORGANG_TYP_TEXT } from '../konfiguration';
 import { FORMULARE } from '../formulare/formular-katalog';
 import { LEISTUNGEN } from '../inhalte/leistungen';
+import type { FeedbackAuswertung, Fehlereintrag, LeistungMitAnspruch, Kennzahlen, Loeschlauf, Meldungsstand, Mitarbeiter, Monitoring, NeuerZugang, ProtokollZeile, Systemstatus } from '../api-typen';
 import { Benutzer } from '../models';
 import { heute, heuteIso, jetztIso, parseIso, tageZwischen } from '../util/datum';
 import { istEmailGueltig } from '../util/pruefungen';
@@ -13,7 +14,7 @@ import { mitStandard } from './seed-erweiterung';
 // ---------------------------------------------------------------- Monitoring (wird vom Interceptor befüllt)
 
 export interface Messpunkt { pfad: string; methode: string; status: number; dauerMs: number; zeitpunkt: number }
-export interface Fehlereintrag { zeitpunkt: string; quelle: 'BACKEND' | 'FRONTEND'; meldung: string; details?: string; pfad?: string }
+export type { Fehlereintrag } from '../api-typen';
 
 const METRIK_KEY = 'vp_metrics';
 const FEHLER_KEY = 'vp_errors';
@@ -50,7 +51,7 @@ function faqBewerten(a: Anfrage) {
   return { ok: true };
 }
 
-function meldungen(a: Anfrage) {
+function meldungen(a: Anfrage): Meldungsstand {
   const h = heuteIso();
   const ziel = a.benutzer ? (a.benutzer.rolle === 'VERSICHERTER' ? 'VERSICHERTE' : 'MITARBEITENDE') : 'VERSICHERTE';
   return {
@@ -63,7 +64,7 @@ function glossar(a: Anfrage) {
   return [...a.store.inhalte.glossar].sort((x, y) => x.begriff.localeCompare(y.begriff, 'de'));
 }
 
-function leistungen(a: Anfrage) {
+function leistungen(a: Anfrage): LeistungMitAnspruch[] {
   const tarif = a.benutzer?.tarif;
   return LEISTUNGEN.map(l => ({ ...l, meinAnspruch: tarif && l.anspruch ? l.anspruch[tarif] || 'nicht enthalten' : null }));
 }
@@ -190,11 +191,11 @@ function clientFehler(a: Anfrage) {
 
 // ---------------------------------------------------------------- Administration
 
-function mitarbeitende(a: Anfrage) {
+function mitarbeitende(a: Anfrage): Mitarbeiter[] {
   return a.store.benutzer.filter(b => b.rolle !== 'VERSICHERTER').map(b => ({ ...ohnePasswort(b), aktiveSitzungen: sitzungen.fuer(b.id).length }));
 }
 
-function mitarbeiterAnlegen(a: Anfrage) {
+function mitarbeiterAnlegen(a: Anfrage): NeuerZugang {
   const d = a.body || {};
   pflicht(d.vorname, 'vorname');
   pflicht(d.nachname, 'nachname');
@@ -235,7 +236,7 @@ function mitarbeiterAendern(a: Anfrage) {
   return ohnePasswort(b);
 }
 
-function adminProtokoll(a: Anfrage) {
+function adminProtokoll(a: Anfrage): ProtokollZeile[] {
   const stufe = a.query.get('stufe');
   const ereignis = a.query.get('ereignis');
   const q = (a.query.get('suche') || '').toLowerCase();
@@ -244,7 +245,7 @@ function adminProtokoll(a: Anfrage) {
     .map(p => ({ ...p, benutzer: a.store.benutzer.find(b => b.id === p.benutzerId)?.email, akteur: a.store.benutzer.find(b => b.id === p.akteurId)?.email }));
 }
 
-function monitoring() {
+function monitoring(): Monitoring {
   const m = laden<Messpunkt>(METRIK_KEY);
   const jetzt = Date.now();
   const letzteStunde = m.filter(x => jetzt - x.zeitpunkt < 3600000);
@@ -280,11 +281,11 @@ function monitoring() {
   };
 }
 
-function fehlerprotokoll() {
+function fehlerprotokoll(): Fehlereintrag[] {
   return laden<Fehlereintrag>(FEHLER_KEY).reverse();
 }
 
-function kennzahlen(a: Anfrage) {
+function kennzahlen(a: Anfrage): Kennzahlen {
   const abgeschlossen = a.store.vorgaenge.filter(v => ['GENEHMIGT', 'TEILWEISE_GENEHMIGT', 'ABGELEHNT', 'AUSGEZAHLT', 'VERSENDET'].includes(v.status) && v.benutzerId !== 'extern');
   const proTyp: Record<string, { anzahl: number; tage: number; genehmigt: number; inFrist: number }> = {};
   for (const v of abgeschlossen) {
@@ -310,7 +311,7 @@ function kennzahlen(a: Anfrage) {
   };
 }
 
-function feedbackAuswertung(a: Anfrage) {
+function feedbackAuswertung(a: Anfrage): FeedbackAuswertung {
   const l = a.store.feedback;
   const durchschnitt = l.length ? Math.round(l.reduce((t, f) => t + f.bewertung, 0) / l.length * 10) / 10 : 0;
   return {
@@ -377,7 +378,7 @@ function meldungLoeschen(a: Anfrage) {
   return { ok: true };
 }
 
-function system(a: Anfrage) {
+function system(a: Anfrage): Systemstatus {
   if (a.methode === 'PUT') {
     const { wartungsmodus, wartungstext, stoerung } = a.body || {};
     if (stoerung !== undefined) {
@@ -397,7 +398,7 @@ function system(a: Anfrage) {
   } };
 }
 
-function datenbereinigung(a: Anfrage) {
+function datenbereinigung(a: Anfrage): Loeschlauf {
   const grenze = new Date(heute());
   grenze.setDate(grenze.getDate() - 30);
   const vorher = a.store.nachrichten.length;

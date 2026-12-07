@@ -1,3 +1,4 @@
+import type { Benachrichtigungsliste, Geraet } from '../api-typen';
 import { EINWILLIGUNGEN } from '../konfiguration';
 import { Vollmacht } from '../models';
 import { alterAm, heute, heuteIso, jetztIso, parseIso } from '../util/datum';
@@ -31,7 +32,7 @@ function alleAnderenBeenden(a: Anfrage) {
   return { ok: true };
 }
 
-function geraete(a: Anfrage) {
+function geraete(a: Anfrage): Geraet[] {
   return a.benutzer!.bekannteGeraete.map(g => ({ name: g, aktiv: sitzungen.fuer(a.benutzer!.id).some(s => s.geraet === g) }));
 }
 
@@ -134,7 +135,7 @@ function aenderungshistorie(a: Anfrage) {
 
 // ---------------------------------------------------------------- Benachrichtigungen
 
-function benachrichtigungen(a: Anfrage) {
+function benachrichtigungen(a: Anfrage): Benachrichtigungsliste {
   const l = a.store.benachrichtigungen.filter(n => n.benutzerId === a.benutzer!.id).sort((x, y) => y.zeitpunkt.localeCompare(x.zeitpunkt));
   const kat = a.query.get('kategorie');
   return { ungelesen: l.filter(n => !n.gelesen).length, eintraege: (kat ? l.filter(n => n.kategorie === kat) : l).slice(0, 100) };

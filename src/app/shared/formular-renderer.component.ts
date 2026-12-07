@@ -17,6 +17,7 @@ import { VP_RENDERER } from './json-forms/vp-renderer';
 import { pdfHerunterladen } from './pdf';
 import { SymbolComponent } from './symbol.component';
 import { formatDatumZeit } from '../core/util/datum';
+import { apiFehler, FeldFehler } from '../core/api-typen';
 
 interface Zeile { label: string; wert: string }
 
@@ -441,8 +442,11 @@ export class FormularRendererComponent implements OnInit {
       localStorage.removeItem(this.entwurfSchluessel);
       this.fertig.emit(r);
       window.scrollTo({ top: 0 });
-    } catch (e: any) {
-      const details: { feld: string; meldung: string }[] = e?.error?.details || (e?.error?.feld ? [{ feld: e.error.feld, meldung: e.error.detail || e.error.meldung }] : []);
+    } catch (ausnahme) {
+      const e = apiFehler(ausnahme);
+      // Feldfehler ohne Meldungstext: allgemeinen Text zeigen statt eines leeren Hinweises am Feld
+      const details: FeldFehler[] = e?.error?.details
+        || (e?.error?.feld ? [{ feld: e.error.feld, meldung: e.error.detail || e.error.meldung || 'Bitte prüfen Sie diese Angabe.' }] : []);
       if (details.length) this.serverfehlerZeigen(details);
       else this.serverFehler.set(serverFehlertext(e));
     } finally {

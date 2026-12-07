@@ -4,6 +4,7 @@ import { Router, RouterLink } from '@angular/router';
 import { Api } from '../../core/services/api.service';
 import { fehlertext } from '../../core/services/auth.interceptor';
 import { anEchtesBackend } from '../../core/laufzeit';
+import { apiFehler } from '../../core/api-typen';
 
 interface Testausweis { id: string; name: string; dokument: string; nummer: string; gesperrt: boolean; fehlversuche: number }
 
@@ -120,7 +121,8 @@ export class AusweisDienstComponent implements OnInit {
     this.fehler.set(null);
     try {
       await arbeit();
-    } catch (e: any) {
+    } catch (ausnahme) {
+      const e = apiFehler(ausnahme);
       this.fehler.set(fehlertext(e));
       if (e?.status === 410) this.schritt.set(1);
     } finally {
@@ -155,7 +157,8 @@ export class AusweisDienstComponent implements OnInit {
           ? { pfad: '/epa', query: { gesundheitsidCode: r.code } }
           : { pfad: '/anmelden/ausweis', query: { code: r.code, verfahren: r.zweck === 'ANMELDUNG_GESUNDHEITSID' ? 'GESUNDHEITSID' : 'EID' } };
         setTimeout(() => this.router.navigate([ziel.pfad], { queryParams: ziel.query, replaceUrl: true }), 600);
-      } catch (e: any) {
+      } catch (ausnahme) {
+        const e = apiFehler(ausnahme);
         this.pin = '';
         const m = /Verbleibende Versuche: (\d)/.exec(fehlertext(e));
         if (m) this.versuche.set(Number(m[1]));

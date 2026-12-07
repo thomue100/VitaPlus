@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { KONTAKT } from '../../core/konfiguration';
 import { EpaAkte } from '../../core/models';
+import { Vorsorgeuntersuchung, ZieleUebersicht } from '../../core/api-typen';
 import { Api } from '../../core/services/api.service';
 import { fehlertext } from '../../core/services/auth.interceptor';
 import { SitzungService } from '../../core/services/sitzung.service';
@@ -67,12 +68,12 @@ import { ScrollbereichDirective } from '../../shared/scrollbereich.directive';
 export class VorsorgeComponent implements OnInit {
   private api = inject(Api);
   private ui = inject(UiService);
-  readonly vorsorge = signal<any[]>([]);
-  readonly daten = signal<any>(null);
+  readonly vorsorge = signal<Vorsorgeuntersuchung[]>([]);
+  readonly daten = signal<ZieleUebersicht | null>(null);
   ziel = { titel: '', zielwert: null as number | null, einheit: '', bis: '' };
 
   async ngOnInit() {
-    const [v, z] = await Promise.all([this.api.get('/api/vorsorge'), this.api.get('/api/ziele')]);
+    const [v, z] = await Promise.all([this.api.get<Vorsorgeuntersuchung[]>('/api/vorsorge'), this.api.get<ZieleUebersicht>('/api/ziele')]);
     this.vorsorge.set(v);
     this.daten.set(z);
   }

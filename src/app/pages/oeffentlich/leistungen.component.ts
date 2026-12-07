@@ -9,7 +9,7 @@ import { fehlertext } from '../../core/services/auth.interceptor';
 import { SitzungService } from '../../core/services/sitzung.service';
 import { SymbolComponent } from '../../shared/symbol.component';
 
-type LeistungMitAnspruch = Leistung & { meinAnspruch: string | null };
+import { LeistungMitAnspruch } from '../../core/api-typen';
 
 const BEREICHE: Record<string, string> = {
   VORSORGE: 'Vorsorge & Prävention', BEHANDLUNG: 'Behandlung', ZAHN: 'Zähne', FAMILIE: 'Familie & Schwangerschaft',
@@ -115,7 +115,7 @@ export class LeistungDetailComponent implements OnInit {
 
   async ngOnInit() {
     const [alle, formulare] = await Promise.all([
-      this.api.get('/api/inhalte/leistungen'),
+      this.api.get<LeistungMitAnspruch[]>('/api/inhalte/leistungen'),
       this.sitzung.benutzer()?.rolle === 'VERSICHERTER' ? this.api.get<{ code: string; verfuegbar: boolean }[]>('/api/formulare') : Promise.resolve(null),
     ]);
     if (formulare) this.verfuegbar.set(new Set(formulare.filter(f => f.verfuegbar).map(f => f.code)));

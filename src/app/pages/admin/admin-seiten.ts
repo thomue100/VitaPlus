@@ -3,6 +3,8 @@ import { ChangeDetectionStrategy, Component, inject, OnDestroy, OnInit, signal }
 import { FormsModule } from '@angular/forms';
 import { TEAMS } from '../../core/konfiguration';
 import { FaqEintrag, Meldung } from '../../core/models';
+import { FeedbackAuswertung, Fehlereintrag, Kennzahlen, Loeschlauf, Meldungsstand, Mitarbeiter, MitarbeiterAenderung, MitarbeiterAnlage, Monitoring, NeuerZugang, ProtokollZeile, Systemstatus } from '../../core/api-typen';
+import { ortszeit } from '../../core/util/datum';
 import { Api } from '../../core/services/api.service';
 import { fehlertext } from '../../core/services/auth.interceptor';
 import { UiService } from '../../core/services/ui.service';
@@ -41,8 +43,8 @@ import { DatumEingabeComponent } from '../../shared/datum-eingabe.component';
 })
 export class AdminMonitoringComponent implements OnInit, OnDestroy {
   private api = inject(Api);
-  readonly m = signal<any>(null);
-  readonly stand = signal(new Date().toISOString());
+  readonly m = signal<Monitoring | null>(null);
+  readonly stand = signal(ortszeit(new Date().toISOString()));
   private timer?: ReturnType<typeof setInterval>;
   ngOnInit() {
     this.laden();
@@ -53,12 +55,12 @@ export class AdminMonitoringComponent implements OnInit, OnDestroy {
     clearInterval(this.timer);
   }
   async laden(hintergrund = false) {
-    this.m.set(await this.api.get('/api/admin/monitoring', undefined, { hintergrund }));
-    const d = new Date();
-    this.stand.set(`${d.toLocaleDateString('sv-SE')}T${d.toTimeString().substring(0, 8)}`);
+    this.m.set(await this.api.get<Monitoring>('/api/admin/monitoring', undefined, { hintergrund }));
+    // Stand in Berliner Zeit wie alle anderen Zeitangaben (nicht in der Zeitzone des Browsers)
+    this.stand.set(ortszeit(new Date().toISOString()));
   }
   hoehe(n: number) {
-    const max = Math.max(1, ...this.m().verlauf.map((p: any) => p.anzahl));
+    const max = Math.max(1, ...(this.m()?.verlauf ?? []).map(p => p.anzahl));
     return (n / max) * 100;
   }
 }
@@ -89,9 +91,9 @@ export class AdminMonitoringComponent implements OnInit, OnDestroy {
 })
 export class AdminKennzahlenComponent implements OnInit {
   private api = inject(Api);
-  readonly k = signal<any>(null);
+  readonly k = signal<Kennzahlen | null>(null);
   async ngOnInit() {
-    this.k.set(await this.api.get('/api/admin/kennzahlen'));
+    this.k.set(await this.api.get<Kennzahlen>('/api/admin/kennzahlen'));
   }
 }
 
@@ -136,27 +138,27 @@ export class AdminMitarbeitendeComponent implements OnInit {
   private api = inject(Api);
   private ui = inject(UiService);
   readonly teams = TEAMS;
-  readonly liste = signal<any[]>([]);
+  readonly liste = signal<Mitarbeiter[]>([]);
   readonly neuOffen = signal(false);
-  readonly zugang = signal<any>(null);
-  neu: any = { vorname: '', nachname: '', email: '', rolle: 'SACHBEARBEITER', team: '', freigabeLimit: 1000, teamleitung: false };
+  readonly zugang = signal<NeuerZugang | null>(null);
+  neu: MitarbeiterAnlage = { vorname: '', nachname: '', email: '', rolle: 'SACHBEARBEITER', team: '', freigabeLimit: 1000, teamleitung: false };
 
   ngOnInit() {
     this.laden();
   }
   async laden() {
-    this.liste.set(await this.api.get('/api/admin/mitarbeitende'));
+    this.liste.set(await this.api.get<Mitarbeiter[]>('/api/admin/mitarbeitende'));
   }
   async anlegen() {
     try {
-      this.zugang.set(await this.api.post('/api/admin/mitarbeitende', this.neu));
+      this.zugang.set(await this.api.post<NeuerZugang>('/api/admin/mitarbeitende', this.neu));
       this.ui.erfolg('Mitarbeiter/in angelegt.');
       this.laden();
     } catch (e) {
       this.ui.fehler(fehlertext(e));
     }
   }
-  async aendern(m: any, aenderung: any) {
+  async aendern(m: Mitarbeiter, aenderung: MitarbeiterAenderung) {
     try {
       await this.api.put(`/api/admin/mitarbeitende/${m.id}`, aenderung);
       this.ui.erfolg('Gespeichert und protokolliert.');
@@ -165,7 +167,7 @@ export class AdminMitarbeitendeComponent implements OnInit {
     }
     this.laden();
   }
-  limit(m: any) {
+  limit(m: Mitarbeiter) {
     const w = prompt(`Neues Freigabelimit für ${m.vorname} ${m.nachname} in Euro:`, String(m.freigabeLimit ?? 0));
     if (w !== null) this.aendern(m, { freigabeLimit: Number(w) });
   }
@@ -223,8 +225,8 @@ export class AdminInhalteComponent implements OnInit {
   readonly faqs = signal<FaqEintrag[]>([]);
   readonly meldungen = signal<Meldung[]>([]);
   readonly kategorien = signal<string[]>([]);
-  faq: any = {};
-  meldung: any = {};
+  faq: Partial<FaqEintrag> = {};
+  meldung: Partial<Meldung> = {};
 
   ngOnInit() {
     this.faqNeu();
@@ -232,7 +234,7 @@ export class AdminInhalteComponent implements OnInit {
     this.laden();
   }
   async laden() {
-    const [f, m] = await Promise.all([this.api.get<FaqEintrag[]>('/api/inhalte/faq'), this.api.get('/api/inhalte/meldungen')]);
+    const [f, m] = await Promise.all([this.api.get<FaqEintrag[]>('/api/inhalte/faq'), this.api.get<Meldungsstand>('/api/inhalte/meldungen')]);
     this.faqs.set(f);
     this.kategorien.set(Array.from(new Set(f.map(x => x.kategorie))));
     this.meldungen.set(m.meldungen);
@@ -300,17 +302,17 @@ export class AdminInhalteComponent implements OnInit {
 export class AdminProtokolleComponent implements OnInit {
   private api = inject(Api);
   readonly reiter = signal<'audit' | 'fehler'>('audit');
-  readonly audit = signal<any[]>([]);
-  readonly fehler = signal<any[]>([]);
+  readonly audit = signal<ProtokollZeile[]>([]);
+  readonly fehler = signal<Fehlereintrag[]>([]);
   f = { stufe: '', suche: '' };
   ngOnInit() {
     this.laden();
   }
   async laden() {
-    this.audit.set(await this.api.get('/api/admin/protokoll', this.f));
+    this.audit.set(await this.api.get<ProtokollZeile[]>('/api/admin/protokoll', this.f));
   }
   async fehlerLaden() {
-    this.fehler.set(await this.api.get('/api/admin/fehler'));
+    this.fehler.set(await this.api.get<Fehlereintrag[]>('/api/admin/fehler'));
   }
 }
 
@@ -337,9 +339,9 @@ export class AdminProtokolleComponent implements OnInit {
 })
 export class AdminFeedbackComponent implements OnInit {
   private api = inject(Api);
-  readonly f = signal<any>(null);
+  readonly f = signal<FeedbackAuswertung | null>(null);
   async ngOnInit() {
-    this.f.set(await this.api.get('/api/admin/feedback'));
+    this.f.set(await this.api.get<FeedbackAuswertung>('/api/admin/feedback'));
   }
 }
 
@@ -376,24 +378,24 @@ export class AdminSystemComponent implements OnInit {
   readonly demo = laufzeit.demo;
   private api = inject(Api);
   private ui = inject(UiService);
-  readonly s = signal<any>(null);
+  readonly s = signal<Systemstatus | null>(null);
   text = '';
   async ngOnInit() {
-    const s = await this.api.get('/api/admin/system');
+    const s = await this.api.get<Systemstatus>('/api/admin/system');
     this.s.set(s);
     this.text = s.wartungstext;
   }
   async umschalten(an: boolean) {
     if (an && !(await this.ui.bestaetigen('Wartungsmodus aktivieren', 'Alle Versicherten werden sofort abgemeldet und können sich nicht mehr anmelden.', { gefaehrlich: true, bestaetigen: 'Aktivieren' }))) return;
     try {
-      this.s.set(await this.api.put('/api/admin/system', { wartungsmodus: an, wartungstext: this.text }));
+      this.s.set(await this.api.put<Systemstatus>('/api/admin/system', { wartungsmodus: an, wartungstext: this.text }));
       this.ui.erfolg(an ? 'Wartungsmodus aktiv.' : 'Wartungsmodus beendet.');
     } catch (e) {
       this.ui.fehler(fehlertext(e));
     }
   }
   async stoerung(an: boolean) {
-    this.s.set(await this.api.put('/api/admin/system', { stoerung: an }));
+    this.s.set(await this.api.put<Systemstatus>('/api/admin/system', { stoerung: an }));
     this.ui.info(an ? 'Störungssimulation aktiv.' : 'Störungssimulation beendet.');
   }
   async zuruecksetzen() {
@@ -403,7 +405,7 @@ export class AdminSystemComponent implements OnInit {
     window.location.href = '/anmelden';
   }
   async loeschlauf() {
-    const r = await this.api.post('/api/admin/loeschlauf');
+    const r = await this.api.post<Loeschlauf>('/api/admin/loeschlauf');
     this.ui.info(`Löschlauf abgeschlossen: ${r.nachrichten} Nachrichten, ${r.tokens} Tokens entfernt.`);
   }
 }

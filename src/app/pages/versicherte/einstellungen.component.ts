@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, isDevMode,
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Protokolleintrag } from '../../core/models';
+import { Geraet, VorgangsUebersicht } from '../../core/api-typen';
 import { Api } from '../../core/services/api.service';
 import { fehlertext } from '../../core/services/auth.interceptor';
 import { SitzungService } from '../../core/services/sitzung.service';
@@ -14,7 +15,8 @@ import { DatumPipe } from '../../shared/pipes';
 import { serverfehlerSetzen, VpValidatoren } from '../../shared/validatoren';
 import { anEchtesBackend } from '../../core/laufzeit';
 import { AuthenticatorAppComponent } from './authenticator-app.component';
-import { passkeyErzeugen, passkeysMoeglich } from '../../core/util/webauthn';
+import { passkeyErzeugen, passkeysMoeglich } from '../../core/util/webauthn';
+import { apiFehler } from '../../core/api-typen';
 
 type Bereich = 'sicherheit' | 'benachrichtigungen' | 'darstellung' | 'datenschutz' | 'konto';
 
@@ -170,7 +172,7 @@ export class EinstellungenComponent implements OnInit {
   /** Echtes Backend: Authenticator-App statt SMS-Code der Simulation */
   readonly authenticatorApp = anEchtesBackend('POST', '/api/profil/zwei-faktor/einrichten');
   readonly sitzungen = signal<any[]>([]);
-  readonly geraete = signal<{ name: string; aktiv: boolean }[]>([]);
+  readonly geraete = signal<Geraet[]>([]);
   readonly protokoll = signal<Protokolleintrag[]>([]);
   readonly zfCodeGesendet = signal(false);
   readonly entwicklerCode = signal<string | null>(null);
@@ -205,7 +207,8 @@ export class EinstellungenComponent implements OnInit {
       this.passkeyName = '';
       await this.passkeysLaden();
       this.ui.erfolg('Der Passkey wurde hinzugefügt. Sie können sich damit ab sofort ohne Passwort anmelden.');
-    } catch (e: any) {
+    } catch (ausnahme) {
+      const e = apiFehler(ausnahme);
       this.ui.fehler(e?.name === 'NotAllowedError' ? 'Das Hinzufügen des Passkeys wurde abgebrochen.'
         : e?.name === 'InvalidStateError' ? 'Auf diesem Gerät ist bereits ein Passkey für Ihr Konto gespeichert.' : fehlertext(e));
     }
@@ -224,7 +227,7 @@ export class EinstellungenComponent implements OnInit {
     this.dsp = { ...b.datenschutzPraeferenzen };
     this.sitzungen.set(await this.api.get('/api/konto/sitzungen'));
     if (b.rolle === 'VERSICHERTER') {
-      const [g, ue] = await Promise.all([this.api.get('/api/konto/geraete'), this.api.get('/api/vorgaenge/uebersicht')]);
+      const [g, ue] = await Promise.all([this.api.get<Geraet[]>('/api/konto/geraete'), this.api.get<VorgangsUebersicht>('/api/vorgaenge/uebersicht')]);
       this.geraete.set(g);
       this.offeneVorgaenge.set(ue.offen);
       this.protokollLaden();
@@ -318,7 +321,8 @@ export class EinstellungenComponent implements OnInit {
       this.sitzung.lokalBeenden();
       this.ui.info('Ihr Online-Konto wurde gelöscht.');
       this.router.navigate(['/anmelden']);
-    } catch (e: any) {
+    } catch (ausnahme) {
+      const e = apiFehler(ausnahme);
       if (e?.error?.code === 'OFFENE_VORGAENGE' && (await this.ui.bestaetigen('Offene Vorgänge', fehlertext(e) + ' Trotzdem löschen?', { bestaetigen: 'Trotzdem löschen', gefaehrlich: true }))) {
         return this.kontoLoeschen(true);
       }

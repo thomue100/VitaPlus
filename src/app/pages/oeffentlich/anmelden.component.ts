@@ -8,6 +8,7 @@ import { SymbolComponent } from '../../shared/symbol.component';
 import { anEchtesBackend, laufzeit } from '../../core/laufzeit';
 import { passkeysMoeglich } from '../../core/util/webauthn';
 import { DEMO_TOTP, totp, totpRestSekunden } from '../../core/util/totp';
+import { apiFehler } from '../../core/api-typen';
 
 @Component({
   selector: 'vp-anmelden',
@@ -240,7 +241,8 @@ export class AnmeldenComponent implements OnInit, OnDestroy {
     try {
       await this.sitzung.anmeldenMitPasskey();
       this.router.navigateByUrl(this.ziel() || this.sitzung.startseite());
-    } catch (e: any) {
+    } catch (ausnahme) {
+      const e = apiFehler(ausnahme);
       this.fehler.set(e?.name === 'NotAllowedError' || e?.message === 'Abgebrochen' ? 'Die Anmeldung mit Passkey wurde abgebrochen.' : fehlertext(e, 'Die Anmeldung mit Passkey ist fehlgeschlagen.'));
       this.gesperrt.set(e?.error?.code === 'GESPERRT');
     } finally {
@@ -261,7 +263,8 @@ export class AnmeldenComponent implements OnInit, OnDestroy {
         return;
       }
       this.router.navigateByUrl(this.ziel() || this.sitzung.startseite());
-    } catch (e: any) {
+    } catch (ausnahme) {
+      const e = apiFehler(ausnahme);
       this.fehler.set(fehlertext(e, 'Die Anmeldung ist fehlgeschlagen.'));
       this.gesperrt.set(e?.error?.code === 'GESPERRT');
       this.nichtAktiviert.set(e?.error?.code === 'NICHT_AKTIVIERT');

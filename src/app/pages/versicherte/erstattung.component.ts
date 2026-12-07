@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, OnInit, resource, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AUTO_GENEHMIGUNG_BIS, ERSTATTUNGEN, RECHNUNG_MAX_ALTER_MONATE } from '../../core/konfiguration';
@@ -16,6 +17,7 @@ import { DateienComponent, FeldfehlerComponent, StatusComponent } from '../../sh
 import { EuroPipe } from '../../shared/pipes';
 import { serverfehlerSetzen, VpValidatoren } from '../../shared/validatoren';
 import { DatumEingabeComponent } from '../../shared/datum-eingabe.component';
+import { apiFehler } from '../../core/api-typen';
 
 @Component({
   selector: 'vp-erstattung',
@@ -109,13 +111,11 @@ export class ErstattungComponent implements OnInit, HatUngespeicherteAenderungen
   readonly maxDatum = toIso(heute());
   readonly tarif = computed(() => this.sitzung.benutzer()!.tarif);
   readonly personen = signal<Person[]>([]);
-  readonly budget = signal<Budget | null>(null);
   readonly belege = signal<Anhang[]>([]);
   readonly ergebnis = signal<Vorgang | null>(null);
   readonly fehler = signal<string | null>(null);
   readonly sendet = signal(false);
   readonly belegFehler = signal(false);
-  readonly werte = signal<any>({});
   /** Ergebnis der automatischen Belegerkennung (nur echtes Backend) */
   readonly belegHinweis = signal<{ text: string; duplikat: string | null; uebernommen: string[] } | null>(null);
   private readonly belegleser = anEchtesBackend('POST', '/api/erstattung/beleg');
@@ -127,6 +127,25 @@ export class ErstattungComponent implements OnInit, HatUngespeicherteAenderungen
     rechnungsnummer: ['', [Validators.required, Validators.maxLength(40)]], betrag: [null as number | null, [Validators.required, Validators.min(0.01), Validators.max(10000)]],
     leistungserbringer: ['', [Validators.required, Validators.maxLength(120)]], sitzungen: [1], verordnungVorhanden: [false], reiseziel: [''], bemerkung: [''],
   });
+
+  /** Aktuelle Eingaben – ab dem ersten Moment (nicht erst nach dem Laden der Personen) */
+  readonly werte = toSignal(this.form.valueChanges, { initialValue: this.form.getRawValue() });
+
+  /** Budget hängt nur von Leistung, Person und Jahr ab – nicht bei jedem Tastendruck neu laden */
+  private readonly budgetSchluessel = computed(
+    () => {
+      const w = this.werte();
+      if (!w.leistung) return undefined;
+      return { leistung: w.leistung, person: w.patientId || 'SELBST', jahr: (w.rechnungsdatum || toIso(heute())).substring(0, 4) };
+    },
+    { equal: (a, b) => a?.leistung === b?.leistung && a?.person === b?.person && a?.jahr === b?.jahr },
+  );
+  /** Lädt das Budget; eine veraltete Antwort (Leistung inzwischen gewechselt) wird verworfen */
+  private readonly budgetRessource = resource({
+    params: () => this.budgetSchluessel(),
+    loader: ({ params }) => this.api.budget(params.leistung, params.person, params.jahr),
+  });
+  readonly budget = computed<Budget | null>(() => (this.budgetRessource.hasValue() ? this.budgetRessource.value() : null));
 
   readonly regel = computed(() => ERSTATTUNGEN.find(r => r.code === this.werte().leistung));
   readonly vorschau = computed(() => {
@@ -168,20 +187,12 @@ export class ErstattungComponent implements OnInit, HatUngespeicherteAenderungen
   }
 
   async ngOnInit() {
-    this.personen.set(await this.api.personen());
-    this.form.valueChanges.subscribe(v => this.werte.set(v));
-    let letzterSchluessel = '';
-    this.form.valueChanges.subscribe(async v => {
-      const jahr = (v.rechnungsdatum || toIso(heute())).substring(0, 4);
-      const schluessel = `${v.leistung}|${v.patientId}|${jahr}`;
-      if (!v.leistung || schluessel === letzterSchluessel) return;
-      letzterSchluessel = schluessel;
-      this.budget.set(await this.api.budget(v.leistung, v.patientId || 'SELBST', jahr));
-    });
+    // Vor dem ersten await abonnieren: Eingaben während des Ladens dürfen nicht verloren gehen
     this.form.controls.leistung.valueChanges.subscribe(l => {
       this.form.controls.reiseziel.setValidators(l === 'REISEIMPF' ? Validators.required : null);
       this.form.controls.reiseziel.updateValueAndValidity({ emitEvent: false });
     });
+    this.personen.set(await this.api.personen());
   }
 
   ungespeichert() {
@@ -198,7 +209,8 @@ export class ErstattungComponent implements OnInit, HatUngespeicherteAenderungen
       const v = await this.api.erstattung({ ...this.form.getRawValue(), anhaenge: this.belege() });
       this.ergebnis.set(v);
       this.form.markAsPristine();
-    } catch (e: any) {
+    } catch (ausnahme) {
+      const e = apiFehler(ausnahme);
       if (e?.error?.code === 'BANK_FEHLT') {
         this.ui.fehler(fehlertext(e));
         this.router.navigate(['/profil']);
@@ -214,6 +226,6 @@ export class ErstattungComponent implements OnInit, HatUngespeicherteAenderungen
     this.ergebnis.set(null);
     this.form.reset({ leistung: '', patientId: 'SELBST', sitzungen: 1, verordnungVorhanden: false });
     this.belege.set([]);
-    this.budget.set(null);
+    // Budget: Leistung ist jetzt leer → Resource ruht; bei erneuter Auswahl wird der verbrauchte Betrag frisch geladen
   }
 }

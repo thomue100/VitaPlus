@@ -5,7 +5,8 @@ import { Api } from '../../core/services/api.service';
 import { fehlertext } from '../../core/services/auth.interceptor';
 import { UiService } from '../../core/services/ui.service';
 import { erzeugePdf } from '../pdf';
-import { dokumentAnzeigen } from './vorschau';
+import { dokumentAnzeigen } from './vorschau';
+import { apiFehler } from '../../core/api-typen';
 
 /**
  * Liefert eine Funktion, die einen Anhang im Dokumentbetrachter öffnet (im Injektionskontext aufrufen).
@@ -19,7 +20,8 @@ export function anhangOeffner() {
     try {
       const blob = await api.datei(`/api/dateien/${encodeURIComponent(a.id)}/inhalt`);
       dokumentAnzeigen(a.name, blob, a.name);
-    } catch (e: any) {
+    } catch (ausnahme) {
+      const e = apiFehler(ausnahme);
       if (e?.status === 404) dokumentAnzeigen(a.name, archivkopie(a, bezug), a.name.replace(/\.\w+$/, '') + '_Archivkopie.pdf');
       else ui.fehler(fehlertext(e, 'Das Dokument konnte nicht geladen werden.'));
     }

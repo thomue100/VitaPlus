@@ -4,7 +4,8 @@ import { Router } from '@angular/router';
 import { Api } from '../core/services/api.service';
 import { fehlertext } from '../core/services/auth.interceptor';
 import { SitzungService } from '../core/services/sitzung.service';
-import { SymbolComponent } from '../shared/symbol.component';
+import { SymbolComponent } from '../shared/symbol.component';
+import { apiFehler } from '../core/api-typen';
 
 interface ChatLink { text: string; ziel: string }
 interface ChatNachricht {
@@ -193,7 +194,8 @@ export class ChatComponent {
       this.kontext = r.kontext || {};
       const { kontext: _k, ...nachricht } = r;
       this.nachrichten.update(l => [...l, { ...nachricht, zeit: new Date().toISOString() }]);
-    } catch (e: any) {
+    } catch (ausnahme) {
+      const e = apiFehler(ausnahme);
       if (e?.error?.code === 'EINWILLIGUNG_FEHLT') {
         this.wartend = t;
         this.einwilligungNoetig.set(true);

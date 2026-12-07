@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } 
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Anhang, Gesundheitskarte } from '../../core/models';
+import { Ersatzbescheinigung } from '../../core/api-typen';
 import { KartenfotoService } from '../../core/services/kartenfoto.service';
 import { Api } from '../../core/services/api.service';
 import { fehlertext } from '../../core/services/auth.interceptor';
@@ -243,7 +244,7 @@ export class GesundheitskarteComponent implements OnInit {
 
   ersatzbescheinigung() {
     this.ausfuehren(async () => {
-      const r = await this.api.post('/api/karten/ersatzbescheinigung', this.eeb);
+      const r = await this.api.post<Ersatzbescheinigung>('/api/karten/ersatzbescheinigung', this.eeb);
       this.ui.info(r.hinweis);
       this.eebOffen.set(false);
     }, 'Die Ersatzbescheinigung wurde übermittelt.');

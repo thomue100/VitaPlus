@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } 
 import { RouterLink } from '@angular/router';
 import { TARIFE } from '../../core/konfiguration';
 import { Gesundheitskarte, Termin } from '../../core/models';
+import { OffenerFragebogen } from '../../core/api-typen';
 import { Api } from '../../core/services/api.service';
 import { KartenfotoService } from '../../core/services/kartenfoto.service';
 import { BonusApi, BonusDaten, PostfachApi, TerminApi } from '../../core/services/service-api.service';
@@ -144,7 +145,7 @@ export class StartComponent implements OnInit {
   readonly termin = signal<Termin | null>(null);
   readonly beitrag = signal<any>(null);
   /** Fragebögen, die die Kasse angestoßen hat (auch per Brief mit PIN beantwortbar) */
-  readonly frageboegen = signal<{ kennung: string; titel: string; frist: string }[]>([]);
+  readonly frageboegen = signal<OffenerFragebogen[]>([]);
   readonly tarifName = computed(() => TARIFE[this.sitzung.benutzer()!.tarif].name);
   readonly bonusJahr = computed(() => this.bonus()?.jahre.find(j => j.jahr === this.jahr));
 
@@ -187,7 +188,7 @@ export class StartComponent implements OnInit {
       this.postfach.zaehlerAktualisieren(),
     ]);
     this.uebersicht.set(u);
-    this.api.get('/api/einmalformulare').then(l => this.frageboegen.set(l)).catch(() => this.frageboegen.set([]));
+    this.api.get<OffenerFragebogen[]>('/api/einmalformulare').then(l => this.frageboegen.set(l)).catch(() => this.frageboegen.set([]));
     this.bonus.set(bonus);
     this.beitrag.set(beitrag);
     this.termin.set(termine.filter(t => t.status === 'GEBUCHT' && t.datum >= heuteIso()).sort((a, b) => a.datum.localeCompare(b.datum))[0] || null);

@@ -1,3 +1,4 @@
+import type { VorgangsUebersicht } from '../api-typen';
 import {
   AUTO_GENEHMIGUNG_BIS, ERLAUBTE_DATEITYPEN, ERSTATTUNGEN, KINDERKRANKENGELD_TAGE_PRO_KIND, MAX_ANHANG_BYTES,
   RECHNUNG_MAX_ALTER_MONATE, RECHNUNG_MAX_BETRAG, VORGANG_TYP_TEXT,
@@ -370,7 +371,7 @@ function nachreichen(a: Anfrage) {
   return v;
 }
 
-function uebersicht(a: Anfrage) {
+function uebersicht(a: Anfrage): VorgangsUebersicht {
   const b = a.benutzer!;
   const eigene = a.store.vorgaenge.filter(v => v.benutzerId === b.id);
   const jahr = String(heute().getFullYear());

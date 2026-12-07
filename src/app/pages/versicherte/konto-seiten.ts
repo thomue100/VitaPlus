@@ -3,6 +3,7 @@ import { anEchtesBackend } from '../../core/laufzeit';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Anhang, Benachrichtigung, Vollmacht } from '../../core/models';
+import { Benachrichtigungsliste } from '../../core/api-typen';
 import { Api, BenachrichtigungService } from '../../core/services/api.service';
 import { fehlertext } from '../../core/services/auth.interceptor';
 import { UiService } from '../../core/services/ui.service';
@@ -10,7 +11,8 @@ import { DateienComponent, FeldfehlerComponent, StatusComponent } from '../../sh
 import { DatumPipe } from '../../shared/pipes';
 import { herunterladen } from '../../shared/pdf';
 import { serverfehlerSetzen, VpValidatoren } from '../../shared/validatoren';
-import { DatumEingabeComponent } from '../../shared/datum-eingabe.component';
+import { DatumEingabeComponent } from '../../shared/datum-eingabe.component';
+import { apiFehler } from '../../core/api-typen';
 
 const UMFANG: Record<string, string> = { POSTFACH: 'Postfach lesen', ANTRAEGE: 'Anträge stellen', AUSKUNFT: 'Auskünfte erhalten', PFLEGE: 'Pflegeangelegenheiten', BEITRAEGE: 'Beitragsangelegenheiten', EPA: 'Elektronische Patientenakte', ALLES: 'Alle Angelegenheiten' };
 
@@ -236,7 +238,8 @@ export class DatenschutzCenterComponent implements OnInit {
     try {
       this.einwilligungen.set(await this.api.put(`/api/einwilligungen/${e.code}`, { erteilt, bonusBeenden }));
       this.ui.erfolg(erteilt ? 'Einwilligung erteilt.' : 'Einwilligung widerrufen.');
-    } catch (err: any) {
+    } catch (ausnahme) {
+      const err = apiFehler(ausnahme);
       if (err?.error?.code === 'BONUS_TEILNAHME' && (await this.ui.bestaetigen('Bonusprogramm beenden?', fehlertext(err), { bestaetigen: 'Teilnahme beenden', gefaehrlich: true }))) {
         return this.setzen(e, erteilt, true);
       }
@@ -248,7 +251,8 @@ export class DatenschutzCenterComponent implements OnInit {
     try {
       const d = await this.api.get('/api/datenschutz/export');
       herunterladen(new Blob([JSON.stringify(d, null, 2)], { type: 'application/json' }), `VitaPlus_Datenkopie_${new Date().toLocaleDateString('sv-SE')}.json`);
-    } catch (e: any) {
+    } catch (ausnahme) {
+      const e = apiFehler(ausnahme);
       if (e?.error?.code === 'KEINE_AUSKUNFT') {
         this.ui.info('Bitte beantragen Sie zuerst eine Datenauskunft.');
         this.router.navigate(['/antraege/neu/DATENSCHUTZANFRAGE']);
@@ -289,7 +293,7 @@ export class BenachrichtigungenComponent implements OnInit {
     this.laden();
   }
   async laden() {
-    const r = await this.api.get('/api/benachrichtigungen', { kategorie: this.kategorie });
+    const r = await this.api.get<Benachrichtigungsliste>('/api/benachrichtigungen', { kategorie: this.kategorie });
     this.liste.set(r.eintraege);
     this.service.ungelesen.set(r.ungelesen);
   }

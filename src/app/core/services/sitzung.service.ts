@@ -4,7 +4,8 @@ import { computed, inject, Injectable, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { SESSION_TIMEOUT_MINUTEN } from '../konfiguration';
-import { Benutzer } from '../models';
+import { Benutzer } from '../models';
+import { apiFehler } from '../api-typen';
 
 export type AngemeldeterBenutzer = Omit<Benutzer, 'passwort' | 'zweiFaktorCode' | 'fehlversuche'> & { bank?: Benutzer['bank'] & { ibanMaskiert?: string } };
 
@@ -96,7 +97,8 @@ export class SitzungService {
       this.vorlaeufigesToken = undefined;
       this.abschliessen(a);
       return a;
-    } catch (e: any) {
+    } catch (ausnahme) {
+      const e = apiFehler(ausnahme);
       if (e?.error?.code === 'SITZUNG_ABGELAUFEN') this.vorlaeufigesToken = undefined;
       throw e;
     }

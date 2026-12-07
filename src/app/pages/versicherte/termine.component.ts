@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
+import { apiFehler } from '../../core/api-typen';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { BERATUNGSTHEMEN, FILIALEN, MAX_OFFENE_TERMINE } from '../../core/konfiguration';
@@ -128,7 +129,7 @@ export class TermineComponent implements OnInit {
       this.termine.set(await this.api.liste());
     } catch (e) {
       this.ui.fehler(fehlertext(e));
-      if ((e as any)?.error?.feld === 'uhrzeit') {
+      if (apiFehler(e).error?.feld === 'uhrzeit') {
         this.schritt.set(2);
         this.slotsLaden();
       }

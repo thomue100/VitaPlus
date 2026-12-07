@@ -1,4 +1,5 @@
 import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
+import { apiFehler } from '../core/api-typen';
 import { heute, parseIso } from '../core/util/datum';
 import { istIbanGueltig, istPasswortRegelkonform, istPlzGueltig, istSteuerIdGueltig, istTelefonGueltig, istVersichertennummerFormal } from '../core/util/pruefungen';
 
@@ -29,7 +30,8 @@ export const VpValidatoren = {
 };
 
 /** Überträgt einen feldbezogenen Backend-Fehler auf das passende Formularfeld. */
-export function serverfehlerSetzen(form: AbstractControl, e: any): boolean {
+export function serverfehlerSetzen(form: AbstractControl, ausnahme: unknown): boolean {
+  const e = apiFehler(ausnahme);
   const feld = e?.error?.feld;
   const meldung = e?.error?.detail || e?.error?.meldung;
   const c = feld ? form.get(feld) : null;

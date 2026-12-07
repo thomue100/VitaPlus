@@ -1,3 +1,4 @@
+import type { BenutzerOhneGeheimnisse } from '../api-typen';
 import { AusgehendeNachricht, Benutzer, Nachricht, Store, Vorgang, VorgangStatus } from '../models';
 import { jetztIso } from '../util/datum';
 import { db, neueId } from './db';
@@ -114,7 +115,7 @@ export function postfachNachricht(
   return n;
 }
 
-export function ohnePasswort(b: Benutzer) {
+export function ohnePasswort(b: Benutzer): BenutzerOhneGeheimnisse {
   const { passwort, zweiFaktorCode, fehlversuche, aktivierungscode, ...rest } = b;
   return rest;
 }

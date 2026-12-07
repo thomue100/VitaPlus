@@ -6,7 +6,8 @@ import { SitzungService } from '../../core/services/sitzung.service';
 import { UiService } from '../../core/services/ui.service';
 import { FeldfehlerComponent } from '../../shared/bausteine';
 import { laufzeit } from '../../core/laufzeit';
-import { DEMO_TOTP, totp } from '../../core/util/totp';
+import { DEMO_TOTP, totp } from '../../core/util/totp';
+import { apiFehler } from '../../core/api-typen';
 
 const CODE = /^\d{6}$/;
 const WIEDERHERSTELLUNGSCODE = /^[A-Za-z0-9]{5}[- ]?[A-Za-z0-9]{5}$/;
@@ -102,7 +103,8 @@ export class ZweiFaktorComponent {
     try {
       await this.sitzung.codeBestaetigen(this.form.getRawValue().code.trim());
       this.router.navigateByUrl(this.zielUrl() || this.sitzung.startseite());
-    } catch (e: any) {
+    } catch (ausnahme) {
+      const e = apiFehler(ausnahme);
       if (e?.error?.code === 'SITZUNG_ABGELAUFEN') {
         this.ui.fehler(fehlertext(e));
         this.router.navigate(['/anmelden']);

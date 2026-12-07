@@ -1,3 +1,4 @@
+import type { OffenerFragebogen } from '../api-typen';
 import { Anhang, Benutzer, Einmalformular, Store } from '../models';
 import { einmalformular as einmalDef, EINMALFORMULARE } from '../formulare/einmal-katalog';
 import { FeldDef, FormularDef } from '../formulare/formular-typen';
@@ -505,7 +506,7 @@ async function eigenes(a: Anfrage): Promise<Einmalformular> {
   return e;
 }
 
-export async function kontoListe(a: Anfrage) {
+export async function kontoListe(a: Anfrage): Promise<OffenerFragebogen[]> {
   const b = a.benutzer!;
   await nachholen(a.store, b.id);
   return liste(a.store).filter(e => e.benutzerId === b.id && OFFEN.includes(e.status))
