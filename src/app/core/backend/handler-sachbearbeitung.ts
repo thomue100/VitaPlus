@@ -356,9 +356,16 @@ Gegen diese Entscheidung können Sie innerhalb eines Monats nach Bekanntgabe Wid
     case 'RENTE':
       if (vers) { vers.beschaeftigung = 'RENTNER'; vers.versicherungsart = d['kvdrVoraussichtlich'] ? 'KVDR' : 'FREIWILLIG'; }
       return {};
-    case 'KUENDIGUNG':
+    case 'KUENDIGUNG': {
+      const ende = String(d['endeZum']).split('-').reverse().join('.');
+      if (d['meldungId']) {
+        // Wechsel im Meldeverfahren: Das Ende bestätigt die VitaPlus, sobald die neue Kasse die Aufnahme meldet
+        return { text: `Wechsel zur ${d['neueKasse']} im Meldeverfahren`, nachricht: `Ihr Wechsel zur ${d['neueKasse']} (Demo) läuft im elektronischen Meldeverfahren. Sobald die neue Kasse Ihre Aufnahme meldet, bestätigen wir das Ende Ihrer Mitgliedschaft zum ${ende}. Den Stand sehen Sie unter „Meine Versicherung“.` };
+      }
       if (vers) vers.mitgliedBis = d['endeZum'];
-      return { text: `Kündigung bestätigt zum ${d['endeZum']}`, nachricht: `wir bestätigen das Ende Ihrer Mitgliedschaft zum ${String(d['endeZum']).split('-').reverse().join('.')}. Schade, dass Sie gehen!` };
+      const nachweis = d['nachweisBis'] ? ` Wirksam wird die Kündigung nur, wenn Sie uns bis ${String(d['nachweisBis']).split('-').reverse().join('.')} Ihre Anschlussversicherung nachweisen.` : '';
+      return { text: `Kündigung bestätigt zum ${d['endeZum']}`, nachricht: `wir bestätigen das Ende Ihrer Mitgliedschaft zum ${ende}.${nachweis} Schade, dass Sie gehen!` };
+    }
     case 'EINKOMMEN':
       if (vers) vers.bruttoMonat = Number(d['einkommen']);
       return { text: 'Beitrag neu festgesetzt' };

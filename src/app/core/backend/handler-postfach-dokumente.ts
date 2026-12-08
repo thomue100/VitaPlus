@@ -1,11 +1,13 @@
 import { TARIFE } from '../konfiguration';
-import { Nachricht, NachrichtKategorie, Ordner } from '../models';
+import { Benutzer, Nachricht, NachrichtKategorie, Ordner } from '../models';
 import type { VorgangsNachricht } from '../api-typen';
 import { berechneBeitrag } from '../util/berechnungen';
 import { addTage, alterAm, formatDatum, heute, heuteIso, jetztIso, parseIso, tageZwischen } from '../util/datum';
 import { Anfrage, ApiFehler, anrede, euro, pflicht, postfachNachricht, Route, voller } from './api-kontext';
 import { neueId } from './db';
 import { anhaengePruefen } from './handler-vorgaenge';
+import { kassenwahlKontext } from './handler-kassenwahl';
+import { ausschluss, bescheinigung } from './kassenwahlregeln';
 
 // ---------------------------------------------------------------- Postfach
 
@@ -163,13 +165,16 @@ function dokumentErstellen(a: Anfrage) {
   const kopf = [`${voller(b)}`, `${b.adresse.strasse} ${b.adresse.hausnummer}`, `${b.adresse.plz} ${b.adresse.ort}`, '', `Versichertennummer: ${b.versichertennummer}`, `Datum: ${formatDatum(heuteIso())}`, ''];
   let titel = verf.bezeichnung;
   let zeilen: string[] = [];
+  let ablage: Record<string, any> = parameter;
+  const hinweise: string[] = [];
   switch (typ) {
-    case 'MITGLIEDSBESCHEINIGUNG':
-      zeilen = [`Hiermit bestätigen wir, dass ${voller(b)}, geboren am ${formatDatum(b.geburtsdatum)},`,
-        `seit dem ${formatDatum(b.mitgliedSeit)} Mitglied der VitaPlus Krankenkasse ist.`, '',
-        `Versicherungsart: ${({ ANGESTELLT: 'Pflichtversicherung (Beschäftigte)', SELBSTSTAENDIG: 'Freiwillige Versicherung', STUDENT: 'Versicherungspflicht als Studierende/r', RENTNER: 'Krankenversicherung der Rentner' })[b.beschaeftigung]}`,
-        `Tarif: ${TARIFE[b.tarif].name}`, '', 'Die Mitgliedschaft besteht ungekündigt fort.'];
+    case 'MITGLIEDSBESCHEINIGUNG': {
+      const p = mitgliedsbescheinigungPruefen(b, parameter);
+      ablage = p;
+      hinweise.push(...bescheinigung(p, kassenwahlKontext(b)).hinweise);
+      zeilen = mitgliedsbescheinigung(a, b, p);
       break;
+    }
     case 'FAMILIENVERSICHERUNG': {
       const f = a.store.familie.find(x => x.id === parameter.familienmitgliedId && x.hauptversicherterId === b.id && x.status === 'AKTIV');
       if (!f) throw new ApiFehler(400, 'Bitte wählen Sie eine familienversicherte Person.', 'familienmitgliedId');
@@ -222,8 +227,82 @@ function dokumentErstellen(a: Anfrage) {
     }
   }
   const dateiname = `${titel.replace(/[^A-Za-z0-9ÄÖÜäöüß]+/g, '_').replace(/_+$/, '')}_${heuteIso()}.pdf`;
-  a.store.dokumente.push({ id: neueId('d'), benutzerId: b.id, typ, bezeichnung: titel, angefordertAm: jetztIso(), dateiname, parameter });
-  return { titel, dateiname, zeilen: [...kopf, ...zeilen, '', 'Mit freundlichen Grüßen', 'Ihre VitaPlus Krankenkasse'] };
+  a.store.dokumente.push({ id: neueId('d'), benutzerId: b.id, typ, bezeichnung: titel, angefordertAm: jetztIso(), dateiname, parameter: ablage });
+  return { titel, dateiname, zeilen: [...kopf, ...zeilen, '', 'Mit freundlichen Grüßen', 'Ihre VitaPlus Krankenkasse'], hinweise };
+}
+
+/** Zwecke der Mitgliedsbescheinigung und ihr Text in der Bescheinigung – wie DokumentController.ZWECKE */
+const ZWECKE: Record<string, string> = { BEHOERDE: 'Vorlage bei einer Behörde', ARBEITGEBER: 'Vorlage beim Arbeitgeber', HOCHSCHULE: 'Vorlage bei der Hochschule',
+  VERMIETER: 'Vorlage bei Vermieter oder Bank', SONSTIGES: 'Sonstiges' };
+
+const kuerzen = (s: string) => (s.length > 120 ? s.substring(0, 120) : s);
+const textVon = (v: unknown) => (v === undefined || v === null ? '' : String(v));
+
+/**
+ * Angaben zur Mitgliedsbescheinigung je Zweck prüfen; Angaben, die zum Zweck nicht gehören, werden verworfen.
+ * Fehler mit Feldbezug wie im Formular – wie DokumentController.mitgliedsbescheinigungPruefen.
+ */
+function mitgliedsbescheinigungPruefen(b: Benutzer, p: Record<string, any>): Record<string, any> {
+  const zweck = textVon(p['zweck']);
+  if (!ZWECKE[zweck]) throw new ApiFehler(400, 'Bitte wählen Sie, wofür Sie die Bescheinigung benötigen.', 'zweck', 'PFLICHTFELD');
+  const r: Record<string, any> = { zweck };
+  // Zur Vorlage bei: Pflicht für Behörde und Hochschule, sonst freiwillig; beim Arbeitgeber nicht vorgesehen
+  if (zweck !== 'ARBEITGEBER') {
+    const empfaenger = textVon(p['empfaenger']).trim();
+    if (!empfaenger && ['BEHOERDE', 'HOCHSCHULE'].includes(zweck)) throw new ApiFehler(400, 'Bitte geben Sie an, wem Sie die Bescheinigung vorlegen.', 'empfaenger', 'PFLICHTFELD');
+    if (empfaenger) r['empfaenger'] = kuerzen(empfaenger);
+  }
+  if (zweck === 'BEHOERDE') {
+    const az = textVon(p['aktenzeichen']).trim();
+    if (az) r['aktenzeichen'] = kuerzen(az);
+    if (p['mitFamilie']) r['mitFamilie'] = true;
+  }
+  if (zweck === 'HOCHSCHULE') {
+    const nr = textVon(p['matrikelnummer']).trim();
+    if (nr) r['matrikelnummer'] = kuerzen(nr);
+  }
+  if (zweck === 'SONSTIGES') {
+    const text = textVon(p['sonstigerZweck']).trim();
+    if (!text) throw new ApiFehler(400, 'Bitte beschreiben Sie kurz, wofür Sie die Bescheinigung benötigen.', 'sonstigerZweck', 'PFLICHTFELD');
+    r['sonstigerZweck'] = kuerzen(text);
+  }
+  const stichtag = textVon(p['stichtag']);
+  if (stichtag) {
+    if (!/^[0-9]{4}-[0-9]{2}-[0-9]{2}/.test(stichtag)) throw new ApiFehler(400, 'Bitte geben Sie ein gültiges Datum an.', 'stichtag');
+    const s = stichtag.substring(0, 10);
+    if (s > heuteIso()) throw new ApiFehler(400, 'Der Stichtag darf nicht in der Zukunft liegen.', 'stichtag');
+    if (b.mitgliedSeit && s < b.mitgliedSeit.substring(0, 10)) throw new ApiFehler(400, `Am Stichtag waren Sie noch nicht Mitglied der VitaPlus (Mitglied seit ${formatDatum(b.mitgliedSeit)}).`, 'stichtag');
+    if (b.mitgliedBis && s > b.mitgliedBis.substring(0, 10)) throw new ApiFehler(400, 'Am Stichtag waren Sie nicht mehr Mitglied der VitaPlus.', 'stichtag');
+    if (s !== heuteIso()) r['stichtag'] = s;
+  }
+  const nicht = ausschluss(bescheinigung(r, kassenwahlKontext(b)));
+  if (nicht) throw new ApiFehler(400, nicht.text, nicht.feld ?? 'zweck');
+  return r;
+}
+
+/** Text der Mitgliedsbescheinigung – wie DokumentController.mitgliedsbescheinigung */
+function mitgliedsbescheinigung(a: Anfrage, b: Benutzer, p: Record<string, any>): string[] {
+  const z: string[] = [];
+  if (p['empfaenger']) z.push(`Zur Vorlage bei: ${p['empfaenger']}`);
+  if (p['aktenzeichen']) z.push(`Ihr Zeichen: ${p['aktenzeichen']}`);
+  z.push(`Verwendungszweck: ${p['zweck'] === 'SONSTIGES' ? p['sonstigerZweck'] : ZWECKE[p['zweck']]}`, '');
+  z.push(`Hiermit bestätigen wir, dass ${voller(b)}, geboren am ${formatDatum(b.geburtsdatum)},`);
+  const seit = formatDatum(b.mitgliedSeit);
+  z.push(p['stichtag'] ? `am ${formatDatum(p['stichtag'])} Mitglied der VitaPlus Krankenkasse war (Mitglied seit dem ${seit}).` : `seit dem ${seit} Mitglied der VitaPlus Krankenkasse ist.`);
+  if (p['matrikelnummer']) z.push(`Matrikelnummer: ${p['matrikelnummer']}`);
+  z.push('', `Versicherungsart: ${({ ANGESTELLT: 'Pflichtversicherung (Beschäftigte)', SELBSTSTAENDIG: 'Freiwillige Versicherung', STUDENT: 'Versicherungspflicht als Studierende/r', RENTNER: 'Krankenversicherung der Rentner' } as Record<string, string>)[b.beschaeftigung]}`,
+    `Tarif: ${(TARIFE[b.tarif] ?? TARIFE['BASIS']).name}`);
+  if (p['mitFamilie']) {
+    const angehoerige = a.store.familie.filter(f => f.hauptversicherterId === b.id && f.status === 'AKTIV').sort((x, y) => x.geburtsdatum.localeCompare(y.geburtsdatum));
+    z.push('');
+    if (!angehoerige.length) z.push('Über das Mitglied ist niemand familienversichert.');
+    else {
+      z.push('Über das Mitglied beitragsfrei familienversichert:');
+      for (const f of angehoerige) z.push(`- ${f.vorname} ${f.nachname}, geboren am ${formatDatum(f.geburtsdatum)}`);
+    }
+  }
+  z.push('', b.mitgliedBis ? `Die Mitgliedschaft endet am ${formatDatum(b.mitgliedBis)}.` : 'Die Mitgliedschaft besteht ungekündigt fort.');
+  return z;
 }
 
 export const POSTFACH_DOKUMENT_ROUTEN: Route[] = [

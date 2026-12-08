@@ -532,3 +532,22 @@ export function bescheinigung(a: Angaben, k: Kontext): Ergebnis {
     + (k.mitgliedBis === null ? '.' : `, Mitgliedschaft endet am ${datumText(k.mitgliedBis)}.`);
   return r.ergebnis();
 }
+
+/**
+ * Vorprüfung in Klartext für die Zusammenfassung eines Formulars: Ergebnis, Gründe zur persönlichen Prüfung, Hinweise
+ * und einzureichende Nachweise. Bei „nicht möglich“ nur das Ergebnis (das Formular meldet den Grund am Feld). Wie Ergebnis.klartext.
+ */
+export function klartext(e: Ergebnis): string[] {
+  const l: string[] = [];
+  if (e.ergebnisText) l.push(e.ergebnisText);
+  if (e.einstufung === 'NICHT_MOEGLICH') return l;
+  for (const g of e.gruende) if (g.art === 'PRUEFUNG' && !l.includes(g.text)) l.push(g.text);
+  for (const h of e.hinweise) if (!l.includes(h)) l.push(h);
+  if (e.nachweise.length) l.push(`Bitte reichen Sie ein: ${e.nachweise.join(', ')}${e.nachweisBis ? ` – spätestens bis ${datumText(e.nachweisBis)}.` : '.'}`);
+  return l;
+}
+
+/** Erster Grund, der den Antrag ausschließt */
+export function ausschluss(e: Ergebnis): Grund | undefined {
+  return e.gruende.find(g => g.art === 'NICHT_MOEGLICH');
+}

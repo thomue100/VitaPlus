@@ -22,7 +22,7 @@ function versicherung(a: Anfrage): Versicherungsstatus {
   ];
   if (b.id === 'u1') zeiten.push({ von: '2004-09-01', bis: '2008-12-31', art: 'Familienversicherung / Studierende', kasse: 'VitaPlus' });
   if (b.id === 'u3') zeiten.push({ von: '1955-11-30', bis: '1978-03-31', art: 'Familienversicherung', kasse: 'AOK Bayern' });
-  const kuendigung = a.store.vorgaenge.find(v => v.benutzerId === b.id && v.typ === 'KUENDIGUNG' && !['ABGELEHNT', 'STORNIERT'].includes(v.status));
+  const kuendigung = a.store.vorgaenge.find(v => v.benutzerId === b.id && v.typ === 'KUENDIGUNG' && !['ABGELEHNT', 'STORNIERT'].includes(v.status) && !v.daten?.['meldungId']);
   return {
     status: b.mitgliedBis && parseIso(b.mitgliedBis) < heute() ? 'BEENDET' : kuendigung || b.mitgliedBis ? 'GEKUENDIGT' : 'AKTIV',
     versicherungsart: b.versicherungsart, beschaeftigung: b.beschaeftigung, arbeitgeber: b.arbeitgeber, tarif: b.tarif, tarifName: TARIFE[b.tarif].name,

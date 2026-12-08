@@ -154,7 +154,7 @@ export class DokumentApi {
   laden() {
     return firstValueFrom(this.http.get<{ typen: DokumentTyp[]; euLaender: string[]; historie: DokumentAnforderung[] }>('/api/dokumente'));
   }
-  erstellen(typ: string, parameter: Record<string, string>) {
-    return firstValueFrom(this.http.post<{ titel: string; dateiname: string; zeilen: string[] }>('/api/dokumente', { typ, parameter }));
+  erstellen(typ: string, parameter: Record<string, unknown>) {
+    return firstValueFrom(this.http.post<{ titel: string; dateiname: string; zeilen: string[]; hinweise?: string[] }>('/api/dokumente', { typ, parameter }));
   }
 }

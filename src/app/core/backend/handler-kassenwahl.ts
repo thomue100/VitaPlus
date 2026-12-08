@@ -23,6 +23,11 @@ export function kassenwahlKontext(b: Benutzer): Kontext {
   };
 }
 
+/** Kontext eines Beitritts über den Mitgliedsantrag – wie Kassenwahlkontext.beitritt (ohne Verlauf der bisherigen Kasse) */
+export function beitrittKontext(): Kontext {
+  return { heute: heuteIso(), bundesland: OHNE_LAND, geburtsdatum: null, versicherungsart: null, freiwillig: false, mitgliedSeit: null, mitgliedBis: null, zusatzbeitraege: [] };
+}
+
 /** Kontext des öffentlichen Wechselrechners aus den Angaben der Person – wie Kassenwahlkontext.rechner */
 function rechnerKontext(k: Record<string, any> | undefined, beitrittSicht: boolean): Kontext {
   const verlauf: F.Zusatzbeitrag[] = [];
@@ -113,8 +118,13 @@ function anschrift(b: Benutzer): string {
 }
 
 /** Wechsel eines Mitglieds weg von der VitaPlus: Termine nach den Kassenwahlregeln, Eingang der Wahlerklärung heute. */
-export function abgang(b: Benutzer, angaben: Record<string, unknown>): Kassenwahlmeldung {
-  if (meldungen().some(m => m.benutzerId === b.id && offenerStatus(m))) {
+/** Läuft für das Mitglied schon ein Wechsel (gemeldet oder bestätigt)? */
+export function laufenderWechsel(benutzerId: string): boolean {
+  return meldungen().some(m => m.benutzerId === benutzerId && offenerStatus(m));
+}
+
+export function abgang(b: Benutzer, angaben: Record<string, unknown>, vorgangId?: string): Kassenwahlmeldung {
+  if (laufenderWechsel(b.id)) {
     throw new ApiFehler(409, 'Es läuft bereits ein Kassenwechsel. Warten Sie die Antwort der anderen Krankenkasse ab.', 'neueKasse');
   }
   const a: Record<string, unknown> = { ...(angaben && typeof angaben === 'object' ? angaben : {}), wahlerklaerungAm: heuteIso() };
@@ -130,7 +140,7 @@ export function abgang(b: Benutzer, angaben: Record<string, unknown>): Kassenwah
   const m: Kassenwahlmeldung = {
     id: neueId('kw'), richtung: 'ABGANG', status: 'GEMELDET', art: e.art!, andereKasse: kasse, demo: true,
     eingang: e.eingang!, rueckmeldungBis: e.rueckmeldungBis ?? plusTage(e.eingang!, F.RUECKMELDUNG_TAGE), endeBisher: e.endeBisher, beginnNeu: e.beginnNeu,
-    ergebnisText: e.ergebnisText, verlauf: [], benutzerId: b.id, name: voller(b), grund: String(a['grund'] ?? '').trim(),
+    ergebnisText: e.ergebnisText, verlauf: [], benutzerId: b.id, ...(vorgangId ? { vorgangId } : {}), name: voller(b), grund: String(a['grund'] ?? '').trim(),
   };
   schritt(m, null, voller(b), `Wechsel zur ${kasse}${DEMO} gewählt (Wahlerklärung vom ${datumText(e.eingang!)}).`);
   schritt(m, 'GEMELDET', 'VitaPlus', `Wechsel erfasst – ${e.ergebnisText} Sobald die ${kasse}${DEMO}`

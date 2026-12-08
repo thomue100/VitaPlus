@@ -37,6 +37,12 @@ const KRANKENKASSEN = ['AOK Baden-Württemberg', 'AOK Bayern', 'AOK Bremen/Breme
   'SVLFG Landwirtschaftliche Krankenkasse', 'Techniker Krankenkasse', 'VIACTIV Krankenkasse', 'andere Betriebskrankenkasse (BKK)', 'andere gesetzliche Krankenkasse',
   'private Krankenversicherung', 'Krankenversicherung im Ausland'];
 
+/** Nur gesetzliche Kassen: Ziel eines Wechsels und bisherige Kasse bei einem Kassenwechsel */
+const GESETZLICHE_KASSEN = KRANKENKASSEN.filter(k => !['private Krankenversicherung', 'Krankenversicherung im Ausland'].includes(k));
+
+/** Bisheriger Status als Mitglied einer gesetzlichen Kasse (eigenes Wahlrecht) */
+const GKV_MITGLIED = ['PFLICHT_ARBEITGEBER', 'FREIWILLIG', 'ALG', 'BUERGERGELD', 'RENTNER', 'STUDENT', 'SELBSTSTAENDIG'];
+
 /** Kinder im Sinne der Familienversicherung und Ausbildungsarten */
 const KINDARTEN = ['KIND', 'STIEFKIND', 'ENKELKIND', 'PFLEGEKIND', 'ADOPTIONSPFLEGE'];
 const PARTNERARTEN = ['EHEPARTNER', 'LEBENSPARTNER'];
@@ -400,14 +406,37 @@ export const FORMULARE: FormularDef[] = [
         f.info('Arbeitslosengeld-Beziehende melden wir über die Agentur für Arbeit an – bitte teilen Sie uns dort Ihre Kassenwahl mit.'),
       ] },
       { titel: 'Bisherige Versicherung', felder: [
-        f.radio('vorversicherung', 'Wie waren Sie bisher versichert?', o(['GKV', 'Gesetzlich'], ['PKV', 'Privat'], ['FAMILIE', 'Familienversichert'], ['KEINE', 'Nicht versichert / aus dem Ausland'])),
-        f.wahl('bisherigeKasse', 'Bisherige Krankenkasse', KRANKENKASSEN.map(w => ({ wert: w, text: w })), { sichtbarWenn: { feld: 'vorversicherung', in: ['GKV', 'PKV', 'FAMILIE'] } }),
-        f.datum('versichertSeit', 'Dort versichert seit', { nichtZukunft: true, sichtbarWenn: { feld: 'vorversicherung', in: ['GKV'] } }),
-        f.info('Bei einem Wechsel innerhalb der gesetzlichen Krankenversicherung müssen Sie nicht selbst kündigen – das übernehmen wir.'),
+        f.wahl('statusBisher', 'Wie sind Sie derzeit versichert?', o(
+          ['PFLICHT_ARBEITGEBER', 'Gesetzlich – als Beschäftigte/r über den Arbeitgeber'], ['FREIWILLIG', 'Gesetzlich – freiwillig versichert'],
+          ['SELBSTSTAENDIG', 'Gesetzlich – als Selbstständige/r'], ['STUDENT', 'Gesetzlich – als Student/in'], ['RENTNER', 'Gesetzlich – als Rentner/in'],
+          ['ALG', 'Gesetzlich – mit Arbeitslosengeld'], ['BUERGERGELD', 'Gesetzlich – mit Bürgergeld'],
+          ['FAMILIENVERSICHERT', 'Gesetzlich familienversichert'], ['PRIVAT', 'Privat versichert'], ['KEINE', 'Nicht versichert / aus dem Ausland'])),
+        f.wahl('bisherigeKasse', 'Bisherige Krankenkasse', GESETZLICHE_KASSEN.map(w => ({ wert: w, text: w })),
+          { sichtbarWenn: { feld: 'statusBisher', in: [...GKV_MITGLIED, 'FAMILIENVERSICHERT'] } }),
+        f.radio('wechselart', 'Was ändert sich?', o(
+          ['KASSENWECHSEL', 'Nur die Krankenkasse – meine Versicherung bleibt, wie sie ist'],
+          ['NEUER_STATUS', 'Meine Versicherung ändert sich – z. B. neue Beschäftigung, Studium, Rente oder Arbeitslosengeld']),
+        { sichtbarWenn: { feld: 'statusBisher', in: GKV_MITGLIED } }),
+        f.datum('bisherigeKasseSeit', 'Bei der bisherigen Kasse versichert seit', { nichtZukunft: true,
+          sichtbarWenn: { alle: [{ feld: 'statusBisher', in: GKV_MITGLIED }, { feld: 'wechselart', gleich: 'KASSENWECHSEL' }] },
+          hilfe: 'An die gewählte Kasse sind Sie in der Regel zwölf Monate gebunden.' }),
+        f.datum('ereignisAm', 'Ab wann ändert sich Ihre Versicherung?', {
+          sichtbarWenn: { eine: [{ feld: 'statusBisher', in: ['FAMILIENVERSICHERT', 'PRIVAT', 'KEINE'] }, { feld: 'wechselart', gleich: 'NEUER_STATUS' }] },
+          hilfe: 'Zum Beispiel der Beginn der Beschäftigung, des Studiums oder der Rente. Ab diesem Tag beginnt die Mitgliedschaft.' }),
+        f.check('vorversicherung12', 'Ich war die letzten zwölf Monate ununterbrochen gesetzlich versichert', {
+          sichtbarWenn: { alle: [{ feld: 'status', in: ['ANGESTELLT', 'SELBSTSTAENDIG'] }, { feld: 'statusBisher', in: [...GKV_MITGLIED, 'FAMILIENVERSICHERT'] },
+            { eine: [{ feld: 'statusBisher', gleich: 'FAMILIENVERSICHERT' }, { feld: 'wechselart', gleich: 'NEUER_STATUS' }] }] } }),
+        f.check('vorversicherung24', 'Ich war in den letzten fünf Jahren mindestens 24 Monate gesetzlich versichert', {
+          sichtbarWenn: { alle: [{ feld: 'status', in: ['ANGESTELLT', 'SELBSTSTAENDIG'] }, { feld: 'statusBisher', in: [...GKV_MITGLIED, 'FAMILIENVERSICHERT'] },
+            { eine: [{ feld: 'statusBisher', gleich: 'FAMILIENVERSICHERT' }, { feld: 'wechselart', gleich: 'NEUER_STATUS' }] }] } }),
+        f.check('gkvLetzteFuenfJahre', 'Ich war in den letzten fünf Jahren zeitweise gesetzlich versichert', { sichtbarWenn: { feld: 'statusBisher', gleich: 'PRIVAT' } }),
+        f.info('Bei einem Wechsel innerhalb der gesetzlichen Krankenversicherung müssen Sie nicht selbst kündigen – wir melden den Wechsel Ihrer bisherigen Kasse. '
+          + 'In der Demo ist die bisherige Kasse simuliert.'),
       ] },
       { titel: 'Beginn und Tarif', felder: [
-        { name: 'beginn', label: 'Gewünschter Beginn bei der VitaPlus', typ: 'auswahl', pflicht: true, optionenQuelle: 'MONATSERSTE',
-          hilfe: 'Eine Mitgliedschaft beginnt immer am Monatsersten. Bei einem Kassenwechsel gilt eine Kündigungsfrist von zwei Monaten zum Monatsende.' },
+        { name: 'beginn', label: 'Gewünschter Beginn bei der VitaPlus', typ: 'auswahl', pflicht: false, optionenQuelle: 'MONATSERSTE',
+          sichtbarWenn: { alle: [{ feld: 'statusBisher', in: GKV_MITGLIED }, { feld: 'wechselart', gleich: 'KASSENWECHSEL' }] },
+          hilfe: 'Leer lassen für den frühestmöglichen Termin. Ein Kassenwechsel ist zum Monatsersten nach zwei vollen Kalendermonaten Kündigungsfrist möglich.' },
         f.radio('tarif', 'Tarif', o(['BASIS', 'VitaPlus Basis – alle gesetzlichen Leistungen'], ['KOMFORT', 'VitaPlus Komfort – mit Zahnreinigung, Osteopathie, Reiseimpfungen'], ['PREMIUM', 'VitaPlus Premium – höchste Zuschüsse und Gesundheitsbudget'])),
         f.check('familieMitversichern', 'Ich möchte Familienangehörige beitragsfrei mitversichern'),
         { name: 'familie', label: 'Mitzuversichernde Angehörige', typ: 'liste', pflicht: true, minEintraege: 1, maxEintraege: 6, eintragBezeichnung: 'Angehörige/r', breit: true,
@@ -513,12 +542,29 @@ export const FORMULARE: FormularDef[] = [
   {
     code: 'KUENDIGUNG', titel: 'Mitgliedschaft beenden', kurz: 'Kündigung', kategorie: 'MITGLIEDSCHAFT', zustaendig: 'Mitgliedschaft & Beiträge', bearbeitungTage: 14,
     entwurfErlaubt: false, suchbegriffe: ['kündigen', 'austritt', 'wechseln', 'sonderkündigung', 'private krankenversicherung'], lebenslagen: ['JOB', 'AUSLAND'],
-    hinweis: 'Bei einem Wechsel zu einer anderen gesetzlichen Krankenkasse müssen Sie nicht selbst kündigen – die neue Kasse informiert uns elektronisch.',
+    hinweis: 'Bei einem Wechsel zu einer anderen gesetzlichen Krankenkasse erklären Sie den Wechsel bei der neuen Kasse; sie meldet ihn uns elektronisch. '
+      + 'In der Demo übernimmt dieses Formular die Erklärung – die andere Kasse und das Meldeverfahren sind simuliert.',
     einwilligung: 'Mir ist bewusst, dass mit dem Ende der Mitgliedschaft auch die Familienversicherung meiner Angehörigen endet.',
-    schritte: [{ titel: 'Kündigung', felder: [
-      f.wahl('grund', 'Grund', o(['PKV', 'Wechsel in die private Krankenversicherung'], ['AUSLAND', 'Wegzug ins Ausland'], ['GKV_WECHSEL', 'Wechsel zu einer anderen gesetzlichen Kasse'], ['SONDERKUENDIGUNG', 'Sonderkündigung wegen Erhöhung des Zusatzbeitrags'])),
-      f.text('neueVersicherung', 'Neue Versicherung', { sichtbarWenn: { feld: 'grund', in: ['PKV', 'GKV_WECHSEL'] } }),
-      f.datei('anhaenge', 'Versicherungsnachweis der privaten Krankenversicherung', { sichtbarWenn: { feld: 'grund', gleich: 'PKV' } }),
+    schritte: [{ titel: 'Ihr Anliegen', felder: [
+      f.radio('grund', 'Warum beenden Sie Ihre Mitgliedschaft?', o(
+        ['GKV_WECHSEL', 'Ich wechsle zu einer anderen gesetzlichen Krankenkasse'],
+        ['SONDERKUENDIGUNG', 'Ich wechsle mit Sonderkündigungsrecht, weil die VitaPlus den Zusatzbeitrag erhöht'],
+        ['BESCHAEFTIGUNG', 'Ich beginne eine Beschäftigung und wähle dafür eine andere Krankenkasse'],
+        ['PKV', 'Ich wechsle in die private Krankenversicherung'],
+        ['FAMILIENVERSICHERUNG', 'Ich werde bei meinem Ehepartner bzw. Elternteil familienversichert'],
+        ['AUSLAND', 'Ich ziehe ins Ausland'])),
+      f.wahl('neueKasse', 'Neue Krankenkasse', GESETZLICHE_KASSEN.map(w => ({ wert: w, text: w })),
+        { sichtbarWenn: { feld: 'grund', in: ['GKV_WECHSEL', 'SONDERKUENDIGUNG', 'BESCHAEFTIGUNG'] } }),
+      f.datum('wunschBeginn', 'Gewünschter Wechseltermin', { pflicht: false, nichtVergangenheit: true, sichtbarWenn: { feld: 'grund', in: ['GKV_WECHSEL', 'SONDERKUENDIGUNG'] },
+        hilfe: 'Leer lassen für den frühestmöglichen Termin. Ein Wechsel ist immer zum Monatsersten möglich.' }),
+      f.datum('ereignisAm', 'Beginn der Beschäftigung', { sichtbarWenn: { feld: 'grund', gleich: 'BESCHAEFTIGUNG' } }),
+      f.radio('bisherigeEndet', 'Endet dadurch Ihre bisherige Versicherung bei der VitaPlus?', o(
+        ['JA', 'Ja – z. B. Ende des Studiums, des Arbeitslosengelds oder Wechsel des Arbeitgebers'], ['NEIN', 'Nein – die bisherige Versicherung läuft weiter']),
+      { sichtbarWenn: { feld: 'grund', gleich: 'BESCHAEFTIGUNG' } }),
+      f.check('mehrfachbeschaeftigung', 'Ich habe daneben weiterhin eine andere versicherungspflichtige Beschäftigung', { sichtbarWenn: { feld: 'grund', gleich: 'BESCHAEFTIGUNG' } }),
+      f.text('neueVersicherung', 'Name der privaten Krankenversicherung', { sichtbarWenn: { feld: 'grund', gleich: 'PKV' } }),
+      f.datei('anhaenge', 'Nachweis der Anschlussversicherung', { pflicht: false, sichtbarWenn: { feld: 'grund', in: ['PKV', 'FAMILIENVERSICHERUNG', 'AUSLAND'] },
+        hilfe: 'Die Kündigung wird nur wirksam, wenn Sie die Anschlussversicherung innerhalb der Kündigungsfrist nachweisen. Sie können den Nachweis auch später einreichen.' }),
       f.lang('anmerkung', 'Möchten Sie uns etwas mitteilen?', { pflicht: false, minLaenge: 0 }),
     ] }],
   },

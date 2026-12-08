@@ -1851,7 +1851,7 @@
             }
           },
           "409": {
-            "description": "Konflikt mit dem aktuellen Zustand\n- Sie können höchstens 5 Entwürfe speichern. Bitte löschen Sie nicht mehr benötigte Entwürfe.",
+            "description": "Konflikt mit dem aktuellen Zustand\n- Sie können höchstens 5 Entwürfe speichern. Bitte löschen Sie nicht mehr benötigte Entwürfe.\n- Es läuft bereits ein Kassenwechsel. Warten Sie die Antwort der anderen Krankenkasse ab.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -2151,7 +2151,7 @@
             }
           },
           "409": {
-            "description": "Konflikt mit dem aktuellen Zustand\n- Nur Entwürfe können bearbeitet werden.",
+            "description": "Konflikt mit dem aktuellen Zustand\n- Nur Entwürfe können bearbeitet werden.\n- Es läuft bereits ein Kassenwechsel. Warten Sie die Antwort der anderen Krankenkasse ab.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -6258,12 +6258,19 @@
                       "items": {
                         "type": "string"
                       }
+                    },
+                    "hinweise": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
                     }
                   },
                   "required": [
                     "titel",
                     "dateiname",
-                    "zeilen"
+                    "zeilen",
+                    "hinweise"
                   ]
                 }
               }
@@ -9085,26 +9092,6 @@
           },
           "404": {
             "description": "Nicht gefunden\n- Dieses Formular ist nicht verfügbar.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Konflikt mit dem aktuellen Zustand\n- Zu dieser E-Mail-Adresse besteht bereits eine Mitgliedschaft. Bitte melden Sie sich an.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Fachlich nicht verarbeitbar\nCodes: FAMILIENVERSICHERUNG",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -12809,13 +12796,7 @@
                       "name": {},
                       "melder": {},
                       "email": {},
-                      "kontaktEmail": {},
-                      "vorversicherung": {},
-                      "bisherigeKasse": {},
-                      "beginn": {
-                        "type": "string",
-                        "format": "date"
-                      }
+                      "kontaktEmail": {}
                     }
                   },
                   "anhaenge": {
@@ -13365,26 +13346,6 @@
           },
           "404": {
             "description": "Nicht gefunden\n- Dieses Formular ist nicht verfügbar.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Konflikt mit dem aktuellen Zustand\n- Zu dieser E-Mail-Adresse besteht bereits eine Mitgliedschaft. Bitte melden Sie sich an.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Fachlich nicht verarbeitbar\nCodes: FAMILIENVERSICHERUNG",
             "content": {
               "application/problem+json": {
                 "schema": {

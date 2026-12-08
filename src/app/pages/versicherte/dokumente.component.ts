@@ -40,6 +40,41 @@ import { DatumEingabeComponent } from '../../shared/datum-eingabe.component';
             <h2>{{ t.bezeichnung }}</h2>
             <div class="feldgruppe">
               @switch (t.typ) {
+                @case ('MITGLIEDSBESCHEINIGUNG') {
+                  <div class="feld"><label for="d-zweck" class="pflicht">Wofür benötigen Sie die Bescheinigung?</label>
+                    <select id="d-zweck" name="zweck" [(ngModel)]="p['zweck']" (ngModelChange)="feldFehler.set(null)" [attr.aria-invalid]="fehlerAn('zweck') || null"
+                      [attr.aria-describedby]="fehlerAn('zweck') ? 'd-fehler' : null"><option value="">Bitte wählen</option>
+                      @for (z of zwecke; track z.wert) { <option [value]="z.wert">{{ z.text }}</option> }</select>
+                    @if (fehlerAn('zweck')) { <span class="feldfehler" id="d-fehler" role="alert">{{ feldFehler()!.text }}</span> }</div>
+                  @if (p['zweck'] === 'ARBEITGEBER') {
+                    <div class="hinweis breit">Ihr Arbeitgeber erhält die Mitgliedsbescheinigung elektronisch, sobald er Sie bei uns anmeldet. Eine Bescheinigung auf Papier braucht er nicht –
+                      Sie können sie trotzdem erstellen.</div>
+                  }
+                  @if (p['zweck'] && p['zweck'] !== 'ARBEITGEBER') {
+                    <div class="feld"><label for="d-empf" [class.pflicht]="p['zweck'] === 'BEHOERDE' || p['zweck'] === 'HOCHSCHULE'">Zur Vorlage bei</label>
+                      <input id="d-empf" name="empfaenger" maxlength="120" [(ngModel)]="p['empfaenger']" [attr.aria-invalid]="fehlerAn('empfaenger') || null"
+                        [attr.aria-describedby]="fehlerAn('empfaenger') ? 'd-fehler' : null" [placeholder]="p['zweck'] === 'HOCHSCHULE' ? 'z. B. Universität Leipzig' : ''" />
+                      @if (fehlerAn('empfaenger')) { <span class="feldfehler" id="d-fehler" role="alert">{{ feldFehler()!.text }}</span> }</div>
+                  }
+                  @if (p['zweck'] === 'BEHOERDE') {
+                    <div class="feld"><label for="d-az">Aktenzeichen oder Kundennummer</label><input id="d-az" name="aktenzeichen" maxlength="120" [(ngModel)]="p['aktenzeichen']" /></div>
+                    <div class="feld breit"><label><input type="checkbox" name="mitFamilie" [(ngModel)]="p['mitFamilie']" /> Familienversicherte Angehörige mit aufführen</label></div>
+                  }
+                  @if (p['zweck'] === 'HOCHSCHULE') {
+                    <div class="feld"><label for="d-matr">Matrikelnummer</label><input id="d-matr" name="matrikelnummer" maxlength="120" [(ngModel)]="p['matrikelnummer']" /></div>
+                  }
+                  @if (p['zweck'] === 'SONSTIGES') {
+                    <div class="feld"><label for="d-sonst" class="pflicht">Verwendungszweck</label>
+                      <input id="d-sonst" name="sonstigerZweck" maxlength="120" [(ngModel)]="p['sonstigerZweck']" [attr.aria-invalid]="fehlerAn('sonstigerZweck') || null"
+                        [attr.aria-describedby]="fehlerAn('sonstigerZweck') ? 'd-fehler' : null" />
+                      @if (fehlerAn('sonstigerZweck')) { <span class="feldfehler" id="d-fehler" role="alert">{{ feldFehler()!.text }}</span> }</div>
+                  }
+                  @if (p['zweck']) {
+                    <div class="feld"><label for="d-stichtag">Stichtag (leer lassen für heute)</label>
+                      <vp-datum id="d-stichtag" name="stichtag" [(ngModel)]="p['stichtag']" [attr.aria-invalid]="fehlerAn('stichtag') || null" />
+                      @if (fehlerAn('stichtag')) { <span class="feldfehler" id="d-fehler" role="alert">{{ feldFehler()!.text }}</span> }</div>
+                  }
+                }
                 @case ('FAMILIENVERSICHERUNG') { <div class="feld"><label for="d-fam" class="pflicht">Für</label><select id="d-fam" name="fam" [(ngModel)]="p['familienmitgliedId']">
                   @for (f of familie(); track f.id) { <option [value]="f.id">{{ f.vorname }} {{ f.nachname }}</option> }</select></div> }
                 @case ('ARBEITGEBER') {
@@ -106,7 +141,13 @@ export class DokumenteComponent implements OnInit {
   readonly gewaehlt = signal<DokumentTyp | null>(null);
   readonly kategorien: Record<string, string> = { BESCHEINIGUNG: 'Bescheinigung', BESCHEID: 'Bescheid', UPLOAD: 'Upload', INFORMATION: 'Information' };
   readonly beitragsjahre = [1, 2, 3, 4].map(i => String(new Date().getFullYear() - i));
-  p: Record<string, string> = {};
+  readonly zwecke = [
+    { wert: 'BEHOERDE', text: 'Behörde oder Amt (z. B. Jobcenter, Bürgeramt)' }, { wert: 'ARBEITGEBER', text: 'Arbeitgeber' },
+    { wert: 'HOCHSCHULE', text: 'Hochschule' }, { wert: 'VERMIETER', text: 'Vermieter oder Bank' }, { wert: 'SONSTIGES', text: 'Sonstiges' },
+  ];
+  /** Fehler der Prüfung im Backend mit Feldbezug (Problem Details) */
+  readonly feldFehler = signal<{ feld: string; text: string } | null>(null);
+  p: Record<string, any> = {};
   suche = '';
   kategorie = '';
   von = '';
@@ -139,17 +180,29 @@ export class DokumenteComponent implements OnInit {
 
   waehlen(t: DokumentTyp) {
     this.gewaehlt.set(t);
-    this.p = t.typ === 'BEITRAGSBESCHEINIGUNG' ? { jahr: this.beitragsjahre[0] } : t.typ === 'FAMILIENVERSICHERUNG' ? { familienmitgliedId: this.familie()[0]?.id || '' } : t.typ === 'EHIC' ? { von: heuteIso() } : {};
+    this.feldFehler.set(null);
+    this.p = t.typ === 'BEITRAGSBESCHEINIGUNG' ? { jahr: this.beitragsjahre[0] } : t.typ === 'FAMILIENVERSICHERUNG' ? { familienmitgliedId: this.familie()[0]?.id || '' }
+      : t.typ === 'EHIC' ? { von: heuteIso() } : t.typ === 'MITGLIEDSBESCHEINIGUNG' ? { zweck: '' } : {};
+  }
+
+  fehlerAn(feld: string): boolean {
+    return this.feldFehler()?.feld === feld;
   }
 
   async erstellen() {
+    this.feldFehler.set(null);
     try {
       const r = await this.dokApi.erstellen(this.gewaehlt()!.typ, this.p);
       pdfHerunterladen(r.titel, r.zeilen, r.dateiname);
-      this.ui.erfolg('Ihr Dokument wurde erstellt.');
+      this.ui.erfolg(['Ihr Dokument wurde erstellt.', ...(r.hinweise ?? [])].join(' '));
       this.historie.set((await this.dokApi.laden()).historie);
     } catch (e) {
-      this.ui.fehler(fehlertext(e));
+      const feld = (e as { error?: { feld?: string } })?.error?.feld;
+      if (feld && document.getElementById(`d-${({ zweck: 'zweck', empfaenger: 'empf', sonstigerZweck: 'sonst', stichtag: 'stichtag' } as Record<string, string>)[feld] ?? ''}`)) {
+        this.feldFehler.set({ feld, text: fehlertext(e) });
+      } else {
+        this.ui.fehler(fehlertext(e));
+      }
     }
   }
 

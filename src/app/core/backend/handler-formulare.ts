@@ -1,5 +1,7 @@
-import { zugang } from './handler-kassenwahl';
-import { BINDUNGSFRIST_MONATE, DIGA_LISTE, DMP_PROGRAMME, PFLEGE, WIDERSPRUCHSFRIST_TAGE } from '../konfiguration';
+import { abgang, beitrittKontext, kassenwahlKontext, laufenderWechsel, zugang } from './handler-kassenwahl';
+import { ausschluss, beitritt, klartext, kuendigung } from './kassenwahlregeln';
+import { ausMitgliedsantrag as beitrittAngaben, mitgliedsantragFeld as beitrittFeld } from './kassenwahlangaben';
+import { DIGA_LISTE, DMP_PROGRAMME, PFLEGE, WIDERSPRUCHSFRIST_TAGE } from '../konfiguration';
 import { familienKontext, formularKontext } from './handler-familie-karten';
 import { ausFragebogen, ausGeburt, ausMitgliedsantrag, geburtFeld, mitgliedsantragFeld } from './familienangaben';
 import { pruefen } from './familienregeln';
@@ -294,19 +296,19 @@ const SONDERREGELN: Record<string, (k: Kontext) => Ergebnis | void> = {
     return { hinweise };
   },
   KUENDIGUNG: k => {
-    const g = k.d['grund'];
-    if (g === 'GKV_WECHSEL') throw fehler('Bei einem Wechsel zu einer anderen gesetzlichen Krankenkasse ist keine Kündigung erforderlich. Ihre neue Kasse übernimmt die Meldung.', 'grund');
-    if (g === 'SONDERKUENDIGUNG') throw fehler('Ein Sonderkündigungsrecht besteht derzeit nicht, da die VitaPlus ihren Zusatzbeitrag nicht erhöht hat.', 'grund');
-    const bindungEnde = addMonate(parseIso(k.b.mitgliedSeit), BINDUNGSFRIST_MONATE);
-    if (g === 'PKV') {
-      const versicherungsfrei = k.b.beschaeftigung === 'SELBSTSTAENDIG' || (k.b.beschaeftigung === 'ANGESTELLT' && (k.b.bruttoMonat || 0) * 12 > grenzwerte(heute()).jahresarbeitsentgeltgrenze);
-      if (!versicherungsfrei) throw fehler('Sie sind versicherungspflichtig. Ein Wechsel in die private Krankenversicherung ist nicht möglich.', 'grund');
-      if (bindungEnde > heute()) throw fehler(`Sie sind bis ${formatDatum(toIso(bindungEnde))} an die VitaPlus gebunden (Bindungsfrist ${BINDUNGSFRIST_MONATE} Monate).`, 'grund');
-    }
-    const ende = new Date(heute().getFullYear(), heute().getMonth() + 3, 0);
+    // Wie AntragService.kuendigung: Kassenwahlregeln mit Eingang der Erklärung heute
+    const e = kuendigung({ ...k.d, wahlerklaerungAm: heuteIso() }, kassenwahlKontext(k.b));
+    const nicht = ausschluss(e);
+    if (nicht) throw fehler(nicht.text, nicht.feld && alleFelder(k.def).some(f => f.name === nicht.feld) ? nicht.feld : 'grund');
+    // Meldeverfahren sofort nur bei eindeutigem Ergebnis; Fälle zur persönlichen Prüfung entscheidet die Sachbearbeitung
+    const meldung = e.meldung && e.einstufung !== 'PRUEFUNG';
+    if (meldung && laufenderWechsel(k.b.id)) throw fehler('Es läuft bereits ein Kassenwechsel. Warten Sie die Antwort der anderen Krankenkasse ab.', 'grund', 409);
     const offen = kontostand(k.a.store, k.b.id).offen;
-    return { titel: 'Kündigung der Mitgliedschaft', daten: { endeZum: toIso(ende), offeneBeitraege: offen },
-      hinweise: [`Ihre Mitgliedschaft endet zum ${formatDatum(toIso(ende))}.`, ...(offen > 0 ? [`Bitte begleichen Sie offene Beiträge in Höhe von ${euro(offen)}.`] : [])] };
+    return {
+      titel: e.meldung ? `Wechsel zur ${k.d['neueKasse']}` : 'Kündigung der Mitgliedschaft',
+      daten: { art: e.art ?? null, einstufung: e.einstufung, meldung, endeZum: e.endeBisher ?? null, beginnNeu: e.beginnNeu ?? null, nachweisBis: e.nachweisBis ?? null, offeneBeitraege: offen },
+      hinweise: [...klartext(e), ...(offen > 0 ? [`Bitte begleichen Sie offene Beiträge in Höhe von ${euro(offen)}.`] : [])],
+    };
   },
   EINKOMMEN: k => {
     const neu = berechneBeitrag({ beschaeftigung: k.b.beschaeftigung, bruttoMonat: Number(k.d['einkommen']), kinder: k.b.kinderAnzahl, alter: alterAm(k.b.geburtsdatum), krankengeldanspruch: true, bundesland: '' });
@@ -484,6 +486,12 @@ export function formularVerarbeiten(a: Anfrage, b: Benutzer, code: string, roh: 
 function nachEinreichen(a: Anfrage, b: Benutzer, v: Vorgang, def: FormularDef, e: Ergebnis) {
   if (e.folgeStatus) statusSetzen(v, e.folgeStatus, e.folgeText || 'Automatisch bearbeitet', 'System');
   v.fristBis = toIso(addTage(heute(), def.bearbeitungTage));
+  if (v.typ === 'KUENDIGUNG' && v.daten['meldung']) {
+    // Wechsel zu einer anderen gesetzlichen Kasse: Meldeverfahren mit der (simulierten) neuen Kasse
+    const m = abgang(b, v.daten, v.id);
+    v.daten['meldungId'] = m.id;
+    statusSetzen(v, 'EINGEREICHT', `Wechsel an die ${v.daten['neueKasse']} (Demo) übermittelt – deren Aufnahmebestätigung steht aus`, 'System');
+  }
   if (v.typ === 'GEBURT') {
     const f: Familienmitglied = {
       id: neueId('f'), hauptversicherterId: b.id, vorname: v.daten['vorname'], nachname: v.daten['nachname'], geburtsdatum: v.daten['geburtsdatum'],
@@ -583,26 +591,29 @@ function formulareListe(a: Anfrage) {
   }));
 }
 
-/** Fachliche Prüfung des Mitgliedsantrags (Beginn, Fristen, Vorversicherung, Angehörige). Liefert Hinweise oder wirft Fehler. */
-export function mitgliedsantragPruefen(a: Anfrage, d: Record<string, any>): string[] {
+/** Fachliche Prüfung des Mitgliedsantrags (Hinweise oder Fehler mit Feldbezug) */
+export function mitgliedsantragPruefen(a: Anfrage, roh: Record<string, any>): string[] {
+  return mitgliedsantragBewerten(a, roh).hinweise;
+}
+
+/**
+ * Fachliche Prüfung des Mitgliedsantrags nach den Kassenwahlregeln (Beitritt) und den Regeln der Familienversicherung –
+ * wie AntragService.mitgliedsantragBewerten. Ausgeblendete Angaben zählen nicht.
+ */
+export function mitgliedsantragBewerten(a: Anfrage, roh: Record<string, any>): { hinweise: string[]; termine: Record<string, any> } {
   const hinweise: string[] = [];
-  const alter = d['geburtsdatum'] ? alterAm(d['geburtsdatum']) : 30;
-  if (d['geburtsdatum'] && alter < 15) throw fehler('Kinder und Jugendliche unter 15 Jahren werden in der Regel über die Familienversicherung eines Elternteils versichert.', 'geburtsdatum');
-  if (d['vorversicherung'] === 'PKV' && alter >= 55) throw fehler('Eine Rückkehr aus der privaten in die gesetzliche Krankenversicherung ist ab 55 Jahren in der Regel nicht möglich.', 'vorversicherung');
-  if (d['beginn']) {
-    const beginn = parseIso(d['beginn']);
-    if (beginn.getDate() !== 1) throw fehler('Die Mitgliedschaft kann nur zum Monatsersten beginnen.', 'beginn');
-    if (beginn < new Date(heute().getFullYear(), heute().getMonth(), 1)) throw fehler('Ein rückwirkender Beginn ist nicht möglich.', 'beginn');
-    if (d['vorversicherung'] === 'GKV' && d['versichertSeit']) {
-      const fruehestens = addMonate(parseIso(d['versichertSeit']), BINDUNGSFRIST_MONATE);
-      const ersterNachBindung = fruehestens.getDate() === 1 ? fruehestens : new Date(fruehestens.getFullYear(), fruehestens.getMonth() + 1, 1);
-      if (beginn < ersterNachBindung) throw fehler(`Wegen der Bindungsfrist von ${BINDUNGSFRIST_MONATE} Monaten ist ein Wechsel frühestens zum ${formatDatum(toIso(ersterNachBindung))} möglich.`, 'beginn');
-      const kuendigungsfrist = new Date(heute().getFullYear(), heute().getMonth() + 3, 1);
-      if (beginn < kuendigungsfrist) throw fehler(`Wegen der Kündigungsfrist von 2 Monaten zum Monatsende ist der früheste Beginn der ${formatDatum(toIso(kuendigungsfrist))}.`, 'beginn');
-    }
+  const def = formular('MITGLIEDSANTRAG')!;
+  const d: Record<string, any> = bereinige(def, roh);
+  const e = beitritt(beitrittAngaben(d), beitrittKontext());
+  const nicht = ausschluss(e);
+  if (nicht) {
+    const feld = beitrittFeld(nicht.feld);
+    throw fehler(nicht.text, feld && alleFelder(def).some(f => f.name === feld) ? feld : 'statusBisher');
   }
-  if (d['status'] === 'ANGESTELLT' && Number(d['brutto']) * 12 > grenzwerte(heute()).jahresarbeitsentgeltgrenze) hinweise.push('Ihr Einkommen liegt über der Versicherungspflichtgrenze – Sie werden als freiwilliges Mitglied versichert.');
-  if (d['status'] === 'STUDENT' && alter >= 30) hinweise.push('Ab 30 Jahren ist eine studentische Versicherung nur in Ausnahmefällen möglich.');
+  hinweise.push(...klartext(e));
+  // Meldung an die bisherige Kasse sofort nur bei eindeutigem Ergebnis
+  const termine = { einstufung: e.einstufung, art: e.art ?? null, beginn: e.beginnNeu ?? null, endeBisher: e.endeBisher ?? null, meldung: e.meldung && e.einstufung !== 'PRUEFUNG' };
+  const beginn = e.beginnNeu ?? (d['beginn'] || null);
   if (d['status'] === 'ARBEITSLOS') hinweise.push('Bitte teilen Sie der Agentur für Arbeit bzw. dem Jobcenter mit, dass Sie zur VitaPlus wechseln.');
   if (d['email'] && a.store.benutzer.some(b => b.email.toLowerCase() === String(d['email']).toLowerCase())) throw fehler('Zu dieser E-Mail-Adresse besteht bereits eine Mitgliedschaft. Bitte melden Sie sich an.', 'email', 409);
   if (d['familieMitversichern'] && Array.isArray(d['familie'])) {
@@ -613,17 +624,17 @@ export function mitgliedsantragPruefen(a: Anfrage, d: Record<string, any>): stri
     const details: { feld: string; meldung: string }[] = [];
     d['familie'].forEach((f: any, i: number) => {
       if (!f?.geburtsdatum || !f?.beziehung) return;
-      const e = pruefen(ausMitgliedsantrag(f, d['beginn']), kontext);
-      for (const g of e.gruende) {
+      const fe = pruefen(ausMitgliedsantrag(f, beginn), kontext);
+      for (const g of fe.gruende) {
         if (g.art === 'NICHT_MOEGLICH') details.push({ feld: `familie[${i}].${mitgliedsantragFeld(g)}`, meldung: `${f.vorname}: ${g.text}` });
         else hinweise.push(`${f.vorname}: ${g.text}`);
       }
-      if (e.einstufung !== 'NICHT_MOEGLICH' && e.nachweise.includes('SCHULBESCHEINIGUNG')) hinweise.push(`Für ${f.vorname} benötigen wir eine Schul- oder Ausbildungsbescheinigung. Wir melden uns dazu.`);
+      if (fe.einstufung !== 'NICHT_MOEGLICH' && fe.nachweise.includes('SCHULBESCHEINIGUNG')) hinweise.push(`Für ${f.vorname} benötigen wir eine Schul- oder Ausbildungsbescheinigung. Wir melden uns dazu.`);
     });
     if (details.length) throw new ApiFehler(422, details[0].meldung, details[0].feld, 'FAMILIENVERSICHERUNG', details);
   }
   if (d['iban'] && !d['kontoinhaber']) throw fehler('Bitte geben Sie den Kontoinhaber an.', 'kontoinhaber');
-  return hinweise;
+  return { hinweise, termine };
 }
 
 function oeffentlichEinreichen(a: Anfrage) {
@@ -640,7 +651,10 @@ function oeffentlichEinreichen(a: Anfrage) {
   const daten: Record<string, any> = bereinige(def, d);
   let titel = def.kurz;
   if (code === 'MITGLIEDSANTRAG') {
-    hinweise.push(...mitgliedsantragPruefen(a, d));
+    const p = mitgliedsantragBewerten(a, daten);
+    hinweise.push(...p.hinweise);
+    if (p.termine['beginn']) daten['beginn'] = p.termine['beginn'];
+    daten['kassenwahl'] = p.termine;
     titel = `Mitgliedsantrag ${d['vorname']} ${d['nachname']}`;
   }
   if (code === 'TODESFALL') titel = `Todesfallmeldung ${d['name']}`;
@@ -653,9 +667,8 @@ function oeffentlichEinreichen(a: Anfrage) {
   v.historie.push({ zeitpunkt: v.erstelltAm, status: 'EINGEREICHT', text: 'Über die Website eingereicht', von: v.externKontakt!.name });
   eingangErfassen(a.store, v);
   // Wechsel aus einer anderen gesetzlichen Kasse: Meldung an die bisherige Kasse im Meldeverfahren
-  if (code === 'MITGLIEDSANTRAG' && d['vorversicherung'] === 'GKV' && d['bisherigeKasse'] && d['beginn']
-    && !['private Krankenversicherung', 'Krankenversicherung im Ausland'].includes(d['bisherigeKasse'])) {
-    zugang(v.id, v.externKontakt!.name, v.externKontakt!.email || undefined, String(d['bisherigeKasse']), String(d['beginn']).slice(0, 10));
+  if (code === 'MITGLIEDSANTRAG' && daten['kassenwahl']?.['meldung'] && daten['bisherigeKasse']) {
+    zugang(v.id, v.externKontakt!.name, v.externKontakt!.email || undefined, String(daten['bisherigeKasse']), String(daten['beginn']).slice(0, 10));
   }
   if (v.externKontakt?.email) {
     versenden('EMAIL', v.externKontakt.email, `Eingangsbestätigung ${v.vorgangsnummer}`,
