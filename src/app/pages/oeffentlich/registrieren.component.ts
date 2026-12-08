@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, OnInit, inject, input, isDevMode, s
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
+import type { Registrierungsergebnis, Registrierungspruefung } from '../../core/api-typen';
 import { fehlertext } from '../../core/services/auth.interceptor';
 import { FeldfehlerComponent } from '../../shared/bausteine';
 import { PasswortStaerkeComponent } from '../../shared/passwort-staerke.component';
@@ -96,7 +97,7 @@ export class RegistrierenComponent implements OnInit {
   readonly schritt = signal(1);
   readonly fehler = signal<string | null>(null);
   readonly laedt = signal(false);
-  readonly person = signal<{ vorname: string; nachname: string; ort: string } | null>(null);
+  readonly person = signal<Registrierungspruefung | null>(null);
   readonly identifizierung = signal<'EID' | 'GESUNDHEITSID' | 'POST' | null>(null);
   readonly aktivierungPerPost = signal(false);
   readonly entwicklerCode = signal<string | null>(null);
@@ -133,7 +134,7 @@ export class RegistrierenComponent implements OnInit {
     this.laedt.set(true);
     this.fehler.set(null);
     try {
-      const person = await firstValueFrom(this.http.post<any>('/api/registrierung/pruefen', this.pruefung.getRawValue()));
+      const person = await firstValueFrom(this.http.post<Registrierungspruefung>('/api/registrierung/pruefen', this.pruefung.getRawValue()));
       this.person.set(person);
       if (person.email && !this.zugang.controls.email.value) this.zugang.patchValue({ email: person.email });
       this.schritt.set(2);
@@ -156,7 +157,7 @@ export class RegistrierenComponent implements OnInit {
     this.fehler.set(null);
     try {
       const { passwort2, ...rest } = this.zugang.getRawValue();
-      const r = await firstValueFrom(this.http.post<any>('/api/registrierung', { ...this.pruefung.getRawValue(), ...rest, identifizierung: this.identifizierung() }));
+      const r = await firstValueFrom(this.http.post<Registrierungsergebnis>('/api/registrierung', { ...this.pruefung.getRawValue(), ...rest, identifizierung: this.identifizierung() }));
       this.aktivierungPerPost.set(r.aktivierungPerPost);
       if (isDevMode()) this.entwicklerCode.set(r.entwicklerCode || null);
       this.schritt.set(4);

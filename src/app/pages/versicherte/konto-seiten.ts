@@ -2,8 +2,8 @@ import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@ang
 import { anEchtesBackend } from '../../core/laufzeit';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { Anhang, Benachrichtigung, Vollmacht } from '../../core/models';
-import { Benachrichtigungsliste, Einwilligungsstatus, ErhalteneVollmacht, VollmachtUebersicht } from '../../core/api-typen';
+import { Anhang, Benachrichtigung, EpaAkte, Vollmacht } from '../../core/models';
+import { Benachrichtigungsliste, Einwilligungsstatus, ErhalteneVollmacht, Vertretungsansicht, VollmachtUebersicht } from '../../core/api-typen';
 import { Api, BenachrichtigungService } from '../../core/services/api.service';
 import { fehlertext } from '../../core/services/auth.interceptor';
 import { UiService } from '../../core/services/ui.service';
@@ -179,20 +179,20 @@ export class VertretungComponent implements OnInit {
   async epaAktion(aktion: string, extra: Record<string, unknown> = {}) {
     if (aktion === 'WIDERSPRECHEN' && !(await this.ui.bestaetigen('Der ePA widersprechen', 'Die Akte der vertretenen Person und alle Dokumente werden gelöscht. Fortfahren?', { gefaehrlich: true, bestaetigen: 'Ja, widersprechen' }))) return;
     try {
-      const e = await this.api.post(`/api/vollmachten/${this.id()}/epa`, { aktion, ...extra });
-      this.d.update(d => ({ ...d, epa: e }));
+      const e = await this.api.post<EpaAkte>(`/api/vollmachten/${this.id()}/epa`, { aktion, ...extra });
+      this.d.update(d => (d ? { ...d, epa: e } : d));
       this.ui.erfolg('Die Einstellung wurde in Vertretung gespeichert.');
     } catch (e) {
       this.ui.fehler(fehlertext(e));
     }
   }
   readonly id = signal<string | null>(new URLSearchParams(location.search).get('id'));
-  readonly d = signal<any>(null);
+  readonly d = signal<Vertretungsansicht | null>(null);
   readonly fehler = signal<string | null>(null);
   async ngOnInit() {
     if (!this.id()) return;
     try {
-      this.d.set(await this.api.get(`/api/vollmachten/${this.id()}/ansicht`));
+      this.d.set(await this.api.get<Vertretungsansicht>(`/api/vollmachten/${this.id()}/ansicht`));
     } catch (e) {
       this.fehler.set(fehlertext(e));
     }

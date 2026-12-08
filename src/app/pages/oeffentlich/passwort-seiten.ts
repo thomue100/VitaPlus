@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, OnInit, inject, input, isDevMode, s
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
+import type { PasswortVergessenErgebnis } from '../../core/api-typen';
 import { fehlertext } from '../../core/services/auth.interceptor';
 import { UiService } from '../../core/services/ui.service';
 import { FeldfehlerComponent } from '../../shared/bausteine';
@@ -44,7 +45,7 @@ export class PasswortVergessenComponent {
   async senden() {
     this.form.markAllAsTouched();
     if (this.form.invalid) return;
-    const r = await firstValueFrom(this.http.post<any>('/api/passwort/vergessen', this.form.getRawValue()));
+    const r = await firstValueFrom(this.http.post<PasswortVergessenErgebnis>('/api/passwort/vergessen', this.form.getRawValue()));
     this.meldung.set(r.meldung);
     if (isDevMode()) this.link.set(r.entwicklerLink || null);
   }

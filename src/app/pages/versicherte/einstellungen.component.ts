@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, isDevMode,
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Protokolleintrag } from '../../core/models';
-import { Geraet, Sitzungseintrag, VorgangsUebersicht } from '../../core/api-typen';
+import { Geraet, Passkey, PasskeyRegistrierungsoptionen, Sitzungseintrag, VorgangsUebersicht } from '../../core/api-typen';
 import { Api } from '../../core/services/api.service';
 import { fehlertext } from '../../core/services/auth.interceptor';
 import { SitzungService } from '../../core/services/sitzung.service';
@@ -192,16 +192,16 @@ export class EinstellungenComponent implements OnInit {
 
   /** Passkeys nur mit dem echten Backend und unterstützendem Browser */
   readonly passkeysVerfuegbar = anEchtesBackend('GET', '/api/konto/passkeys') && passkeysMoeglich();
-  readonly passkeys = signal<{ id: string; name: string; erstellt: string; zuletzt: string | null }[]>([]);
+  readonly passkeys = signal<Passkey[]>([]);
   passkeyName = '';
 
   async passkeysLaden() {
-    this.passkeys.set(await this.api.get('/api/konto/passkeys'));
+    this.passkeys.set(await this.api.get<Passkey[]>('/api/konto/passkeys'));
   }
 
   async passkeyHinzufuegen() {
     try {
-      const optionen = await this.api.post<any>('/api/konto/passkeys/optionen', {});
+      const optionen = await this.api.post<PasskeyRegistrierungsoptionen>('/api/konto/passkeys/optionen', {});
       const credential = await passkeyErzeugen(optionen);
       await this.api.post('/api/konto/passkeys', { credential, name: this.passkeyName });
       this.passkeyName = '';

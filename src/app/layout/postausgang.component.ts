@@ -1,6 +1,7 @@
 import { afterNextRender, ChangeDetectionStrategy, Component, computed, effect, ElementRef, inject, Injector, OnDestroy, OnInit, signal, viewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { AusgehendeNachricht } from '../core/models';
+import type { DemoStatus, Testausweis } from '../core/api-typen';
 import { Api } from '../core/services/api.service';
 import { fehlertext } from '../core/services/auth.interceptor';
 import { UiService } from '../core/services/ui.service';
@@ -165,7 +166,7 @@ export class PostausgangComponent implements OnInit, OnDestroy {
   private ui = inject(UiService);
   readonly offen = signal(false);
   readonly reiter = signal<string | undefined>('post');
-  readonly status = signal<{ stoerung: boolean; inVerarbeitung: number; auszahlungOffen: number; rolle?: string; heute?: string; zeitVersatzTage?: number } | null>(null);
+  readonly status = signal<DemoStatus | null>(null);
   readonly beschaeftigt = signal(false);
   readonly liste = signal<AusgehendeNachricht[]>([]);
   readonly ungelesen = computed(() => this.liste().filter(n => !n.gelesen).length);
@@ -218,9 +219,9 @@ export class PostausgangComponent implements OnInit, OnDestroy {
 
   async statusLaden() {
     try {
-      const st = await this.api.get<any>('/api/demo/status');
+      const st = await this.api.get<DemoStatus>('/api/demo/status');
       this.status.set(st);
-      zeitVersatzSetzen(st?.zeitVersatzTage);
+      zeitVersatzSetzen(st.zeitVersatzTage);
     } catch { /* ignorieren */ }
   }
 
@@ -239,9 +240,9 @@ export class PostausgangComponent implements OnInit, OnDestroy {
   async demoZeit(eingabe: { tage?: number; bis?: string; zuruecksetzen?: boolean }) {
     this.beschaeftigt.set(true);
     try {
-      const st = await this.api.post<any>('/api/demo/zeit', eingabe);
+      const st = await this.api.post<DemoStatus>('/api/demo/zeit', eingabe);
       this.status.set(st);
-      zeitVersatzSetzen(st?.zeitVersatzTage);
+      zeitVersatzSetzen(st.zeitVersatzTage);
       this.ui.erfolg(`Demo-Datum: ${formatDatum(st.heute)}`);
       this.neuLadenNachAktion();
     } catch (e) {
@@ -256,11 +257,11 @@ export class PostausgangComponent implements OnInit, OnDestroy {
 
   readonly echteDemoWerkzeuge = anEchtesBackend('POST', '/api/demo/eau');
 
-  readonly testausweise = signal<{ id: string; name: string; pin: string; gesperrt: boolean }[]>([]);
+  readonly testausweise = signal<Testausweis[]>([]);
 
   async testausweiseLaden() {
     try {
-      this.testausweise.set(await this.api.get('/api/demo/testausweise'));
+      this.testausweise.set(await this.api.get<Testausweis[]>('/api/demo/testausweise'));
     } catch (e) {
       this.ui.fehler(fehlertext(e));
     }
@@ -302,7 +303,7 @@ export class PostausgangComponent implements OnInit, OnDestroy {
   }
 
   async stoerung(aktiv: boolean) {
-    this.status.set(await this.api.post('/api/demo/stoerung', { aktiv }));
+    this.status.set(await this.api.post<DemoStatus>('/api/demo/stoerung', { aktiv }));
     this.ui.info(aktiv ? 'Störung aktiv: Anträge und Uploads werden mit „Dienst nicht erreichbar“ abgewiesen.' : 'Störung beendet.');
   }
 

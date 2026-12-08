@@ -1,3 +1,5 @@
+import type { PasskeyAnmeldeoptionen, PasskeyRegistrierungsoptionen } from '../api-typen';
+
 /** Hilfen für Passkeys (WebAuthn): Base64url ↔ ArrayBuffer und JSON-Form der Antworten für das Backend. */
 
 export function passkeysMoeglich(): boolean {
@@ -19,7 +21,7 @@ export function zuB64(buf: ArrayBuffer | ArrayBufferView): string {
 }
 
 /** Passkey erzeugen; die Optionen kommen vom Backend, die RP-ID ist die eigene Domain */
-export async function passkeyErzeugen(o: any): Promise<object> {
+export async function passkeyErzeugen(o: PasskeyRegistrierungsoptionen): Promise<object> {
   const c = (await navigator.credentials.create({
     publicKey: {
       challenge: b64Zu(o.challenge),
@@ -29,7 +31,7 @@ export async function passkeyErzeugen(o: any): Promise<object> {
       authenticatorSelection: o.authenticatorSelection,
       attestation: o.attestation,
       timeout: o.timeout,
-      excludeCredentials: (o.excludeCredentials || []).map((x: any) => ({ type: 'public-key', id: b64Zu(x.id) })),
+      excludeCredentials: (o.excludeCredentials ?? []).map(x => ({ type: 'public-key', id: b64Zu(x.id) })),
     },
   })) as PublicKeyCredential | null;
   if (!c) throw new Error('Abgebrochen');
@@ -38,7 +40,7 @@ export async function passkeyErzeugen(o: any): Promise<object> {
 }
 
 /** Mit Passkey anmelden (auffindbare Zugangsdaten, ohne Kennung) */
-export async function passkeyVerwenden(o: any): Promise<object> {
+export async function passkeyVerwenden(o: PasskeyAnmeldeoptionen): Promise<object> {
   const c = (await navigator.credentials.get({
     publicKey: { challenge: b64Zu(o.challenge), rpId: location.hostname, userVerification: o.userVerification, timeout: o.timeout, allowCredentials: [] },
   })) as PublicKeyCredential | null;

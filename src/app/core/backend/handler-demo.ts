@@ -1,4 +1,5 @@
 import { RUECKFRAGE_FRIST_TAGE } from '../konfiguration';
+import type { DemoStatus } from '../api-typen';
 import { addTage, heuteIso, jetztIso, parseIso, toIso, zeitVersatz, zeitVersatzSetzen } from '../util/datum';
 import { Anfrage, ApiFehler, anrede, eingangErfassen, euro, postfachNachricht, Route, statusSetzen } from './api-kontext';
 import { dokumentenablage } from './dokumentenablage';
@@ -41,7 +42,7 @@ function postausgangGelesen(a: Anfrage) {
   return { ok: true };
 }
 
-function status(a: Anfrage) {
+function status(a: Anfrage): DemoStatus {
   const offen = a.store.vorgaenge.filter(v => v.verarbeitung && !v.verarbeitung.manuell && ['EINGEREICHT', 'IN_BEARBEITUNG'].includes(v.status)).length;
   const auszahlung = a.store.vorgaenge.filter(v => v.verarbeitung && ['GENEHMIGT', 'TEILWEISE_GENEHMIGT'].includes(v.status) && (v.betragErstattet || 0) > 0).length;
   return { stoerung: !!a.store.system.stoerung, inVerarbeitung: offen, auszahlungOffen: auszahlung, angemeldet: !!a.benutzer, rolle: a.benutzer?.rolle,
@@ -55,7 +56,7 @@ function zuruecksetzen() {
 }
 
 /** Demo-Zeit verschieben: tage relativ, bis auf ein Datum, zuruecksetzen auf heute; Fälliges wird bei den nächsten Anfragen nachgeholt. */
-async function demoZeit(a: Anfrage) {
+async function demoZeit(a: Anfrage): Promise<DemoStatus> {
   const d = a.body || {};
   const echt = new Date(); echt.setHours(0, 0, 0, 0);
   let neu: number;
@@ -99,7 +100,7 @@ function zeitraffer(a: Anfrage) {
   return { ok: true, schritte };
 }
 
-function stoerung(a: Anfrage) {
+function stoerung(a: Anfrage): DemoStatus {
   a.store.system.stoerung = !!a.body?.aktiv;
   protokollieren({ ereignis: 'STOERUNG', details: a.store.system.stoerung ? 'Störung der Antragsannahme simuliert (Demo)' : 'Störungssimulation beendet (Demo)', stufe: 'WARNUNG' });
   return status(a);

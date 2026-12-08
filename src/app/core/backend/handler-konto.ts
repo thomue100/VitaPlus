@@ -1,4 +1,4 @@
-import type { Benachrichtigungsliste, Einwilligungsstatus, ErhalteneVollmacht, Geraet, Sitzungseintrag, VollmachtUebersicht } from '../api-typen';
+import type { Benachrichtigungsliste, Einwilligungsstatus, ErhalteneVollmacht, Geraet, Sitzungseintrag, Vertretungsansicht, VollmachtUebersicht } from '../api-typen';
 import { EINWILLIGUNGEN } from '../konfiguration';
 import { Vollmacht } from '../models';
 import { alterAm, heute, heuteIso, jetztIso, parseIso } from '../util/datum';
@@ -293,7 +293,7 @@ function einladungen(a: Anfrage): ErhalteneVollmacht[] {
 }
 
 /** Zugriff als bevollmächtigte Person: liefert die freigegebenen Daten des Vollmachtgebers. */
-function vertretungsansicht(a: Anfrage) {
+function vertretungsansicht(a: Anfrage): Vertretungsansicht {
   const b = a.benutzer!;
   const v = a.store.vollmachten.find(x => x.id === a.params['id'] && x.status === 'AKTIV' && x.onlineZugriff &&
     `${x.vorname} ${x.nachname}`.toLowerCase() === `${b.vorname} ${b.nachname}`.toLowerCase() && x.geburtsdatum === b.geburtsdatum);

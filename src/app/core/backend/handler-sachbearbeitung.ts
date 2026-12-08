@@ -1,6 +1,7 @@
 import { VORGANG_TYP_TEXT } from '../konfiguration';
 import { grenzwerte } from '../grenzwerte';
 import { Benutzer, Familienmitglied, Vorgang } from '../models';
+import type { SbVersichertenDetails, SbVersicherter } from '../api-typen';
 import { alterAm, formatDatum, heute, parseIso, tageZwischen } from '../util/datum';
 import { Anfrage, ApiFehler, anrede, euro, ohnePasswort, postfachNachricht, Route, statusSetzen, versenden, voller } from './api-kontext';
 import { db, sitzungen } from './db';
@@ -86,7 +87,7 @@ function detail(a: Anfrage, protokoll = true) {
     .map(x => ({ id: x.id, vorgangsnummer: x.vorgangsnummer, titel: x.titel, status: x.status, erstelltAm: x.erstelltAm }));
   return {
     ...anreichern(a, v),
-    versicherterDetails: { ...ohnePasswort(vers), bank: vers.bank ? { kontoinhaber: vers.bank.kontoinhaber, iban: vers.bank.iban } : null },
+    versicherterDetails: <SbVersichertenDetails>{ ...ohnePasswort(vers), bank: vers.bank ? { kontoinhaber: vers.bank.kontoinhaber, iban: vers.bank.iban } : null },
     weitereVorgaenge: weitere,
     darfEntscheiden: v.bearbeiterId === a.benutzer!.id,
     freigabeLimit: a.benutzer!.freigabeLimit ?? 0,
@@ -491,7 +492,7 @@ function notiz(a: Anfrage) {
   return detail(a);
 }
 
-function versicherte(a: Anfrage) {
+function versicherte(a: Anfrage): SbVersicherter[] {
   const s = (a.query.get('suche') || '').trim().toLowerCase();
   if (s.length < 3) throw new ApiFehler(400, 'Bitte geben Sie mindestens 3 Zeichen ein.', 'suche');
   return a.store.benutzer.filter(b => b.rolle === 'VERSICHERTER')

@@ -12,8 +12,8 @@ import type { Leistung } from './inhalte/leistungen';
 export type Team = (typeof TEAMS)[number];
 import type { BeitragsErgebnis } from './util/berechnungen';
 import type {
-  Anrede, Arbeitgebermeldung, Bankverbindung, Benachrichtigung, Benutzer, Beschaeftigung, Buchung, DokumentAnforderung, EinmalformularStatus, Feedback, Gesundheitsziel,
-  KartenStatus, KrankengeldZahlung, Leistungsdatensatz, Meldung, Pflegeakte, Protokolleintrag, Rolle, Tarif, Vollmacht, Vorgang, VorgangStatus, Zuzahlung,
+  Anrede, Arbeitgebermeldung, Bankverbindung, Benachrichtigung, Benutzer, Beschaeftigung, Buchung, DokumentAnforderung, EinmalformularStatus, EpaAkte, Feedback, Gesundheitsziel,
+  KartenStatus, KrankengeldZahlung, Leistungsdatensatz, Meldung, Nachricht, Pflegeakte, Protokolleintrag, Rolle, Tarif, Vollmacht, Vorgang, VorgangStatus, Zuzahlung,
 } from './models';
 
 // ------------------------------------------------------------------ Fehler
@@ -254,6 +254,104 @@ export interface VollmachtUebersicht {
   gesetzlich: { id: string; name: string; alter: number; endetAm: string; eigenerZugangAb: string }[];
   umfaenge: string[];
 }
+
+/** GET /api/vollmachten/:id/ansicht – nur die Bereiche, die der Umfang der Vollmacht freigibt (sonst null) */
+export interface Vertretungsansicht {
+  vollmachtgeber: string;
+  umfang: string[];
+  nachrichten: Nachricht[] | null;
+  vorgaenge: { vorgangsnummer: string; titel: string; status: VorgangStatus; geaendertAm: string }[] | null;
+  pflege: Pflegeakte | null;
+  /** Elektronische Patientenakte (nur echtes Backend) */
+  epa?: EpaAkte | null;
+}
+
+// ------------------------------------------------------------------ Demo-Umgebung
+
+/** GET /api/demo/status, auch Antwort von POST /api/demo/zeit und /api/demo/stoerung */
+export interface DemoStatus {
+  stoerung: boolean;
+  inVerarbeitung: number;
+  auszahlungOffen: number;
+  angemeldet: boolean;
+  rolle?: Rolle | null;
+  /** Datum in der Demo (ISO), ggf. verschoben */
+  heute: string;
+  zeitVersatzTage: number;
+}
+
+/** GET /api/demo/testausweise – Ausweise des Demo-Identitätsdienstes (nur echtes Backend) */
+export interface Testausweis { id: string; name: string; dokument: string; nummer: string; fehlversuche: number; gesperrt: boolean; pin?: string }
+
+// ------------------------------------------------------------------ Sachbearbeitung
+
+/** GET /api/sb/versicherte – Trefferliste der Versichertensuche */
+export interface SbVersicherter {
+  id: string;
+  name: string;
+  versichertennummer?: string | null;
+  email: string;
+  geburtsdatum: string;
+  gesperrt: boolean;
+  tarif: Tarif;
+  ort: string | null;
+}
+
+/** Stammdaten der versicherten Person im Vorgang (Bankverbindung nur Inhaber und IBAN) */
+export type SbVersichertenDetails = Omit<BenutzerOhneGeheimnisse, 'bank'> & { bank: Pick<Bankverbindung, 'kontoinhaber' | 'iban'> | null };
+
+/** GET/PUT/DELETE /api/sb/abwesenheit – eigene Abwesenheit, mögliche Vertretungen, wen man vertritt (nur echtes Backend) */
+export interface SbAbwesenheit {
+  abwesenheit: { von: string; bis?: string; vertretungId: string; vertretungName: string } | null;
+  kollegen: { id: string; name: string; team: string }[];
+  vertretungFuer: string[];
+}
+
+// ------------------------------------------------------------------ Registrierung & Passwort
+
+/** POST /api/registrierung/pruefen – Mitgliedschaft gefunden, noch kein Online-Zugang */
+export interface Registrierungspruefung { vorname: string; nachname: string; ort: string; email?: string }
+
+/** POST /api/registrierung */
+export interface Registrierungsergebnis {
+  ok: boolean;
+  /** Aktivierungscode kommt per Brief (Identifizierung POST) */
+  aktivierungPerPost: boolean;
+  /** Nur in der Entwicklung: Aktivierungscode zum direkten Eingeben */
+  entwicklerCode?: string | null;
+}
+
+/** POST /api/passwort/vergessen – gleiche Meldung, ob ein Zugang passt oder nicht */
+export interface PasswortVergessenErgebnis {
+  meldung: string;
+  /** Nur in der Entwicklung: Link zum Zurücksetzen */
+  entwicklerLink?: string | null;
+}
+
+// ------------------------------------------------------------------ Passkeys (WebAuthn, nur echtes Backend)
+
+/** POST /api/konto/passkeys/optionen – Optionen für navigator.credentials.create (Binärwerte in base64url) */
+export interface PasskeyRegistrierungsoptionen {
+  challenge: string;
+  rp: { name: string };
+  user: { id: string; name: string; displayName: string };
+  pubKeyCredParams: { type: 'public-key'; alg: number }[];
+  authenticatorSelection: { residentKey: ResidentKeyRequirement; userVerification: UserVerificationRequirement };
+  attestation: AttestationConveyancePreference;
+  timeout: number;
+  excludeCredentials: { type: 'public-key'; id: string }[];
+}
+
+/** POST /api/auth/passkey/optionen – Optionen für navigator.credentials.get */
+export interface PasskeyAnmeldeoptionen {
+  challenge: string;
+  userVerification: UserVerificationRequirement;
+  timeout: number;
+  allowCredentials: { type: 'public-key'; id: string }[];
+}
+
+/** GET /api/konto/passkeys */
+export interface Passkey { id: string; name: string; erstellt: string; zuletzt: string | null }
 
 /** GET /api/versicherung */
 export interface Versicherungsstatus {

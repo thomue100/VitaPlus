@@ -2746,16 +2746,14 @@
           "Nur echtes Backend (Simulation: 501)"
         ],
         "operationId": "postAuthPasskeyOptionen",
-        "summary": "WebAuthn-Optionen (challenge base64url, 5 Minuten gültig) für Registrierung bzw. Anmeldung mit Passkey",
+        "summary": "WebAuthn-Optionen für die Anmeldung mit Passkey (challenge base64url, 5 Minuten gültig)",
         "responses": {
           "201": {
             "description": "Erfolg",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {},
-                  "additionalProperties": {}
+                  "$ref": "#/components/schemas/PasskeyAnmeldeoptionen"
                 }
               }
             }
@@ -5518,43 +5516,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "stoerung": {
-                      "type": "boolean"
-                    },
-                    "inVerarbeitung": {
-                      "type": "number"
-                    },
-                    "auszahlungOffen": {
-                      "type": "number"
-                    },
-                    "angemeldet": {
-                      "type": "boolean"
-                    },
-                    "rolle": {
-                      "type": "string",
-                      "enum": [
-                        "VERSICHERTER",
-                        "SACHBEARBEITER",
-                        "ADMIN"
-                      ]
-                    },
-                    "heute": {
-                      "type": "string"
-                    },
-                    "zeitVersatzTage": {
-                      "type": "number"
-                    }
-                  },
-                  "required": [
-                    "stoerung",
-                    "inVerarbeitung",
-                    "auszahlungOffen",
-                    "angemeldet",
-                    "heute",
-                    "zeitVersatzTage"
-                  ]
+                  "$ref": "#/components/schemas/DemoStatus"
                 }
               }
             }
@@ -5595,43 +5557,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "stoerung": {
-                      "type": "boolean"
-                    },
-                    "inVerarbeitung": {
-                      "type": "number"
-                    },
-                    "auszahlungOffen": {
-                      "type": "number"
-                    },
-                    "angemeldet": {
-                      "type": "boolean"
-                    },
-                    "rolle": {
-                      "type": "string",
-                      "enum": [
-                        "VERSICHERTER",
-                        "SACHBEARBEITER",
-                        "ADMIN"
-                      ]
-                    },
-                    "heute": {
-                      "type": "string"
-                    },
-                    "zeitVersatzTage": {
-                      "type": "number"
-                    }
-                  },
-                  "required": [
-                    "stoerung",
-                    "inVerarbeitung",
-                    "auszahlungOffen",
-                    "angemeldet",
-                    "heute",
-                    "zeitVersatzTage"
-                  ]
+                  "$ref": "#/components/schemas/DemoStatus"
                 }
               }
             }
@@ -5847,43 +5773,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "stoerung": {
-                      "type": "boolean"
-                    },
-                    "inVerarbeitung": {
-                      "type": "number"
-                    },
-                    "auszahlungOffen": {
-                      "type": "number"
-                    },
-                    "angemeldet": {
-                      "type": "boolean"
-                    },
-                    "rolle": {
-                      "type": "string",
-                      "enum": [
-                        "VERSICHERTER",
-                        "SACHBEARBEITER",
-                        "ADMIN"
-                      ]
-                    },
-                    "heute": {
-                      "type": "string"
-                    },
-                    "zeitVersatzTage": {
-                      "type": "number"
-                    }
-                  },
-                  "required": [
-                    "stoerung",
-                    "inVerarbeitung",
-                    "auszahlungOffen",
-                    "angemeldet",
-                    "heute",
-                    "zeitVersatzTage"
-                  ]
+                  "$ref": "#/components/schemas/DemoStatus"
                 }
               }
             }
@@ -10643,34 +10533,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "type": "object",
-                    "properties": {
-                      "id": {
-                        "type": "string"
-                      },
-                      "name": {
-                        "type": "string"
-                      },
-                      "erstellt": {
-                        "type": "string"
-                      },
-                      "zuletzt": {
-                        "anyOf": [
-                          {
-                            "type": "null"
-                          },
-                          {
-                            "type": "string"
-                          }
-                        ]
-                      }
-                    },
-                    "required": [
-                      "id",
-                      "name",
-                      "erstellt",
-                      "zuletzt"
-                    ]
+                    "$ref": "#/components/schemas/Passkey"
                   }
                 }
               }
@@ -10830,16 +10693,14 @@
           "Nur echtes Backend (Simulation: 501)"
         ],
         "operationId": "postKontoPasskeysOptionen",
-        "summary": "WebAuthn-Optionen (challenge base64url, 5 Minuten gültig) für Registrierung bzw. Anmeldung mit Passkey",
+        "summary": "WebAuthn-Optionen für die Registrierung eines Passkeys (challenge base64url, 5 Minuten gültig)",
         "responses": {
           "201": {
             "description": "Erfolg",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {},
-                  "additionalProperties": {}
+                  "$ref": "#/components/schemas/PasskeyRegistrierungsoptionen"
                 }
               }
             }
@@ -13163,18 +13024,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "meldung": {
-                      "type": "string"
-                    },
-                    "entwicklerLink": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "meldung"
-                  ]
+                  "$ref": "#/components/schemas/PasswortVergessenErgebnis"
                 }
               }
             }
@@ -16735,22 +16585,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "ok": {
-                      "type": "boolean"
-                    },
-                    "aktivierungPerPost": {
-                      "type": "boolean"
-                    },
-                    "entwicklerCode": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "ok",
-                    "aktivierungPerPost"
-                  ]
+                  "$ref": "#/components/schemas/Registrierungsergebnis"
                 }
               }
             }
@@ -16897,26 +16732,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "vorname": {
-                      "type": "string"
-                    },
-                    "nachname": {
-                      "type": "string"
-                    },
-                    "ort": {
-                      "type": "string"
-                    },
-                    "email": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "vorname",
-                    "nachname",
-                    "ort"
-                  ]
+                  "$ref": "#/components/schemas/Registrierungspruefung"
                 }
               }
             }
@@ -16973,7 +16789,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Abwesenheit"
+                  "$ref": "#/components/schemas/SbAbwesenheit"
                 }
               }
             }
@@ -17028,7 +16844,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Abwesenheit"
+                  "$ref": "#/components/schemas/SbAbwesenheit"
                 }
               }
             }
@@ -17083,7 +16899,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Abwesenheit"
+                  "$ref": "#/components/schemas/SbAbwesenheit"
                 }
               }
             }
@@ -17433,47 +17249,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "type": "object",
-                    "properties": {
-                      "id": {
-                        "type": "string"
-                      },
-                      "name": {
-                        "type": "string"
-                      },
-                      "versichertennummer": {
-                        "type": "string"
-                      },
-                      "email": {
-                        "type": "string"
-                      },
-                      "geburtsdatum": {
-                        "type": "string"
-                      },
-                      "gesperrt": {
-                        "type": "boolean"
-                      },
-                      "tarif": {
-                        "type": "string",
-                        "enum": [
-                          "BASIS",
-                          "KOMFORT",
-                          "PREMIUM"
-                        ]
-                      },
-                      "ort": {
-                        "type": "string"
-                      }
-                    },
-                    "required": [
-                      "id",
-                      "name",
-                      "email",
-                      "geburtsdatum",
-                      "gesperrt",
-                      "tarif",
-                      "ort"
-                    ]
+                    "$ref": "#/components/schemas/SbVersicherter"
                   }
                 }
               }
@@ -18220,247 +17996,7 @@
                       "type": "object",
                       "properties": {
                         "versicherterDetails": {
-                          "type": "object",
-                          "properties": {
-                            "bank": {
-                              "anyOf": [
-                                {
-                                  "type": "null"
-                                },
-                                {
-                                  "type": "object",
-                                  "properties": {
-                                    "kontoinhaber": {
-                                      "type": "string"
-                                    },
-                                    "iban": {
-                                      "type": "string"
-                                    }
-                                  },
-                                  "required": [
-                                    "kontoinhaber",
-                                    "iban"
-                                  ]
-                                }
-                              ]
-                            },
-                            "id": {
-                              "type": "string"
-                            },
-                            "rolle": {
-                              "type": "string",
-                              "enum": [
-                                "VERSICHERTER",
-                                "SACHBEARBEITER",
-                                "ADMIN"
-                              ]
-                            },
-                            "email": {
-                              "type": "string"
-                            },
-                            "versichertennummer": {
-                              "type": "string"
-                            },
-                            "anrede": {
-                              "type": "string",
-                              "enum": [
-                                "FRAU",
-                                "HERR",
-                                "DIVERS"
-                              ]
-                            },
-                            "titel": {
-                              "type": "string"
-                            },
-                            "vorname": {
-                              "type": "string"
-                            },
-                            "nachname": {
-                              "type": "string"
-                            },
-                            "geburtsdatum": {
-                              "type": "string"
-                            },
-                            "telefon": {
-                              "type": "string"
-                            },
-                            "mobil": {
-                              "type": "string"
-                            },
-                            "adresse": {
-                              "$ref": "#/components/schemas/Adresse"
-                            },
-                            "tarif": {
-                              "type": "string",
-                              "enum": [
-                                "BASIS",
-                                "KOMFORT",
-                                "PREMIUM"
-                              ]
-                            },
-                            "beschaeftigung": {
-                              "type": "string",
-                              "enum": [
-                                "ANGESTELLT",
-                                "SELBSTSTAENDIG",
-                                "STUDENT",
-                                "RENTNER"
-                              ]
-                            },
-                            "arbeitgeber": {
-                              "type": "string"
-                            },
-                            "mitgliedSeit": {
-                              "type": "string"
-                            },
-                            "zweiFaktorAktiv": {
-                              "type": "boolean"
-                            },
-                            "gesperrt": {
-                              "type": "boolean"
-                            },
-                            "kommunikation": {
-                              "$ref": "#/components/schemas/Kommunikation"
-                            },
-                            "schriftgroesse": {
-                              "type": "string",
-                              "enum": [
-                                "NORMAL",
-                                "GROSS",
-                                "SEHR_GROSS"
-                              ]
-                            },
-                            "kinderAnzahl": {
-                              "type": "number"
-                            },
-                            "letzterLogin": {
-                              "type": "string"
-                            },
-                            "bruttoMonat": {
-                              "type": "number"
-                            },
-                            "freigabeLimit": {
-                              "type": "number"
-                            },
-                            "teamleitung": {
-                              "type": "boolean"
-                            },
-                            "team": {
-                              "type": "string"
-                            },
-                            "familienstand": {
-                              "type": "string",
-                              "enum": [
-                                "LEDIG",
-                                "VERHEIRATET",
-                                "LEBENSPARTNERSCHAFT",
-                                "GESCHIEDEN",
-                                "VERWITWET",
-                                "GETRENNT"
-                              ]
-                            },
-                            "staatsangehoerigkeit": {
-                              "type": "string"
-                            },
-                            "geburtsort": {
-                              "type": "string"
-                            },
-                            "geburtsname": {
-                              "type": "string"
-                            },
-                            "steuerId": {
-                              "type": "string"
-                            },
-                            "sprache": {
-                              "type": "string",
-                              "enum": [
-                                "de",
-                                "en"
-                              ]
-                            },
-                            "hoherKontrast": {
-                              "type": "boolean"
-                            },
-                            "benachrichtigungen": {
-                              "$ref": "#/components/schemas/BenachrichtigungsEinstellungen"
-                            },
-                            "bonusTeilnahmeSeit": {
-                              "type": "string"
-                            },
-                            "kundenberaterId": {
-                              "type": "string"
-                            },
-                            "mitgliedBis": {
-                              "type": "string"
-                            },
-                            "versicherungsart": {
-                              "type": "string",
-                              "enum": [
-                                "STUDENT",
-                                "PFLICHT",
-                                "FREIWILLIG",
-                                "KVDR"
-                              ]
-                            },
-                            "bekannteGeraete": {
-                              "type": "array",
-                              "items": {
-                                "type": "string"
-                              }
-                            },
-                            "konto": {
-                              "type": "string",
-                              "enum": [
-                                "AKTIV",
-                                "SELBST_GESPERRT",
-                                "GELOESCHT",
-                                "NICHT_AKTIVIERT"
-                              ]
-                            },
-                            "passwortGeaendertAm": {
-                              "type": "string"
-                            },
-                            "datenschutzPraeferenzen": {
-                              "type": "object",
-                              "properties": {
-                                "nutzungsanalyse": {
-                                  "type": "boolean"
-                                },
-                                "komfortCookies": {
-                                  "type": "boolean"
-                                }
-                              },
-                              "required": [
-                                "nutzungsanalyse",
-                                "komfortCookies"
-                              ]
-                            }
-                          },
-                          "required": [
-                            "bank",
-                            "id",
-                            "rolle",
-                            "email",
-                            "anrede",
-                            "vorname",
-                            "nachname",
-                            "geburtsdatum",
-                            "adresse",
-                            "tarif",
-                            "beschaeftigung",
-                            "mitgliedSeit",
-                            "zweiFaktorAktiv",
-                            "gesperrt",
-                            "kommunikation",
-                            "schriftgroesse",
-                            "kinderAnzahl",
-                            "sprache",
-                            "hoherKontrast",
-                            "benachrichtigungen",
-                            "bekannteGeraete",
-                            "konto",
-                            "datenschutzPraeferenzen"
-                          ]
+                          "$ref": "#/components/schemas/SbVersichertenDetails"
                         },
                         "weitereVorgaenge": {
                           "type": "array",
@@ -19023,247 +18559,7 @@
                       "type": "object",
                       "properties": {
                         "versicherterDetails": {
-                          "type": "object",
-                          "properties": {
-                            "bank": {
-                              "anyOf": [
-                                {
-                                  "type": "null"
-                                },
-                                {
-                                  "type": "object",
-                                  "properties": {
-                                    "kontoinhaber": {
-                                      "type": "string"
-                                    },
-                                    "iban": {
-                                      "type": "string"
-                                    }
-                                  },
-                                  "required": [
-                                    "kontoinhaber",
-                                    "iban"
-                                  ]
-                                }
-                              ]
-                            },
-                            "id": {
-                              "type": "string"
-                            },
-                            "rolle": {
-                              "type": "string",
-                              "enum": [
-                                "VERSICHERTER",
-                                "SACHBEARBEITER",
-                                "ADMIN"
-                              ]
-                            },
-                            "email": {
-                              "type": "string"
-                            },
-                            "versichertennummer": {
-                              "type": "string"
-                            },
-                            "anrede": {
-                              "type": "string",
-                              "enum": [
-                                "FRAU",
-                                "HERR",
-                                "DIVERS"
-                              ]
-                            },
-                            "titel": {
-                              "type": "string"
-                            },
-                            "vorname": {
-                              "type": "string"
-                            },
-                            "nachname": {
-                              "type": "string"
-                            },
-                            "geburtsdatum": {
-                              "type": "string"
-                            },
-                            "telefon": {
-                              "type": "string"
-                            },
-                            "mobil": {
-                              "type": "string"
-                            },
-                            "adresse": {
-                              "$ref": "#/components/schemas/Adresse"
-                            },
-                            "tarif": {
-                              "type": "string",
-                              "enum": [
-                                "BASIS",
-                                "KOMFORT",
-                                "PREMIUM"
-                              ]
-                            },
-                            "beschaeftigung": {
-                              "type": "string",
-                              "enum": [
-                                "ANGESTELLT",
-                                "SELBSTSTAENDIG",
-                                "STUDENT",
-                                "RENTNER"
-                              ]
-                            },
-                            "arbeitgeber": {
-                              "type": "string"
-                            },
-                            "mitgliedSeit": {
-                              "type": "string"
-                            },
-                            "zweiFaktorAktiv": {
-                              "type": "boolean"
-                            },
-                            "gesperrt": {
-                              "type": "boolean"
-                            },
-                            "kommunikation": {
-                              "$ref": "#/components/schemas/Kommunikation"
-                            },
-                            "schriftgroesse": {
-                              "type": "string",
-                              "enum": [
-                                "NORMAL",
-                                "GROSS",
-                                "SEHR_GROSS"
-                              ]
-                            },
-                            "kinderAnzahl": {
-                              "type": "number"
-                            },
-                            "letzterLogin": {
-                              "type": "string"
-                            },
-                            "bruttoMonat": {
-                              "type": "number"
-                            },
-                            "freigabeLimit": {
-                              "type": "number"
-                            },
-                            "teamleitung": {
-                              "type": "boolean"
-                            },
-                            "team": {
-                              "type": "string"
-                            },
-                            "familienstand": {
-                              "type": "string",
-                              "enum": [
-                                "LEDIG",
-                                "VERHEIRATET",
-                                "LEBENSPARTNERSCHAFT",
-                                "GESCHIEDEN",
-                                "VERWITWET",
-                                "GETRENNT"
-                              ]
-                            },
-                            "staatsangehoerigkeit": {
-                              "type": "string"
-                            },
-                            "geburtsort": {
-                              "type": "string"
-                            },
-                            "geburtsname": {
-                              "type": "string"
-                            },
-                            "steuerId": {
-                              "type": "string"
-                            },
-                            "sprache": {
-                              "type": "string",
-                              "enum": [
-                                "de",
-                                "en"
-                              ]
-                            },
-                            "hoherKontrast": {
-                              "type": "boolean"
-                            },
-                            "benachrichtigungen": {
-                              "$ref": "#/components/schemas/BenachrichtigungsEinstellungen"
-                            },
-                            "bonusTeilnahmeSeit": {
-                              "type": "string"
-                            },
-                            "kundenberaterId": {
-                              "type": "string"
-                            },
-                            "mitgliedBis": {
-                              "type": "string"
-                            },
-                            "versicherungsart": {
-                              "type": "string",
-                              "enum": [
-                                "STUDENT",
-                                "PFLICHT",
-                                "FREIWILLIG",
-                                "KVDR"
-                              ]
-                            },
-                            "bekannteGeraete": {
-                              "type": "array",
-                              "items": {
-                                "type": "string"
-                              }
-                            },
-                            "konto": {
-                              "type": "string",
-                              "enum": [
-                                "AKTIV",
-                                "SELBST_GESPERRT",
-                                "GELOESCHT",
-                                "NICHT_AKTIVIERT"
-                              ]
-                            },
-                            "passwortGeaendertAm": {
-                              "type": "string"
-                            },
-                            "datenschutzPraeferenzen": {
-                              "type": "object",
-                              "properties": {
-                                "nutzungsanalyse": {
-                                  "type": "boolean"
-                                },
-                                "komfortCookies": {
-                                  "type": "boolean"
-                                }
-                              },
-                              "required": [
-                                "nutzungsanalyse",
-                                "komfortCookies"
-                              ]
-                            }
-                          },
-                          "required": [
-                            "bank",
-                            "id",
-                            "rolle",
-                            "email",
-                            "anrede",
-                            "vorname",
-                            "nachname",
-                            "geburtsdatum",
-                            "adresse",
-                            "tarif",
-                            "beschaeftigung",
-                            "mitgliedSeit",
-                            "zweiFaktorAktiv",
-                            "gesperrt",
-                            "kommunikation",
-                            "schriftgroesse",
-                            "kinderAnzahl",
-                            "sprache",
-                            "hoherKontrast",
-                            "benachrichtigungen",
-                            "bekannteGeraete",
-                            "konto",
-                            "datenschutzPraeferenzen"
-                          ]
+                          "$ref": "#/components/schemas/SbVersichertenDetails"
                         },
                         "weitereVorgaenge": {
                           "type": "array",
@@ -19916,247 +19212,7 @@
                       "type": "object",
                       "properties": {
                         "versicherterDetails": {
-                          "type": "object",
-                          "properties": {
-                            "bank": {
-                              "anyOf": [
-                                {
-                                  "type": "null"
-                                },
-                                {
-                                  "type": "object",
-                                  "properties": {
-                                    "kontoinhaber": {
-                                      "type": "string"
-                                    },
-                                    "iban": {
-                                      "type": "string"
-                                    }
-                                  },
-                                  "required": [
-                                    "kontoinhaber",
-                                    "iban"
-                                  ]
-                                }
-                              ]
-                            },
-                            "id": {
-                              "type": "string"
-                            },
-                            "rolle": {
-                              "type": "string",
-                              "enum": [
-                                "VERSICHERTER",
-                                "SACHBEARBEITER",
-                                "ADMIN"
-                              ]
-                            },
-                            "email": {
-                              "type": "string"
-                            },
-                            "versichertennummer": {
-                              "type": "string"
-                            },
-                            "anrede": {
-                              "type": "string",
-                              "enum": [
-                                "FRAU",
-                                "HERR",
-                                "DIVERS"
-                              ]
-                            },
-                            "titel": {
-                              "type": "string"
-                            },
-                            "vorname": {
-                              "type": "string"
-                            },
-                            "nachname": {
-                              "type": "string"
-                            },
-                            "geburtsdatum": {
-                              "type": "string"
-                            },
-                            "telefon": {
-                              "type": "string"
-                            },
-                            "mobil": {
-                              "type": "string"
-                            },
-                            "adresse": {
-                              "$ref": "#/components/schemas/Adresse"
-                            },
-                            "tarif": {
-                              "type": "string",
-                              "enum": [
-                                "BASIS",
-                                "KOMFORT",
-                                "PREMIUM"
-                              ]
-                            },
-                            "beschaeftigung": {
-                              "type": "string",
-                              "enum": [
-                                "ANGESTELLT",
-                                "SELBSTSTAENDIG",
-                                "STUDENT",
-                                "RENTNER"
-                              ]
-                            },
-                            "arbeitgeber": {
-                              "type": "string"
-                            },
-                            "mitgliedSeit": {
-                              "type": "string"
-                            },
-                            "zweiFaktorAktiv": {
-                              "type": "boolean"
-                            },
-                            "gesperrt": {
-                              "type": "boolean"
-                            },
-                            "kommunikation": {
-                              "$ref": "#/components/schemas/Kommunikation"
-                            },
-                            "schriftgroesse": {
-                              "type": "string",
-                              "enum": [
-                                "NORMAL",
-                                "GROSS",
-                                "SEHR_GROSS"
-                              ]
-                            },
-                            "kinderAnzahl": {
-                              "type": "number"
-                            },
-                            "letzterLogin": {
-                              "type": "string"
-                            },
-                            "bruttoMonat": {
-                              "type": "number"
-                            },
-                            "freigabeLimit": {
-                              "type": "number"
-                            },
-                            "teamleitung": {
-                              "type": "boolean"
-                            },
-                            "team": {
-                              "type": "string"
-                            },
-                            "familienstand": {
-                              "type": "string",
-                              "enum": [
-                                "LEDIG",
-                                "VERHEIRATET",
-                                "LEBENSPARTNERSCHAFT",
-                                "GESCHIEDEN",
-                                "VERWITWET",
-                                "GETRENNT"
-                              ]
-                            },
-                            "staatsangehoerigkeit": {
-                              "type": "string"
-                            },
-                            "geburtsort": {
-                              "type": "string"
-                            },
-                            "geburtsname": {
-                              "type": "string"
-                            },
-                            "steuerId": {
-                              "type": "string"
-                            },
-                            "sprache": {
-                              "type": "string",
-                              "enum": [
-                                "de",
-                                "en"
-                              ]
-                            },
-                            "hoherKontrast": {
-                              "type": "boolean"
-                            },
-                            "benachrichtigungen": {
-                              "$ref": "#/components/schemas/BenachrichtigungsEinstellungen"
-                            },
-                            "bonusTeilnahmeSeit": {
-                              "type": "string"
-                            },
-                            "kundenberaterId": {
-                              "type": "string"
-                            },
-                            "mitgliedBis": {
-                              "type": "string"
-                            },
-                            "versicherungsart": {
-                              "type": "string",
-                              "enum": [
-                                "STUDENT",
-                                "PFLICHT",
-                                "FREIWILLIG",
-                                "KVDR"
-                              ]
-                            },
-                            "bekannteGeraete": {
-                              "type": "array",
-                              "items": {
-                                "type": "string"
-                              }
-                            },
-                            "konto": {
-                              "type": "string",
-                              "enum": [
-                                "AKTIV",
-                                "SELBST_GESPERRT",
-                                "GELOESCHT",
-                                "NICHT_AKTIVIERT"
-                              ]
-                            },
-                            "passwortGeaendertAm": {
-                              "type": "string"
-                            },
-                            "datenschutzPraeferenzen": {
-                              "type": "object",
-                              "properties": {
-                                "nutzungsanalyse": {
-                                  "type": "boolean"
-                                },
-                                "komfortCookies": {
-                                  "type": "boolean"
-                                }
-                              },
-                              "required": [
-                                "nutzungsanalyse",
-                                "komfortCookies"
-                              ]
-                            }
-                          },
-                          "required": [
-                            "bank",
-                            "id",
-                            "rolle",
-                            "email",
-                            "anrede",
-                            "vorname",
-                            "nachname",
-                            "geburtsdatum",
-                            "adresse",
-                            "tarif",
-                            "beschaeftigung",
-                            "mitgliedSeit",
-                            "zweiFaktorAktiv",
-                            "gesperrt",
-                            "kommunikation",
-                            "schriftgroesse",
-                            "kinderAnzahl",
-                            "sprache",
-                            "hoherKontrast",
-                            "benachrichtigungen",
-                            "bekannteGeraete",
-                            "konto",
-                            "datenschutzPraeferenzen"
-                          ]
+                          "$ref": "#/components/schemas/SbVersichertenDetails"
                         },
                         "weitereVorgaenge": {
                           "type": "array",
@@ -20724,247 +19780,7 @@
                       "type": "object",
                       "properties": {
                         "versicherterDetails": {
-                          "type": "object",
-                          "properties": {
-                            "bank": {
-                              "anyOf": [
-                                {
-                                  "type": "null"
-                                },
-                                {
-                                  "type": "object",
-                                  "properties": {
-                                    "kontoinhaber": {
-                                      "type": "string"
-                                    },
-                                    "iban": {
-                                      "type": "string"
-                                    }
-                                  },
-                                  "required": [
-                                    "kontoinhaber",
-                                    "iban"
-                                  ]
-                                }
-                              ]
-                            },
-                            "id": {
-                              "type": "string"
-                            },
-                            "rolle": {
-                              "type": "string",
-                              "enum": [
-                                "VERSICHERTER",
-                                "SACHBEARBEITER",
-                                "ADMIN"
-                              ]
-                            },
-                            "email": {
-                              "type": "string"
-                            },
-                            "versichertennummer": {
-                              "type": "string"
-                            },
-                            "anrede": {
-                              "type": "string",
-                              "enum": [
-                                "FRAU",
-                                "HERR",
-                                "DIVERS"
-                              ]
-                            },
-                            "titel": {
-                              "type": "string"
-                            },
-                            "vorname": {
-                              "type": "string"
-                            },
-                            "nachname": {
-                              "type": "string"
-                            },
-                            "geburtsdatum": {
-                              "type": "string"
-                            },
-                            "telefon": {
-                              "type": "string"
-                            },
-                            "mobil": {
-                              "type": "string"
-                            },
-                            "adresse": {
-                              "$ref": "#/components/schemas/Adresse"
-                            },
-                            "tarif": {
-                              "type": "string",
-                              "enum": [
-                                "BASIS",
-                                "KOMFORT",
-                                "PREMIUM"
-                              ]
-                            },
-                            "beschaeftigung": {
-                              "type": "string",
-                              "enum": [
-                                "ANGESTELLT",
-                                "SELBSTSTAENDIG",
-                                "STUDENT",
-                                "RENTNER"
-                              ]
-                            },
-                            "arbeitgeber": {
-                              "type": "string"
-                            },
-                            "mitgliedSeit": {
-                              "type": "string"
-                            },
-                            "zweiFaktorAktiv": {
-                              "type": "boolean"
-                            },
-                            "gesperrt": {
-                              "type": "boolean"
-                            },
-                            "kommunikation": {
-                              "$ref": "#/components/schemas/Kommunikation"
-                            },
-                            "schriftgroesse": {
-                              "type": "string",
-                              "enum": [
-                                "NORMAL",
-                                "GROSS",
-                                "SEHR_GROSS"
-                              ]
-                            },
-                            "kinderAnzahl": {
-                              "type": "number"
-                            },
-                            "letzterLogin": {
-                              "type": "string"
-                            },
-                            "bruttoMonat": {
-                              "type": "number"
-                            },
-                            "freigabeLimit": {
-                              "type": "number"
-                            },
-                            "teamleitung": {
-                              "type": "boolean"
-                            },
-                            "team": {
-                              "type": "string"
-                            },
-                            "familienstand": {
-                              "type": "string",
-                              "enum": [
-                                "LEDIG",
-                                "VERHEIRATET",
-                                "LEBENSPARTNERSCHAFT",
-                                "GESCHIEDEN",
-                                "VERWITWET",
-                                "GETRENNT"
-                              ]
-                            },
-                            "staatsangehoerigkeit": {
-                              "type": "string"
-                            },
-                            "geburtsort": {
-                              "type": "string"
-                            },
-                            "geburtsname": {
-                              "type": "string"
-                            },
-                            "steuerId": {
-                              "type": "string"
-                            },
-                            "sprache": {
-                              "type": "string",
-                              "enum": [
-                                "de",
-                                "en"
-                              ]
-                            },
-                            "hoherKontrast": {
-                              "type": "boolean"
-                            },
-                            "benachrichtigungen": {
-                              "$ref": "#/components/schemas/BenachrichtigungsEinstellungen"
-                            },
-                            "bonusTeilnahmeSeit": {
-                              "type": "string"
-                            },
-                            "kundenberaterId": {
-                              "type": "string"
-                            },
-                            "mitgliedBis": {
-                              "type": "string"
-                            },
-                            "versicherungsart": {
-                              "type": "string",
-                              "enum": [
-                                "STUDENT",
-                                "PFLICHT",
-                                "FREIWILLIG",
-                                "KVDR"
-                              ]
-                            },
-                            "bekannteGeraete": {
-                              "type": "array",
-                              "items": {
-                                "type": "string"
-                              }
-                            },
-                            "konto": {
-                              "type": "string",
-                              "enum": [
-                                "AKTIV",
-                                "SELBST_GESPERRT",
-                                "GELOESCHT",
-                                "NICHT_AKTIVIERT"
-                              ]
-                            },
-                            "passwortGeaendertAm": {
-                              "type": "string"
-                            },
-                            "datenschutzPraeferenzen": {
-                              "type": "object",
-                              "properties": {
-                                "nutzungsanalyse": {
-                                  "type": "boolean"
-                                },
-                                "komfortCookies": {
-                                  "type": "boolean"
-                                }
-                              },
-                              "required": [
-                                "nutzungsanalyse",
-                                "komfortCookies"
-                              ]
-                            }
-                          },
-                          "required": [
-                            "bank",
-                            "id",
-                            "rolle",
-                            "email",
-                            "anrede",
-                            "vorname",
-                            "nachname",
-                            "geburtsdatum",
-                            "adresse",
-                            "tarif",
-                            "beschaeftigung",
-                            "mitgliedSeit",
-                            "zweiFaktorAktiv",
-                            "gesperrt",
-                            "kommunikation",
-                            "schriftgroesse",
-                            "kinderAnzahl",
-                            "sprache",
-                            "hoherKontrast",
-                            "benachrichtigungen",
-                            "bekannteGeraete",
-                            "konto",
-                            "datenschutzPraeferenzen"
-                          ]
+                          "$ref": "#/components/schemas/SbVersichertenDetails"
                         },
                         "weitereVorgaenge": {
                           "type": "array",
@@ -21530,247 +20346,7 @@
                       "type": "object",
                       "properties": {
                         "versicherterDetails": {
-                          "type": "object",
-                          "properties": {
-                            "bank": {
-                              "anyOf": [
-                                {
-                                  "type": "null"
-                                },
-                                {
-                                  "type": "object",
-                                  "properties": {
-                                    "kontoinhaber": {
-                                      "type": "string"
-                                    },
-                                    "iban": {
-                                      "type": "string"
-                                    }
-                                  },
-                                  "required": [
-                                    "kontoinhaber",
-                                    "iban"
-                                  ]
-                                }
-                              ]
-                            },
-                            "id": {
-                              "type": "string"
-                            },
-                            "rolle": {
-                              "type": "string",
-                              "enum": [
-                                "VERSICHERTER",
-                                "SACHBEARBEITER",
-                                "ADMIN"
-                              ]
-                            },
-                            "email": {
-                              "type": "string"
-                            },
-                            "versichertennummer": {
-                              "type": "string"
-                            },
-                            "anrede": {
-                              "type": "string",
-                              "enum": [
-                                "FRAU",
-                                "HERR",
-                                "DIVERS"
-                              ]
-                            },
-                            "titel": {
-                              "type": "string"
-                            },
-                            "vorname": {
-                              "type": "string"
-                            },
-                            "nachname": {
-                              "type": "string"
-                            },
-                            "geburtsdatum": {
-                              "type": "string"
-                            },
-                            "telefon": {
-                              "type": "string"
-                            },
-                            "mobil": {
-                              "type": "string"
-                            },
-                            "adresse": {
-                              "$ref": "#/components/schemas/Adresse"
-                            },
-                            "tarif": {
-                              "type": "string",
-                              "enum": [
-                                "BASIS",
-                                "KOMFORT",
-                                "PREMIUM"
-                              ]
-                            },
-                            "beschaeftigung": {
-                              "type": "string",
-                              "enum": [
-                                "ANGESTELLT",
-                                "SELBSTSTAENDIG",
-                                "STUDENT",
-                                "RENTNER"
-                              ]
-                            },
-                            "arbeitgeber": {
-                              "type": "string"
-                            },
-                            "mitgliedSeit": {
-                              "type": "string"
-                            },
-                            "zweiFaktorAktiv": {
-                              "type": "boolean"
-                            },
-                            "gesperrt": {
-                              "type": "boolean"
-                            },
-                            "kommunikation": {
-                              "$ref": "#/components/schemas/Kommunikation"
-                            },
-                            "schriftgroesse": {
-                              "type": "string",
-                              "enum": [
-                                "NORMAL",
-                                "GROSS",
-                                "SEHR_GROSS"
-                              ]
-                            },
-                            "kinderAnzahl": {
-                              "type": "number"
-                            },
-                            "letzterLogin": {
-                              "type": "string"
-                            },
-                            "bruttoMonat": {
-                              "type": "number"
-                            },
-                            "freigabeLimit": {
-                              "type": "number"
-                            },
-                            "teamleitung": {
-                              "type": "boolean"
-                            },
-                            "team": {
-                              "type": "string"
-                            },
-                            "familienstand": {
-                              "type": "string",
-                              "enum": [
-                                "LEDIG",
-                                "VERHEIRATET",
-                                "LEBENSPARTNERSCHAFT",
-                                "GESCHIEDEN",
-                                "VERWITWET",
-                                "GETRENNT"
-                              ]
-                            },
-                            "staatsangehoerigkeit": {
-                              "type": "string"
-                            },
-                            "geburtsort": {
-                              "type": "string"
-                            },
-                            "geburtsname": {
-                              "type": "string"
-                            },
-                            "steuerId": {
-                              "type": "string"
-                            },
-                            "sprache": {
-                              "type": "string",
-                              "enum": [
-                                "de",
-                                "en"
-                              ]
-                            },
-                            "hoherKontrast": {
-                              "type": "boolean"
-                            },
-                            "benachrichtigungen": {
-                              "$ref": "#/components/schemas/BenachrichtigungsEinstellungen"
-                            },
-                            "bonusTeilnahmeSeit": {
-                              "type": "string"
-                            },
-                            "kundenberaterId": {
-                              "type": "string"
-                            },
-                            "mitgliedBis": {
-                              "type": "string"
-                            },
-                            "versicherungsart": {
-                              "type": "string",
-                              "enum": [
-                                "STUDENT",
-                                "PFLICHT",
-                                "FREIWILLIG",
-                                "KVDR"
-                              ]
-                            },
-                            "bekannteGeraete": {
-                              "type": "array",
-                              "items": {
-                                "type": "string"
-                              }
-                            },
-                            "konto": {
-                              "type": "string",
-                              "enum": [
-                                "AKTIV",
-                                "SELBST_GESPERRT",
-                                "GELOESCHT",
-                                "NICHT_AKTIVIERT"
-                              ]
-                            },
-                            "passwortGeaendertAm": {
-                              "type": "string"
-                            },
-                            "datenschutzPraeferenzen": {
-                              "type": "object",
-                              "properties": {
-                                "nutzungsanalyse": {
-                                  "type": "boolean"
-                                },
-                                "komfortCookies": {
-                                  "type": "boolean"
-                                }
-                              },
-                              "required": [
-                                "nutzungsanalyse",
-                                "komfortCookies"
-                              ]
-                            }
-                          },
-                          "required": [
-                            "bank",
-                            "id",
-                            "rolle",
-                            "email",
-                            "anrede",
-                            "vorname",
-                            "nachname",
-                            "geburtsdatum",
-                            "adresse",
-                            "tarif",
-                            "beschaeftigung",
-                            "mitgliedSeit",
-                            "zweiFaktorAktiv",
-                            "gesperrt",
-                            "kommunikation",
-                            "schriftgroesse",
-                            "kinderAnzahl",
-                            "sprache",
-                            "hoherKontrast",
-                            "benachrichtigungen",
-                            "bekannteGeraete",
-                            "konto",
-                            "datenschutzPraeferenzen"
-                          ]
+                          "$ref": "#/components/schemas/SbVersichertenDetails"
                         },
                         "weitereVorgaenge": {
                           "type": "array",
@@ -22981,93 +21557,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "vollmachtgeber": {
-                      "type": "string"
-                    },
-                    "umfang": {
-                      "type": "array",
-                      "items": {
-                        "type": "string"
-                      }
-                    },
-                    "nachrichten": {
-                      "anyOf": [
-                        {
-                          "type": "null"
-                        },
-                        {
-                          "type": "array",
-                          "items": {
-                            "$ref": "#/components/schemas/Nachricht"
-                          }
-                        }
-                      ]
-                    },
-                    "vorgaenge": {
-                      "anyOf": [
-                        {
-                          "type": "null"
-                        },
-                        {
-                          "type": "array",
-                          "items": {
-                            "type": "object",
-                            "properties": {
-                              "vorgangsnummer": {
-                                "type": "string"
-                              },
-                              "titel": {
-                                "type": "string"
-                              },
-                              "status": {
-                                "type": "string",
-                                "enum": [
-                                  "GENEHMIGT",
-                                  "TEILWEISE_GENEHMIGT",
-                                  "ABGELEHNT",
-                                  "AUSGEZAHLT",
-                                  "VERSENDET",
-                                  "ENTWURF",
-                                  "EINGEREICHT",
-                                  "IN_BEARBEITUNG",
-                                  "RUECKFRAGE",
-                                  "STORNIERT"
-                                ]
-                              },
-                              "geaendertAm": {
-                                "type": "string"
-                              }
-                            },
-                            "required": [
-                              "vorgangsnummer",
-                              "titel",
-                              "status",
-                              "geaendertAm"
-                            ]
-                          }
-                        }
-                      ]
-                    },
-                    "pflege": {
-                      "anyOf": [
-                        {
-                          "type": "null"
-                        },
-                        {
-                          "$ref": "#/components/schemas/Pflegeakte"
-                        }
-                      ]
-                    }
-                  },
-                  "required": [
-                    "vollmachtgeber",
-                    "umfang",
-                    "nachrichten",
-                    "vorgaenge",
-                    "pflege"
-                  ]
+                  "$ref": "#/components/schemas/Vertretungsansicht"
                 }
               }
             }
@@ -24241,73 +22731,6 @@
       }
     },
     "schemas": {
-      "Abwesenheit": {
-        "type": "object",
-        "properties": {
-          "abwesenheit": {
-            "anyOf": [
-              {
-                "type": "null"
-              },
-              {
-                "type": "object",
-                "properties": {
-                  "von": {
-                    "type": "string"
-                  },
-                  "bis": {
-                    "type": "string"
-                  },
-                  "vertretungId": {
-                    "type": "string"
-                  },
-                  "vertretungName": {
-                    "type": "string"
-                  }
-                },
-                "required": [
-                  "von",
-                  "vertretungId",
-                  "vertretungName"
-                ]
-              }
-            ]
-          },
-          "kollegen": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "id": {
-                  "type": "string"
-                },
-                "name": {
-                  "type": "string"
-                },
-                "team": {
-                  "type": "string"
-                }
-              },
-              "required": [
-                "id",
-                "name",
-                "team"
-              ]
-            }
-          },
-          "vertretungFuer": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          }
-        },
-        "required": [
-          "abwesenheit",
-          "kollegen",
-          "vertretungFuer"
-        ]
-      },
       "Adresse": {
         "type": "object",
         "properties": {
@@ -26210,6 +24633,58 @@
           "ziel"
         ],
         "description": "Digitaler Assistent der Online-Geschäftsstelle.\n\nArbeitet regelbasiert in drei Stufen: (1) Antwort auf eine offene Rückfrage des Assistenten,\n(2) Erkennung eines Anliegens mit ggf. geführtem Dialog, (3) Gesprächsführung nach dem ELIZA-Prinzip\n(Spiegeln von Aussagen, Rückfragen). Der Gesprächskontext wird vom Client mitgeschickt."
+      },
+      "DemoStatus": {
+        "type": "object",
+        "properties": {
+          "stoerung": {
+            "type": "boolean"
+          },
+          "inVerarbeitung": {
+            "type": "number"
+          },
+          "auszahlungOffen": {
+            "type": "number"
+          },
+          "angemeldet": {
+            "type": "boolean"
+          },
+          "rolle": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string",
+                "const": "VERSICHERTER"
+              },
+              {
+                "type": "string",
+                "const": "SACHBEARBEITER"
+              },
+              {
+                "type": "string",
+                "const": "ADMIN"
+              }
+            ]
+          },
+          "heute": {
+            "type": "string",
+            "description": "Datum in der Demo (ISO), ggf. verschoben"
+          },
+          "zeitVersatzTage": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "stoerung",
+          "inVerarbeitung",
+          "auszahlungOffen",
+          "angemeldet",
+          "heute",
+          "zeitVersatzTage"
+        ],
+        "description": "GET /api/demo/status, auch Antwort von POST /api/demo/zeit und /api/demo/stoerung"
       },
       "DigitaleAngebote": {
         "type": "object",
@@ -28998,6 +27473,229 @@
         ],
         "description": "POST /api/admin/mitarbeitende – einmalige Zugangsdaten für die neue Person"
       },
+      "Passkey": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "erstellt": {
+            "type": "string"
+          },
+          "zuletzt": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "erstellt",
+          "zuletzt"
+        ],
+        "description": "GET /api/konto/passkeys"
+      },
+      "PasskeyAnmeldeoptionen": {
+        "type": "object",
+        "properties": {
+          "challenge": {
+            "type": "string"
+          },
+          "userVerification": {
+            "type": "string",
+            "enum": [
+              "discouraged",
+              "preferred",
+              "required"
+            ]
+          },
+          "timeout": {
+            "type": "number"
+          },
+          "allowCredentials": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "const": "public-key"
+                },
+                "id": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "type",
+                "id"
+              ]
+            }
+          }
+        },
+        "required": [
+          "challenge",
+          "userVerification",
+          "timeout",
+          "allowCredentials"
+        ],
+        "description": "POST /api/auth/passkey/optionen – Optionen für navigator.credentials.get"
+      },
+      "PasskeyRegistrierungsoptionen": {
+        "type": "object",
+        "properties": {
+          "challenge": {
+            "type": "string"
+          },
+          "rp": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name"
+            ]
+          },
+          "user": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "displayName": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "displayName"
+            ]
+          },
+          "pubKeyCredParams": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "const": "public-key"
+                },
+                "alg": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "type",
+                "alg"
+              ]
+            }
+          },
+          "authenticatorSelection": {
+            "type": "object",
+            "properties": {
+              "residentKey": {
+                "type": "string",
+                "enum": [
+                  "discouraged",
+                  "preferred",
+                  "required"
+                ]
+              },
+              "userVerification": {
+                "type": "string",
+                "enum": [
+                  "discouraged",
+                  "preferred",
+                  "required"
+                ]
+              }
+            },
+            "required": [
+              "residentKey",
+              "userVerification"
+            ]
+          },
+          "attestation": {
+            "type": "string",
+            "enum": [
+              "direct",
+              "enterprise",
+              "indirect",
+              "none"
+            ]
+          },
+          "timeout": {
+            "type": "number"
+          },
+          "excludeCredentials": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "const": "public-key"
+                },
+                "id": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "type",
+                "id"
+              ]
+            }
+          }
+        },
+        "required": [
+          "challenge",
+          "rp",
+          "user",
+          "pubKeyCredParams",
+          "authenticatorSelection",
+          "attestation",
+          "timeout",
+          "excludeCredentials"
+        ],
+        "description": "POST /api/konto/passkeys/optionen – Optionen für navigator.credentials.create (Binärwerte in base64url)"
+      },
+      "PasswortVergessenErgebnis": {
+        "type": "object",
+        "properties": {
+          "meldung": {
+            "type": "string"
+          },
+          "entwicklerLink": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "Nur in der Entwicklung: Link zum Zurücksetzen"
+          }
+        },
+        "required": [
+          "meldung"
+        ],
+        "description": "POST /api/passwort/vergessen – gleiche Meldung, ob ein Zugang passt oder nicht"
+      },
       "Pflegeakte": {
         "type": "object",
         "properties": {
@@ -29442,6 +28140,427 @@
         ],
         "description": "GET /api/admin/protokoll"
       },
+      "Registrierungsergebnis": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "aktivierungPerPost": {
+            "type": "boolean",
+            "description": "Aktivierungscode kommt per Brief (Identifizierung POST)"
+          },
+          "entwicklerCode": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "Nur in der Entwicklung: Aktivierungscode zum direkten Eingeben"
+          }
+        },
+        "required": [
+          "ok",
+          "aktivierungPerPost"
+        ],
+        "description": "POST /api/registrierung"
+      },
+      "Registrierungspruefung": {
+        "type": "object",
+        "properties": {
+          "vorname": {
+            "type": "string"
+          },
+          "nachname": {
+            "type": "string"
+          },
+          "ort": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "vorname",
+          "nachname",
+          "ort"
+        ],
+        "description": "POST /api/registrierung/pruefen – Mitgliedschaft gefunden, noch kein Online-Zugang"
+      },
+      "SbAbwesenheit": {
+        "type": "object",
+        "properties": {
+          "abwesenheit": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "von": {
+                    "type": "string"
+                  },
+                  "bis": {
+                    "type": "string"
+                  },
+                  "vertretungId": {
+                    "type": "string"
+                  },
+                  "vertretungName": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "von",
+                  "vertretungId",
+                  "vertretungName"
+                ]
+              }
+            ]
+          },
+          "kollegen": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "team": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "team"
+              ]
+            }
+          },
+          "vertretungFuer": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "abwesenheit",
+          "kollegen",
+          "vertretungFuer"
+        ],
+        "description": "GET/PUT/DELETE /api/sb/abwesenheit – eigene Abwesenheit, mögliche Vertretungen, wen man vertritt (nur echtes Backend)"
+      },
+      "SbVersichertenDetails": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "rolle": {
+            "type": "string",
+            "enum": [
+              "VERSICHERTER",
+              "SACHBEARBEITER",
+              "ADMIN"
+            ]
+          },
+          "email": {
+            "type": "string"
+          },
+          "versichertennummer": {
+            "type": "string"
+          },
+          "anrede": {
+            "type": "string",
+            "enum": [
+              "FRAU",
+              "HERR",
+              "DIVERS"
+            ]
+          },
+          "titel": {
+            "type": "string"
+          },
+          "vorname": {
+            "type": "string"
+          },
+          "nachname": {
+            "type": "string"
+          },
+          "geburtsdatum": {
+            "type": "string"
+          },
+          "telefon": {
+            "type": "string"
+          },
+          "mobil": {
+            "type": "string"
+          },
+          "adresse": {
+            "$ref": "#/components/schemas/Adresse"
+          },
+          "tarif": {
+            "type": "string",
+            "enum": [
+              "BASIS",
+              "KOMFORT",
+              "PREMIUM"
+            ]
+          },
+          "beschaeftigung": {
+            "type": "string",
+            "enum": [
+              "ANGESTELLT",
+              "SELBSTSTAENDIG",
+              "STUDENT",
+              "RENTNER"
+            ]
+          },
+          "arbeitgeber": {
+            "type": "string"
+          },
+          "mitgliedSeit": {
+            "type": "string"
+          },
+          "zweiFaktorAktiv": {
+            "type": "boolean"
+          },
+          "gesperrt": {
+            "type": "boolean"
+          },
+          "kommunikation": {
+            "$ref": "#/components/schemas/Kommunikation"
+          },
+          "schriftgroesse": {
+            "type": "string",
+            "enum": [
+              "NORMAL",
+              "GROSS",
+              "SEHR_GROSS"
+            ]
+          },
+          "kinderAnzahl": {
+            "type": "number"
+          },
+          "letzterLogin": {
+            "type": "string"
+          },
+          "bruttoMonat": {
+            "type": "number"
+          },
+          "freigabeLimit": {
+            "type": "number"
+          },
+          "teamleitung": {
+            "type": "boolean"
+          },
+          "team": {
+            "type": "string"
+          },
+          "familienstand": {
+            "type": "string",
+            "enum": [
+              "LEDIG",
+              "VERHEIRATET",
+              "LEBENSPARTNERSCHAFT",
+              "GESCHIEDEN",
+              "VERWITWET",
+              "GETRENNT"
+            ]
+          },
+          "staatsangehoerigkeit": {
+            "type": "string"
+          },
+          "geburtsort": {
+            "type": "string"
+          },
+          "geburtsname": {
+            "type": "string"
+          },
+          "steuerId": {
+            "type": "string"
+          },
+          "sprache": {
+            "type": "string",
+            "enum": [
+              "de",
+              "en"
+            ]
+          },
+          "hoherKontrast": {
+            "type": "boolean"
+          },
+          "benachrichtigungen": {
+            "$ref": "#/components/schemas/BenachrichtigungsEinstellungen"
+          },
+          "bonusTeilnahmeSeit": {
+            "type": "string"
+          },
+          "kundenberaterId": {
+            "type": "string"
+          },
+          "mitgliedBis": {
+            "type": "string"
+          },
+          "versicherungsart": {
+            "type": "string",
+            "enum": [
+              "STUDENT",
+              "PFLICHT",
+              "FREIWILLIG",
+              "KVDR"
+            ]
+          },
+          "bekannteGeraete": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "konto": {
+            "type": "string",
+            "enum": [
+              "AKTIV",
+              "SELBST_GESPERRT",
+              "GELOESCHT",
+              "NICHT_AKTIVIERT"
+            ]
+          },
+          "passwortGeaendertAm": {
+            "type": "string"
+          },
+          "datenschutzPraeferenzen": {
+            "type": "object",
+            "properties": {
+              "nutzungsanalyse": {
+                "type": "boolean"
+              },
+              "komfortCookies": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "nutzungsanalyse",
+              "komfortCookies"
+            ]
+          },
+          "bank": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "iban": {
+                    "type": "string"
+                  },
+                  "kontoinhaber": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "iban",
+                  "kontoinhaber"
+                ]
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "rolle",
+          "email",
+          "anrede",
+          "vorname",
+          "nachname",
+          "geburtsdatum",
+          "adresse",
+          "tarif",
+          "beschaeftigung",
+          "mitgliedSeit",
+          "zweiFaktorAktiv",
+          "gesperrt",
+          "kommunikation",
+          "schriftgroesse",
+          "kinderAnzahl",
+          "sprache",
+          "hoherKontrast",
+          "benachrichtigungen",
+          "bekannteGeraete",
+          "konto",
+          "datenschutzPraeferenzen",
+          "bank"
+        ],
+        "description": "Stammdaten der versicherten Person im Vorgang (Bankverbindung nur Inhaber und IBAN)"
+      },
+      "SbVersicherter": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "versichertennummer": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "email": {
+            "type": "string"
+          },
+          "geburtsdatum": {
+            "type": "string"
+          },
+          "gesperrt": {
+            "type": "boolean"
+          },
+          "tarif": {
+            "type": "string",
+            "enum": [
+              "BASIS",
+              "KOMFORT",
+              "PREMIUM"
+            ]
+          },
+          "ort": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "email",
+          "geburtsdatum",
+          "gesperrt",
+          "tarif",
+          "ort"
+        ],
+        "description": "GET /api/sb/versicherte – Trefferliste der Versichertensuche"
+      },
       "Sendungsverfolgung": {
         "type": "object",
         "properties": {
@@ -29667,7 +28786,8 @@
           "nummer",
           "fehlversuche",
           "gesperrt"
-        ]
+        ],
+        "description": "GET /api/demo/testausweise – Ausweise des Demo-Identitätsdienstes (nur echtes Backend)"
       },
       "Vergleich": {
         "type": "object",
@@ -29850,6 +28970,107 @@
           "kundenberater"
         ],
         "description": "GET /api/versicherung"
+      },
+      "Vertretungsansicht": {
+        "type": "object",
+        "properties": {
+          "vollmachtgeber": {
+            "type": "string"
+          },
+          "umfang": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "nachrichten": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Nachricht"
+                }
+              }
+            ]
+          },
+          "vorgaenge": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "vorgangsnummer": {
+                      "type": "string"
+                    },
+                    "titel": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "GENEHMIGT",
+                        "TEILWEISE_GENEHMIGT",
+                        "ABGELEHNT",
+                        "AUSGEZAHLT",
+                        "VERSENDET",
+                        "ENTWURF",
+                        "EINGEREICHT",
+                        "IN_BEARBEITUNG",
+                        "RUECKFRAGE",
+                        "STORNIERT"
+                      ]
+                    },
+                    "geaendertAm": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "vorgangsnummer",
+                    "titel",
+                    "status",
+                    "geaendertAm"
+                  ]
+                }
+              }
+            ]
+          },
+          "pflege": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Pflegeakte"
+              }
+            ]
+          },
+          "epa": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/EpaAkte"
+              }
+            ],
+            "description": "Elektronische Patientenakte (nur echtes Backend)"
+          }
+        },
+        "required": [
+          "vollmachtgeber",
+          "umfang",
+          "nachrichten",
+          "vorgaenge",
+          "pflege"
+        ],
+        "description": "GET /api/vollmachten/:id/ansicht – nur die Bereiche, die der Umfang der Vollmacht freigibt (sonst null)"
       },
       "Vollmacht": {
         "type": "object",

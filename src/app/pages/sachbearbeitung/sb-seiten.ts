@@ -6,6 +6,7 @@ import { TEAMS, VORGANG_TYP_TEXT } from '../../core/konfiguration';
 import { formular } from '../../core/formulare/formular-katalog';
 import { fehlertext } from '../../core/services/auth.interceptor';
 import { SachbearbeitungApi, SbVorgang, SbVorgangDetail } from '../../core/services/sachbearbeitung-api.service';
+import type { SbAbwesenheit, SbVersicherter } from '../../core/api-typen';
 import { SitzungService } from '../../core/services/sitzung.service';
 import { UiService } from '../../core/services/ui.service';
 import { StatusComponent } from '../../shared/bausteine';
@@ -89,7 +90,7 @@ export class SbEingangComponent implements OnInit {
   f = { status: 'OFFEN', team: '', typ: '', suche: '', sortierung: 'ALT', meine: false };
   readonly ampelText: Record<string, string> = { GRUEN: 'Frist: im Plan', GELB: 'Frist: läuft in höchstens drei Arbeitstagen ab', ROT: 'Frist: überfällig' };
   /** Abwesenheit und Vertretung (nur echtes Backend) */
-  readonly abw = signal<{ abwesenheit: any; kollegen: { id: string; name: string; team: string }[]; vertretungFuer: string[] } | null>(null);
+  readonly abw = signal<SbAbwesenheit | null>(null);
   private gApi = inject(Api);
   private ui = inject(UiService);
   abwVon = new Date().toLocaleDateString('sv-SE');
@@ -100,12 +101,12 @@ export class SbEingangComponent implements OnInit {
     const b = this.sitzung.benutzer()!;
     this.f.team = b.teamleitung ? 'ALLE' : b.team || 'ALLE';
     this.laden();
-    if (anEchtesBackend('GET', '/api/sb/abwesenheit')) this.gApi.get<any>('/api/sb/abwesenheit').then(a => this.abw.set(a)).catch(() => undefined);
+    if (anEchtesBackend('GET', '/api/sb/abwesenheit')) this.gApi.get<SbAbwesenheit>('/api/sb/abwesenheit').then(a => this.abw.set(a)).catch(() => undefined);
   }
 
   async abwesenheitSpeichern() {
     try {
-      this.abw.set(await this.gApi.put('/api/sb/abwesenheit', { von: this.abwVon, bis: this.abwBis || null, vertretungId: this.abwVertretung }));
+      this.abw.set(await this.gApi.put<SbAbwesenheit>('/api/sb/abwesenheit', { von: this.abwVon, bis: this.abwBis || null, vertretungId: this.abwVertretung }));
       this.ui.erfolg('Abwesenheit eingetragen.');
     } catch (e) {
       this.ui.fehler(fehlertext(e));
@@ -113,7 +114,7 @@ export class SbEingangComponent implements OnInit {
   }
 
   async abwesenheitBeenden() {
-    this.abw.set(await this.gApi.delete('/api/sb/abwesenheit'));
+    this.abw.set(await this.gApi.delete<SbAbwesenheit>('/api/sb/abwesenheit'));
     this.ui.erfolg('Abwesenheit beendet.');
   }
 
@@ -378,9 +379,9 @@ export class SbVorgangComponent implements OnInit {
 export class SbVersicherteComponent {
   private api = inject(SachbearbeitungApi);
   private ui = inject(UiService);
-  readonly ergebnis = signal<any[]>([]);
+  readonly ergebnis = signal<SbVersicherter[]>([]);
   readonly fehler = signal<string | null>(null);
-  readonly sperrPerson = signal<any>(null);
+  readonly sperrPerson = signal<SbVersicherter | null>(null);
   q = '';
   grund = '';
 
@@ -393,21 +394,23 @@ export class SbVersicherteComponent {
     }
   }
 
-  async entsperren(p: any) {
+  async entsperren(p: SbVersicherter) {
     if (!(await this.ui.bestaetigen('Zugang entsperren', `Haben Sie die Identität von ${p.name} geprüft (z. B. Geburtsdatum und Anschrift telefonisch abgefragt)?`, { bestaetigen: 'Identität geprüft – entsperren' }))) return;
     await this.api.entsperren(p.id);
     this.ui.erfolg('Der Zugang wurde entsperrt.');
     this.suchen();
   }
 
-  sperren(p: any) {
+  sperren(p: SbVersicherter) {
     this.grund = '';
     this.sperrPerson.set(p);
   }
 
   async sperrenBestaetigen() {
     try {
-      await this.api.sperren(this.sperrPerson().id, this.grund);
+      const p = this.sperrPerson();
+      if (!p) return;
+      await this.api.sperren(p.id, this.grund);
       this.ui.erfolg('Der Zugang wurde gesperrt.');
       this.sperrPerson.set(null);
       this.suchen();

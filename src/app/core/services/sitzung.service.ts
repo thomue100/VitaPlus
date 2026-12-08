@@ -4,8 +4,8 @@ import { computed, inject, Injectable, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { SESSION_TIMEOUT_MINUTEN } from '../konfiguration';
-import { Benutzer } from '../models';
-import { apiFehler } from '../api-typen';
+import { Benutzer } from '../models';
+import { apiFehler, type PasskeyAnmeldeoptionen } from '../api-typen';
 
 export type AngemeldeterBenutzer = Omit<Benutzer, 'passwort' | 'zweiFaktorCode' | 'fehlversuche'> & { bank?: Benutzer['bank'] & { ibanMaskiert?: string } };
 
@@ -56,7 +56,7 @@ export class SitzungService {
 
   /** Anmeldung mit Passkey (ohne Kennung und Passwort) */
   async anmeldenMitPasskey(): Promise<LoginAntwort> {
-    const optionen = await firstValueFrom(this.http.post<any>('/api/auth/passkey/optionen', {}));
+    const optionen = await firstValueFrom(this.http.post<PasskeyAnmeldeoptionen>('/api/auth/passkey/optionen', {}));
     const credential = await passkeyVerwenden(optionen);
     const a = await firstValueFrom(this.http.post<LoginAntwort>('/api/auth/passkey', { credential }));
     this.abschliessen(a);

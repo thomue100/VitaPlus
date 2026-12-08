@@ -1,5 +1,6 @@
 import { MAX_LOGIN_FEHLVERSUCHE, SESSION_TIMEOUT_MINUTEN } from '../konfiguration';
 import { Benutzer } from '../models';
+import type { PasswortVergessenErgebnis, Registrierungsergebnis, Registrierungspruefung } from '../api-typen';
 import { addTage, heuteIso, jetztIso } from '../util/datum';
 import { enthaeltPersoenlicheDaten, istPasswortRegelkonform, istVersichertennummerFormal } from '../util/pruefungen';
 import { Anfrage, ApiFehler, ohnePasswort, pflicht, postfachNachricht, Route, versenden } from './api-kontext';
@@ -138,7 +139,7 @@ function ich(a: Anfrage) {
   return ohnePasswort(a.benutzer!);
 }
 
-function registrierungPruefen(a: Anfrage) {
+function registrierungPruefen(a: Anfrage): Registrierungspruefung {
   const { versichertennummer, geburtsdatum } = a.body || {};
   pflicht(versichertennummer, 'versichertennummer');
   pflicht(geburtsdatum, 'geburtsdatum');
@@ -152,7 +153,7 @@ function registrierungPruefen(a: Anfrage) {
   return { vorname: st.vorname, nachname: st.nachname, ort: st.adresse.ort, email: st.email };
 }
 
-function registrieren(a: Anfrage) {
+function registrieren(a: Anfrage): Registrierungsergebnis {
   const { versichertennummer, geburtsdatum, email, passwort, mobil, nutzungsbedingungen, datenschutz, identifizierung } = a.body || {};
   if (!['EID', 'GESUNDHEITSID', 'POST'].includes(identifizierung)) throw new ApiFehler(400, 'Bitte wählen Sie ein Verfahren zur Identifizierung.', 'identifizierung');
   const daten = registrierungPruefen(a);
@@ -221,7 +222,7 @@ function aktivieren(a: Anfrage) {
   return { ok: true };
 }
 
-function passwortVergessen(a: Anfrage) {
+function passwortVergessen(a: Anfrage): PasswortVergessenErgebnis {
   const { email, geburtsdatum } = a.body || {};
   pflicht(email, 'email');
   pflicht(geburtsdatum, 'geburtsdatum');

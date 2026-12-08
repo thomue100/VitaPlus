@@ -1,5 +1,6 @@
 import type { ArztSuche, Praxis } from '../services/service-api.service';
 import type { EpaAkte, Vorgang } from '../models';
+import type { Passkey, PasskeyAnmeldeoptionen, PasskeyRegistrierungsoptionen, SbAbwesenheit, Testausweis } from '../api-typen';
 import { Anfrage, ApiFehler, Route } from './api-kontext';
 
 /**
@@ -48,7 +49,6 @@ function feiertage(_a: Anfrage): { land: string; jahr: number; feiertage: { datu
   throw new ApiFehler(501, NICHT_VERFUEGBAR, undefined, CODE);
 }
 
-type Testausweis = { id: string; name: string; dokument: string; nummer: string; fehlversuche: number; gesperrt: boolean; pin?: string };
 type Anmeldung = { zweiFaktorErforderlich: boolean; token: string; benutzer: unknown; letzterLogin: string | null; ziel: string | null; verfahren: string | null };
 
 /** Demo-Identitätsdienst: Testausweise für das simulierte Lesegerät (ohne PIN) */
@@ -91,8 +91,13 @@ function entsperren(_a: Anfrage): { ok: boolean } {
   throw new ApiFehler(501, NICHT_VERFUEGBAR, undefined, CODE);
 }
 
-/** WebAuthn-Optionen (challenge base64url, 5 Minuten gültig) für Registrierung bzw. Anmeldung mit Passkey */
-function passkeyOptionen(_a: Anfrage): Record<string, unknown> {
+/** WebAuthn-Optionen für die Registrierung eines Passkeys (challenge base64url, 5 Minuten gültig) */
+function passkeyRegistrierungsoptionen(_a: Anfrage): PasskeyRegistrierungsoptionen {
+  throw new ApiFehler(501, NICHT_VERFUEGBAR, undefined, CODE);
+}
+
+/** WebAuthn-Optionen für die Anmeldung mit Passkey (challenge base64url, 5 Minuten gültig) */
+function passkeyAnmeldeoptionen(_a: Anfrage): PasskeyAnmeldeoptionen {
   throw new ApiFehler(501, NICHT_VERFUEGBAR, undefined, CODE);
 }
 
@@ -102,7 +107,7 @@ function passkeyRegistrieren(_a: Anfrage): { id: string; name: string } {
 }
 
 /** Hinterlegte Passkeys */
-function passkeyListe(_a: Anfrage): { id: string; name: string; erstellt: string; zuletzt: string | null }[] {
+function passkeyListe(_a: Anfrage): Passkey[] {
   throw new ApiFehler(501, NICHT_VERFUEGBAR, undefined, CODE);
 }
 
@@ -135,15 +140,13 @@ function belegLesen(_a: Anfrage): { lesbar: boolean; vollstaendig: boolean; fehl
   throw new ApiFehler(501, NICHT_VERFUEGBAR, undefined, CODE);
 }
 
-type Abwesenheit = { abwesenheit: { von: string; bis?: string; vertretungId: string; vertretungName: string } | null; kollegen: { id: string; name: string; team: string }[]; vertretungFuer: string[] };
-
 /** Vier-Augen-Prinzip: Vorschlag einer Kollegin/eines Kollegen freigeben oder zurückweisen (freigeben, begruendung) */
 function sbVierAugen(_a: Anfrage): Vorgang {
   throw new ApiFehler(501, NICHT_VERFUEGBAR, undefined, CODE);
 }
 
 /** Eigene Abwesenheit, Kolleginnen und Kollegen und wen man vertritt */
-function sbAbwesenheit(_a: Anfrage): Abwesenheit {
+function sbAbwesenheit(_a: Anfrage): SbAbwesenheit {
   throw new ApiFehler(501, NICHT_VERFUEGBAR, undefined, CODE);
 }
 
@@ -181,9 +184,9 @@ export const NUR_BACKEND_ROUTEN: Route[] = [
   { methode: 'POST', muster: '/api/demo/testausweise/:id/entsperren', handler: demoAusweisEntsperren, oeffentlich: true },
   { methode: 'POST', muster: '/api/auth/ausweis', handler: anmeldungAusweis, oeffentlich: true },
   { methode: 'POST', muster: '/api/auth/entsperren', handler: entsperren, oeffentlich: true },
-  { methode: 'POST', muster: '/api/auth/passkey/optionen', handler: passkeyOptionen, oeffentlich: true },
+  { methode: 'POST', muster: '/api/auth/passkey/optionen', handler: passkeyAnmeldeoptionen, oeffentlich: true },
   { methode: 'POST', muster: '/api/auth/passkey', handler: passkeyAnmelden, oeffentlich: true },
-  { methode: 'POST', muster: '/api/konto/passkeys/optionen', handler: passkeyOptionen },
+  { methode: 'POST', muster: '/api/konto/passkeys/optionen', handler: passkeyRegistrierungsoptionen },
   { methode: 'POST', muster: '/api/konto/passkeys', handler: passkeyRegistrieren },
   { methode: 'GET', muster: '/api/konto/passkeys', handler: passkeyListe },
   { methode: 'DELETE', muster: '/api/konto/passkeys/:id', handler: passkeyEntfernen },

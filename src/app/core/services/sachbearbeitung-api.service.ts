@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { Vorgang } from '../models';
+import type { SbVersichertenDetails, SbVersicherter } from '../api-typen';
 
 export type SbVorgang = Vorgang & {
   versicherter: { id: string; name: string; versichertennummer?: string; tarif: string } | null;
@@ -11,7 +12,7 @@ export type SbVorgang = Vorgang & {
 };
 
 export type SbVorgangDetail = SbVorgang & {
-  versicherterDetails: any;
+  versicherterDetails: SbVersichertenDetails | null;
   weitereVorgaenge: { id: string; vorgangsnummer: string; titel: string; status: string; erstelltAm: string }[];
   darfEntscheiden: boolean;
   freigabeLimit: number;
@@ -48,7 +49,7 @@ export class SachbearbeitungApi {
     return firstValueFrom(this.http.post<SbVorgangDetail>(`/api/sb/vorgaenge/${id}/notiz`, { text }));
   }
   versicherte(suche: string) {
-    return firstValueFrom(this.http.get<any[]>('/api/sb/versicherte', { params: { suche } }));
+    return firstValueFrom(this.http.get<SbVersicherter[]>('/api/sb/versicherte', { params: { suche } }));
   }
   sperren(id: string, grund: string) {
     return firstValueFrom(this.http.post(`/api/sb/versicherte/${id}/sperren`, { grund }));
