@@ -2,7 +2,7 @@ import { ScrollbereichDirective } from '../../shared/scrollbereich.directive';
 import { ChangeDetectionStrategy, Component, inject, input, OnInit, signal } from '@angular/core';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { Anhang, Nachricht, Ordner } from '../../core/models';
+import { Anhang, Nachricht, Ordner, Vorgang } from '../../core/models';
 import { fehlertext } from '../../core/services/auth.interceptor';
 import { HatUngespeicherteAenderungen } from '../../core/services/guards';
 import { NachrichtDetail, PostfachApi } from '../../core/services/service-api.service';
@@ -230,9 +230,9 @@ export class NachrichtSchreibenComponent implements OnInit, HatUngespeicherteAen
   });
 
   async ngOnInit() {
-    const liste = await this.vorgangApi.liste({}).catch(() => [] as any[]);
-    this.vorgaenge.set(liste.filter((v: any) => v.status !== 'ENTWURF'));
-    const bezug = liste.find((v: any) => v.id === this.vorgang());
+    const liste = await this.vorgangApi.liste({}).catch((): Vorgang[] => []);
+    this.vorgaenge.set(liste.filter(v => v.status !== 'ENTWURF'));
+    const bezug = liste.find(v => v.id === this.vorgang());
     if (bezug) this.form.patchValue({ vorgangId: bezug.id, kategorie: bezug.zustaendig === 'Mitgliedschaft & Beiträge' ? 'MITGLIEDSCHAFT' : 'LEISTUNG', betreff: `Frage zu ${bezug.vorgangsnummer}` });
     if (this.antwortAuf()) {
       const n = await this.api.detail(this.antwortAuf()!);

@@ -31,9 +31,9 @@ const BEZIEHUNG: Record<string, string> = { EHEPARTNER: 'Ehepartner/in', LEBENSP
           @for (f of familie(); track f.id) {
             <tr><td>{{ f.vorname }} {{ f.nachname }}</td><td>{{ beziehung[f.beziehung] }}</td><td>{{ f.geburtsdatum | datum }} ({{ f.alter }})</td>
               <td>{{ f.versichertennummer || '–' }}</td><td><vp-status [wert]="f.status" />
-                @if ($any(f).ablehnungsgrund) { <div class="klein leise">{{ $any(f).ablehnungsgrund }}</div> }
-                @if (f.status === 'BEENDET' && $any(f).endeGrund) { <div class="klein leise">{{ $any(f).endeGrund }}</div> }
-                @if (f.status === 'AKTIV' && $any(f).nachweisAnfrage?.vorgangId) { <div class="klein"><a [routerLink]="['/vorgaenge', $any(f).nachweisAnfrage.vorgangId]">Nachweis angefordert bis {{ $any(f).nachweisAnfrage.frist | datum }}</a></div> }</td>
+                @if (f.ablehnungsgrund) { <div class="klein leise">{{ f.ablehnungsgrund }}</div> }
+                @if (f.status === 'BEENDET' && f.endeGrund) { <div class="klein leise">{{ f.endeGrund }}</div> }
+                @if (f.status === 'AKTIV' && f.nachweisAnfrage; as n) { <div class="klein"><a [routerLink]="['/vorgaenge', n.vorgangId]">Nachweis angefordert bis {{ n.frist | datum }}</a></div> }</td>
               <td>{{ f.status === 'BEENDET' ? (f.abgemeldetAm | datum) : f.endetAm ? (f.endetAm | datum) + '*' : '–' }}</td>
               <td>@if (f.status === 'AKTIV') { <button class="btn link klein" type="button" (click)="abmeldenStarten(f)">Abmelden</button> }</td></tr>
           } @empty { <tr><td colspan="7" class="leer">Es sind keine Angehörigen familienversichert.</td></tr> }

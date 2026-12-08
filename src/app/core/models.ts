@@ -52,6 +52,8 @@ export interface Benutzer {
   arbeitgeber?: string;
   mitgliedSeit: string;
   zweiFaktorAktiv: boolean;
+  /** Verbleibende Wiederherstellungscodes der Authenticator-App (nur echtes Backend) */
+  wiederherstellungscodesUebrig?: number;
   zweiFaktorCode: string;
   gesperrt: boolean;
   fehlversuche: number;
@@ -137,6 +139,12 @@ export interface Familienmitglied {
   /** voraussichtliches Ende nach Altersgrenze oder Ausbildung */
   endeVoraussichtlich?: string | null;
   ausbildungEnde?: string;
+  /** Begründung, wenn die Familienversicherung für diese Person abgelehnt wurde */
+  ablehnungsgrund?: string;
+  /** Grund für das Ende der Familienversicherung */
+  endeGrund?: string;
+  /** Offene Anfrage nach einem Nachweis (z. B. Ausbildung), sonst endet die Versicherung zur Frist */
+  nachweisAnfrage?: { fuer: string; frist: string; vorgangId: string };
 }
 
 export type VorgangTyp =
@@ -210,6 +218,21 @@ export interface Vorgang {
   externKontakt?: { name: string; email: string };
   /** Steuerung der maschinellen Weiterverarbeitung (Eingangszeitpunkt, Bearbeitungsspur) */
   verarbeitung?: { eingang: number; spur: 'DUNKEL' | 'SACHBEARBEITUNG'; manuell?: boolean; rueckfrageGestellt?: boolean };
+  /** Vier-Augen-Prinzip: Entscheidungsvorschlag, den eine zweite Person freigeben muss (nur echtes Backend) */
+  vierAugen?: VierAugenVorschlag;
+}
+
+export interface VierAugenVorschlag {
+  vonId: string;
+  vonName: string;
+  am: string;
+  entscheidung: 'GENEHMIGT' | 'ABGELEHNT';
+  betrag?: number;
+  begruendung?: string;
+  zusatz?: Record<string, unknown>;
+  freigegeben?: boolean;
+  freigegebenVon?: string;
+  freigegebenAm?: string;
 }
 
 export type NachrichtKategorie =
@@ -477,6 +500,8 @@ export interface EpaAkte {
   widerspruchForschung: boolean;
   berechtigungen: { id: string; einrichtung: string; art: string; bis: string; quelle: 'EGK' | 'APP'; aktiv: boolean }[];
   zugriffe: { zeitpunkt: string; einrichtung: string; aktion: string }[];
+  /** Angaben zur eingerichteten GesundheitsID (nur echtes Backend) */
+  gesundheitsIdDaten?: { kennung: string; eingerichtetAm: string; identifizierung: string; einwilligungAm: string; einwilligungText: string };
 }
 
 export interface Vollmacht {

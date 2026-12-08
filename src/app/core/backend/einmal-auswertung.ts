@@ -214,7 +214,7 @@ export function folgeAuswerten(s0: Store, b: Benutzer, typ: string, v: Vorgang):
       for (const f of s0.familie.filter(x => x.hauptversicherterId === b.id && x.status === 'AKTIV')) {
         f.status = 'BEENDET';
         f.abgemeldetAm = ende;
-        (f as any).endeGrund = 'Ende mangels Nachweis (Bestandsprüfung nicht beantwortet)';
+        f.endeGrund = 'Ende mangels Nachweis (Bestandsprüfung nicht beantwortet)';
         kartenSperren(s0, f.id, ende);
         namen.push(`${f.vorname} ${f.nachname}`);
       }

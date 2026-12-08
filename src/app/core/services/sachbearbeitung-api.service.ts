@@ -1,22 +1,10 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import { Vorgang } from '../models';
-import type { SbVersichertenDetails, SbVersicherter } from '../api-typen';
+import type { SbVersicherter, SbVorgang, SbVorgangDetail } from '../api-typen';
 
-export type SbVorgang = Vorgang & {
-  versicherter: { id: string; name: string; versichertennummer?: string; tarif: string } | null;
-  bearbeiter: string | null;
-  ueberfaellig: boolean;
-  typText: string;
-};
-
-export type SbVorgangDetail = SbVorgang & {
-  versicherterDetails: SbVersichertenDetails | null;
-  weitereVorgaenge: { id: string; vorgangsnummer: string; titel: string; status: string; erstelltAm: string }[];
-  darfEntscheiden: boolean;
-  freigabeLimit: number;
-};
+// Antworttypen liegen bei den übrigen in api-typen.ts
+export type { SbVorgang, SbVorgangDetail };
 
 @Injectable({ providedIn: 'root' })
 export class SachbearbeitungApi {

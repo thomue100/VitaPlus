@@ -1,5 +1,6 @@
 import { TARIFE } from '../konfiguration';
 import { Nachricht, NachrichtKategorie, Ordner } from '../models';
+import type { VorgangsNachricht } from '../api-typen';
 import { berechneBeitrag } from '../util/berechnungen';
 import { addTage, alterAm, formatDatum, heute, heuteIso, jetztIso, parseIso, tageZwischen } from '../util/datum';
 import { Anfrage, ApiFehler, anrede, euro, pflicht, postfachNachricht, Route, voller } from './api-kontext';
@@ -124,7 +125,7 @@ function senden(a: Anfrage) {
   return n;
 }
 
-function nachrichtenZumVorgang(a: Anfrage) {
+function nachrichtenZumVorgang(a: Anfrage): VorgangsNachricht[] {
   return a.store.nachrichten.filter(n => n.benutzerId === a.benutzer!.id && n.vorgangId === a.params['id'] && n.ordner !== 'PAPIERKORB')
     .sort((x, y) => x.datum.localeCompare(y.datum))
     .map(n => ({ id: n.id, betreff: n.betreff, datum: n.datum, ordner: n.ordner, absender: n.absender, gelesen: n.gelesen, kategorie: n.kategorie }));

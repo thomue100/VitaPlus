@@ -1796,6 +1796,10 @@
                         "spur"
                       ],
                       "description": "Steuerung der maschinellen Weiterverarbeitung (Eingangszeitpunkt, Bearbeitungsspur)"
+                    },
+                    "vierAugen": {
+                      "$ref": "#/components/schemas/VierAugenVorschlag",
+                      "description": "Vier-Augen-Prinzip: Entscheidungsvorschlag, den eine zweite Person freigeben muss (nur echtes Backend)"
                     }
                   },
                   "required": [
@@ -2080,6 +2084,10 @@
                             "spur"
                           ],
                           "description": "Steuerung der maschinellen Weiterverarbeitung (Eingangszeitpunkt, Bearbeitungsspur)"
+                        },
+                        "vierAugen": {
+                          "$ref": "#/components/schemas/VierAugenVorschlag",
+                          "description": "Vier-Augen-Prinzip: Entscheidungsvorschlag, den eine zweite Person freigeben muss (nur echtes Backend)"
                         }
                       },
                       "required": [
@@ -4837,6 +4845,10 @@
                               "spur"
                             ],
                             "description": "Steuerung der maschinellen Weiterverarbeitung (Eingangszeitpunkt, Bearbeitungsspur)"
+                          },
+                          "vierAugen": {
+                            "$ref": "#/components/schemas/VierAugenVorschlag",
+                            "description": "Vier-Augen-Prinzip: Entscheidungsvorschlag, den eine zweite Person freigeben muss (nur echtes Backend)"
                           }
                         },
                         "required": [
@@ -7607,6 +7619,34 @@
                       },
                       "ausbildungEnde": {
                         "type": "string"
+                      },
+                      "ablehnungsgrund": {
+                        "type": "string",
+                        "description": "Begründung, wenn die Familienversicherung für diese Person abgelehnt wurde"
+                      },
+                      "endeGrund": {
+                        "type": "string",
+                        "description": "Grund für das Ende der Familienversicherung"
+                      },
+                      "nachweisAnfrage": {
+                        "type": "object",
+                        "properties": {
+                          "fuer": {
+                            "type": "string"
+                          },
+                          "frist": {
+                            "type": "string"
+                          },
+                          "vorgangId": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "fuer",
+                          "frist",
+                          "vorgangId"
+                        ],
+                        "description": "Offene Anfrage nach einem Nachweis (z. B. Ausbildung), sonst endet die Versicherung zur Frist"
                       }
                     },
                     "required": [
@@ -10758,49 +10798,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "type": "object",
-                    "properties": {
-                      "akteur": {
-                        "type": "string"
-                      },
-                      "id": {
-                        "type": "string"
-                      },
-                      "benutzerId": {
-                        "type": "string"
-                      },
-                      "akteurId": {
-                        "type": "string"
-                      },
-                      "zeitpunkt": {
-                        "type": "string"
-                      },
-                      "ereignis": {
-                        "type": "string"
-                      },
-                      "details": {
-                        "type": "string"
-                      },
-                      "geraet": {
-                        "type": "string"
-                      },
-                      "stufe": {
-                        "type": "string",
-                        "enum": [
-                          "INFO",
-                          "WARNUNG",
-                          "KRITISCH"
-                        ]
-                      }
-                    },
-                    "required": [
-                      "akteur",
-                      "id",
-                      "zeitpunkt",
-                      "ereignis",
-                      "details",
-                      "stufe"
-                    ]
+                    "$ref": "#/components/schemas/Sicherheitsereignis"
                   }
                 }
               }
@@ -13385,6 +13383,10 @@
                     "zweiFaktorAktiv": {
                       "type": "boolean"
                     },
+                    "wiederherstellungscodesUebrig": {
+                      "type": "number",
+                      "description": "Verbleibende Wiederherstellungscodes der Authenticator-App (nur echtes Backend)"
+                    },
                     "gesperrt": {
                       "type": "boolean"
                     },
@@ -13694,6 +13696,10 @@
                     },
                     "zweiFaktorAktiv": {
                       "type": "boolean"
+                    },
+                    "wiederherstellungscodesUebrig": {
+                      "type": "number",
+                      "description": "Verbleibende Wiederherstellungscodes der Authenticator-App (nur echtes Backend)"
                     },
                     "gesperrt": {
                       "type": "boolean"
@@ -14007,6 +14013,10 @@
                     },
                     "zweiFaktorAktiv": {
                       "type": "boolean"
+                    },
+                    "wiederherstellungscodesUebrig": {
+                      "type": "number",
+                      "description": "Verbleibende Wiederherstellungscodes der Authenticator-App (nur echtes Backend)"
                     },
                     "gesperrt": {
                       "type": "boolean"
@@ -14330,6 +14340,10 @@
                     },
                     "zweiFaktorAktiv": {
                       "type": "boolean"
+                    },
+                    "wiederherstellungscodesUebrig": {
+                      "type": "number",
+                      "description": "Verbleibende Wiederherstellungscodes der Authenticator-App (nur echtes Backend)"
                     },
                     "gesperrt": {
                       "type": "boolean"
@@ -14659,6 +14673,10 @@
                     },
                     "zweiFaktorAktiv": {
                       "type": "boolean"
+                    },
+                    "wiederherstellungscodesUebrig": {
+                      "type": "number",
+                      "description": "Verbleibende Wiederherstellungscodes der Authenticator-App (nur echtes Backend)"
                     },
                     "gesperrt": {
                       "type": "boolean"
@@ -15038,6 +15056,10 @@
                     "zweiFaktorAktiv": {
                       "type": "boolean"
                     },
+                    "wiederherstellungscodesUebrig": {
+                      "type": "number",
+                      "description": "Verbleibende Wiederherstellungscodes der Authenticator-App (nur echtes Backend)"
+                    },
                     "gesperrt": {
                       "type": "boolean"
                     },
@@ -15342,6 +15364,10 @@
                     },
                     "zweiFaktorAktiv": {
                       "type": "boolean"
+                    },
+                    "wiederherstellungscodesUebrig": {
+                      "type": "number",
+                      "description": "Verbleibende Wiederherstellungscodes der Authenticator-App (nur echtes Backend)"
                     },
                     "gesperrt": {
                       "type": "boolean"
@@ -15925,6 +15951,10 @@
                     "zweiFaktorAktiv": {
                       "type": "boolean"
                     },
+                    "wiederherstellungscodesUebrig": {
+                      "type": "number",
+                      "description": "Verbleibende Wiederherstellungscodes der Authenticator-App (nur echtes Backend)"
+                    },
                     "gesperrt": {
                       "type": "boolean"
                     },
@@ -16303,6 +16333,10 @@
                         },
                         "zweiFaktorAktiv": {
                           "type": "boolean"
+                        },
+                        "wiederherstellungscodesUebrig": {
+                          "type": "number",
+                          "description": "Verbleibende Wiederherstellungscodes der Authenticator-App (nur echtes Backend)"
                         },
                         "gesperrt": {
                           "type": "boolean"
@@ -17513,207 +17547,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "type": "object",
-                    "properties": {
-                      "versicherter": {
-                        "anyOf": [
-                          {
-                            "type": "null"
-                          },
-                          {
-                            "type": "object",
-                            "properties": {
-                              "id": {
-                                "type": "string"
-                              },
-                              "name": {
-                                "type": "string"
-                              },
-                              "versichertennummer": {
-                                "type": "string"
-                              },
-                              "tarif": {
-                                "type": "string",
-                                "enum": [
-                                  "BASIS",
-                                  "KOMFORT",
-                                  "PREMIUM"
-                                ]
-                              }
-                            },
-                            "required": [
-                              "id",
-                              "name",
-                              "tarif"
-                            ]
-                          }
-                        ]
-                      },
-                      "bearbeiter": {
-                        "anyOf": [
-                          {
-                            "type": "null"
-                          },
-                          {
-                            "type": "string"
-                          }
-                        ]
-                      },
-                      "ueberfaellig": {
-                        "type": "boolean"
-                      },
-                      "typText": {
-                        "type": "string"
-                      },
-                      "id": {
-                        "type": "string"
-                      },
-                      "vorgangsnummer": {
-                        "type": "string"
-                      },
-                      "benutzerId": {
-                        "type": "string"
-                      },
-                      "typ": {
-                        "type": "string"
-                      },
-                      "titel": {
-                        "type": "string"
-                      },
-                      "status": {
-                        "type": "string",
-                        "enum": [
-                          "GENEHMIGT",
-                          "TEILWEISE_GENEHMIGT",
-                          "ABGELEHNT",
-                          "AUSGEZAHLT",
-                          "VERSENDET",
-                          "ENTWURF",
-                          "EINGEREICHT",
-                          "IN_BEARBEITUNG",
-                          "RUECKFRAGE",
-                          "STORNIERT"
-                        ]
-                      },
-                      "erstelltAm": {
-                        "type": "string"
-                      },
-                      "geaendertAm": {
-                        "type": "string"
-                      },
-                      "betragBeantragt": {
-                        "type": "number"
-                      },
-                      "betragErstattet": {
-                        "type": "number"
-                      },
-                      "betragAusgezahlt": {
-                        "type": "number",
-                        "description": "Bereits überwiesener Betrag (für Nachzahlungen nach Widerspruch)"
-                      },
-                      "daten": {
-                        "type": "object",
-                        "properties": {},
-                        "additionalProperties": {}
-                      },
-                      "anhaenge": {
-                        "type": "array",
-                        "items": {
-                          "$ref": "#/components/schemas/Anhang"
-                        }
-                      },
-                      "historie": {
-                        "type": "array",
-                        "items": {
-                          "$ref": "#/components/schemas/Historieneintrag"
-                        }
-                      },
-                      "bearbeiterId": {
-                        "type": "string"
-                      },
-                      "ablehnungsgrund": {
-                        "type": "string"
-                      },
-                      "rueckfrage": {
-                        "type": "string"
-                      },
-                      "rueckfrageFrist": {
-                        "type": "string"
-                      },
-                      "zustaendig": {
-                        "type": "string"
-                      },
-                      "fristBis": {
-                        "type": "string"
-                      },
-                      "archiviert": {
-                        "type": "boolean"
-                      },
-                      "bezugVorgangId": {
-                        "type": "string"
-                      },
-                      "bescheidAm": {
-                        "type": "string"
-                      },
-                      "externKontakt": {
-                        "type": "object",
-                        "properties": {
-                          "name": {
-                            "type": "string"
-                          },
-                          "email": {
-                            "type": "string"
-                          }
-                        },
-                        "required": [
-                          "name",
-                          "email"
-                        ]
-                      },
-                      "verarbeitung": {
-                        "type": "object",
-                        "properties": {
-                          "eingang": {
-                            "type": "number"
-                          },
-                          "spur": {
-                            "type": "string",
-                            "enum": [
-                              "DUNKEL",
-                              "SACHBEARBEITUNG"
-                            ]
-                          },
-                          "manuell": {
-                            "type": "boolean"
-                          },
-                          "rueckfrageGestellt": {
-                            "type": "boolean"
-                          }
-                        },
-                        "required": [
-                          "eingang",
-                          "spur"
-                        ],
-                        "description": "Steuerung der maschinellen Weiterverarbeitung (Eingangszeitpunkt, Bearbeitungsspur)"
-                      }
-                    },
-                    "required": [
-                      "versicherter",
-                      "bearbeiter",
-                      "ueberfaellig",
-                      "typText",
-                      "id",
-                      "vorgangsnummer",
-                      "benutzerId",
-                      "typ",
-                      "titel",
-                      "status",
-                      "erstelltAm",
-                      "geaendertAm",
-                      "daten",
-                      "anhaenge",
-                      "historie"
-                    ]
+                    "$ref": "#/components/schemas/SbVorgang"
                   }
                 }
               }
@@ -17771,486 +17605,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "anyOf": [
-                    {
-                      "type": "object",
-                      "properties": {
-                        "versicherterDetails": {
-                          "type": "null"
-                        },
-                        "weitereVorgaenge": {
-                          "type": "array",
-                          "items": {}
-                        },
-                        "darfEntscheiden": {
-                          "type": "boolean"
-                        },
-                        "freigabeLimit": {
-                          "type": "number"
-                        },
-                        "versicherter": {
-                          "anyOf": [
-                            {
-                              "type": "null"
-                            },
-                            {
-                              "type": "object",
-                              "properties": {
-                                "id": {
-                                  "type": "string"
-                                },
-                                "name": {
-                                  "type": "string"
-                                },
-                                "versichertennummer": {
-                                  "type": "string"
-                                },
-                                "tarif": {
-                                  "type": "string",
-                                  "enum": [
-                                    "BASIS",
-                                    "KOMFORT",
-                                    "PREMIUM"
-                                  ]
-                                }
-                              },
-                              "required": [
-                                "id",
-                                "name",
-                                "tarif"
-                              ]
-                            }
-                          ]
-                        },
-                        "bearbeiter": {
-                          "anyOf": [
-                            {
-                              "type": "null"
-                            },
-                            {
-                              "type": "string"
-                            }
-                          ]
-                        },
-                        "ueberfaellig": {
-                          "type": "boolean"
-                        },
-                        "typText": {
-                          "type": "string"
-                        },
-                        "id": {
-                          "type": "string"
-                        },
-                        "vorgangsnummer": {
-                          "type": "string"
-                        },
-                        "benutzerId": {
-                          "type": "string"
-                        },
-                        "typ": {
-                          "type": "string"
-                        },
-                        "titel": {
-                          "type": "string"
-                        },
-                        "status": {
-                          "type": "string",
-                          "enum": [
-                            "GENEHMIGT",
-                            "TEILWEISE_GENEHMIGT",
-                            "ABGELEHNT",
-                            "AUSGEZAHLT",
-                            "VERSENDET",
-                            "ENTWURF",
-                            "EINGEREICHT",
-                            "IN_BEARBEITUNG",
-                            "RUECKFRAGE",
-                            "STORNIERT"
-                          ]
-                        },
-                        "erstelltAm": {
-                          "type": "string"
-                        },
-                        "geaendertAm": {
-                          "type": "string"
-                        },
-                        "betragBeantragt": {
-                          "type": "number"
-                        },
-                        "betragErstattet": {
-                          "type": "number"
-                        },
-                        "betragAusgezahlt": {
-                          "type": "number",
-                          "description": "Bereits überwiesener Betrag (für Nachzahlungen nach Widerspruch)"
-                        },
-                        "daten": {
-                          "type": "object",
-                          "properties": {},
-                          "additionalProperties": {}
-                        },
-                        "anhaenge": {
-                          "type": "array",
-                          "items": {
-                            "$ref": "#/components/schemas/Anhang"
-                          }
-                        },
-                        "historie": {
-                          "type": "array",
-                          "items": {
-                            "$ref": "#/components/schemas/Historieneintrag"
-                          }
-                        },
-                        "bearbeiterId": {
-                          "type": "string"
-                        },
-                        "ablehnungsgrund": {
-                          "type": "string"
-                        },
-                        "rueckfrage": {
-                          "type": "string"
-                        },
-                        "rueckfrageFrist": {
-                          "type": "string"
-                        },
-                        "zustaendig": {
-                          "type": "string"
-                        },
-                        "fristBis": {
-                          "type": "string"
-                        },
-                        "archiviert": {
-                          "type": "boolean"
-                        },
-                        "bezugVorgangId": {
-                          "type": "string"
-                        },
-                        "bescheidAm": {
-                          "type": "string"
-                        },
-                        "externKontakt": {
-                          "type": "object",
-                          "properties": {
-                            "name": {
-                              "type": "string"
-                            },
-                            "email": {
-                              "type": "string"
-                            }
-                          },
-                          "required": [
-                            "name",
-                            "email"
-                          ]
-                        },
-                        "verarbeitung": {
-                          "type": "object",
-                          "properties": {
-                            "eingang": {
-                              "type": "number"
-                            },
-                            "spur": {
-                              "type": "string",
-                              "enum": [
-                                "DUNKEL",
-                                "SACHBEARBEITUNG"
-                              ]
-                            },
-                            "manuell": {
-                              "type": "boolean"
-                            },
-                            "rueckfrageGestellt": {
-                              "type": "boolean"
-                            }
-                          },
-                          "required": [
-                            "eingang",
-                            "spur"
-                          ],
-                          "description": "Steuerung der maschinellen Weiterverarbeitung (Eingangszeitpunkt, Bearbeitungsspur)"
-                        }
-                      },
-                      "required": [
-                        "versicherterDetails",
-                        "weitereVorgaenge",
-                        "darfEntscheiden",
-                        "freigabeLimit",
-                        "versicherter",
-                        "bearbeiter",
-                        "ueberfaellig",
-                        "typText",
-                        "id",
-                        "vorgangsnummer",
-                        "benutzerId",
-                        "typ",
-                        "titel",
-                        "status",
-                        "erstelltAm",
-                        "geaendertAm",
-                        "daten",
-                        "anhaenge",
-                        "historie"
-                      ]
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "versicherterDetails": {
-                          "$ref": "#/components/schemas/SbVersichertenDetails"
-                        },
-                        "weitereVorgaenge": {
-                          "type": "array",
-                          "items": {
-                            "type": "object",
-                            "properties": {
-                              "id": {
-                                "type": "string"
-                              },
-                              "vorgangsnummer": {
-                                "type": "string"
-                              },
-                              "titel": {
-                                "type": "string"
-                              },
-                              "status": {
-                                "type": "string",
-                                "enum": [
-                                  "GENEHMIGT",
-                                  "TEILWEISE_GENEHMIGT",
-                                  "ABGELEHNT",
-                                  "AUSGEZAHLT",
-                                  "VERSENDET",
-                                  "ENTWURF",
-                                  "EINGEREICHT",
-                                  "IN_BEARBEITUNG",
-                                  "RUECKFRAGE",
-                                  "STORNIERT"
-                                ]
-                              },
-                              "erstelltAm": {
-                                "type": "string"
-                              }
-                            },
-                            "required": [
-                              "id",
-                              "vorgangsnummer",
-                              "titel",
-                              "status",
-                              "erstelltAm"
-                            ]
-                          }
-                        },
-                        "darfEntscheiden": {
-                          "type": "boolean"
-                        },
-                        "freigabeLimit": {
-                          "type": "number"
-                        },
-                        "versicherter": {
-                          "anyOf": [
-                            {
-                              "type": "null"
-                            },
-                            {
-                              "type": "object",
-                              "properties": {
-                                "id": {
-                                  "type": "string"
-                                },
-                                "name": {
-                                  "type": "string"
-                                },
-                                "versichertennummer": {
-                                  "type": "string"
-                                },
-                                "tarif": {
-                                  "type": "string",
-                                  "enum": [
-                                    "BASIS",
-                                    "KOMFORT",
-                                    "PREMIUM"
-                                  ]
-                                }
-                              },
-                              "required": [
-                                "id",
-                                "name",
-                                "tarif"
-                              ]
-                            }
-                          ]
-                        },
-                        "bearbeiter": {
-                          "anyOf": [
-                            {
-                              "type": "null"
-                            },
-                            {
-                              "type": "string"
-                            }
-                          ]
-                        },
-                        "ueberfaellig": {
-                          "type": "boolean"
-                        },
-                        "typText": {
-                          "type": "string"
-                        },
-                        "id": {
-                          "type": "string"
-                        },
-                        "vorgangsnummer": {
-                          "type": "string"
-                        },
-                        "benutzerId": {
-                          "type": "string"
-                        },
-                        "typ": {
-                          "type": "string"
-                        },
-                        "titel": {
-                          "type": "string"
-                        },
-                        "status": {
-                          "type": "string",
-                          "enum": [
-                            "GENEHMIGT",
-                            "TEILWEISE_GENEHMIGT",
-                            "ABGELEHNT",
-                            "AUSGEZAHLT",
-                            "VERSENDET",
-                            "ENTWURF",
-                            "EINGEREICHT",
-                            "IN_BEARBEITUNG",
-                            "RUECKFRAGE",
-                            "STORNIERT"
-                          ]
-                        },
-                        "erstelltAm": {
-                          "type": "string"
-                        },
-                        "geaendertAm": {
-                          "type": "string"
-                        },
-                        "betragBeantragt": {
-                          "type": "number"
-                        },
-                        "betragErstattet": {
-                          "type": "number"
-                        },
-                        "betragAusgezahlt": {
-                          "type": "number",
-                          "description": "Bereits überwiesener Betrag (für Nachzahlungen nach Widerspruch)"
-                        },
-                        "daten": {
-                          "type": "object",
-                          "properties": {},
-                          "additionalProperties": {}
-                        },
-                        "anhaenge": {
-                          "type": "array",
-                          "items": {
-                            "$ref": "#/components/schemas/Anhang"
-                          }
-                        },
-                        "historie": {
-                          "type": "array",
-                          "items": {
-                            "$ref": "#/components/schemas/Historieneintrag"
-                          }
-                        },
-                        "bearbeiterId": {
-                          "type": "string"
-                        },
-                        "ablehnungsgrund": {
-                          "type": "string"
-                        },
-                        "rueckfrage": {
-                          "type": "string"
-                        },
-                        "rueckfrageFrist": {
-                          "type": "string"
-                        },
-                        "zustaendig": {
-                          "type": "string"
-                        },
-                        "fristBis": {
-                          "type": "string"
-                        },
-                        "archiviert": {
-                          "type": "boolean"
-                        },
-                        "bezugVorgangId": {
-                          "type": "string"
-                        },
-                        "bescheidAm": {
-                          "type": "string"
-                        },
-                        "externKontakt": {
-                          "type": "object",
-                          "properties": {
-                            "name": {
-                              "type": "string"
-                            },
-                            "email": {
-                              "type": "string"
-                            }
-                          },
-                          "required": [
-                            "name",
-                            "email"
-                          ]
-                        },
-                        "verarbeitung": {
-                          "type": "object",
-                          "properties": {
-                            "eingang": {
-                              "type": "number"
-                            },
-                            "spur": {
-                              "type": "string",
-                              "enum": [
-                                "DUNKEL",
-                                "SACHBEARBEITUNG"
-                              ]
-                            },
-                            "manuell": {
-                              "type": "boolean"
-                            },
-                            "rueckfrageGestellt": {
-                              "type": "boolean"
-                            }
-                          },
-                          "required": [
-                            "eingang",
-                            "spur"
-                          ],
-                          "description": "Steuerung der maschinellen Weiterverarbeitung (Eingangszeitpunkt, Bearbeitungsspur)"
-                        }
-                      },
-                      "required": [
-                        "versicherterDetails",
-                        "weitereVorgaenge",
-                        "darfEntscheiden",
-                        "freigabeLimit",
-                        "versicherter",
-                        "bearbeiter",
-                        "ueberfaellig",
-                        "typText",
-                        "id",
-                        "vorgangsnummer",
-                        "benutzerId",
-                        "typ",
-                        "titel",
-                        "status",
-                        "erstelltAm",
-                        "geaendertAm",
-                        "daten",
-                        "anhaenge",
-                        "historie"
-                      ]
-                    }
-                  ]
+                  "$ref": "#/components/schemas/SbVorgangDetail"
                 }
               }
             }
@@ -18334,486 +17689,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "anyOf": [
-                    {
-                      "type": "object",
-                      "properties": {
-                        "versicherterDetails": {
-                          "type": "null"
-                        },
-                        "weitereVorgaenge": {
-                          "type": "array",
-                          "items": {}
-                        },
-                        "darfEntscheiden": {
-                          "type": "boolean"
-                        },
-                        "freigabeLimit": {
-                          "type": "number"
-                        },
-                        "versicherter": {
-                          "anyOf": [
-                            {
-                              "type": "null"
-                            },
-                            {
-                              "type": "object",
-                              "properties": {
-                                "id": {
-                                  "type": "string"
-                                },
-                                "name": {
-                                  "type": "string"
-                                },
-                                "versichertennummer": {
-                                  "type": "string"
-                                },
-                                "tarif": {
-                                  "type": "string",
-                                  "enum": [
-                                    "BASIS",
-                                    "KOMFORT",
-                                    "PREMIUM"
-                                  ]
-                                }
-                              },
-                              "required": [
-                                "id",
-                                "name",
-                                "tarif"
-                              ]
-                            }
-                          ]
-                        },
-                        "bearbeiter": {
-                          "anyOf": [
-                            {
-                              "type": "null"
-                            },
-                            {
-                              "type": "string"
-                            }
-                          ]
-                        },
-                        "ueberfaellig": {
-                          "type": "boolean"
-                        },
-                        "typText": {
-                          "type": "string"
-                        },
-                        "id": {
-                          "type": "string"
-                        },
-                        "vorgangsnummer": {
-                          "type": "string"
-                        },
-                        "benutzerId": {
-                          "type": "string"
-                        },
-                        "typ": {
-                          "type": "string"
-                        },
-                        "titel": {
-                          "type": "string"
-                        },
-                        "status": {
-                          "type": "string",
-                          "enum": [
-                            "GENEHMIGT",
-                            "TEILWEISE_GENEHMIGT",
-                            "ABGELEHNT",
-                            "AUSGEZAHLT",
-                            "VERSENDET",
-                            "ENTWURF",
-                            "EINGEREICHT",
-                            "IN_BEARBEITUNG",
-                            "RUECKFRAGE",
-                            "STORNIERT"
-                          ]
-                        },
-                        "erstelltAm": {
-                          "type": "string"
-                        },
-                        "geaendertAm": {
-                          "type": "string"
-                        },
-                        "betragBeantragt": {
-                          "type": "number"
-                        },
-                        "betragErstattet": {
-                          "type": "number"
-                        },
-                        "betragAusgezahlt": {
-                          "type": "number",
-                          "description": "Bereits überwiesener Betrag (für Nachzahlungen nach Widerspruch)"
-                        },
-                        "daten": {
-                          "type": "object",
-                          "properties": {},
-                          "additionalProperties": {}
-                        },
-                        "anhaenge": {
-                          "type": "array",
-                          "items": {
-                            "$ref": "#/components/schemas/Anhang"
-                          }
-                        },
-                        "historie": {
-                          "type": "array",
-                          "items": {
-                            "$ref": "#/components/schemas/Historieneintrag"
-                          }
-                        },
-                        "bearbeiterId": {
-                          "type": "string"
-                        },
-                        "ablehnungsgrund": {
-                          "type": "string"
-                        },
-                        "rueckfrage": {
-                          "type": "string"
-                        },
-                        "rueckfrageFrist": {
-                          "type": "string"
-                        },
-                        "zustaendig": {
-                          "type": "string"
-                        },
-                        "fristBis": {
-                          "type": "string"
-                        },
-                        "archiviert": {
-                          "type": "boolean"
-                        },
-                        "bezugVorgangId": {
-                          "type": "string"
-                        },
-                        "bescheidAm": {
-                          "type": "string"
-                        },
-                        "externKontakt": {
-                          "type": "object",
-                          "properties": {
-                            "name": {
-                              "type": "string"
-                            },
-                            "email": {
-                              "type": "string"
-                            }
-                          },
-                          "required": [
-                            "name",
-                            "email"
-                          ]
-                        },
-                        "verarbeitung": {
-                          "type": "object",
-                          "properties": {
-                            "eingang": {
-                              "type": "number"
-                            },
-                            "spur": {
-                              "type": "string",
-                              "enum": [
-                                "DUNKEL",
-                                "SACHBEARBEITUNG"
-                              ]
-                            },
-                            "manuell": {
-                              "type": "boolean"
-                            },
-                            "rueckfrageGestellt": {
-                              "type": "boolean"
-                            }
-                          },
-                          "required": [
-                            "eingang",
-                            "spur"
-                          ],
-                          "description": "Steuerung der maschinellen Weiterverarbeitung (Eingangszeitpunkt, Bearbeitungsspur)"
-                        }
-                      },
-                      "required": [
-                        "versicherterDetails",
-                        "weitereVorgaenge",
-                        "darfEntscheiden",
-                        "freigabeLimit",
-                        "versicherter",
-                        "bearbeiter",
-                        "ueberfaellig",
-                        "typText",
-                        "id",
-                        "vorgangsnummer",
-                        "benutzerId",
-                        "typ",
-                        "titel",
-                        "status",
-                        "erstelltAm",
-                        "geaendertAm",
-                        "daten",
-                        "anhaenge",
-                        "historie"
-                      ]
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "versicherterDetails": {
-                          "$ref": "#/components/schemas/SbVersichertenDetails"
-                        },
-                        "weitereVorgaenge": {
-                          "type": "array",
-                          "items": {
-                            "type": "object",
-                            "properties": {
-                              "id": {
-                                "type": "string"
-                              },
-                              "vorgangsnummer": {
-                                "type": "string"
-                              },
-                              "titel": {
-                                "type": "string"
-                              },
-                              "status": {
-                                "type": "string",
-                                "enum": [
-                                  "GENEHMIGT",
-                                  "TEILWEISE_GENEHMIGT",
-                                  "ABGELEHNT",
-                                  "AUSGEZAHLT",
-                                  "VERSENDET",
-                                  "ENTWURF",
-                                  "EINGEREICHT",
-                                  "IN_BEARBEITUNG",
-                                  "RUECKFRAGE",
-                                  "STORNIERT"
-                                ]
-                              },
-                              "erstelltAm": {
-                                "type": "string"
-                              }
-                            },
-                            "required": [
-                              "id",
-                              "vorgangsnummer",
-                              "titel",
-                              "status",
-                              "erstelltAm"
-                            ]
-                          }
-                        },
-                        "darfEntscheiden": {
-                          "type": "boolean"
-                        },
-                        "freigabeLimit": {
-                          "type": "number"
-                        },
-                        "versicherter": {
-                          "anyOf": [
-                            {
-                              "type": "null"
-                            },
-                            {
-                              "type": "object",
-                              "properties": {
-                                "id": {
-                                  "type": "string"
-                                },
-                                "name": {
-                                  "type": "string"
-                                },
-                                "versichertennummer": {
-                                  "type": "string"
-                                },
-                                "tarif": {
-                                  "type": "string",
-                                  "enum": [
-                                    "BASIS",
-                                    "KOMFORT",
-                                    "PREMIUM"
-                                  ]
-                                }
-                              },
-                              "required": [
-                                "id",
-                                "name",
-                                "tarif"
-                              ]
-                            }
-                          ]
-                        },
-                        "bearbeiter": {
-                          "anyOf": [
-                            {
-                              "type": "null"
-                            },
-                            {
-                              "type": "string"
-                            }
-                          ]
-                        },
-                        "ueberfaellig": {
-                          "type": "boolean"
-                        },
-                        "typText": {
-                          "type": "string"
-                        },
-                        "id": {
-                          "type": "string"
-                        },
-                        "vorgangsnummer": {
-                          "type": "string"
-                        },
-                        "benutzerId": {
-                          "type": "string"
-                        },
-                        "typ": {
-                          "type": "string"
-                        },
-                        "titel": {
-                          "type": "string"
-                        },
-                        "status": {
-                          "type": "string",
-                          "enum": [
-                            "GENEHMIGT",
-                            "TEILWEISE_GENEHMIGT",
-                            "ABGELEHNT",
-                            "AUSGEZAHLT",
-                            "VERSENDET",
-                            "ENTWURF",
-                            "EINGEREICHT",
-                            "IN_BEARBEITUNG",
-                            "RUECKFRAGE",
-                            "STORNIERT"
-                          ]
-                        },
-                        "erstelltAm": {
-                          "type": "string"
-                        },
-                        "geaendertAm": {
-                          "type": "string"
-                        },
-                        "betragBeantragt": {
-                          "type": "number"
-                        },
-                        "betragErstattet": {
-                          "type": "number"
-                        },
-                        "betragAusgezahlt": {
-                          "type": "number",
-                          "description": "Bereits überwiesener Betrag (für Nachzahlungen nach Widerspruch)"
-                        },
-                        "daten": {
-                          "type": "object",
-                          "properties": {},
-                          "additionalProperties": {}
-                        },
-                        "anhaenge": {
-                          "type": "array",
-                          "items": {
-                            "$ref": "#/components/schemas/Anhang"
-                          }
-                        },
-                        "historie": {
-                          "type": "array",
-                          "items": {
-                            "$ref": "#/components/schemas/Historieneintrag"
-                          }
-                        },
-                        "bearbeiterId": {
-                          "type": "string"
-                        },
-                        "ablehnungsgrund": {
-                          "type": "string"
-                        },
-                        "rueckfrage": {
-                          "type": "string"
-                        },
-                        "rueckfrageFrist": {
-                          "type": "string"
-                        },
-                        "zustaendig": {
-                          "type": "string"
-                        },
-                        "fristBis": {
-                          "type": "string"
-                        },
-                        "archiviert": {
-                          "type": "boolean"
-                        },
-                        "bezugVorgangId": {
-                          "type": "string"
-                        },
-                        "bescheidAm": {
-                          "type": "string"
-                        },
-                        "externKontakt": {
-                          "type": "object",
-                          "properties": {
-                            "name": {
-                              "type": "string"
-                            },
-                            "email": {
-                              "type": "string"
-                            }
-                          },
-                          "required": [
-                            "name",
-                            "email"
-                          ]
-                        },
-                        "verarbeitung": {
-                          "type": "object",
-                          "properties": {
-                            "eingang": {
-                              "type": "number"
-                            },
-                            "spur": {
-                              "type": "string",
-                              "enum": [
-                                "DUNKEL",
-                                "SACHBEARBEITUNG"
-                              ]
-                            },
-                            "manuell": {
-                              "type": "boolean"
-                            },
-                            "rueckfrageGestellt": {
-                              "type": "boolean"
-                            }
-                          },
-                          "required": [
-                            "eingang",
-                            "spur"
-                          ],
-                          "description": "Steuerung der maschinellen Weiterverarbeitung (Eingangszeitpunkt, Bearbeitungsspur)"
-                        }
-                      },
-                      "required": [
-                        "versicherterDetails",
-                        "weitereVorgaenge",
-                        "darfEntscheiden",
-                        "freigabeLimit",
-                        "versicherter",
-                        "bearbeiter",
-                        "ueberfaellig",
-                        "typText",
-                        "id",
-                        "vorgangsnummer",
-                        "benutzerId",
-                        "typ",
-                        "titel",
-                        "status",
-                        "erstelltAm",
-                        "geaendertAm",
-                        "daten",
-                        "anhaenge",
-                        "historie"
-                      ]
-                    }
-                  ]
+                  "$ref": "#/components/schemas/SbVorgangDetail"
                 }
               }
             }
@@ -18987,486 +17863,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "anyOf": [
-                    {
-                      "type": "object",
-                      "properties": {
-                        "versicherterDetails": {
-                          "type": "null"
-                        },
-                        "weitereVorgaenge": {
-                          "type": "array",
-                          "items": {}
-                        },
-                        "darfEntscheiden": {
-                          "type": "boolean"
-                        },
-                        "freigabeLimit": {
-                          "type": "number"
-                        },
-                        "versicherter": {
-                          "anyOf": [
-                            {
-                              "type": "null"
-                            },
-                            {
-                              "type": "object",
-                              "properties": {
-                                "id": {
-                                  "type": "string"
-                                },
-                                "name": {
-                                  "type": "string"
-                                },
-                                "versichertennummer": {
-                                  "type": "string"
-                                },
-                                "tarif": {
-                                  "type": "string",
-                                  "enum": [
-                                    "BASIS",
-                                    "KOMFORT",
-                                    "PREMIUM"
-                                  ]
-                                }
-                              },
-                              "required": [
-                                "id",
-                                "name",
-                                "tarif"
-                              ]
-                            }
-                          ]
-                        },
-                        "bearbeiter": {
-                          "anyOf": [
-                            {
-                              "type": "null"
-                            },
-                            {
-                              "type": "string"
-                            }
-                          ]
-                        },
-                        "ueberfaellig": {
-                          "type": "boolean"
-                        },
-                        "typText": {
-                          "type": "string"
-                        },
-                        "id": {
-                          "type": "string"
-                        },
-                        "vorgangsnummer": {
-                          "type": "string"
-                        },
-                        "benutzerId": {
-                          "type": "string"
-                        },
-                        "typ": {
-                          "type": "string"
-                        },
-                        "titel": {
-                          "type": "string"
-                        },
-                        "status": {
-                          "type": "string",
-                          "enum": [
-                            "GENEHMIGT",
-                            "TEILWEISE_GENEHMIGT",
-                            "ABGELEHNT",
-                            "AUSGEZAHLT",
-                            "VERSENDET",
-                            "ENTWURF",
-                            "EINGEREICHT",
-                            "IN_BEARBEITUNG",
-                            "RUECKFRAGE",
-                            "STORNIERT"
-                          ]
-                        },
-                        "erstelltAm": {
-                          "type": "string"
-                        },
-                        "geaendertAm": {
-                          "type": "string"
-                        },
-                        "betragBeantragt": {
-                          "type": "number"
-                        },
-                        "betragErstattet": {
-                          "type": "number"
-                        },
-                        "betragAusgezahlt": {
-                          "type": "number",
-                          "description": "Bereits überwiesener Betrag (für Nachzahlungen nach Widerspruch)"
-                        },
-                        "daten": {
-                          "type": "object",
-                          "properties": {},
-                          "additionalProperties": {}
-                        },
-                        "anhaenge": {
-                          "type": "array",
-                          "items": {
-                            "$ref": "#/components/schemas/Anhang"
-                          }
-                        },
-                        "historie": {
-                          "type": "array",
-                          "items": {
-                            "$ref": "#/components/schemas/Historieneintrag"
-                          }
-                        },
-                        "bearbeiterId": {
-                          "type": "string"
-                        },
-                        "ablehnungsgrund": {
-                          "type": "string"
-                        },
-                        "rueckfrage": {
-                          "type": "string"
-                        },
-                        "rueckfrageFrist": {
-                          "type": "string"
-                        },
-                        "zustaendig": {
-                          "type": "string"
-                        },
-                        "fristBis": {
-                          "type": "string"
-                        },
-                        "archiviert": {
-                          "type": "boolean"
-                        },
-                        "bezugVorgangId": {
-                          "type": "string"
-                        },
-                        "bescheidAm": {
-                          "type": "string"
-                        },
-                        "externKontakt": {
-                          "type": "object",
-                          "properties": {
-                            "name": {
-                              "type": "string"
-                            },
-                            "email": {
-                              "type": "string"
-                            }
-                          },
-                          "required": [
-                            "name",
-                            "email"
-                          ]
-                        },
-                        "verarbeitung": {
-                          "type": "object",
-                          "properties": {
-                            "eingang": {
-                              "type": "number"
-                            },
-                            "spur": {
-                              "type": "string",
-                              "enum": [
-                                "DUNKEL",
-                                "SACHBEARBEITUNG"
-                              ]
-                            },
-                            "manuell": {
-                              "type": "boolean"
-                            },
-                            "rueckfrageGestellt": {
-                              "type": "boolean"
-                            }
-                          },
-                          "required": [
-                            "eingang",
-                            "spur"
-                          ],
-                          "description": "Steuerung der maschinellen Weiterverarbeitung (Eingangszeitpunkt, Bearbeitungsspur)"
-                        }
-                      },
-                      "required": [
-                        "versicherterDetails",
-                        "weitereVorgaenge",
-                        "darfEntscheiden",
-                        "freigabeLimit",
-                        "versicherter",
-                        "bearbeiter",
-                        "ueberfaellig",
-                        "typText",
-                        "id",
-                        "vorgangsnummer",
-                        "benutzerId",
-                        "typ",
-                        "titel",
-                        "status",
-                        "erstelltAm",
-                        "geaendertAm",
-                        "daten",
-                        "anhaenge",
-                        "historie"
-                      ]
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "versicherterDetails": {
-                          "$ref": "#/components/schemas/SbVersichertenDetails"
-                        },
-                        "weitereVorgaenge": {
-                          "type": "array",
-                          "items": {
-                            "type": "object",
-                            "properties": {
-                              "id": {
-                                "type": "string"
-                              },
-                              "vorgangsnummer": {
-                                "type": "string"
-                              },
-                              "titel": {
-                                "type": "string"
-                              },
-                              "status": {
-                                "type": "string",
-                                "enum": [
-                                  "GENEHMIGT",
-                                  "TEILWEISE_GENEHMIGT",
-                                  "ABGELEHNT",
-                                  "AUSGEZAHLT",
-                                  "VERSENDET",
-                                  "ENTWURF",
-                                  "EINGEREICHT",
-                                  "IN_BEARBEITUNG",
-                                  "RUECKFRAGE",
-                                  "STORNIERT"
-                                ]
-                              },
-                              "erstelltAm": {
-                                "type": "string"
-                              }
-                            },
-                            "required": [
-                              "id",
-                              "vorgangsnummer",
-                              "titel",
-                              "status",
-                              "erstelltAm"
-                            ]
-                          }
-                        },
-                        "darfEntscheiden": {
-                          "type": "boolean"
-                        },
-                        "freigabeLimit": {
-                          "type": "number"
-                        },
-                        "versicherter": {
-                          "anyOf": [
-                            {
-                              "type": "null"
-                            },
-                            {
-                              "type": "object",
-                              "properties": {
-                                "id": {
-                                  "type": "string"
-                                },
-                                "name": {
-                                  "type": "string"
-                                },
-                                "versichertennummer": {
-                                  "type": "string"
-                                },
-                                "tarif": {
-                                  "type": "string",
-                                  "enum": [
-                                    "BASIS",
-                                    "KOMFORT",
-                                    "PREMIUM"
-                                  ]
-                                }
-                              },
-                              "required": [
-                                "id",
-                                "name",
-                                "tarif"
-                              ]
-                            }
-                          ]
-                        },
-                        "bearbeiter": {
-                          "anyOf": [
-                            {
-                              "type": "null"
-                            },
-                            {
-                              "type": "string"
-                            }
-                          ]
-                        },
-                        "ueberfaellig": {
-                          "type": "boolean"
-                        },
-                        "typText": {
-                          "type": "string"
-                        },
-                        "id": {
-                          "type": "string"
-                        },
-                        "vorgangsnummer": {
-                          "type": "string"
-                        },
-                        "benutzerId": {
-                          "type": "string"
-                        },
-                        "typ": {
-                          "type": "string"
-                        },
-                        "titel": {
-                          "type": "string"
-                        },
-                        "status": {
-                          "type": "string",
-                          "enum": [
-                            "GENEHMIGT",
-                            "TEILWEISE_GENEHMIGT",
-                            "ABGELEHNT",
-                            "AUSGEZAHLT",
-                            "VERSENDET",
-                            "ENTWURF",
-                            "EINGEREICHT",
-                            "IN_BEARBEITUNG",
-                            "RUECKFRAGE",
-                            "STORNIERT"
-                          ]
-                        },
-                        "erstelltAm": {
-                          "type": "string"
-                        },
-                        "geaendertAm": {
-                          "type": "string"
-                        },
-                        "betragBeantragt": {
-                          "type": "number"
-                        },
-                        "betragErstattet": {
-                          "type": "number"
-                        },
-                        "betragAusgezahlt": {
-                          "type": "number",
-                          "description": "Bereits überwiesener Betrag (für Nachzahlungen nach Widerspruch)"
-                        },
-                        "daten": {
-                          "type": "object",
-                          "properties": {},
-                          "additionalProperties": {}
-                        },
-                        "anhaenge": {
-                          "type": "array",
-                          "items": {
-                            "$ref": "#/components/schemas/Anhang"
-                          }
-                        },
-                        "historie": {
-                          "type": "array",
-                          "items": {
-                            "$ref": "#/components/schemas/Historieneintrag"
-                          }
-                        },
-                        "bearbeiterId": {
-                          "type": "string"
-                        },
-                        "ablehnungsgrund": {
-                          "type": "string"
-                        },
-                        "rueckfrage": {
-                          "type": "string"
-                        },
-                        "rueckfrageFrist": {
-                          "type": "string"
-                        },
-                        "zustaendig": {
-                          "type": "string"
-                        },
-                        "fristBis": {
-                          "type": "string"
-                        },
-                        "archiviert": {
-                          "type": "boolean"
-                        },
-                        "bezugVorgangId": {
-                          "type": "string"
-                        },
-                        "bescheidAm": {
-                          "type": "string"
-                        },
-                        "externKontakt": {
-                          "type": "object",
-                          "properties": {
-                            "name": {
-                              "type": "string"
-                            },
-                            "email": {
-                              "type": "string"
-                            }
-                          },
-                          "required": [
-                            "name",
-                            "email"
-                          ]
-                        },
-                        "verarbeitung": {
-                          "type": "object",
-                          "properties": {
-                            "eingang": {
-                              "type": "number"
-                            },
-                            "spur": {
-                              "type": "string",
-                              "enum": [
-                                "DUNKEL",
-                                "SACHBEARBEITUNG"
-                              ]
-                            },
-                            "manuell": {
-                              "type": "boolean"
-                            },
-                            "rueckfrageGestellt": {
-                              "type": "boolean"
-                            }
-                          },
-                          "required": [
-                            "eingang",
-                            "spur"
-                          ],
-                          "description": "Steuerung der maschinellen Weiterverarbeitung (Eingangszeitpunkt, Bearbeitungsspur)"
-                        }
-                      },
-                      "required": [
-                        "versicherterDetails",
-                        "weitereVorgaenge",
-                        "darfEntscheiden",
-                        "freigabeLimit",
-                        "versicherter",
-                        "bearbeiter",
-                        "ueberfaellig",
-                        "typText",
-                        "id",
-                        "vorgangsnummer",
-                        "benutzerId",
-                        "typ",
-                        "titel",
-                        "status",
-                        "erstelltAm",
-                        "geaendertAm",
-                        "daten",
-                        "anhaenge",
-                        "historie"
-                      ]
-                    }
-                  ]
+                  "$ref": "#/components/schemas/SbVorgangDetail"
                 }
               }
             }
@@ -19555,486 +17952,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "anyOf": [
-                    {
-                      "type": "object",
-                      "properties": {
-                        "versicherterDetails": {
-                          "type": "null"
-                        },
-                        "weitereVorgaenge": {
-                          "type": "array",
-                          "items": {}
-                        },
-                        "darfEntscheiden": {
-                          "type": "boolean"
-                        },
-                        "freigabeLimit": {
-                          "type": "number"
-                        },
-                        "versicherter": {
-                          "anyOf": [
-                            {
-                              "type": "null"
-                            },
-                            {
-                              "type": "object",
-                              "properties": {
-                                "id": {
-                                  "type": "string"
-                                },
-                                "name": {
-                                  "type": "string"
-                                },
-                                "versichertennummer": {
-                                  "type": "string"
-                                },
-                                "tarif": {
-                                  "type": "string",
-                                  "enum": [
-                                    "BASIS",
-                                    "KOMFORT",
-                                    "PREMIUM"
-                                  ]
-                                }
-                              },
-                              "required": [
-                                "id",
-                                "name",
-                                "tarif"
-                              ]
-                            }
-                          ]
-                        },
-                        "bearbeiter": {
-                          "anyOf": [
-                            {
-                              "type": "null"
-                            },
-                            {
-                              "type": "string"
-                            }
-                          ]
-                        },
-                        "ueberfaellig": {
-                          "type": "boolean"
-                        },
-                        "typText": {
-                          "type": "string"
-                        },
-                        "id": {
-                          "type": "string"
-                        },
-                        "vorgangsnummer": {
-                          "type": "string"
-                        },
-                        "benutzerId": {
-                          "type": "string"
-                        },
-                        "typ": {
-                          "type": "string"
-                        },
-                        "titel": {
-                          "type": "string"
-                        },
-                        "status": {
-                          "type": "string",
-                          "enum": [
-                            "GENEHMIGT",
-                            "TEILWEISE_GENEHMIGT",
-                            "ABGELEHNT",
-                            "AUSGEZAHLT",
-                            "VERSENDET",
-                            "ENTWURF",
-                            "EINGEREICHT",
-                            "IN_BEARBEITUNG",
-                            "RUECKFRAGE",
-                            "STORNIERT"
-                          ]
-                        },
-                        "erstelltAm": {
-                          "type": "string"
-                        },
-                        "geaendertAm": {
-                          "type": "string"
-                        },
-                        "betragBeantragt": {
-                          "type": "number"
-                        },
-                        "betragErstattet": {
-                          "type": "number"
-                        },
-                        "betragAusgezahlt": {
-                          "type": "number",
-                          "description": "Bereits überwiesener Betrag (für Nachzahlungen nach Widerspruch)"
-                        },
-                        "daten": {
-                          "type": "object",
-                          "properties": {},
-                          "additionalProperties": {}
-                        },
-                        "anhaenge": {
-                          "type": "array",
-                          "items": {
-                            "$ref": "#/components/schemas/Anhang"
-                          }
-                        },
-                        "historie": {
-                          "type": "array",
-                          "items": {
-                            "$ref": "#/components/schemas/Historieneintrag"
-                          }
-                        },
-                        "bearbeiterId": {
-                          "type": "string"
-                        },
-                        "ablehnungsgrund": {
-                          "type": "string"
-                        },
-                        "rueckfrage": {
-                          "type": "string"
-                        },
-                        "rueckfrageFrist": {
-                          "type": "string"
-                        },
-                        "zustaendig": {
-                          "type": "string"
-                        },
-                        "fristBis": {
-                          "type": "string"
-                        },
-                        "archiviert": {
-                          "type": "boolean"
-                        },
-                        "bezugVorgangId": {
-                          "type": "string"
-                        },
-                        "bescheidAm": {
-                          "type": "string"
-                        },
-                        "externKontakt": {
-                          "type": "object",
-                          "properties": {
-                            "name": {
-                              "type": "string"
-                            },
-                            "email": {
-                              "type": "string"
-                            }
-                          },
-                          "required": [
-                            "name",
-                            "email"
-                          ]
-                        },
-                        "verarbeitung": {
-                          "type": "object",
-                          "properties": {
-                            "eingang": {
-                              "type": "number"
-                            },
-                            "spur": {
-                              "type": "string",
-                              "enum": [
-                                "DUNKEL",
-                                "SACHBEARBEITUNG"
-                              ]
-                            },
-                            "manuell": {
-                              "type": "boolean"
-                            },
-                            "rueckfrageGestellt": {
-                              "type": "boolean"
-                            }
-                          },
-                          "required": [
-                            "eingang",
-                            "spur"
-                          ],
-                          "description": "Steuerung der maschinellen Weiterverarbeitung (Eingangszeitpunkt, Bearbeitungsspur)"
-                        }
-                      },
-                      "required": [
-                        "versicherterDetails",
-                        "weitereVorgaenge",
-                        "darfEntscheiden",
-                        "freigabeLimit",
-                        "versicherter",
-                        "bearbeiter",
-                        "ueberfaellig",
-                        "typText",
-                        "id",
-                        "vorgangsnummer",
-                        "benutzerId",
-                        "typ",
-                        "titel",
-                        "status",
-                        "erstelltAm",
-                        "geaendertAm",
-                        "daten",
-                        "anhaenge",
-                        "historie"
-                      ]
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "versicherterDetails": {
-                          "$ref": "#/components/schemas/SbVersichertenDetails"
-                        },
-                        "weitereVorgaenge": {
-                          "type": "array",
-                          "items": {
-                            "type": "object",
-                            "properties": {
-                              "id": {
-                                "type": "string"
-                              },
-                              "vorgangsnummer": {
-                                "type": "string"
-                              },
-                              "titel": {
-                                "type": "string"
-                              },
-                              "status": {
-                                "type": "string",
-                                "enum": [
-                                  "GENEHMIGT",
-                                  "TEILWEISE_GENEHMIGT",
-                                  "ABGELEHNT",
-                                  "AUSGEZAHLT",
-                                  "VERSENDET",
-                                  "ENTWURF",
-                                  "EINGEREICHT",
-                                  "IN_BEARBEITUNG",
-                                  "RUECKFRAGE",
-                                  "STORNIERT"
-                                ]
-                              },
-                              "erstelltAm": {
-                                "type": "string"
-                              }
-                            },
-                            "required": [
-                              "id",
-                              "vorgangsnummer",
-                              "titel",
-                              "status",
-                              "erstelltAm"
-                            ]
-                          }
-                        },
-                        "darfEntscheiden": {
-                          "type": "boolean"
-                        },
-                        "freigabeLimit": {
-                          "type": "number"
-                        },
-                        "versicherter": {
-                          "anyOf": [
-                            {
-                              "type": "null"
-                            },
-                            {
-                              "type": "object",
-                              "properties": {
-                                "id": {
-                                  "type": "string"
-                                },
-                                "name": {
-                                  "type": "string"
-                                },
-                                "versichertennummer": {
-                                  "type": "string"
-                                },
-                                "tarif": {
-                                  "type": "string",
-                                  "enum": [
-                                    "BASIS",
-                                    "KOMFORT",
-                                    "PREMIUM"
-                                  ]
-                                }
-                              },
-                              "required": [
-                                "id",
-                                "name",
-                                "tarif"
-                              ]
-                            }
-                          ]
-                        },
-                        "bearbeiter": {
-                          "anyOf": [
-                            {
-                              "type": "null"
-                            },
-                            {
-                              "type": "string"
-                            }
-                          ]
-                        },
-                        "ueberfaellig": {
-                          "type": "boolean"
-                        },
-                        "typText": {
-                          "type": "string"
-                        },
-                        "id": {
-                          "type": "string"
-                        },
-                        "vorgangsnummer": {
-                          "type": "string"
-                        },
-                        "benutzerId": {
-                          "type": "string"
-                        },
-                        "typ": {
-                          "type": "string"
-                        },
-                        "titel": {
-                          "type": "string"
-                        },
-                        "status": {
-                          "type": "string",
-                          "enum": [
-                            "GENEHMIGT",
-                            "TEILWEISE_GENEHMIGT",
-                            "ABGELEHNT",
-                            "AUSGEZAHLT",
-                            "VERSENDET",
-                            "ENTWURF",
-                            "EINGEREICHT",
-                            "IN_BEARBEITUNG",
-                            "RUECKFRAGE",
-                            "STORNIERT"
-                          ]
-                        },
-                        "erstelltAm": {
-                          "type": "string"
-                        },
-                        "geaendertAm": {
-                          "type": "string"
-                        },
-                        "betragBeantragt": {
-                          "type": "number"
-                        },
-                        "betragErstattet": {
-                          "type": "number"
-                        },
-                        "betragAusgezahlt": {
-                          "type": "number",
-                          "description": "Bereits überwiesener Betrag (für Nachzahlungen nach Widerspruch)"
-                        },
-                        "daten": {
-                          "type": "object",
-                          "properties": {},
-                          "additionalProperties": {}
-                        },
-                        "anhaenge": {
-                          "type": "array",
-                          "items": {
-                            "$ref": "#/components/schemas/Anhang"
-                          }
-                        },
-                        "historie": {
-                          "type": "array",
-                          "items": {
-                            "$ref": "#/components/schemas/Historieneintrag"
-                          }
-                        },
-                        "bearbeiterId": {
-                          "type": "string"
-                        },
-                        "ablehnungsgrund": {
-                          "type": "string"
-                        },
-                        "rueckfrage": {
-                          "type": "string"
-                        },
-                        "rueckfrageFrist": {
-                          "type": "string"
-                        },
-                        "zustaendig": {
-                          "type": "string"
-                        },
-                        "fristBis": {
-                          "type": "string"
-                        },
-                        "archiviert": {
-                          "type": "boolean"
-                        },
-                        "bezugVorgangId": {
-                          "type": "string"
-                        },
-                        "bescheidAm": {
-                          "type": "string"
-                        },
-                        "externKontakt": {
-                          "type": "object",
-                          "properties": {
-                            "name": {
-                              "type": "string"
-                            },
-                            "email": {
-                              "type": "string"
-                            }
-                          },
-                          "required": [
-                            "name",
-                            "email"
-                          ]
-                        },
-                        "verarbeitung": {
-                          "type": "object",
-                          "properties": {
-                            "eingang": {
-                              "type": "number"
-                            },
-                            "spur": {
-                              "type": "string",
-                              "enum": [
-                                "DUNKEL",
-                                "SACHBEARBEITUNG"
-                              ]
-                            },
-                            "manuell": {
-                              "type": "boolean"
-                            },
-                            "rueckfrageGestellt": {
-                              "type": "boolean"
-                            }
-                          },
-                          "required": [
-                            "eingang",
-                            "spur"
-                          ],
-                          "description": "Steuerung der maschinellen Weiterverarbeitung (Eingangszeitpunkt, Bearbeitungsspur)"
-                        }
-                      },
-                      "required": [
-                        "versicherterDetails",
-                        "weitereVorgaenge",
-                        "darfEntscheiden",
-                        "freigabeLimit",
-                        "versicherter",
-                        "bearbeiter",
-                        "ueberfaellig",
-                        "typText",
-                        "id",
-                        "vorgangsnummer",
-                        "benutzerId",
-                        "typ",
-                        "titel",
-                        "status",
-                        "erstelltAm",
-                        "geaendertAm",
-                        "daten",
-                        "anhaenge",
-                        "historie"
-                      ]
-                    }
-                  ]
+                  "$ref": "#/components/schemas/SbVorgangDetail"
                 }
               }
             }
@@ -20121,486 +18039,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "anyOf": [
-                    {
-                      "type": "object",
-                      "properties": {
-                        "versicherterDetails": {
-                          "type": "null"
-                        },
-                        "weitereVorgaenge": {
-                          "type": "array",
-                          "items": {}
-                        },
-                        "darfEntscheiden": {
-                          "type": "boolean"
-                        },
-                        "freigabeLimit": {
-                          "type": "number"
-                        },
-                        "versicherter": {
-                          "anyOf": [
-                            {
-                              "type": "null"
-                            },
-                            {
-                              "type": "object",
-                              "properties": {
-                                "id": {
-                                  "type": "string"
-                                },
-                                "name": {
-                                  "type": "string"
-                                },
-                                "versichertennummer": {
-                                  "type": "string"
-                                },
-                                "tarif": {
-                                  "type": "string",
-                                  "enum": [
-                                    "BASIS",
-                                    "KOMFORT",
-                                    "PREMIUM"
-                                  ]
-                                }
-                              },
-                              "required": [
-                                "id",
-                                "name",
-                                "tarif"
-                              ]
-                            }
-                          ]
-                        },
-                        "bearbeiter": {
-                          "anyOf": [
-                            {
-                              "type": "null"
-                            },
-                            {
-                              "type": "string"
-                            }
-                          ]
-                        },
-                        "ueberfaellig": {
-                          "type": "boolean"
-                        },
-                        "typText": {
-                          "type": "string"
-                        },
-                        "id": {
-                          "type": "string"
-                        },
-                        "vorgangsnummer": {
-                          "type": "string"
-                        },
-                        "benutzerId": {
-                          "type": "string"
-                        },
-                        "typ": {
-                          "type": "string"
-                        },
-                        "titel": {
-                          "type": "string"
-                        },
-                        "status": {
-                          "type": "string",
-                          "enum": [
-                            "GENEHMIGT",
-                            "TEILWEISE_GENEHMIGT",
-                            "ABGELEHNT",
-                            "AUSGEZAHLT",
-                            "VERSENDET",
-                            "ENTWURF",
-                            "EINGEREICHT",
-                            "IN_BEARBEITUNG",
-                            "RUECKFRAGE",
-                            "STORNIERT"
-                          ]
-                        },
-                        "erstelltAm": {
-                          "type": "string"
-                        },
-                        "geaendertAm": {
-                          "type": "string"
-                        },
-                        "betragBeantragt": {
-                          "type": "number"
-                        },
-                        "betragErstattet": {
-                          "type": "number"
-                        },
-                        "betragAusgezahlt": {
-                          "type": "number",
-                          "description": "Bereits überwiesener Betrag (für Nachzahlungen nach Widerspruch)"
-                        },
-                        "daten": {
-                          "type": "object",
-                          "properties": {},
-                          "additionalProperties": {}
-                        },
-                        "anhaenge": {
-                          "type": "array",
-                          "items": {
-                            "$ref": "#/components/schemas/Anhang"
-                          }
-                        },
-                        "historie": {
-                          "type": "array",
-                          "items": {
-                            "$ref": "#/components/schemas/Historieneintrag"
-                          }
-                        },
-                        "bearbeiterId": {
-                          "type": "string"
-                        },
-                        "ablehnungsgrund": {
-                          "type": "string"
-                        },
-                        "rueckfrage": {
-                          "type": "string"
-                        },
-                        "rueckfrageFrist": {
-                          "type": "string"
-                        },
-                        "zustaendig": {
-                          "type": "string"
-                        },
-                        "fristBis": {
-                          "type": "string"
-                        },
-                        "archiviert": {
-                          "type": "boolean"
-                        },
-                        "bezugVorgangId": {
-                          "type": "string"
-                        },
-                        "bescheidAm": {
-                          "type": "string"
-                        },
-                        "externKontakt": {
-                          "type": "object",
-                          "properties": {
-                            "name": {
-                              "type": "string"
-                            },
-                            "email": {
-                              "type": "string"
-                            }
-                          },
-                          "required": [
-                            "name",
-                            "email"
-                          ]
-                        },
-                        "verarbeitung": {
-                          "type": "object",
-                          "properties": {
-                            "eingang": {
-                              "type": "number"
-                            },
-                            "spur": {
-                              "type": "string",
-                              "enum": [
-                                "DUNKEL",
-                                "SACHBEARBEITUNG"
-                              ]
-                            },
-                            "manuell": {
-                              "type": "boolean"
-                            },
-                            "rueckfrageGestellt": {
-                              "type": "boolean"
-                            }
-                          },
-                          "required": [
-                            "eingang",
-                            "spur"
-                          ],
-                          "description": "Steuerung der maschinellen Weiterverarbeitung (Eingangszeitpunkt, Bearbeitungsspur)"
-                        }
-                      },
-                      "required": [
-                        "versicherterDetails",
-                        "weitereVorgaenge",
-                        "darfEntscheiden",
-                        "freigabeLimit",
-                        "versicherter",
-                        "bearbeiter",
-                        "ueberfaellig",
-                        "typText",
-                        "id",
-                        "vorgangsnummer",
-                        "benutzerId",
-                        "typ",
-                        "titel",
-                        "status",
-                        "erstelltAm",
-                        "geaendertAm",
-                        "daten",
-                        "anhaenge",
-                        "historie"
-                      ]
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "versicherterDetails": {
-                          "$ref": "#/components/schemas/SbVersichertenDetails"
-                        },
-                        "weitereVorgaenge": {
-                          "type": "array",
-                          "items": {
-                            "type": "object",
-                            "properties": {
-                              "id": {
-                                "type": "string"
-                              },
-                              "vorgangsnummer": {
-                                "type": "string"
-                              },
-                              "titel": {
-                                "type": "string"
-                              },
-                              "status": {
-                                "type": "string",
-                                "enum": [
-                                  "GENEHMIGT",
-                                  "TEILWEISE_GENEHMIGT",
-                                  "ABGELEHNT",
-                                  "AUSGEZAHLT",
-                                  "VERSENDET",
-                                  "ENTWURF",
-                                  "EINGEREICHT",
-                                  "IN_BEARBEITUNG",
-                                  "RUECKFRAGE",
-                                  "STORNIERT"
-                                ]
-                              },
-                              "erstelltAm": {
-                                "type": "string"
-                              }
-                            },
-                            "required": [
-                              "id",
-                              "vorgangsnummer",
-                              "titel",
-                              "status",
-                              "erstelltAm"
-                            ]
-                          }
-                        },
-                        "darfEntscheiden": {
-                          "type": "boolean"
-                        },
-                        "freigabeLimit": {
-                          "type": "number"
-                        },
-                        "versicherter": {
-                          "anyOf": [
-                            {
-                              "type": "null"
-                            },
-                            {
-                              "type": "object",
-                              "properties": {
-                                "id": {
-                                  "type": "string"
-                                },
-                                "name": {
-                                  "type": "string"
-                                },
-                                "versichertennummer": {
-                                  "type": "string"
-                                },
-                                "tarif": {
-                                  "type": "string",
-                                  "enum": [
-                                    "BASIS",
-                                    "KOMFORT",
-                                    "PREMIUM"
-                                  ]
-                                }
-                              },
-                              "required": [
-                                "id",
-                                "name",
-                                "tarif"
-                              ]
-                            }
-                          ]
-                        },
-                        "bearbeiter": {
-                          "anyOf": [
-                            {
-                              "type": "null"
-                            },
-                            {
-                              "type": "string"
-                            }
-                          ]
-                        },
-                        "ueberfaellig": {
-                          "type": "boolean"
-                        },
-                        "typText": {
-                          "type": "string"
-                        },
-                        "id": {
-                          "type": "string"
-                        },
-                        "vorgangsnummer": {
-                          "type": "string"
-                        },
-                        "benutzerId": {
-                          "type": "string"
-                        },
-                        "typ": {
-                          "type": "string"
-                        },
-                        "titel": {
-                          "type": "string"
-                        },
-                        "status": {
-                          "type": "string",
-                          "enum": [
-                            "GENEHMIGT",
-                            "TEILWEISE_GENEHMIGT",
-                            "ABGELEHNT",
-                            "AUSGEZAHLT",
-                            "VERSENDET",
-                            "ENTWURF",
-                            "EINGEREICHT",
-                            "IN_BEARBEITUNG",
-                            "RUECKFRAGE",
-                            "STORNIERT"
-                          ]
-                        },
-                        "erstelltAm": {
-                          "type": "string"
-                        },
-                        "geaendertAm": {
-                          "type": "string"
-                        },
-                        "betragBeantragt": {
-                          "type": "number"
-                        },
-                        "betragErstattet": {
-                          "type": "number"
-                        },
-                        "betragAusgezahlt": {
-                          "type": "number",
-                          "description": "Bereits überwiesener Betrag (für Nachzahlungen nach Widerspruch)"
-                        },
-                        "daten": {
-                          "type": "object",
-                          "properties": {},
-                          "additionalProperties": {}
-                        },
-                        "anhaenge": {
-                          "type": "array",
-                          "items": {
-                            "$ref": "#/components/schemas/Anhang"
-                          }
-                        },
-                        "historie": {
-                          "type": "array",
-                          "items": {
-                            "$ref": "#/components/schemas/Historieneintrag"
-                          }
-                        },
-                        "bearbeiterId": {
-                          "type": "string"
-                        },
-                        "ablehnungsgrund": {
-                          "type": "string"
-                        },
-                        "rueckfrage": {
-                          "type": "string"
-                        },
-                        "rueckfrageFrist": {
-                          "type": "string"
-                        },
-                        "zustaendig": {
-                          "type": "string"
-                        },
-                        "fristBis": {
-                          "type": "string"
-                        },
-                        "archiviert": {
-                          "type": "boolean"
-                        },
-                        "bezugVorgangId": {
-                          "type": "string"
-                        },
-                        "bescheidAm": {
-                          "type": "string"
-                        },
-                        "externKontakt": {
-                          "type": "object",
-                          "properties": {
-                            "name": {
-                              "type": "string"
-                            },
-                            "email": {
-                              "type": "string"
-                            }
-                          },
-                          "required": [
-                            "name",
-                            "email"
-                          ]
-                        },
-                        "verarbeitung": {
-                          "type": "object",
-                          "properties": {
-                            "eingang": {
-                              "type": "number"
-                            },
-                            "spur": {
-                              "type": "string",
-                              "enum": [
-                                "DUNKEL",
-                                "SACHBEARBEITUNG"
-                              ]
-                            },
-                            "manuell": {
-                              "type": "boolean"
-                            },
-                            "rueckfrageGestellt": {
-                              "type": "boolean"
-                            }
-                          },
-                          "required": [
-                            "eingang",
-                            "spur"
-                          ],
-                          "description": "Steuerung der maschinellen Weiterverarbeitung (Eingangszeitpunkt, Bearbeitungsspur)"
-                        }
-                      },
-                      "required": [
-                        "versicherterDetails",
-                        "weitereVorgaenge",
-                        "darfEntscheiden",
-                        "freigabeLimit",
-                        "versicherter",
-                        "bearbeiter",
-                        "ueberfaellig",
-                        "typText",
-                        "id",
-                        "vorgangsnummer",
-                        "benutzerId",
-                        "typ",
-                        "titel",
-                        "status",
-                        "erstelltAm",
-                        "geaendertAm",
-                        "daten",
-                        "anhaenge",
-                        "historie"
-                      ]
-                    }
-                  ]
+                  "$ref": "#/components/schemas/SbVorgangDetail"
                 }
               }
             }
@@ -22171,54 +19610,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "type": "object",
-                    "properties": {
-                      "id": {
-                        "type": "string"
-                      },
-                      "betreff": {
-                        "type": "string"
-                      },
-                      "datum": {
-                        "type": "string"
-                      },
-                      "ordner": {
-                        "type": "string",
-                        "enum": [
-                          "EINGANG",
-                          "GESENDET",
-                          "ARCHIV",
-                          "PAPIERKORB"
-                        ]
-                      },
-                      "absender": {
-                        "type": "string"
-                      },
-                      "gelesen": {
-                        "type": "boolean"
-                      },
-                      "kategorie": {
-                        "type": "string",
-                        "enum": [
-                          "ALLGEMEIN",
-                          "BONUS",
-                          "SYSTEM",
-                          "LEISTUNG",
-                          "BEITRAG",
-                          "MITGLIEDSCHAFT",
-                          "BESCHWERDE"
-                        ]
-                      }
-                    },
-                    "required": [
-                      "id",
-                      "betreff",
-                      "datum",
-                      "ordner",
-                      "absender",
-                      "gelesen",
-                      "kategorie"
-                    ]
+                    "$ref": "#/components/schemas/VorgangsNachricht"
                   }
                 }
               }
@@ -23482,6 +20874,10 @@
           },
           "zweiFaktorAktiv": {
             "type": "boolean"
+          },
+          "wiederherstellungscodesUebrig": {
+            "type": "number",
+            "description": "Verbleibende Wiederherstellungscodes der Authenticator-App (nur echtes Backend)"
           },
           "gesperrt": {
             "type": "boolean"
@@ -24991,6 +22387,34 @@
                 "aktion"
               ]
             }
+          },
+          "gesundheitsIdDaten": {
+            "type": "object",
+            "properties": {
+              "kennung": {
+                "type": "string"
+              },
+              "eingerichtetAm": {
+                "type": "string"
+              },
+              "identifizierung": {
+                "type": "string"
+              },
+              "einwilligungAm": {
+                "type": "string"
+              },
+              "einwilligungText": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "kennung",
+              "eingerichtetAm",
+              "identifizierung",
+              "einwilligungAm",
+              "einwilligungText"
+            ],
+            "description": "Angaben zur eingerichteten GesundheitsID (nur echtes Backend)"
           }
         },
         "required": [
@@ -25308,6 +22732,34 @@
           },
           "ausbildungEnde": {
             "type": "string"
+          },
+          "ablehnungsgrund": {
+            "type": "string",
+            "description": "Begründung, wenn die Familienversicherung für diese Person abgelehnt wurde"
+          },
+          "endeGrund": {
+            "type": "string",
+            "description": "Grund für das Ende der Familienversicherung"
+          },
+          "nachweisAnfrage": {
+            "type": "object",
+            "properties": {
+              "fuer": {
+                "type": "string"
+              },
+              "frist": {
+                "type": "string"
+              },
+              "vorgangId": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "fuer",
+              "frist",
+              "vorgangId"
+            ],
+            "description": "Offene Anfrage nach einem Nachweis (z. B. Ausbildung), sonst endet die Versicherung zur Frist"
           }
         },
         "required": [
@@ -26903,6 +24355,10 @@
           "zweiFaktorAktiv": {
             "type": "boolean"
           },
+          "wiederherstellungscodesUebrig": {
+            "type": "number",
+            "description": "Verbleibende Wiederherstellungscodes der Authenticator-App (nur echtes Backend)"
+          },
           "gesperrt": {
             "type": "boolean"
           },
@@ -27318,6 +24774,10 @@
           },
           "zweiFaktorAktiv": {
             "type": "boolean"
+          },
+          "wiederherstellungscodesUebrig": {
+            "type": "number",
+            "description": "Verbleibende Wiederherstellungscodes der Authenticator-App (nur echtes Backend)"
           },
           "gesperrt": {
             "type": "boolean"
@@ -28334,6 +25794,10 @@
           "zweiFaktorAktiv": {
             "type": "boolean"
           },
+          "wiederherstellungscodesUebrig": {
+            "type": "number",
+            "description": "Verbleibende Wiederherstellungscodes der Authenticator-App (nur echtes Backend)"
+          },
           "gesperrt": {
             "type": "boolean"
           },
@@ -28561,6 +26025,492 @@
         ],
         "description": "GET /api/sb/versicherte – Trefferliste der Versichertensuche"
       },
+      "SbVorgang": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "vorgangsnummer": {
+            "type": "string"
+          },
+          "benutzerId": {
+            "type": "string"
+          },
+          "typ": {
+            "type": "string"
+          },
+          "titel": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "GENEHMIGT",
+              "TEILWEISE_GENEHMIGT",
+              "ABGELEHNT",
+              "AUSGEZAHLT",
+              "VERSENDET",
+              "ENTWURF",
+              "EINGEREICHT",
+              "IN_BEARBEITUNG",
+              "RUECKFRAGE",
+              "STORNIERT"
+            ]
+          },
+          "erstelltAm": {
+            "type": "string"
+          },
+          "geaendertAm": {
+            "type": "string"
+          },
+          "betragBeantragt": {
+            "type": "number"
+          },
+          "betragErstattet": {
+            "type": "number"
+          },
+          "betragAusgezahlt": {
+            "type": "number",
+            "description": "Bereits überwiesener Betrag (für Nachzahlungen nach Widerspruch)"
+          },
+          "daten": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": {}
+          },
+          "anhaenge": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Anhang"
+            }
+          },
+          "historie": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Historieneintrag"
+            }
+          },
+          "bearbeiterId": {
+            "type": "string"
+          },
+          "ablehnungsgrund": {
+            "type": "string"
+          },
+          "rueckfrage": {
+            "type": "string"
+          },
+          "rueckfrageFrist": {
+            "type": "string"
+          },
+          "zustaendig": {
+            "type": "string"
+          },
+          "fristBis": {
+            "type": "string"
+          },
+          "archiviert": {
+            "type": "boolean"
+          },
+          "bezugVorgangId": {
+            "type": "string"
+          },
+          "bescheidAm": {
+            "type": "string"
+          },
+          "externKontakt": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "email": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "email"
+            ]
+          },
+          "verarbeitung": {
+            "type": "object",
+            "properties": {
+              "eingang": {
+                "type": "number"
+              },
+              "spur": {
+                "type": "string",
+                "enum": [
+                  "DUNKEL",
+                  "SACHBEARBEITUNG"
+                ]
+              },
+              "manuell": {
+                "type": "boolean"
+              },
+              "rueckfrageGestellt": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "eingang",
+              "spur"
+            ],
+            "description": "Steuerung der maschinellen Weiterverarbeitung (Eingangszeitpunkt, Bearbeitungsspur)"
+          },
+          "vierAugen": {
+            "$ref": "#/components/schemas/VierAugenVorschlag",
+            "description": "Vier-Augen-Prinzip: Entscheidungsvorschlag, den eine zweite Person freigeben muss (nur echtes Backend)"
+          },
+          "versicherter": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "versichertennummer": {
+                    "type": "string"
+                  },
+                  "tarif": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "name"
+                ]
+              }
+            ]
+          },
+          "bearbeiter": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "ueberfaellig": {
+            "type": "boolean"
+          },
+          "typText": {
+            "type": "string"
+          },
+          "ampel": {
+            "type": "string",
+            "enum": [
+              "GRUEN",
+              "GELB",
+              "ROT"
+            ],
+            "description": "Fristampel und Frist (nur echtes Backend)"
+          },
+          "frist": {
+            "type": "string"
+          },
+          "freigabeOffen": {
+            "type": "boolean",
+            "description": "Vier-Augen-Vorschlag wartet auf Freigabe (nur echtes Backend)"
+          }
+        },
+        "required": [
+          "id",
+          "vorgangsnummer",
+          "benutzerId",
+          "typ",
+          "titel",
+          "status",
+          "erstelltAm",
+          "geaendertAm",
+          "daten",
+          "anhaenge",
+          "historie",
+          "versicherter",
+          "bearbeiter",
+          "ueberfaellig",
+          "typText"
+        ],
+        "description": "Vorgang in der Eingangsliste der Sachbearbeitung"
+      },
+      "SbVorgangDetail": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "vorgangsnummer": {
+            "type": "string"
+          },
+          "benutzerId": {
+            "type": "string"
+          },
+          "typ": {
+            "type": "string"
+          },
+          "titel": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "GENEHMIGT",
+              "TEILWEISE_GENEHMIGT",
+              "ABGELEHNT",
+              "AUSGEZAHLT",
+              "VERSENDET",
+              "ENTWURF",
+              "EINGEREICHT",
+              "IN_BEARBEITUNG",
+              "RUECKFRAGE",
+              "STORNIERT"
+            ]
+          },
+          "erstelltAm": {
+            "type": "string"
+          },
+          "geaendertAm": {
+            "type": "string"
+          },
+          "betragBeantragt": {
+            "type": "number"
+          },
+          "betragErstattet": {
+            "type": "number"
+          },
+          "betragAusgezahlt": {
+            "type": "number",
+            "description": "Bereits überwiesener Betrag (für Nachzahlungen nach Widerspruch)"
+          },
+          "daten": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": {}
+          },
+          "anhaenge": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Anhang"
+            }
+          },
+          "historie": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Historieneintrag"
+            }
+          },
+          "bearbeiterId": {
+            "type": "string"
+          },
+          "ablehnungsgrund": {
+            "type": "string"
+          },
+          "rueckfrage": {
+            "type": "string"
+          },
+          "rueckfrageFrist": {
+            "type": "string"
+          },
+          "zustaendig": {
+            "type": "string"
+          },
+          "fristBis": {
+            "type": "string"
+          },
+          "archiviert": {
+            "type": "boolean"
+          },
+          "bezugVorgangId": {
+            "type": "string"
+          },
+          "bescheidAm": {
+            "type": "string"
+          },
+          "externKontakt": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "email": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "email"
+            ]
+          },
+          "verarbeitung": {
+            "type": "object",
+            "properties": {
+              "eingang": {
+                "type": "number"
+              },
+              "spur": {
+                "type": "string",
+                "enum": [
+                  "DUNKEL",
+                  "SACHBEARBEITUNG"
+                ]
+              },
+              "manuell": {
+                "type": "boolean"
+              },
+              "rueckfrageGestellt": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "eingang",
+              "spur"
+            ],
+            "description": "Steuerung der maschinellen Weiterverarbeitung (Eingangszeitpunkt, Bearbeitungsspur)"
+          },
+          "vierAugen": {
+            "$ref": "#/components/schemas/VierAugenVorschlag",
+            "description": "Vier-Augen-Prinzip: Entscheidungsvorschlag, den eine zweite Person freigeben muss (nur echtes Backend)"
+          },
+          "versicherter": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "versichertennummer": {
+                    "type": "string"
+                  },
+                  "tarif": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "name"
+                ]
+              }
+            ]
+          },
+          "bearbeiter": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "ueberfaellig": {
+            "type": "boolean"
+          },
+          "typText": {
+            "type": "string"
+          },
+          "ampel": {
+            "type": "string",
+            "enum": [
+              "GRUEN",
+              "GELB",
+              "ROT"
+            ],
+            "description": "Fristampel und Frist (nur echtes Backend)"
+          },
+          "frist": {
+            "type": "string"
+          },
+          "freigabeOffen": {
+            "type": "boolean",
+            "description": "Vier-Augen-Vorschlag wartet auf Freigabe (nur echtes Backend)"
+          },
+          "versicherterDetails": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/SbVersichertenDetails"
+              }
+            ]
+          },
+          "weitereVorgaenge": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "vorgangsnummer": {
+                  "type": "string"
+                },
+                "titel": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "erstelltAm": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "vorgangsnummer",
+                "titel",
+                "status",
+                "erstelltAm"
+              ]
+            }
+          },
+          "darfEntscheiden": {
+            "type": "boolean"
+          },
+          "freigabeLimit": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "vorgangsnummer",
+          "benutzerId",
+          "typ",
+          "titel",
+          "status",
+          "erstelltAm",
+          "geaendertAm",
+          "daten",
+          "anhaenge",
+          "historie",
+          "versicherter",
+          "bearbeiter",
+          "ueberfaellig",
+          "typText",
+          "versicherterDetails",
+          "weitereVorgaenge",
+          "darfEntscheiden",
+          "freigabeLimit"
+        ],
+        "description": "GET /api/sb/vorgaenge/:id – mit Stammdaten und weiteren Vorgängen der versicherten Person"
+      },
       "Sendungsverfolgung": {
         "type": "object",
         "properties": {
@@ -28613,6 +26563,52 @@
           "schritte"
         ],
         "description": "GET /api/karten/:id/versand"
+      },
+      "Sicherheitsereignis": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "benutzerId": {
+            "type": "string"
+          },
+          "akteurId": {
+            "type": "string"
+          },
+          "zeitpunkt": {
+            "type": "string"
+          },
+          "ereignis": {
+            "type": "string"
+          },
+          "details": {
+            "type": "string"
+          },
+          "geraet": {
+            "type": "string"
+          },
+          "stufe": {
+            "type": "string",
+            "enum": [
+              "INFO",
+              "WARNUNG",
+              "KRITISCH"
+            ]
+          },
+          "akteur": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "zeitpunkt",
+          "ereignis",
+          "details",
+          "stufe",
+          "akteur"
+        ],
+        "description": "GET /api/konto/protokoll – eigener Eintrag mit „Sie“, „Bevollmächtigte Person“ oder „Mitarbeitende/r der VitaPlus“"
       },
       "Sitzungseintrag": {
         "type": "object",
@@ -29072,6 +27068,53 @@
         ],
         "description": "GET /api/vollmachten/:id/ansicht – nur die Bereiche, die der Umfang der Vollmacht freigibt (sonst null)"
       },
+      "VierAugenVorschlag": {
+        "type": "object",
+        "properties": {
+          "vonId": {
+            "type": "string"
+          },
+          "vonName": {
+            "type": "string"
+          },
+          "am": {
+            "type": "string"
+          },
+          "entscheidung": {
+            "type": "string",
+            "enum": [
+              "GENEHMIGT",
+              "ABGELEHNT"
+            ]
+          },
+          "betrag": {
+            "type": "number"
+          },
+          "begruendung": {
+            "type": "string"
+          },
+          "zusatz": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": {}
+          },
+          "freigegeben": {
+            "type": "boolean"
+          },
+          "freigegebenVon": {
+            "type": "string"
+          },
+          "freigegebenAm": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "vonId",
+          "vonName",
+          "am",
+          "entscheidung"
+        ]
+      },
       "Vollmacht": {
         "type": "object",
         "properties": {
@@ -29344,6 +27387,10 @@
               "spur"
             ],
             "description": "Steuerung der maschinellen Weiterverarbeitung (Eingangszeitpunkt, Bearbeitungsspur)"
+          },
+          "vierAugen": {
+            "$ref": "#/components/schemas/VierAugenVorschlag",
+            "description": "Vier-Augen-Prinzip: Entscheidungsvorschlag, den eine zweite Person freigeben muss (nur echtes Backend)"
           }
         },
         "required": [
@@ -29359,6 +27406,57 @@
           "anhaenge",
           "historie"
         ]
+      },
+      "VorgangsNachricht": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "datum": {
+            "type": "string"
+          },
+          "betreff": {
+            "type": "string"
+          },
+          "kategorie": {
+            "type": "string",
+            "enum": [
+              "ALLGEMEIN",
+              "BONUS",
+              "SYSTEM",
+              "LEISTUNG",
+              "BEITRAG",
+              "MITGLIEDSCHAFT",
+              "BESCHWERDE"
+            ]
+          },
+          "ordner": {
+            "type": "string",
+            "enum": [
+              "EINGANG",
+              "GESENDET",
+              "ARCHIV",
+              "PAPIERKORB"
+            ]
+          },
+          "absender": {
+            "type": "string"
+          },
+          "gelesen": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "datum",
+          "betreff",
+          "kategorie",
+          "ordner",
+          "absender",
+          "gelesen"
+        ],
+        "description": "GET /api/vorgaenge/:id/nachrichten – Postfachnachrichten zu einem Vorgang (ohne Text)"
       },
       "VorgangsUebersicht": {
         "type": "object",

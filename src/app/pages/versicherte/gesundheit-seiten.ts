@@ -130,7 +130,7 @@ export class VorsorgeComponent implements OnInit {
           @if (identitaetsdienst) {
             @if (e.gesundheitsId === 'AKTIV') {
               <p><span class="badge gruen">eingerichtet</span></p>
-              @if ($any(e).gesundheitsIdDaten; as g) {
+              @if (e.gesundheitsIdDaten; as g) {
                 <dl class="daten klein">
                   <dt>Kennung</dt><dd>{{ g.kennung }}</dd>
                   <dt>Eingerichtet am</dt><dd>{{ g.eingerichtetAm | datum }}</dd>

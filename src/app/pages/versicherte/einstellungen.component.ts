@@ -2,8 +2,7 @@ import { ScrollbereichDirective } from '../../shared/scrollbereich.directive';
 import { ChangeDetectionStrategy, Component, computed, inject, input, isDevMode, OnInit, signal } from '@angular/core';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { Protokolleintrag } from '../../core/models';
-import { Geraet, Passkey, PasskeyRegistrierungsoptionen, Sitzungseintrag, VorgangsUebersicht } from '../../core/api-typen';
+import { Geraet, Passkey, Sicherheitsereignis, PasskeyRegistrierungsoptionen, Sitzungseintrag, VorgangsUebersicht } from '../../core/api-typen';
 import { Api } from '../../core/services/api.service';
 import { fehlertext } from '../../core/services/auth.interceptor';
 import { SitzungService } from '../../core/services/sitzung.service';
@@ -96,7 +95,7 @@ const EREIGNIS: Record<string, string> = {
           <section class="karte"><h2>Sicherheitsprotokoll</h2>
             <div class="filterleiste"><label class="auswahl"><input type="checkbox" [(ngModel)]="nurZugriffe" [ngModelOptions]="{ standalone: true }" (ngModelChange)="protokollLaden()" /> nur Zugriffe auf meine Daten</label></div>
             <div class="tabelle-wrapper"><table class="tabelle klein"><thead><tr><th>Zeitpunkt</th><th>Ereignis</th><th>Details</th><th>Durch</th><th>Gerät</th></tr></thead><tbody>
-              @for (p of protokoll(); track p.id) { <tr [class.fett]="p.stufe === 'KRITISCH'"><td class="nowrap">{{ p.zeitpunkt | datum: true }}</td><td>{{ ereignis[p.ereignis] || p.ereignis }}</td><td>{{ p.details }}</td><td>{{ $any(p).akteur }}</td><td>{{ p.geraet || '' }}</td></tr> } @empty { <tr><td colspan="5" class="leer">Noch keine Einträge im Zeitraum.</td></tr> }
+              @for (p of protokoll(); track p.id) { <tr [class.fett]="p.stufe === 'KRITISCH'"><td class="nowrap">{{ p.zeitpunkt | datum: true }}</td><td>{{ ereignis[p.ereignis] || p.ereignis }}</td><td>{{ p.details }}</td><td>{{ p.akteur }}</td><td>{{ p.geraet || '' }}</td></tr> } @empty { <tr><td colspan="5" class="leer">Noch keine Einträge im Zeitraum.</td></tr> }
             </tbody></table></div></section>
           <section class="karte"><h2>Verdacht auf Missbrauch?</h2>
             <p>Sperren Sie Ihren Zugang sofort. Sie können ihn anschließend über „Passwort vergessen“ oder den Online-Ausweis wieder entsperren.</p>
@@ -173,7 +172,7 @@ export class EinstellungenComponent implements OnInit {
   readonly authenticatorApp = anEchtesBackend('POST', '/api/profil/zwei-faktor/einrichten');
   readonly sitzungen = signal<Sitzungseintrag[]>([]);
   readonly geraete = signal<Geraet[]>([]);
-  readonly protokoll = signal<Protokolleintrag[]>([]);
+  readonly protokoll = signal<Sicherheitsereignis[]>([]);
   readonly zfCodeGesendet = signal(false);
   readonly entwicklerCode = signal<string | null>(null);
   readonly offeneVorgaenge = signal(0);
@@ -236,7 +235,7 @@ export class EinstellungenComponent implements OnInit {
   }
 
   async protokollLaden() {
-    this.protokoll.set(await this.api.get('/api/konto/protokoll', { art: this.nurZugriffe ? 'ZUGRIFFE' : '' }));
+    this.protokoll.set(await this.api.get<Sicherheitsereignis[]>('/api/konto/protokoll', { art: this.nurZugriffe ? 'ZUGRIFFE' : '' }));
   }
 
   async passwortAendern() {

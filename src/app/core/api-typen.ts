@@ -95,6 +95,12 @@ export type NeuerZugang = BenutzerOhneGeheimnisse & { startpasswort: string; zwe
 /** GET /api/admin/protokoll */
 export type ProtokollZeile = Protokolleintrag & { benutzer: string | undefined; akteur: string | undefined };
 
+/** GET /api/konto/protokoll – eigener Eintrag mit „Sie“, „Bevollmächtigte Person“ oder „Mitarbeitende/r der VitaPlus“ */
+export type Sicherheitsereignis = Protokolleintrag & { akteur: string };
+
+/** GET /api/vorgaenge/:id/nachrichten – Postfachnachrichten zu einem Vorgang (ohne Text) */
+export type VorgangsNachricht = Pick<Nachricht, 'id' | 'betreff' | 'datum' | 'ordner' | 'absender' | 'gelesen' | 'kategorie'>;
+
 /** GET /api/admin/feedback */
 export interface FeedbackAuswertung {
   anzahl: number;
@@ -296,6 +302,27 @@ export interface SbVersicherter {
   tarif: Tarif;
   ort: string | null;
 }
+
+/** Vorgang in der Eingangsliste der Sachbearbeitung */
+export type SbVorgang = Vorgang & {
+  versicherter: { id: string; name: string; versichertennummer?: string; tarif?: string } | null;
+  bearbeiter: string | null;
+  ueberfaellig: boolean;
+  typText: string;
+  /** Fristampel und Frist (nur echtes Backend) */
+  ampel?: 'GRUEN' | 'GELB' | 'ROT';
+  frist?: string;
+  /** Vier-Augen-Vorschlag wartet auf Freigabe (nur echtes Backend) */
+  freigabeOffen?: boolean;
+};
+
+/** GET /api/sb/vorgaenge/:id – mit Stammdaten und weiteren Vorgängen der versicherten Person */
+export type SbVorgangDetail = SbVorgang & {
+  versicherterDetails: SbVersichertenDetails | null;
+  weitereVorgaenge: { id: string; vorgangsnummer: string; titel: string; status: string; erstelltAm: string }[];
+  darfEntscheiden: boolean;
+  freigabeLimit: number;
+};
 
 /** Stammdaten der versicherten Person im Vorgang (Bankverbindung nur Inhaber und IBAN) */
 export type SbVersichertenDetails = Omit<BenutzerOhneGeheimnisse, 'bank'> & { bank: Pick<Bankverbindung, 'kontoinhaber' | 'iban'> | null };

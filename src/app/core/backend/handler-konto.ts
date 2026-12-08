@@ -1,4 +1,4 @@
-import type { Benachrichtigungsliste, Einwilligungsstatus, ErhalteneVollmacht, Geraet, Sitzungseintrag, Vertretungsansicht, VollmachtUebersicht } from '../api-typen';
+import type { Benachrichtigungsliste, Einwilligungsstatus, Sicherheitsereignis, ErhalteneVollmacht, Geraet, Sitzungseintrag, Vertretungsansicht, VollmachtUebersicht } from '../api-typen';
 import { EINWILLIGUNGEN } from '../konfiguration';
 import { Vollmacht } from '../models';
 import { alterAm, heute, heuteIso, jetztIso, parseIso } from '../util/datum';
@@ -46,7 +46,7 @@ function geraetEntfernen(a: Anfrage) {
   return geraete(a);
 }
 
-function sicherheitsprotokoll(a: Anfrage) {
+function sicherheitsprotokoll(a: Anfrage): Sicherheitsereignis[] {
   const b = a.benutzer!;
   const nurZugriffe = a.query.get('art') === 'ZUGRIFFE';
   return a.store.protokoll.filter(p => p.benutzerId === b.id && (!nurZugriffe || p.ereignis === 'DATENZUGRIFF'))

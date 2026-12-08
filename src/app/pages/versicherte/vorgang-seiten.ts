@@ -6,6 +6,7 @@ import { ERSTATTUNGEN, VORGANG_TYP_TEXT } from '../../core/konfiguration';
 import { formular } from '../../core/formulare/formular-katalog';
 import { optionenVon } from '../../core/formulare/formular-pruefung';
 import { Anhang, Vorgang, widerspruchsfaehig } from '../../core/models';
+import type { VorgangsNachricht } from '../../core/api-typen';
 import { Api } from '../../core/services/api.service';
 import { fehlertext } from '../../core/services/auth.interceptor';
 import { SitzungService } from '../../core/services/sitzung.service';
@@ -199,12 +200,12 @@ export class VorgangComponent implements OnInit {
     return zeilen.slice(0, 14);
   });
 
-  readonly kommunikation = signal<{ id: string; betreff: string; datum: string; ordner: string; absender: string; gelesen: boolean }[]>([]);
+  readonly kommunikation = signal<VorgangsNachricht[]>([]);
 
   async ngOnInit() {
     try {
       this.v.set(await this.api.detail(this.id()));
-      this.gApi.get<any[]>(`/api/vorgaenge/${this.id()}/nachrichten`).then(l => this.kommunikation.set(l)).catch(() => undefined);
+      this.gApi.get<VorgangsNachricht[]>(`/api/vorgaenge/${this.id()}/nachrichten`).then(l => this.kommunikation.set(l)).catch(() => undefined);
     } catch (e) {
       this.fehler.set(fehlertext(e));
     }

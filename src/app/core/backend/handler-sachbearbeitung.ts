@@ -1,7 +1,7 @@
 import { VORGANG_TYP_TEXT } from '../konfiguration';
 import { grenzwerte } from '../grenzwerte';
 import { Benutzer, Familienmitglied, Vorgang } from '../models';
-import type { SbVersichertenDetails, SbVersicherter } from '../api-typen';
+import type { SbVersichertenDetails, SbVersicherter, SbVorgang, SbVorgangDetail } from '../api-typen';
 import { alterAm, formatDatum, heute, parseIso, tageZwischen } from '../util/datum';
 import { Anfrage, ApiFehler, anrede, euro, ohnePasswort, postfachNachricht, Route, statusSetzen, versenden, voller } from './api-kontext';
 import { db, sitzungen } from './db';
@@ -19,7 +19,7 @@ function ueberfaellig(v: Vorgang): boolean {
   return tageZwischen(parseIso(v.erstelltAm), heute()) > frist;
 }
 
-function anreichern(a: Anfrage, v: Vorgang) {
+function anreichern(a: Anfrage, v: Vorgang): SbVorgang {
   const vers = a.store.benutzer.find(b => b.id === v.benutzerId);
   const bearb = a.store.benutzer.find(b => b.id === v.bearbeiterId);
   return {
@@ -75,7 +75,7 @@ function sbVorgang(a: Anfrage): Vorgang {
   return v;
 }
 
-function detail(a: Anfrage, protokoll = true) {
+function detail(a: Anfrage, protokoll = true): SbVorgangDetail {
   const v = sbVorgang(a);
   const vers = a.store.benutzer.find(b => b.id === v.benutzerId);
   if (!vers) {

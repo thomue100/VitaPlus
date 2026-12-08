@@ -59,7 +59,7 @@ type Schritt = 'start' | 'scannen' | 'codes';
           <p class="klein">Bei jeder Anmeldung geben Sie nach dem Passwort einen 6-stelligen Code aus einer Authenticator-App auf Ihrem
             Smartphone ein. So bleibt Ihr Zugang geschützt, auch wenn jemand Ihr Passwort kennt.</p>
           @if (b.zweiFaktorAktiv) {
-            <p class="klein">Noch {{ $any(b).wiederherstellungscodesUebrig ?? '–' }} von 10 Wiederherstellungscodes übrig.</p>
+            <p class="klein">Noch {{ b.wiederherstellungscodesUebrig ?? '–' }} von 10 Wiederherstellungscodes übrig.</p>
           }
           <div class="feld mb"><label for="aa-pw">Passwort zur Bestätigung</label>
             <input id="aa-pw" type="password" autocomplete="current-password" [(ngModel)]="passwort" [ngModelOptions]="{ standalone: true }" /></div>
