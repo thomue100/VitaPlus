@@ -1,3 +1,4 @@
+import { zusatzbeitragImJahr } from '../kassenwahlfristen';
 import type {
   BeitragsUebersicht, DigitaleAngebote, Ersatzbescheinigung, KrankengeldUebersicht, KursAngebot, LeistungsdatenUebersicht, PflegeUebersicht, Sendungsverfolgung,
   Versicherungsstatus, Vorsorgeuntersuchung, ZieleUebersicht, ZuzahlungsUebersicht,
@@ -37,7 +38,7 @@ function beitraege(a: Anfrage): BeitragsUebersicht {
   const eingabe = { beschaeftigung: b.beschaeftigung, bruttoMonat: b.bruttoMonat || 0, kinder: b.kinderAnzahl, alter: alterAm(b.geburtsdatum), krankengeldanspruch: true, bundesland: '' };
   const aktuell = berechneBeitrag(eingabe);
   const entwicklung = [2022, 2023, 2024, 2025, 2026].map(j => {
-    const zb = ({ 2022: 1.3, 2023: 1.6, 2024: 1.7, 2025: 2.29, 2026: 2.49 } as any)[j];
+    const zb = zusatzbeitragImJahr(j);
     const faktor = (BEITRAG.allgemeinerSatz + zb) / (BEITRAG.allgemeinerSatz + BEITRAG.zusatzbeitrag);
     return { jahr: j, zusatzbeitrag: zb, monatsbeitrag: Math.round(aktuell.summeVersicherter * faktor * (0.92 + (j - 2022) * 0.02) * 100) / 100 };
   });

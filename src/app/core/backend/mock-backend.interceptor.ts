@@ -9,6 +9,7 @@ import { db, persistieren, sitzungen } from './db';
 import { AUTH_ROUTEN } from './handler-auth';
 import { BONUS_TERMIN_ROUTEN } from './handler-bonus-termine';
 import { FAMILIE_KARTEN_ROUTEN } from './handler-familie-karten';
+import { KASSENWAHL_ROUTEN } from './handler-kassenwahl';
 import { POSTFACH_DOKUMENT_ROUTEN } from './handler-postfach-dokumente';
 import { PROFIL_ROUTEN } from './handler-profil';
 import { SB_ROUTEN } from './handler-sachbearbeitung';
@@ -30,6 +31,7 @@ const ROUTEN: Route[] = [
   ...PROFIL_ROUTEN,
   ...VORGANG_ROUTEN,
   ...FAMILIE_KARTEN_ROUTEN,
+  ...KASSENWAHL_ROUTEN,
   ...BONUS_TERMIN_ROUTEN,
   ...POSTFACH_DOKUMENT_ROUTEN,
   ...SB_ROUTEN,

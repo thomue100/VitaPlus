@@ -1,10 +1,11 @@
+import { ZUSATZBEITRAEGE } from './kassenwahlfristen';
 import { BonusMassnahmeDef, Tarif, VorgangTyp } from './models';
 
 /** Rechengrößen der VitaPlus (fiktiv). */
 export const BEITRAG = {
   allgemeinerSatz: 14.6,
   ermaessigterSatz: 14.0,
-  zusatzbeitrag: 2.49,
+  zusatzbeitrag: ZUSATZBEITRAEGE[ZUSATZBEITRAEGE.length - 1].satz,
   pflegeSatz: 3.6,
   pflegeKinderlosZuschlag: 0.6,
   pflegeAbschlagProKind: 0.25,
@@ -297,7 +298,7 @@ export function telLink(nummer: string): string {
   return 'tel:' + nummer.replace(/[^\d+]/g, '');
 }
 
-export const BINDUNGSFRIST_MONATE = 12;
+export { BINDUNG_MONATE as BINDUNGSFRIST_MONATE } from './kassenwahlfristen';
 export const RUECKFRAGE_FRIST_TAGE = 14;
 
 /**
