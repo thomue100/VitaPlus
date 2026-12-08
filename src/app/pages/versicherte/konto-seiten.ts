@@ -3,7 +3,7 @@ import { anEchtesBackend } from '../../core/laufzeit';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Anhang, Benachrichtigung, Vollmacht } from '../../core/models';
-import { Benachrichtigungsliste } from '../../core/api-typen';
+import { Benachrichtigungsliste, Einwilligungsstatus, ErhalteneVollmacht, VollmachtUebersicht } from '../../core/api-typen';
 import { Api, BenachrichtigungService } from '../../core/services/api.service';
 import { fehlertext } from '../../core/services/auth.interceptor';
 import { UiService } from '../../core/services/ui.service';
@@ -68,8 +68,8 @@ export class VollmachtenComponent implements OnInit {
   private api = inject(Api);
   private ui = inject(UiService);
   private fb = inject(FormBuilder);
-  readonly d = signal<any>(null);
-  readonly einladungen = signal<any[]>([]);
+  readonly d = signal<VollmachtUebersicht | null>(null);
+  readonly einladungen = signal<ErhalteneVollmacht[]>([]);
   readonly formOffen = signal(false);
   readonly umfang = signal<string[]>([]);
   readonly nachweis = signal<Anhang[]>([]);
@@ -84,7 +84,7 @@ export class VollmachtenComponent implements OnInit {
   }
 
   async laden() {
-    const [d, e] = await Promise.all([this.api.get('/api/vollmachten'), this.api.get<any[]>('/api/vollmachten/einladungen')]);
+    const [d, e] = await Promise.all([this.api.get<VollmachtUebersicht>('/api/vollmachten'), this.api.get<ErhalteneVollmacht[]>('/api/vollmachten/einladungen')]);
     this.d.set(d);
     this.einladungen.set(e);
   }
@@ -123,7 +123,7 @@ export class VollmachtenComponent implements OnInit {
     }
   }
 
-  async annehmen(e: any) {
+  async annehmen(e: ErhalteneVollmacht) {
     await this.api.post(`/api/vollmachten/${e.id}/annehmen`);
     this.laden();
   }
@@ -230,13 +230,13 @@ export class DatenschutzCenterComponent implements OnInit {
   private api = inject(Api);
   private ui = inject(UiService);
   private router = inject(Router);
-  readonly einwilligungen = signal<any[]>([]);
+  readonly einwilligungen = signal<Einwilligungsstatus[]>([]);
   async ngOnInit() {
-    this.einwilligungen.set(await this.api.get('/api/einwilligungen'));
+    this.einwilligungen.set(await this.api.get<Einwilligungsstatus[]>('/api/einwilligungen'));
   }
-  async setzen(e: any, erteilt: boolean, bonusBeenden = false): Promise<void> {
+  async setzen(e: Einwilligungsstatus, erteilt: boolean, bonusBeenden = false): Promise<void> {
     try {
-      this.einwilligungen.set(await this.api.put(`/api/einwilligungen/${e.code}`, { erteilt, bonusBeenden }));
+      this.einwilligungen.set(await this.api.put<Einwilligungsstatus[]>(`/api/einwilligungen/${e.code}`, { erteilt, bonusBeenden }));
       this.ui.erfolg(erteilt ? 'Einwilligung erteilt.' : 'Einwilligung widerrufen.');
     } catch (ausnahme) {
       const err = apiFehler(ausnahme);
@@ -244,7 +244,7 @@ export class DatenschutzCenterComponent implements OnInit {
         return this.setzen(e, erteilt, true);
       }
       this.ui.fehler(fehlertext(err));
-      this.einwilligungen.set(await this.api.get('/api/einwilligungen'));
+      this.einwilligungen.set(await this.api.get<Einwilligungsstatus[]>('/api/einwilligungen'));
     }
   }
   async export() {

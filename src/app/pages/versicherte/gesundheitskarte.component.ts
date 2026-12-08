@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } 
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Anhang, Gesundheitskarte } from '../../core/models';
-import { Ersatzbescheinigung } from '../../core/api-typen';
+import { Ersatzbescheinigung, Sendungsverfolgung } from '../../core/api-typen';
 import { KartenfotoService } from '../../core/services/kartenfoto.service';
 import { Api } from '../../core/services/api.service';
 import { fehlertext } from '../../core/services/auth.interceptor';
@@ -141,7 +141,7 @@ export class GesundheitskarteComponent implements OnInit {
   readonly familie = signal<FamilienEintrag[]>([]);
   readonly gewaehlt = signal<Gesundheitskarte | null>(null);
   readonly aktion = signal<Aktion>(null);
-  readonly versand = signal<any>(null);
+  readonly versand = signal<Sendungsverfolgung | null>(null);
   readonly foto = signal<Anhang[]>([]);
   readonly eebOffen = signal(false);
   readonly gruende: Record<string, string> = { VERLUST: 'Verlust', DIEBSTAHL: 'Diebstahl', DEFEKT: 'Defekt', NAMENSAENDERUNG: 'Namensänderung', VERSICHERUNGSENDE: 'Ende der Versicherung' };
@@ -184,7 +184,7 @@ export class GesundheitskarteComponent implements OnInit {
     this.aktion.set(a);
     this.foto.set([]);
     this.sperrgrund = '';
-    if (a === 'versand') this.versand.set(await this.api.get(`/api/karten/${k.id}/versand`));
+    if (a === 'versand') this.versand.set(await this.api.get<Sendungsverfolgung>(`/api/karten/${k.id}/versand`));
   }
 
   abbrechen() {

@@ -10,7 +10,11 @@ import type { Leistung } from './inhalte/leistungen';
 
 /** Organisationseinheit der Sachbearbeitung */
 export type Team = (typeof TEAMS)[number];
-import type { Anrede, Benachrichtigung, Benutzer, DokumentAnforderung, EinmalformularStatus, Feedback, Gesundheitsziel, Meldung, Protokolleintrag, Rolle, Vorgang } from './models';
+import type { BeitragsErgebnis } from './util/berechnungen';
+import type {
+  Anrede, Arbeitgebermeldung, Bankverbindung, Benachrichtigung, Benutzer, Beschaeftigung, Buchung, DokumentAnforderung, EinmalformularStatus, Feedback, Gesundheitsziel,
+  KartenStatus, KrankengeldZahlung, Leistungsdatensatz, Meldung, Pflegeakte, Protokolleintrag, Rolle, Tarif, Vollmacht, Vorgang, VorgangStatus, Zuzahlung,
+} from './models';
 
 // ------------------------------------------------------------------ Fehler
 
@@ -190,3 +194,221 @@ export interface Challenge {
 
 /** GET /api/ziele */
 export interface ZieleUebersicht { ziele: Gesundheitsziel[]; challenges: Challenge[] }
+
+// ------------------------------------------------------------------ Versicherte: Geld, Konto, Gesundheit
+
+/** Beitragskonto: Soll, Zahlungen, Rückstand und Mahnstufe */
+export interface Kontostand {
+  soll: number;
+  gezahlt: number;
+  offen: number;
+  ueberfaellig: number;
+  mahnstufe: 0 | 1 | 2 | 3;
+  aeltesteFaelligkeit?: string;
+  saeumniszuschlagVorschau: number;
+}
+
+/** Gesundheitskurs (Präventionsangebot) */
+export interface Kurs {
+  id: string;
+  titel: string;
+  kategorie: 'BEWEGUNG' | 'ERNAEHRUNG' | 'STRESS' | 'SUCHT' | 'PFLEGE';
+  anbieter: string;
+  plz: string;
+  ort: string;
+  online: boolean;
+  start: string;
+  termine: number;
+  preis: number;
+  zertifiziert: boolean;
+  plaetze: number;
+  belegt: number;
+  beschreibung: string;
+}
+
+/** GET /api/kurse – mit freien Plätzen und eigener Buchung */
+export type KursAngebot = Kurs & { frei: number; gebucht: boolean; zuschussMoeglich: boolean };
+
+/** GET /api/konto/sitzungen */
+export interface Sitzungseintrag { id: string; geraet: string; angemeldetSeit: string; letzteAktivitaet: string; aktuell: boolean }
+
+/** GET /api/einwilligungen */
+export interface Einwilligungsstatus {
+  code: string;
+  titel: string;
+  text: string;
+  pflichtFuer?: string;
+  erteilt: boolean;
+  zeitpunkt: string | null;
+  historie: { zeitpunkt: string; erteilt: boolean; kanal: string }[];
+}
+
+/** Vollmacht, die eine andere Person der angemeldeten Person erteilt hat */
+export type ErhalteneVollmacht = Vollmacht & { vollmachtgeber: string };
+
+/** GET /api/vollmachten */
+export interface VollmachtUebersicht {
+  erteilt: Vollmacht[];
+  erhalten: ErhalteneVollmacht[];
+  /** Kinder, für die die Eltern gesetzlich vertreten (bis zum eigenen Zugang) */
+  gesetzlich: { id: string; name: string; alter: number; endetAm: string; eigenerZugangAb: string }[];
+  umfaenge: string[];
+}
+
+/** GET /api/versicherung */
+export interface Versicherungsstatus {
+  status: string;
+  versicherungsart: 'PFLICHT' | 'FREIWILLIG' | 'KVDR' | 'STUDENT' | undefined;
+  beschaeftigung: Beschaeftigung;
+  arbeitgeber: string | undefined;
+  tarif: Tarif;
+  tarifName: string;
+  tarifBeschreibung: string;
+  mitgliedSeit: string;
+  mitgliedBis: string | null;
+  kuendigungVorgang: string | null;
+  zeiten: { von: string; bis: string | null; art: string; kasse: string }[];
+  pflegeversichert: boolean;
+  krankengeldanspruch: boolean;
+  kundenberater: { name: string; team: string | undefined; telefon: string } | null;
+}
+
+/** GET /api/beitraege */
+export interface BeitragsUebersicht {
+  aktuell: BeitragsErgebnis;
+  zusatzbeitrag: number;
+  allgemeinerSatz: number;
+  selbstzahler: boolean;
+  zahlungsweg: string;
+  entwicklung: { jahr: number; zusatzbeitrag: number; monatsbeitrag: number }[];
+  konto: Buchung[];
+  kontostand: Kontostand | null;
+  arbeitgebermeldungen: Arbeitgebermeldung[];
+  /** Genehmigte Ratenzahlung (null = keine) */
+  ratenplan: { faellig: string; betrag: number }[] | null;
+  /** Freiwillig Versicherte: Mandat, Einkommensnachweis, Mahnung (nur echtes Backend) */
+  freiwillig?: FreiwilligeVersicherung | null;
+}
+
+/** Teil von GET /api/beitraege für freiwillig Versicherte */
+export interface FreiwilligeVersicherung {
+  glaeubigerId: string;
+  mandat: (Bankverbindung & { mandatsreferenz?: string; mandatErteiltAm?: string }) | null;
+  /** Offene Anfrage nach dem Einkommensteuerbescheid */
+  einkommensanfrage: Vorgang | null;
+  mahnung: { stufe: number; am: string } | null;
+  hoechstbeitragSeit: string | null;
+  monatsbeitrag: number;
+  naechsteFaelligkeit?: { datum: string; betrag: number; angekuendigt: boolean };
+}
+
+/** GET /api/zuzahlungen */
+export interface ZuzahlungsUebersicht {
+  jahr: string;
+  liste: Zuzahlung[];
+  summe: number;
+  /** Summe je Zuzahlungsart */
+  nachArt: Record<string, number>;
+  schaetzung: {
+    chroniker: boolean;
+    angehoerige: number;
+    kinder: number;
+    erreicht: boolean;
+    prozentErreicht: number;
+    grundlage: number;
+    prozent: number;
+    grenze: number;
+    freibetraege: number;
+  };
+  befreit: boolean;
+  befreiungsnummer: string | null;
+}
+
+/** GET /api/leistungsdaten (Patientenquittung) */
+export interface LeistungsdatenUebersicht { eintraege: Leistungsdatensatz[]; summe: number; personen: string[] }
+
+/** Berechnung des Krankengelds je Kalendertag (nur echtes Backend) */
+export interface KrankengeldBerechnung {
+  regelentgeltTag: number;
+  nettoentgeltTag: number;
+  bruttoTag: number;
+  begrenzung: string;
+  rentenversicherungTag: number;
+  arbeitslosenversicherungTag: number;
+  pflegeversicherungTag: number;
+  pflegeSatz: number;
+  abzuegeTag?: number;
+  auszahlungTag: number;
+}
+
+/** Fall mit Krankengeld; Status, Zeitraum und Berechnung liefert nur das echte Backend */
+export interface KrankengeldFall {
+  id: string;
+  vorgangsnummer: string;
+  titel: string;
+  status?: VorgangStatus;
+  kettenTage?: number;
+  arbeitsunfaehigSeit?: string;
+  beginn?: string;
+  bezahltBis?: string;
+  endeAm?: string;
+  berechnung?: KrankengeldBerechnung;
+}
+
+/** GET /api/krankengeld */
+export interface KrankengeldUebersicht {
+  anspruch: boolean;
+  zahlungen: KrankengeldZahlung[];
+  faelle: KrankengeldFall[];
+  schaetzungTag: number;
+  regeln: { prozentBrutto: number; maxProzentNetto: number; hoechstbetragTag: number; beginnNachTagen: number; maxWochen: number };
+}
+
+/** Leistungsbeträge der Pflegeversicherung je Pflegegrad (Index 0 = Pflegegrad 1) */
+export interface Pflegewerte {
+  pflegegeld: number[];
+  sachleistung: number[];
+  entlastungsbetragMonat: number;
+  entlastungsuebertragBis: string;
+  gemeinsamerJahresbetrag: number;
+  kurzzeitpflegeMaxTage: number;
+  verhinderungspflegeMaxTage: number;
+  pflegehilfsmittelMonat: number;
+  wohnumfeldMax: number;
+  pflegepersonMindestStunden: number;
+}
+
+/** GET /api/pflege – ohne Pflegegrad nur Anträge und Leistungswerte */
+export type PflegeUebersicht =
+  | { akte: null; antraege: Vorgang[]; werte: Pflegewerte }
+  | {
+      akte: Pflegeakte;
+      antraege: Vorgang[];
+      werte: Pflegewerte;
+      pflegegeld: number;
+      sachleistung: number;
+      entlastung: { anspruch: number; genutzt: number; uebertrag: number; verfuegbar: number };
+      budget: { gesamt: number; genutzt: number; rest: number };
+      bescheide: { id: string; betreff: string; datum: string }[];
+    };
+
+/** GET /api/digital */
+export interface DigitaleAngebote {
+  digas: { id: string; name: string; bereich: string; dauerTage: number; preis: number }[];
+  dmps: { code: string; name: string }[];
+  eigene: Vorgang[];
+}
+
+/** GET /api/kontakt */
+export interface Kontaktdaten {
+  telefon: { nummer: string; kostenfrei: boolean; offen: boolean; zeiten: string };
+  notfall: { nummer: string; text: string };
+  chat: { offen: boolean; zeiten: string };
+  ausland: string;
+  ansprechpartner: { name: string; team: string | undefined; telefon: string; email: string } | null;
+  zustaendig: { leistungen: string; beitraege: string; pflege: string } | null;
+  aufsicht: { name: string; aufgabe: string; adresse: string }[];
+}
+
+/** GET /api/karten/:id/versand */
+export interface Sendungsverfolgung { kartennummer: string; status: KartenStatus; sendungsnummer: string | null; schritte: { text: string; erledigt: boolean }[] }

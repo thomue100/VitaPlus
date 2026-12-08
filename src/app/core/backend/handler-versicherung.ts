@@ -1,4 +1,7 @@
-import type { Ersatzbescheinigung, Vorsorgeuntersuchung, ZieleUebersicht } from '../api-typen';
+import type {
+  BeitragsUebersicht, DigitaleAngebote, Ersatzbescheinigung, KrankengeldUebersicht, KursAngebot, LeistungsdatenUebersicht, PflegeUebersicht, Sendungsverfolgung,
+  Versicherungsstatus, Vorsorgeuntersuchung, ZieleUebersicht, ZuzahlungsUebersicht,
+} from '../api-typen';
 import { BEITRAG, BONUS_KATALOG, CHALLENGES, DIGA_LISTE, DMP_PROGRAMME, KRANKENGELD, PFLEGE, TARIFE } from '../konfiguration';
 import { Gesundheitskarte } from '../models';
 import { berechneBeitrag } from '../util/berechnungen';
@@ -11,7 +14,7 @@ import { KURSE } from './seed-erweiterung';
 
 // ---------------------------------------------------------------- Versicherung
 
-function versicherung(a: Anfrage) {
+function versicherung(a: Anfrage): Versicherungsstatus {
   const b = a.benutzer!;
   const zeiten = [
     { von: b.mitgliedSeit, bis: b.mitgliedBis || null, art: ({ PFLICHT: 'Pflichtversicherung', FREIWILLIG: 'Freiwillige Versicherung', KVDR: 'Krankenversicherung der Rentner', STUDENT: 'Versicherung der Studierenden' } as any)[b.versicherungsart || 'PFLICHT'], kasse: 'VitaPlus' },
@@ -29,7 +32,7 @@ function versicherung(a: Anfrage) {
   };
 }
 
-function beitraege(a: Anfrage) {
+function beitraege(a: Anfrage): BeitragsUebersicht {
   const b = a.benutzer!;
   const eingabe = { beschaeftigung: b.beschaeftigung, bruttoMonat: b.bruttoMonat || 0, kinder: b.kinderAnzahl, alter: alterAm(b.geburtsdatum), krankengeldanspruch: true, bundesland: '' };
   const aktuell = berechneBeitrag(eingabe);
@@ -50,7 +53,7 @@ function beitraege(a: Anfrage) {
   };
 }
 
-function zuzahlungen(a: Anfrage) {
+function zuzahlungen(a: Anfrage): ZuzahlungsUebersicht {
   const b = a.benutzer!;
   const jahr = a.query.get('jahr') || String(heute().getFullYear());
   const liste = a.store.zuzahlungen.filter(z => z.benutzerId === b.id && z.datum.startsWith(jahr)).sort((x, y) => y.datum.localeCompare(x.datum));
@@ -66,7 +69,7 @@ function zuzahlungen(a: Anfrage) {
     befreit: !!befreiung, befreiungsnummer: befreiung?.vorgangsnummer || null };
 }
 
-function leistungsdaten(a: Anfrage) {
+function leistungsdaten(a: Anfrage): LeistungsdatenUebersicht {
   const b = a.benutzer!;
   const von = a.query.get('von') || '0000';
   const bis = a.query.get('bis') || '9999';
@@ -77,7 +80,7 @@ function leistungsdaten(a: Anfrage) {
   return { eintraege: l, summe: Math.round(l.reduce((t, x) => t + x.betrag, 0) * 100) / 100, personen: Array.from(new Set(a.store.leistungsdaten.filter(x => x.benutzerId === b.id).map(x => x.person))) };
 }
 
-function krankengeld(a: Anfrage) {
+function krankengeld(a: Anfrage): KrankengeldUebersicht {
   const b = a.benutzer!;
   const zahlungen = a.store.krankengeldZahlungen.filter(z => z.benutzerId === b.id).sort((x, y) => y.zeitraumVon.localeCompare(x.zeitraumVon));
   const laufend = a.store.vorgaenge.filter(v => v.benutzerId === b.id && v.typ === 'ARBEITSUNFAEHIGKEIT' && v.daten['krankengeld']);
@@ -91,7 +94,7 @@ function krankengeld(a: Anfrage) {
 
 // ---------------------------------------------------------------- Pflege
 
-function pflege(a: Anfrage) {
+function pflege(a: Anfrage): PflegeUebersicht {
   const b = a.benutzer!;
   const akte = pflegeakte(a.store, b.id);
   const antraege = a.store.vorgaenge.filter(v => v.benutzerId === b.id && ['PFLEGEGRAD', 'VERHINDERUNGSPFLEGE', 'KURZZEITPFLEGE', 'PFLEGEHILFSMITTEL', 'WOHNUMFELD', 'ENTLASTUNGSBETRAG', 'PFLEGEPERSON'].includes(v.typ));
@@ -200,7 +203,7 @@ function epaAendern(a: Anfrage) {
   return e;
 }
 
-function digitaleAngebote(a: Anfrage) {
+function digitaleAngebote(a: Anfrage): DigitaleAngebote {
   const b = a.benutzer!;
   const eigene = a.store.vorgaenge.filter(v => v.benutzerId === b.id && ['DIGA', 'DMP'].includes(v.typ));
   return { digas: DIGA_LISTE, dmps: DMP_PROGRAMME, eigene };
@@ -279,7 +282,7 @@ function karteErstbestellen(a: Anfrage) {
   return k;
 }
 
-function sendungsverfolgung(a: Anfrage) {
+function sendungsverfolgung(a: Anfrage): Sendungsverfolgung {
   const k = eigeneKarte(a);
   if (!['IN_PRODUKTION', 'VERSENDET'].includes(k.status)) throw new ApiFehler(404, 'Für diese Karte gibt es keinen Versand.');
   const schritte = [
@@ -390,7 +393,7 @@ function challenge(a: Anfrage) {
 
 // ---------------------------------------------------------------- Kurse
 
-function kurse(a: Anfrage) {
+function kurse(a: Anfrage): KursAngebot[] {
   const kat = a.query.get('kategorie');
   const ort = (a.query.get('ort') || '').toLowerCase();
   const online = a.query.get('online') === 'true';

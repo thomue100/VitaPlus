@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import type { PflegeUebersicht } from '../../core/api-typen';
 import { Api } from '../../core/services/api.service';
 import { fehlertext } from '../../core/services/auth.interceptor';
 import { UiService } from '../../core/services/ui.service';
@@ -66,7 +67,7 @@ import { DatumEingabeComponent } from '../../shared/datum-eingabe.component';
 export class PflegeComponent implements OnInit {
   private api = inject(Api);
   private ui = inject(UiService);
-  readonly p = signal<any>(null);
+  readonly p = signal<PflegeUebersicht | null>(null);
   readonly jahr = new Date().getFullYear();
   readonly leistungsart: Record<string, string> = { PFLEGEGELD: 'Pflegegeld', SACHLEISTUNG: 'Pflegesachleistung', KOMBINATION: 'Kombinationsleistung' };
   readonly leistungen: [string, string, string][] = [
@@ -80,11 +81,11 @@ export class PflegeComponent implements OnInit {
   termin = { datum: '', uhrzeit: '11:00' };
 
   async ngOnInit() {
-    this.p.set(await this.api.get('/api/pflege'));
+    this.p.set(await this.api.get<PflegeUebersicht>('/api/pflege'));
   }
 
-  offeneBegutachtung(p: any) {
-    return p.antraege.find((v: any) => v.typ === 'PFLEGEGRAD' && ['EINGEREICHT', 'IN_BEARBEITUNG'].includes(v.status));
+  offeneBegutachtung(p: PflegeUebersicht) {
+    return p.antraege.find(v => v.typ === 'PFLEGEGRAD' && ['EINGEREICHT', 'IN_BEARBEITUNG'].includes(v.status));
   }
 
   async terminWaehlen() {

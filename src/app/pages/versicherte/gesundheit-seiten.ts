@@ -2,8 +2,8 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, OnInit, si
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { KONTAKT } from '../../core/konfiguration';
-import { EpaAkte } from '../../core/models';
-import { Vorsorgeuntersuchung, ZieleUebersicht } from '../../core/api-typen';
+import { EpaAkte, Leistungsdatensatz } from '../../core/models';
+import { DigitaleAngebote, LeistungsdatenUebersicht, Vorsorgeuntersuchung, ZieleUebersicht } from '../../core/api-typen';
 import { Api } from '../../core/services/api.service';
 import { fehlertext } from '../../core/services/auth.interceptor';
 import { SitzungService } from '../../core/services/sitzung.service';
@@ -284,9 +284,9 @@ export class EpaComponent implements OnInit {
 export class DigitalComponent implements OnInit {
   readonly kontakt = KONTAKT;
   private api = inject(Api);
-  readonly d = signal<any>(null);
+  readonly d = signal<DigitaleAngebote | null>(null);
   async ngOnInit() {
-    this.d.set(await this.api.get('/api/digital'));
+    this.d.set(await this.api.get<DigitaleAngebote>('/api/digital'));
   }
 }
 
@@ -322,12 +322,12 @@ const BEREICH: Record<string, string> = { AERZTLICH: 'Ärztlich', ZAHNAERZTLICH:
 export class PatientenquittungComponent implements OnInit {
   private api = inject(Api);
   private sitzung = inject(SitzungService);
-  readonly d = signal<any>(null);
+  readonly d = signal<LeistungsdatenUebersicht | null>(null);
   /** Leistungen je Quartal (neuestes zuerst) mit Summe */
   readonly quartale = computed(() => {
-    const gruppen = new Map<string, { quartal: string; summe: number; eintraege: any[] }>();
+    const gruppen = new Map<string, { quartal: string; summe: number; eintraege: Leistungsdatensatz[] }>();
     for (const x of this.d()?.eintraege ?? []) {
-      const g = gruppen.get(x.quartal) ?? { quartal: x.quartal, summe: 0, eintraege: [] as any[] };
+      const g = gruppen.get(x.quartal) ?? { quartal: x.quartal, summe: 0, eintraege: [] as Leistungsdatensatz[] };
       g.summe += Number(x.betrag) || 0;
       g.eintraege.push(x);
       gruppen.set(x.quartal, g);
@@ -342,7 +342,7 @@ export class PatientenquittungComponent implements OnInit {
     this.laden();
   }
   async laden() {
-    this.d.set(await this.api.get('/api/leistungsdaten', this.f));
+    this.d.set(await this.api.get<LeistungsdatenUebersicht>('/api/leistungsdaten', this.f));
   }
   pdf() {
     const b = this.sitzung.benutzer()!;
@@ -350,7 +350,7 @@ export class PatientenquittungComponent implements OnInit {
     const e = new EuroPipe();
     pdfHerunterladen('Patientenquittung', [`${b.vorname} ${b.nachname}, Versichertennummer ${b.versichertennummer}`, `Zeitraum ${dp.transform(this.f.von)} bis ${dp.transform(this.f.bis)}`, '',
       ...this.quartale().flatMap(q => [`Quartal ${q.quartal} – Summe ${e.transform(q.summe)}`,
-        ...q.eintraege.map((x: any) => `  ${dp.transform(x.datum)}  ${x.person}  ${BEREICH[x.bereich]}  ${x.leistungserbringer}: ${x.beschreibung}  ${e.transform(x.betrag)}`), '']),
-      '', `Summe: ${e.transform(this.d().summe)}`], `Patientenquittung_${this.f.von}_${this.f.bis}.pdf`);
+        ...q.eintraege.map(x => `  ${dp.transform(x.datum)}  ${x.person}  ${BEREICH[x.bereich]}  ${x.leistungserbringer}: ${x.beschreibung}  ${e.transform(x.betrag)}`), '']),
+      '', `Summe: ${e.transform(this.d()!.summe)}`], `Patientenquittung_${this.f.von}_${this.f.bis}.pdf`);
   }
 }

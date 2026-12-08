@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } 
 import { RouterLink } from '@angular/router';
 import { TARIFE } from '../../core/konfiguration';
 import { Gesundheitskarte, Termin } from '../../core/models';
-import { OffenerFragebogen } from '../../core/api-typen';
+import { BeitragsUebersicht, OffenerFragebogen } from '../../core/api-typen';
 import { Api } from '../../core/services/api.service';
 import { KartenfotoService } from '../../core/services/kartenfoto.service';
 import { BonusApi, BonusDaten, PostfachApi, TerminApi } from '../../core/services/service-api.service';
@@ -143,7 +143,7 @@ export class StartComponent implements OnInit {
   private fotos = inject(KartenfotoService);
   readonly bonus = signal<BonusDaten | null>(null);
   readonly termin = signal<Termin | null>(null);
-  readonly beitrag = signal<any>(null);
+  readonly beitrag = signal<BeitragsUebersicht | null>(null);
   /** Fragebögen, die die Kasse angestoßen hat (auch per Brief mit PIN beantwortbar) */
   readonly frageboegen = signal<OffenerFragebogen[]>([]);
   readonly tarifName = computed(() => TARIFE[this.sitzung.benutzer()!.tarif].name);
@@ -165,7 +165,8 @@ export class StartComponent implements OnInit {
       l.push({ art: 'dringend', symbol: 'triangle-alert', text: `Für „${r.titel}“ (${r.vorgangsnummer}) fehlen noch Unterlagen.`, link: '/vorgaenge/' + r.id, linkText: 'Unterlagen nachreichen', frist: r.frist });
     }
     if (this.karte()?.status === 'ABGELAUFEN') l.push({ art: 'fehler', symbol: 'circle-alert', text: 'Ihre Gesundheitskarte ist abgelaufen.', link: '/gesundheitskarte', linkText: 'Neue Karte anfordern' });
-    if (this.beitrag()?.kontostand?.mahnstufe > 0) l.push({ art: 'fehler', symbol: 'circle-alert', text: `Auf Ihrem Beitragskonto ist ein Betrag überfällig (Mahnstufe ${this.beitrag().kontostand.mahnstufe}).`, link: '/beitraege', linkText: 'Beitragskonto öffnen' });
+    const mahnstufe = this.beitrag()?.kontostand?.mahnstufe ?? 0;
+    if (mahnstufe > 0) l.push({ art: 'fehler', symbol: 'circle-alert', text: `Auf Ihrem Beitragskonto ist ein Betrag überfällig (Mahnstufe ${mahnstufe}).`, link: '/beitraege', linkText: 'Beitragskonto öffnen' });
     if (!b.bank) l.push({ art: 'dringend', symbol: 'triangle-alert', text: 'Hinterlegen Sie eine Bankverbindung, damit wir Erstattungen auszahlen können.', link: '/profil', linkText: 'Bankverbindung hinterlegen' });
     const ungelesen = this.postfach.ungelesen();
     if (ungelesen) l.push({ art: 'normal', symbol: 'mail', text: ungelesen === 1 ? 'Sie haben 1 ungelesene Nachricht.' : `Sie haben ${ungelesen} ungelesene Nachrichten.`, link: '/postfach', linkText: 'Postfach öffnen' });
@@ -184,7 +185,7 @@ export class StartComponent implements OnInit {
       this.karteGeladen.set(true);
     });
     const [u, , bonus, termine, beitrag] = await Promise.all([
-      this.vorgangApi.uebersicht(), kartenGeladen, this.bonusApi.laden(), this.terminApi.liste(), this.api.get('/api/beitraege'),
+      this.vorgangApi.uebersicht(), kartenGeladen, this.bonusApi.laden(), this.terminApi.liste(), this.api.get<BeitragsUebersicht>('/api/beitraege'),
       this.postfach.zaehlerAktualisieren(),
     ]);
     this.uebersicht.set(u);

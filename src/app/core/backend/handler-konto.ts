@@ -1,4 +1,4 @@
-import type { Benachrichtigungsliste, Geraet } from '../api-typen';
+import type { Benachrichtigungsliste, Einwilligungsstatus, ErhalteneVollmacht, Geraet, Sitzungseintrag, VollmachtUebersicht } from '../api-typen';
 import { EINWILLIGUNGEN } from '../konfiguration';
 import { Vollmacht } from '../models';
 import { alterAm, heute, heuteIso, jetztIso, parseIso } from '../util/datum';
@@ -10,7 +10,7 @@ import { OFFENE_STATUS } from './handler-vorgaenge';
 
 // ---------------------------------------------------------------- Sitzungen & Sicherheit
 
-function sitzungsListe(a: Anfrage) {
+function sitzungsListe(a: Anfrage): Sitzungseintrag[] {
   return sitzungen.fuer(a.benutzer!.id).map(s => ({
     id: s.token.substring(0, 8), geraet: s.geraet, angemeldetSeit: new Date(s.erstellt).toISOString(),
     letzteAktivitaet: new Date(s.letzteAktivitaet).toISOString(), aktuell: s.token === a.token,
@@ -167,7 +167,7 @@ function benachrichtigungLoeschen(a: Anfrage) {
 
 // ---------------------------------------------------------------- Einwilligungen & Datenschutz
 
-function einwilligungen(a: Anfrage) {
+function einwilligungen(a: Anfrage): Einwilligungsstatus[] {
   const b = a.benutzer!;
   return EINWILLIGUNGEN.map(def => {
     const e = a.store.einwilligungen.find(x => x.benutzerId === b.id && x.code === def.code);
@@ -220,7 +220,7 @@ function datenexport(a: Anfrage) {
 
 const UMFAENGE = ['POSTFACH', 'ANTRAEGE', 'AUSKUNFT', 'PFLEGE', 'BEITRAEGE', 'EPA', 'ALLES'];
 
-function vollmachten(a: Anfrage) {
+function vollmachten(a: Anfrage): VollmachtUebersicht {
   const b = a.benutzer!;
   a.store.vollmachten.filter(v => v.benutzerId === b.id && v.status === 'AKTIV' && v.gueltigBis && parseIso(v.gueltigBis) < heute()).forEach(v => (v.status = 'ABGELAUFEN'));
   const erteilt = a.store.vollmachten.filter(v => v.benutzerId === b.id);
@@ -286,7 +286,7 @@ function einladungAnnehmen(a: Anfrage) {
   return v;
 }
 
-function einladungen(a: Anfrage) {
+function einladungen(a: Anfrage): ErhalteneVollmacht[] {
   const b = a.benutzer!;
   return a.store.vollmachten.filter(v => v.status === 'AUSSTEHEND' && `${v.vorname} ${v.nachname}`.toLowerCase() === `${b.vorname} ${b.nachname}`.toLowerCase() && v.geburtsdatum === b.geburtsdatum)
     .map(v => ({ ...v, vollmachtgeber: voller(a.store.benutzer.find(x => x.id === v.benutzerId)!) }));

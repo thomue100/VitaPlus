@@ -1,7 +1,7 @@
 import { KONTAKT, SERVICEZEITEN, TEAMS, VORGANG_TYP_TEXT } from '../konfiguration';
 import { FORMULARE } from '../formulare/formular-katalog';
 import { LEISTUNGEN } from '../inhalte/leistungen';
-import type { FeedbackAuswertung, Fehlereintrag, LeistungMitAnspruch, Kennzahlen, Loeschlauf, Meldungsstand, Mitarbeiter, Monitoring, NeuerZugang, ProtokollZeile, Systemstatus } from '../api-typen';
+import type { FeedbackAuswertung, Fehlereintrag, Kontaktdaten, LeistungMitAnspruch, Kennzahlen, Loeschlauf, Meldungsstand, Mitarbeiter, Monitoring, NeuerZugang, ProtokollZeile, Systemstatus } from '../api-typen';
 import { Benutzer } from '../models';
 import { heute, heuteIso, jetztIso, parseIso, tageZwischen } from '../util/datum';
 import { istEmailGueltig } from '../util/pruefungen';
@@ -127,7 +127,7 @@ function istOffen(z: { wochentage: number[]; von: string; bis: string; samstagVo
   return false;
 }
 
-function kontakt(a: Anfrage) {
+function kontakt(a: Anfrage): Kontaktdaten {
   const b = a.benutzer;
   const berater = b?.kundenberaterId ? a.store.benutzer.find(x => x.id === b.kundenberaterId) : undefined;
   return {

@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import type { KursAngebot } from '../../core/api-typen';
 import { Api } from '../../core/services/api.service';
 import { fehlertext } from '../../core/services/auth.interceptor';
 import { SitzungService } from '../../core/services/sitzung.service';
@@ -45,7 +46,7 @@ export class KurseComponent implements OnInit {
   private api = inject(Api);
   private ui = inject(UiService);
   readonly sitzung = inject(SitzungService);
-  readonly kurse = signal<any[]>([]);
+  readonly kurse = signal<KursAngebot[]>([]);
   filter = { kategorie: '', ort: '', online: false, zertifiziert: false };
 
   ngOnInit() {
@@ -53,7 +54,7 @@ export class KurseComponent implements OnInit {
   }
 
   async laden() {
-    this.kurse.set(await this.api.get('/api/kurse', this.filter));
+    this.kurse.set(await this.api.get<KursAngebot[]>('/api/kurse', this.filter));
   }
 
   async buchen(id: string) {

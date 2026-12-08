@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import type { Versicherungsstatus } from '../../core/api-typen';
 import { Api } from '../../core/services/api.service';
 import { DatumPipe } from '../../shared/pipes';
 
@@ -18,7 +19,7 @@ const BESCHAEFTIGUNG: Record<string, string> = { ANGESTELLT: 'Beschäftigt', SEL
       <div class="raster-2">
         <section class="karte hervor"><h2>Versicherungsstatus</h2><dl class="daten">
           <dt>Status</dt><dd><span class="badge" [class.gruen]="v.status === 'AKTIV'" [class.gelb]="v.status === 'GEKUENDIGT'" [class.rot]="v.status === 'BEENDET'">{{ v.status === 'AKTIV' ? 'Versichert' : v.status === 'GEKUENDIGT' ? 'Gekündigt' : 'Beendet' }}</span></dd>
-          <dt>Versicherungsart</dt><dd>{{ arten[v.versicherungsart] || '–' }}</dd>
+          <dt>Versicherungsart</dt><dd>{{ arten[v.versicherungsart ?? ''] || '–' }}</dd>
           <dt>Tätigkeit</dt><dd>{{ beschaeftigung[v.beschaeftigung] }}{{ v.arbeitgeber ? ' bei ' + v.arbeitgeber : '' }}</dd>
           <dt>Mitglied seit</dt><dd>{{ v.mitgliedSeit | datum }}</dd>
           <dt>Mitglied bis</dt><dd>{{ v.mitgliedBis ? (v.mitgliedBis | datum) : 'unbefristet' }}</dd>
@@ -42,7 +43,7 @@ const BESCHAEFTIGUNG: Record<string, string> = { ANGESTELLT: 'Beschäftigt', SEL
 })
 export class VersicherungComponent implements OnInit {
   private api = inject(Api);
-  readonly v = signal<any>(null);
+  readonly v = signal<Versicherungsstatus | null>(null);
   readonly arten = ARTEN;
   readonly beschaeftigung = BESCHAEFTIGUNG;
   readonly ereignisse: [string, string, string][] = [
@@ -58,7 +59,7 @@ export class VersicherungComponent implements OnInit {
   readonly verfuegbareEreignisse = computed(() => this.ereignisse.filter(e => this.verfuegbar().has(e[0])));
 
   async ngOnInit() {
-    const [v, formulare] = await Promise.all([this.api.get('/api/versicherung'), this.api.get<{ code: string; verfuegbar: boolean }[]>('/api/formulare')]);
+    const [v, formulare] = await Promise.all([this.api.get<Versicherungsstatus>('/api/versicherung'), this.api.get<{ code: string; verfuegbar: boolean }[]>('/api/formulare')]);
     this.verfuegbar.set(new Set(formulare.filter(f => f.verfuegbar).map(f => f.code)));
     this.v.set(v);
   }

@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@ang
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { telLink } from '../../core/konfiguration';
+import type { Kontaktdaten } from '../../core/api-typen';
 import { Api } from '../../core/services/api.service';
 import { fehlertext } from '../../core/services/auth.interceptor';
 import { SitzungService } from '../../core/services/sitzung.service';
@@ -53,14 +54,14 @@ export class KontaktComponent implements OnInit {
   private api = inject(Api);
   private ui = inject(UiService);
   readonly sitzung = inject(SitzungService);
-  readonly k = signal<any>(null);
+  readonly k = signal<Kontaktdaten | null>(null);
   readonly tel = telLink;
   readonly sterne = signal(0);
   readonly feedbackGesendet = signal(false);
   feedbackText = '';
 
   async ngOnInit() {
-    this.k.set(await this.api.get('/api/kontakt'));
+    this.k.set(await this.api.get<Kontaktdaten>('/api/kontakt'));
   }
 
   async feedback() {

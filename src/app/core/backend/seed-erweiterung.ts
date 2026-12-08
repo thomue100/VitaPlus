@@ -1,6 +1,7 @@
 import { Benutzer, Buchung, Leistungsdatensatz, Store, Vorgang, Zuzahlung } from '../models';
 import { berechneBeitrag } from '../util/berechnungen';
 import { alterAm } from '../util/datum';
+import type { Kurs } from '../api-typen';
 
 const BENACHRICHTIGUNG_STANDARD = {
   email: true, push: false, sms: false,
@@ -27,22 +28,8 @@ export function mitStandard(b: Partial<Benutzer>): Benutzer {
   } as Benutzer;
 }
 
-export interface Kurs {
-  id: string;
-  titel: string;
-  kategorie: 'BEWEGUNG' | 'ERNAEHRUNG' | 'STRESS' | 'SUCHT' | 'PFLEGE';
-  anbieter: string;
-  plz: string;
-  ort: string;
-  online: boolean;
-  start: string;
-  termine: number;
-  preis: number;
-  zertifiziert: boolean;
-  plaetze: number;
-  belegt: number;
-  beschreibung: string;
-}
+// Kurs ist Teil der Schnittstelle und liegt deshalb in api-typen.ts
+export type { Kurs };
 
 export const KURSE: Kurs[] = [
   { id: 'K01', titel: 'Rückenfit – Haltung und Kraft', kategorie: 'BEWEGUNG', anbieter: 'Physio am Park', plz: '10405', ort: 'Berlin', online: false, start: '2027-01-12', termine: 10, preis: 120, zertifiziert: true, plaetze: 12, belegt: 9, beschreibung: 'Funktionsgymnastik zur Kräftigung der Rumpfmuskulatur.' },

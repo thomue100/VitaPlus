@@ -2,20 +2,14 @@ import { PFLEGE, SAEUMNISZUSCHLAG_PROZENT, ZUZAHLUNG } from '../konfiguration';
 import { Benachrichtigung, Benutzer, Pflegeakte, Protokolleintrag, Store } from '../models';
 import { heute, jetztIso, parseIso, tageZwischen } from '../util/datum';
 import { db, neueId } from './db';
+import type { Kontostand } from '../api-typen';
 
 const r2 = (n: number) => Math.round(n * 100) / 100;
 
 // ---------------------------------------------------------------- Beitragskonto
 
-export interface Kontostand {
-  soll: number;
-  gezahlt: number;
-  offen: number;
-  ueberfaellig: number;
-  mahnstufe: 0 | 1 | 2 | 3;
-  aeltesteFaelligkeit?: string;
-  saeumniszuschlagVorschau: number;
-}
+// Kontostand ist Teil der Schnittstelle und liegt deshalb in api-typen.ts
+export type { Kontostand };
 
 export function kontostand(s: Store, benutzerId: string): Kontostand {
   const b = s.beitragskonto.filter(x => x.benutzerId === benutzerId);

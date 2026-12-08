@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import type { BeitragsUebersicht, KrankengeldFall, KrankengeldUebersicht, ZuzahlungsUebersicht } from '../../core/api-typen';
 import { Api } from '../../core/services/api.service';
 import { SitzungService } from '../../core/services/sitzung.service';
 import { DatumPipe, EuroPipe } from '../../shared/pipes';
@@ -8,7 +9,7 @@ import { pdfHerunterladen } from '../../shared/pdf';
 import { DateienComponent, StatusComponent } from '../../shared/bausteine';
 import { UiService } from '../../core/services/ui.service';
 import { fehlertext } from '../../core/services/auth.interceptor';
-import { Anhang } from '../../core/models';
+import { Anhang, KrankengeldZahlung } from '../../core/models';
 import { ScrollbereichDirective } from '../../shared/scrollbereich.directive';
 
 @Component({
@@ -58,13 +59,13 @@ import { ScrollbereichDirective } from '../../shared/scrollbereich.directive';
 })
 export class KrankengeldComponent implements OnInit {
   private api = inject(Api);
-  berechneterFall = (k: any) => (k.faelle as any[]).find(f => f.berechnung) ?? null;
+  berechneterFall = (k: KrankengeldUebersicht) => k.faelle.find((f): f is KrankengeldFall & Required<Pick<KrankengeldFall, 'berechnung'>> => !!f.berechnung) ?? null;
   private sitzung = inject(SitzungService);
-  readonly k = signal<any>(null);
+  readonly k = signal<KrankengeldUebersicht | null>(null);
   async ngOnInit() {
-    this.k.set(await this.api.get('/api/krankengeld'));
+    this.k.set(await this.api.get<KrankengeldUebersicht>('/api/krankengeld'));
   }
-  bescheinigung(z: any) {
+  bescheinigung(z: KrankengeldZahlung) {
     const b = this.sitzung.benutzer()!;
     const d = new DatumPipe();
     const e = new EuroPipe();
@@ -111,7 +112,7 @@ const ZUZAHLUNGSARTEN: Record<string, string> = { ARZNEIMITTEL: 'Arzneimittel', 
 })
 export class ZuzahlungenComponent implements OnInit {
   private api = inject(Api);
-  readonly z = signal<any>(null);
+  readonly z = signal<ZuzahlungsUebersicht | null>(null);
   readonly jahre = [String(new Date().getFullYear()), String(new Date().getFullYear() - 1)];
   readonly artText = ZUZAHLUNGSARTEN;
   jahr = this.jahre[0];
@@ -119,10 +120,10 @@ export class ZuzahlungenComponent implements OnInit {
     this.laden();
   }
   async laden() {
-    this.z.set(await this.api.get('/api/zuzahlungen', { jahr: this.jahr }));
+    this.z.set(await this.api.get<ZuzahlungsUebersicht>('/api/zuzahlungen', { jahr: this.jahr }));
   }
-  arten(z: any): [string, number][] {
-    return Object.entries(z.nachArt) as [string, number][];
+  arten(z: ZuzahlungsUebersicht): [string, number][] {
+    return Object.entries(z.nachArt);
   }
 }
 
@@ -261,7 +262,7 @@ const ZAHLUNGSWEG: Record<string, string> = { ARBEITGEBER: 'über Ihren Arbeitge
 export class BeitraegeComponent implements OnInit {
   private api = inject(Api);
   private ui = inject(UiService);
-  readonly b = signal<any>(null);
+  readonly b = signal<BeitragsUebersicht | null>(null);
   readonly steuerbescheid = signal<Anhang[]>([]);
   jahreseinkommen: number | null = null;
   mandatIban = '';
@@ -272,7 +273,7 @@ export class BeitraegeComponent implements OnInit {
     try {
       await f();
       this.ui.erfolg(meldung);
-      this.b.set(await this.api.get('/api/beitraege'));
+      this.b.set(await this.api.get<BeitragsUebersicht>('/api/beitraege'));
     } catch (e) {
       this.ui.fehler(fehlertext(e));
     }
@@ -299,11 +300,11 @@ export class BeitraegeComponent implements OnInit {
   readonly buchungsart = BUCHUNGSART;
   readonly zahlungsweg = ZAHLUNGSWEG;
   readonly meldegrund: Record<string, string> = { ANMELDUNG: 'Anmeldung', JAHRESMELDUNG: 'Jahresmeldung', ABMELDUNG: 'Abmeldung', UNTERBRECHUNG: 'Unterbrechung (Krankengeld)' };
-  private max = computed(() => Math.max(1, ...(this.b()?.entwicklung || []).map((e: any) => e.monatsbeitrag)));
+  private max = computed(() => Math.max(1, ...(this.b()?.entwicklung ?? []).map(e => e.monatsbeitrag)));
   /** Codes der Anträge, die der Person zur Verfügung stehen */
   private readonly verfuegbareAntraege = signal<Set<string>>(new Set());
   async ngOnInit() {
-    const [b, formulare] = await Promise.all([this.api.get('/api/beitraege'), this.api.get<{ code: string; verfuegbar: boolean }[]>('/api/formulare')]);
+    const [b, formulare] = await Promise.all([this.api.get<BeitragsUebersicht>('/api/beitraege'), this.api.get<{ code: string; verfuegbar: boolean }[]>('/api/formulare')]);
     this.verfuegbareAntraege.set(new Set(formulare.filter(f => f.verfuegbar).map(f => f.code)));
     this.b.set(b);
   }
@@ -317,6 +318,6 @@ export class BeitraegeComponent implements OnInit {
     return String(n).replace('.', ',');
   }
   entwicklungText() {
-    return (this.b()?.entwicklung || []).map((e: any) => `${e.jahr}: ${e.monatsbeitrag} Euro`).join(', ');
+    return (this.b()?.entwicklung ?? []).map(e => `${e.jahr}: ${e.monatsbeitrag} Euro`).join(', ');
   }
 }

@@ -3015,79 +3015,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "aktuell": {
-                      "$ref": "#/components/schemas/BeitragsErgebnis"
-                    },
-                    "zusatzbeitrag": {
-                      "type": "number"
-                    },
-                    "allgemeinerSatz": {
-                      "type": "number"
-                    },
-                    "selbstzahler": {
-                      "type": "boolean"
-                    },
-                    "zahlungsweg": {
-                      "type": "string"
-                    },
-                    "entwicklung": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "jahr": {
-                            "type": "number"
-                          },
-                          "zusatzbeitrag": {},
-                          "monatsbeitrag": {
-                            "type": "number"
-                          }
-                        },
-                        "required": [
-                          "jahr",
-                          "zusatzbeitrag",
-                          "monatsbeitrag"
-                        ]
-                      }
-                    },
-                    "konto": {
-                      "type": "array",
-                      "items": {
-                        "$ref": "#/components/schemas/Buchung"
-                      }
-                    },
-                    "kontostand": {
-                      "anyOf": [
-                        {
-                          "type": "null"
-                        },
-                        {
-                          "$ref": "#/components/schemas/Kontostand"
-                        }
-                      ]
-                    },
-                    "arbeitgebermeldungen": {
-                      "type": "array",
-                      "items": {
-                        "$ref": "#/components/schemas/Arbeitgebermeldung"
-                      }
-                    },
-                    "ratenplan": {}
-                  },
-                  "required": [
-                    "aktuell",
-                    "zusatzbeitrag",
-                    "allgemeinerSatz",
-                    "selbstzahler",
-                    "zahlungsweg",
-                    "entwicklung",
-                    "konto",
-                    "kontostand",
-                    "arbeitgebermeldungen",
-                    "ratenplan"
-                  ]
+                  "$ref": "#/components/schemas/BeitragsUebersicht"
                 }
               }
             }
@@ -6076,68 +6004,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "digas": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "id": {
-                            "type": "string"
-                          },
-                          "name": {
-                            "type": "string"
-                          },
-                          "bereich": {
-                            "type": "string"
-                          },
-                          "dauerTage": {
-                            "type": "number"
-                          },
-                          "preis": {
-                            "type": "number"
-                          }
-                        },
-                        "required": [
-                          "id",
-                          "name",
-                          "bereich",
-                          "dauerTage",
-                          "preis"
-                        ]
-                      }
-                    },
-                    "dmps": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "code": {
-                            "type": "string"
-                          },
-                          "name": {
-                            "type": "string"
-                          }
-                        },
-                        "required": [
-                          "code",
-                          "name"
-                        ]
-                      }
-                    },
-                    "eigene": {
-                      "type": "array",
-                      "items": {
-                        "$ref": "#/components/schemas/Vorgang"
-                      }
-                    }
-                  },
-                  "required": [
-                    "digas",
-                    "dmps",
-                    "eigene"
-                  ]
+                  "$ref": "#/components/schemas/DigitaleAngebote"
                 }
               }
             }
@@ -6885,127 +6752,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "anyOf": [
-                      {
-                        "type": "object",
-                        "properties": {
-                          "erteilt": {
-                            "type": "boolean"
-                          },
-                          "zeitpunkt": {
-                            "anyOf": [
-                              {
-                                "type": "null"
-                              },
-                              {
-                                "type": "string"
-                              }
-                            ]
-                          },
-                          "historie": {
-                            "type": "array",
-                            "items": {
-                              "type": "object",
-                              "properties": {
-                                "zeitpunkt": {
-                                  "type": "string"
-                                },
-                                "erteilt": {
-                                  "type": "boolean"
-                                },
-                                "kanal": {
-                                  "type": "string"
-                                }
-                              },
-                              "required": [
-                                "zeitpunkt",
-                                "erteilt",
-                                "kanal"
-                              ]
-                            }
-                          },
-                          "code": {
-                            "type": "string"
-                          },
-                          "titel": {
-                            "type": "string"
-                          },
-                          "text": {
-                            "type": "string"
-                          },
-                          "pflichtFuer": {
-                            "type": "string"
-                          }
-                        },
-                        "required": [
-                          "erteilt",
-                          "zeitpunkt",
-                          "historie",
-                          "code",
-                          "titel",
-                          "text",
-                          "pflichtFuer"
-                        ]
-                      },
-                      {
-                        "type": "object",
-                        "properties": {
-                          "erteilt": {
-                            "type": "boolean"
-                          },
-                          "zeitpunkt": {
-                            "anyOf": [
-                              {
-                                "type": "null"
-                              },
-                              {
-                                "type": "string"
-                              }
-                            ]
-                          },
-                          "historie": {
-                            "type": "array",
-                            "items": {
-                              "type": "object",
-                              "properties": {
-                                "zeitpunkt": {
-                                  "type": "string"
-                                },
-                                "erteilt": {
-                                  "type": "boolean"
-                                },
-                                "kanal": {
-                                  "type": "string"
-                                }
-                              },
-                              "required": [
-                                "zeitpunkt",
-                                "erteilt",
-                                "kanal"
-                              ]
-                            }
-                          },
-                          "code": {
-                            "type": "string"
-                          },
-                          "titel": {
-                            "type": "string"
-                          },
-                          "text": {
-                            "type": "string"
-                          },
-                          "pflichtFuer": {}
-                        },
-                        "required": [
-                          "erteilt",
-                          "zeitpunkt",
-                          "historie",
-                          "code",
-                          "titel",
-                          "text"
-                        ]
-                      }
-                    ]
+                    "$ref": "#/components/schemas/Einwilligungsstatus"
                   }
                 }
               }
@@ -7080,127 +6827,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "anyOf": [
-                      {
-                        "type": "object",
-                        "properties": {
-                          "erteilt": {
-                            "type": "boolean"
-                          },
-                          "zeitpunkt": {
-                            "anyOf": [
-                              {
-                                "type": "null"
-                              },
-                              {
-                                "type": "string"
-                              }
-                            ]
-                          },
-                          "historie": {
-                            "type": "array",
-                            "items": {
-                              "type": "object",
-                              "properties": {
-                                "zeitpunkt": {
-                                  "type": "string"
-                                },
-                                "erteilt": {
-                                  "type": "boolean"
-                                },
-                                "kanal": {
-                                  "type": "string"
-                                }
-                              },
-                              "required": [
-                                "zeitpunkt",
-                                "erteilt",
-                                "kanal"
-                              ]
-                            }
-                          },
-                          "code": {
-                            "type": "string"
-                          },
-                          "titel": {
-                            "type": "string"
-                          },
-                          "text": {
-                            "type": "string"
-                          },
-                          "pflichtFuer": {
-                            "type": "string"
-                          }
-                        },
-                        "required": [
-                          "erteilt",
-                          "zeitpunkt",
-                          "historie",
-                          "code",
-                          "titel",
-                          "text",
-                          "pflichtFuer"
-                        ]
-                      },
-                      {
-                        "type": "object",
-                        "properties": {
-                          "erteilt": {
-                            "type": "boolean"
-                          },
-                          "zeitpunkt": {
-                            "anyOf": [
-                              {
-                                "type": "null"
-                              },
-                              {
-                                "type": "string"
-                              }
-                            ]
-                          },
-                          "historie": {
-                            "type": "array",
-                            "items": {
-                              "type": "object",
-                              "properties": {
-                                "zeitpunkt": {
-                                  "type": "string"
-                                },
-                                "erteilt": {
-                                  "type": "boolean"
-                                },
-                                "kanal": {
-                                  "type": "string"
-                                }
-                              },
-                              "required": [
-                                "zeitpunkt",
-                                "erteilt",
-                                "kanal"
-                              ]
-                            }
-                          },
-                          "code": {
-                            "type": "string"
-                          },
-                          "titel": {
-                            "type": "string"
-                          },
-                          "text": {
-                            "type": "string"
-                          },
-                          "pflichtFuer": {}
-                        },
-                        "required": [
-                          "erteilt",
-                          "zeitpunkt",
-                          "historie",
-                          "code",
-                          "titel",
-                          "text"
-                        ]
-                      }
-                    ]
+                    "$ref": "#/components/schemas/Einwilligungsstatus"
                   }
                 }
               }
@@ -10385,56 +10012,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "kartennummer": {
-                      "type": "string"
-                    },
-                    "status": {
-                      "type": "string",
-                      "enum": [
-                        "VERSENDET",
-                        "AKTIV",
-                        "GESPERRT",
-                        "IN_PRODUKTION",
-                        "ABGELAUFEN"
-                      ]
-                    },
-                    "sendungsnummer": {
-                      "anyOf": [
-                        {
-                          "type": "null"
-                        },
-                        {
-                          "type": "string"
-                        }
-                      ]
-                    },
-                    "schritte": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "text": {
-                            "type": "string"
-                          },
-                          "erledigt": {
-                            "type": "boolean"
-                          }
-                        },
-                        "required": [
-                          "text",
-                          "erledigt"
-                        ]
-                      }
-                    }
-                  },
-                  "required": [
-                    "kartennummer",
-                    "status",
-                    "sendungsnummer",
-                    "schritte"
-                  ]
+                  "$ref": "#/components/schemas/Sendungsverfolgung"
                 }
               }
             }
@@ -10651,151 +10229,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "telefon": {
-                      "type": "object",
-                      "properties": {
-                        "nummer": {
-                          "type": "string"
-                        },
-                        "kostenfrei": {
-                          "type": "boolean"
-                        },
-                        "offen": {
-                          "type": "boolean"
-                        },
-                        "zeiten": {
-                          "type": "string"
-                        }
-                      },
-                      "required": [
-                        "nummer",
-                        "kostenfrei",
-                        "offen",
-                        "zeiten"
-                      ]
-                    },
-                    "notfall": {
-                      "type": "object",
-                      "properties": {
-                        "nummer": {
-                          "type": "string"
-                        },
-                        "text": {
-                          "type": "string"
-                        }
-                      },
-                      "required": [
-                        "nummer",
-                        "text"
-                      ]
-                    },
-                    "chat": {
-                      "type": "object",
-                      "properties": {
-                        "offen": {
-                          "type": "boolean"
-                        },
-                        "zeiten": {
-                          "type": "string"
-                        }
-                      },
-                      "required": [
-                        "offen",
-                        "zeiten"
-                      ]
-                    },
-                    "ausland": {
-                      "type": "string"
-                    },
-                    "ansprechpartner": {
-                      "anyOf": [
-                        {
-                          "type": "null"
-                        },
-                        {
-                          "type": "object",
-                          "properties": {
-                            "name": {
-                              "type": "string"
-                            },
-                            "team": {
-                              "type": "string"
-                            },
-                            "telefon": {
-                              "type": "string"
-                            },
-                            "email": {
-                              "type": "string"
-                            }
-                          },
-                          "required": [
-                            "name",
-                            "telefon",
-                            "email"
-                          ]
-                        }
-                      ]
-                    },
-                    "zustaendig": {
-                      "anyOf": [
-                        {
-                          "type": "null"
-                        },
-                        {
-                          "type": "object",
-                          "properties": {
-                            "leistungen": {
-                              "type": "string"
-                            },
-                            "beitraege": {
-                              "type": "string"
-                            },
-                            "pflege": {
-                              "type": "string"
-                            }
-                          },
-                          "required": [
-                            "leistungen",
-                            "beitraege",
-                            "pflege"
-                          ]
-                        }
-                      ]
-                    },
-                    "aufsicht": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "name": {
-                            "type": "string"
-                          },
-                          "aufgabe": {
-                            "type": "string"
-                          },
-                          "adresse": {
-                            "type": "string"
-                          }
-                        },
-                        "required": [
-                          "name",
-                          "aufgabe",
-                          "adresse"
-                        ]
-                      }
-                    }
-                  },
-                  "required": [
-                    "telefon",
-                    "notfall",
-                    "chat",
-                    "ausland",
-                    "ansprechpartner",
-                    "zustaendig",
-                    "aufsicht"
-                  ]
+                  "$ref": "#/components/schemas/Kontaktdaten"
                 }
               }
             }
@@ -11544,31 +10978,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "type": "object",
-                    "properties": {
-                      "id": {
-                        "type": "string"
-                      },
-                      "geraet": {
-                        "type": "string"
-                      },
-                      "angemeldetSeit": {
-                        "type": "string"
-                      },
-                      "letzteAktivitaet": {
-                        "type": "string"
-                      },
-                      "aktuell": {
-                        "type": "boolean"
-                      }
-                    },
-                    "required": [
-                      "id",
-                      "geraet",
-                      "angemeldetSeit",
-                      "letzteAktivitaet",
-                      "aktuell"
-                    ]
+                    "$ref": "#/components/schemas/Sitzungseintrag"
                   }
                 }
               }
@@ -11800,79 +11210,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "anspruch": {
-                      "type": "boolean"
-                    },
-                    "zahlungen": {
-                      "type": "array",
-                      "items": {
-                        "$ref": "#/components/schemas/KrankengeldZahlung"
-                      }
-                    },
-                    "faelle": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "id": {
-                            "type": "string"
-                          },
-                          "vorgangsnummer": {
-                            "type": "string"
-                          },
-                          "titel": {
-                            "type": "string"
-                          },
-                          "kettenTage": {}
-                        },
-                        "required": [
-                          "id",
-                          "vorgangsnummer",
-                          "titel",
-                          "kettenTage"
-                        ]
-                      }
-                    },
-                    "schaetzungTag": {
-                      "type": "number"
-                    },
-                    "regeln": {
-                      "type": "object",
-                      "properties": {
-                        "prozentBrutto": {
-                          "type": "number"
-                        },
-                        "maxProzentNetto": {
-                          "type": "number"
-                        },
-                        "hoechstbetragTag": {
-                          "type": "number"
-                        },
-                        "beginnNachTagen": {
-                          "type": "number"
-                        },
-                        "maxWochen": {
-                          "type": "number"
-                        }
-                      },
-                      "required": [
-                        "prozentBrutto",
-                        "maxProzentNetto",
-                        "hoechstbetragTag",
-                        "beginnNachTagen",
-                        "maxWochen"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "anspruch",
-                    "zahlungen",
-                    "faelle",
-                    "schaetzungTag",
-                    "regeln"
-                  ]
+                  "$ref": "#/components/schemas/KrankengeldUebersicht"
                 }
               }
             }
@@ -11955,86 +11293,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "type": "object",
-                    "properties": {
-                      "belegt": {
-                        "type": "number"
-                      },
-                      "frei": {
-                        "type": "number"
-                      },
-                      "gebucht": {
-                        "type": "boolean"
-                      },
-                      "zuschussMoeglich": {
-                        "type": "boolean"
-                      },
-                      "id": {
-                        "type": "string"
-                      },
-                      "titel": {
-                        "type": "string"
-                      },
-                      "kategorie": {
-                        "type": "string",
-                        "enum": [
-                          "BEWEGUNG",
-                          "ERNAEHRUNG",
-                          "PFLEGE",
-                          "STRESS",
-                          "SUCHT"
-                        ]
-                      },
-                      "anbieter": {
-                        "type": "string"
-                      },
-                      "plz": {
-                        "type": "string"
-                      },
-                      "ort": {
-                        "type": "string"
-                      },
-                      "online": {
-                        "type": "boolean"
-                      },
-                      "start": {
-                        "type": "string"
-                      },
-                      "termine": {
-                        "type": "number"
-                      },
-                      "preis": {
-                        "type": "number"
-                      },
-                      "zertifiziert": {
-                        "type": "boolean"
-                      },
-                      "plaetze": {
-                        "type": "number"
-                      },
-                      "beschreibung": {
-                        "type": "string"
-                      }
-                    },
-                    "required": [
-                      "belegt",
-                      "frei",
-                      "gebucht",
-                      "zuschussMoeglich",
-                      "id",
-                      "titel",
-                      "kategorie",
-                      "anbieter",
-                      "plz",
-                      "ort",
-                      "online",
-                      "start",
-                      "termine",
-                      "preis",
-                      "zertifiziert",
-                      "plaetze",
-                      "beschreibung"
-                    ]
+                    "$ref": "#/components/schemas/KursAngebot"
                   }
                 }
               }
@@ -12074,86 +11333,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "type": "object",
-                    "properties": {
-                      "belegt": {
-                        "type": "number"
-                      },
-                      "frei": {
-                        "type": "number"
-                      },
-                      "gebucht": {
-                        "type": "boolean"
-                      },
-                      "zuschussMoeglich": {
-                        "type": "boolean"
-                      },
-                      "id": {
-                        "type": "string"
-                      },
-                      "titel": {
-                        "type": "string"
-                      },
-                      "kategorie": {
-                        "type": "string",
-                        "enum": [
-                          "BEWEGUNG",
-                          "ERNAEHRUNG",
-                          "PFLEGE",
-                          "STRESS",
-                          "SUCHT"
-                        ]
-                      },
-                      "anbieter": {
-                        "type": "string"
-                      },
-                      "plz": {
-                        "type": "string"
-                      },
-                      "ort": {
-                        "type": "string"
-                      },
-                      "online": {
-                        "type": "boolean"
-                      },
-                      "start": {
-                        "type": "string"
-                      },
-                      "termine": {
-                        "type": "number"
-                      },
-                      "preis": {
-                        "type": "number"
-                      },
-                      "zertifiziert": {
-                        "type": "boolean"
-                      },
-                      "plaetze": {
-                        "type": "number"
-                      },
-                      "beschreibung": {
-                        "type": "string"
-                      }
-                    },
-                    "required": [
-                      "belegt",
-                      "frei",
-                      "gebucht",
-                      "zuschussMoeglich",
-                      "id",
-                      "titel",
-                      "kategorie",
-                      "anbieter",
-                      "plz",
-                      "ort",
-                      "online",
-                      "start",
-                      "termine",
-                      "preis",
-                      "zertifiziert",
-                      "plaetze",
-                      "beschreibung"
-                    ]
+                    "$ref": "#/components/schemas/KursAngebot"
                   }
                 }
               }
@@ -12243,86 +11423,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "type": "object",
-                    "properties": {
-                      "belegt": {
-                        "type": "number"
-                      },
-                      "frei": {
-                        "type": "number"
-                      },
-                      "gebucht": {
-                        "type": "boolean"
-                      },
-                      "zuschussMoeglich": {
-                        "type": "boolean"
-                      },
-                      "id": {
-                        "type": "string"
-                      },
-                      "titel": {
-                        "type": "string"
-                      },
-                      "kategorie": {
-                        "type": "string",
-                        "enum": [
-                          "BEWEGUNG",
-                          "ERNAEHRUNG",
-                          "PFLEGE",
-                          "STRESS",
-                          "SUCHT"
-                        ]
-                      },
-                      "anbieter": {
-                        "type": "string"
-                      },
-                      "plz": {
-                        "type": "string"
-                      },
-                      "ort": {
-                        "type": "string"
-                      },
-                      "online": {
-                        "type": "boolean"
-                      },
-                      "start": {
-                        "type": "string"
-                      },
-                      "termine": {
-                        "type": "number"
-                      },
-                      "preis": {
-                        "type": "number"
-                      },
-                      "zertifiziert": {
-                        "type": "boolean"
-                      },
-                      "plaetze": {
-                        "type": "number"
-                      },
-                      "beschreibung": {
-                        "type": "string"
-                      }
-                    },
-                    "required": [
-                      "belegt",
-                      "frei",
-                      "gebucht",
-                      "zuschussMoeglich",
-                      "id",
-                      "titel",
-                      "kategorie",
-                      "anbieter",
-                      "plz",
-                      "ort",
-                      "online",
-                      "start",
-                      "termine",
-                      "preis",
-                      "zertifiziert",
-                      "plaetze",
-                      "beschreibung"
-                    ]
+                    "$ref": "#/components/schemas/KursAngebot"
                   }
                 }
               }
@@ -12424,29 +11525,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "eintraege": {
-                      "type": "array",
-                      "items": {
-                        "$ref": "#/components/schemas/Leistungsdatensatz"
-                      }
-                    },
-                    "summe": {
-                      "type": "number"
-                    },
-                    "personen": {
-                      "type": "array",
-                      "items": {
-                        "type": "string"
-                      }
-                    }
-                  },
-                  "required": [
-                    "eintraege",
-                    "summe",
-                    "personen"
-                  ]
+                  "$ref": "#/components/schemas/LeistungsdatenUebersicht"
                 }
               }
             }
@@ -14146,63 +13225,8 @@
                           }
                         },
                         "werte": {
-                          "type": "object",
-                          "properties": {
-                            "pflegegeld": {
-                              "type": "array",
-                              "items": {
-                                "type": "number"
-                              }
-                            },
-                            "sachleistung": {
-                              "type": "array",
-                              "items": {
-                                "type": "number"
-                              }
-                            },
-                            "entlastungsbetragMonat": {
-                              "type": "number"
-                            },
-                            "entlastungsuebertragBis": {
-                              "type": "string"
-                            },
-                            "gemeinsamerJahresbetrag": {
-                              "type": "number"
-                            },
-                            "kurzzeitpflegeMaxTage": {
-                              "type": "number"
-                            },
-                            "verhinderungspflegeMaxTage": {
-                              "type": "number"
-                            },
-                            "pflegehilfsmittelMonat": {
-                              "type": "number"
-                            },
-                            "wohnumfeldMax": {
-                              "type": "number"
-                            },
-                            "pflegepersonMindestStunden": {
-                              "type": "number"
-                            }
-                          },
-                          "required": [
-                            "pflegegeld",
-                            "sachleistung",
-                            "entlastungsbetragMonat",
-                            "entlastungsuebertragBis",
-                            "gemeinsamerJahresbetrag",
-                            "kurzzeitpflegeMaxTage",
-                            "verhinderungspflegeMaxTage",
-                            "pflegehilfsmittelMonat",
-                            "wohnumfeldMax",
-                            "pflegepersonMindestStunden"
-                          ]
-                        },
-                        "pflegegeld": {},
-                        "sachleistung": {},
-                        "entlastung": {},
-                        "budget": {},
-                        "bescheide": {}
+                          "$ref": "#/components/schemas/Pflegewerte"
+                        }
                       },
                       "required": [
                         "akte",
@@ -14223,57 +13247,7 @@
                           }
                         },
                         "werte": {
-                          "type": "object",
-                          "properties": {
-                            "pflegegeld": {
-                              "type": "array",
-                              "items": {
-                                "type": "number"
-                              }
-                            },
-                            "sachleistung": {
-                              "type": "array",
-                              "items": {
-                                "type": "number"
-                              }
-                            },
-                            "entlastungsbetragMonat": {
-                              "type": "number"
-                            },
-                            "entlastungsuebertragBis": {
-                              "type": "string"
-                            },
-                            "gemeinsamerJahresbetrag": {
-                              "type": "number"
-                            },
-                            "kurzzeitpflegeMaxTage": {
-                              "type": "number"
-                            },
-                            "verhinderungspflegeMaxTage": {
-                              "type": "number"
-                            },
-                            "pflegehilfsmittelMonat": {
-                              "type": "number"
-                            },
-                            "wohnumfeldMax": {
-                              "type": "number"
-                            },
-                            "pflegepersonMindestStunden": {
-                              "type": "number"
-                            }
-                          },
-                          "required": [
-                            "pflegegeld",
-                            "sachleistung",
-                            "entlastungsbetragMonat",
-                            "entlastungsuebertragBis",
-                            "gemeinsamerJahresbetrag",
-                            "kurzzeitpflegeMaxTage",
-                            "verhinderungspflegeMaxTage",
-                            "pflegehilfsmittelMonat",
-                            "wohnumfeldMax",
-                            "pflegepersonMindestStunden"
-                          ]
+                          "$ref": "#/components/schemas/Pflegewerte"
                         },
                         "pflegegeld": {
                           "type": "number"
@@ -23722,137 +22696,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "status": {
-                      "type": "string"
-                    },
-                    "versicherungsart": {
-                      "type": "string",
-                      "enum": [
-                        "STUDENT",
-                        "PFLICHT",
-                        "FREIWILLIG",
-                        "KVDR"
-                      ]
-                    },
-                    "beschaeftigung": {
-                      "type": "string",
-                      "enum": [
-                        "ANGESTELLT",
-                        "SELBSTSTAENDIG",
-                        "STUDENT",
-                        "RENTNER"
-                      ]
-                    },
-                    "arbeitgeber": {
-                      "type": "string"
-                    },
-                    "tarif": {
-                      "type": "string",
-                      "enum": [
-                        "BASIS",
-                        "KOMFORT",
-                        "PREMIUM"
-                      ]
-                    },
-                    "tarifName": {
-                      "type": "string"
-                    },
-                    "tarifBeschreibung": {
-                      "type": "string"
-                    },
-                    "mitgliedSeit": {
-                      "type": "string"
-                    },
-                    "mitgliedBis": {},
-                    "kuendigungVorgang": {
-                      "anyOf": [
-                        {
-                          "type": "null"
-                        },
-                        {
-                          "type": "string"
-                        }
-                      ]
-                    },
-                    "zeiten": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "von": {
-                            "type": "string"
-                          },
-                          "bis": {
-                            "anyOf": [
-                              {
-                                "type": "null"
-                              },
-                              {
-                                "type": "string"
-                              }
-                            ]
-                          },
-                          "art": {},
-                          "kasse": {
-                            "type": "string"
-                          }
-                        },
-                        "required": [
-                          "von",
-                          "bis",
-                          "art",
-                          "kasse"
-                        ]
-                      }
-                    },
-                    "pflegeversichert": {
-                      "type": "boolean"
-                    },
-                    "krankengeldanspruch": {
-                      "type": "boolean"
-                    },
-                    "kundenberater": {
-                      "anyOf": [
-                        {
-                          "type": "null"
-                        },
-                        {
-                          "type": "object",
-                          "properties": {
-                            "name": {
-                              "type": "string"
-                            },
-                            "team": {
-                              "type": "string"
-                            },
-                            "telefon": {
-                              "type": "string"
-                            }
-                          },
-                          "required": [
-                            "name",
-                            "telefon"
-                          ]
-                        }
-                      ]
-                    }
-                  },
-                  "required": [
-                    "status",
-                    "beschaeftigung",
-                    "tarif",
-                    "tarifName",
-                    "tarifBeschreibung",
-                    "mitgliedSeit",
-                    "mitgliedBis",
-                    "kuendigungVorgang",
-                    "zeiten",
-                    "pflegeversichert",
-                    "krankengeldanspruch",
-                    "kundenberater"
-                  ]
+                  "$ref": "#/components/schemas/Versicherungsstatus"
                 }
               }
             }
@@ -23899,142 +22743,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "erteilt": {
-                      "type": "array",
-                      "items": {
-                        "$ref": "#/components/schemas/Vollmacht"
-                      }
-                    },
-                    "erhalten": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "vollmachtgeber": {
-                            "type": "string"
-                          },
-                          "id": {
-                            "type": "string"
-                          },
-                          "benutzerId": {
-                            "type": "string"
-                          },
-                          "vorname": {
-                            "type": "string"
-                          },
-                          "nachname": {
-                            "type": "string"
-                          },
-                          "geburtsdatum": {
-                            "type": "string"
-                          },
-                          "email": {
-                            "type": "string"
-                          },
-                          "beziehung": {
-                            "type": "string"
-                          },
-                          "umfang": {
-                            "type": "array",
-                            "items": {
-                              "type": "string"
-                            }
-                          },
-                          "gueltigAb": {
-                            "type": "string"
-                          },
-                          "gueltigBis": {
-                            "type": "string"
-                          },
-                          "onlineZugriff": {
-                            "type": "boolean"
-                          },
-                          "status": {
-                            "type": "string",
-                            "enum": [
-                              "AKTIV",
-                              "ABGELAUFEN",
-                              "WIDERRUFEN",
-                              "AUSSTEHEND"
-                            ]
-                          },
-                          "erteiltAm": {
-                            "type": "string"
-                          },
-                          "widerrufenAm": {
-                            "type": "string"
-                          },
-                          "art": {
-                            "type": "string",
-                            "enum": [
-                              "VOLLMACHT",
-                              "BETREUUNG",
-                              "VORSORGEVOLLMACHT"
-                            ]
-                          }
-                        },
-                        "required": [
-                          "vollmachtgeber",
-                          "id",
-                          "benutzerId",
-                          "vorname",
-                          "nachname",
-                          "geburtsdatum",
-                          "beziehung",
-                          "umfang",
-                          "gueltigAb",
-                          "onlineZugriff",
-                          "status",
-                          "erteiltAm",
-                          "art"
-                        ]
-                      }
-                    },
-                    "gesetzlich": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "id": {
-                            "type": "string"
-                          },
-                          "name": {
-                            "type": "string"
-                          },
-                          "alter": {
-                            "type": "number"
-                          },
-                          "endetAm": {
-                            "type": "string"
-                          },
-                          "eigenerZugangAb": {
-                            "type": "string"
-                          }
-                        },
-                        "required": [
-                          "id",
-                          "name",
-                          "alter",
-                          "endetAm",
-                          "eigenerZugangAb"
-                        ]
-                      }
-                    },
-                    "umfaenge": {
-                      "type": "array",
-                      "items": {
-                        "type": "string"
-                      }
-                    }
-                  },
-                  "required": [
-                    "erteilt",
-                    "erhalten",
-                    "gesetzlich",
-                    "umfaenge"
-                  ]
+                  "$ref": "#/components/schemas/VollmachtUebersicht"
                 }
               }
             }
@@ -24484,86 +23193,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "type": "object",
-                    "properties": {
-                      "vollmachtgeber": {
-                        "type": "string"
-                      },
-                      "id": {
-                        "type": "string"
-                      },
-                      "benutzerId": {
-                        "type": "string"
-                      },
-                      "vorname": {
-                        "type": "string"
-                      },
-                      "nachname": {
-                        "type": "string"
-                      },
-                      "geburtsdatum": {
-                        "type": "string"
-                      },
-                      "email": {
-                        "type": "string"
-                      },
-                      "beziehung": {
-                        "type": "string"
-                      },
-                      "umfang": {
-                        "type": "array",
-                        "items": {
-                          "type": "string"
-                        }
-                      },
-                      "gueltigAb": {
-                        "type": "string"
-                      },
-                      "gueltigBis": {
-                        "type": "string"
-                      },
-                      "onlineZugriff": {
-                        "type": "boolean"
-                      },
-                      "status": {
-                        "type": "string",
-                        "enum": [
-                          "AKTIV",
-                          "ABGELAUFEN",
-                          "WIDERRUFEN",
-                          "AUSSTEHEND"
-                        ]
-                      },
-                      "erteiltAm": {
-                        "type": "string"
-                      },
-                      "widerrufenAm": {
-                        "type": "string"
-                      },
-                      "art": {
-                        "type": "string",
-                        "enum": [
-                          "VOLLMACHT",
-                          "BETREUUNG",
-                          "VORSORGEVOLLMACHT"
-                        ]
-                      }
-                    },
-                    "required": [
-                      "vollmachtgeber",
-                      "id",
-                      "benutzerId",
-                      "vorname",
-                      "nachname",
-                      "geburtsdatum",
-                      "beziehung",
-                      "umfang",
-                      "gueltigAb",
-                      "onlineZugriff",
-                      "status",
-                      "erteiltAm",
-                      "art"
-                    ]
+                    "$ref": "#/components/schemas/ErhalteneVollmacht"
                   }
                 }
               }
@@ -25567,87 +24197,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "jahr": {
-                      "type": "string"
-                    },
-                    "liste": {
-                      "type": "array",
-                      "items": {
-                        "$ref": "#/components/schemas/Zuzahlung"
-                      }
-                    },
-                    "summe": {
-                      "type": "number"
-                    },
-                    "nachArt": {},
-                    "schaetzung": {
-                      "type": "object",
-                      "properties": {
-                        "chroniker": {
-                          "type": "boolean"
-                        },
-                        "angehoerige": {
-                          "type": "number"
-                        },
-                        "kinder": {
-                          "type": "number"
-                        },
-                        "erreicht": {
-                          "type": "boolean"
-                        },
-                        "prozentErreicht": {
-                          "type": "number"
-                        },
-                        "grundlage": {
-                          "type": "number"
-                        },
-                        "prozent": {
-                          "type": "number"
-                        },
-                        "grenze": {
-                          "type": "number"
-                        },
-                        "freibetraege": {
-                          "type": "number"
-                        }
-                      },
-                      "required": [
-                        "chroniker",
-                        "angehoerige",
-                        "kinder",
-                        "erreicht",
-                        "prozentErreicht",
-                        "grundlage",
-                        "prozent",
-                        "grenze",
-                        "freibetraege"
-                      ]
-                    },
-                    "befreit": {
-                      "type": "boolean"
-                    },
-                    "befreiungsnummer": {
-                      "anyOf": [
-                        {
-                          "type": "null"
-                        },
-                        {
-                          "type": "string"
-                        }
-                      ]
-                    }
-                  },
-                  "required": [
-                    "jahr",
-                    "liste",
-                    "summe",
-                    "nachArt",
-                    "schaetzung",
-                    "befreit",
-                    "befreiungsnummer"
-                  ]
+                  "$ref": "#/components/schemas/ZuzahlungsUebersicht"
                 }
               }
             }
@@ -26189,6 +24739,120 @@
           "summeGesamt",
           "hinweise"
         ]
+      },
+      "BeitragsUebersicht": {
+        "type": "object",
+        "properties": {
+          "aktuell": {
+            "$ref": "#/components/schemas/BeitragsErgebnis"
+          },
+          "zusatzbeitrag": {
+            "type": "number"
+          },
+          "allgemeinerSatz": {
+            "type": "number"
+          },
+          "selbstzahler": {
+            "type": "boolean"
+          },
+          "zahlungsweg": {
+            "type": "string"
+          },
+          "entwicklung": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "jahr": {
+                  "type": "number"
+                },
+                "zusatzbeitrag": {
+                  "type": "number"
+                },
+                "monatsbeitrag": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "jahr",
+                "zusatzbeitrag",
+                "monatsbeitrag"
+              ]
+            }
+          },
+          "konto": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Buchung"
+            }
+          },
+          "kontostand": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Kontostand"
+              }
+            ]
+          },
+          "arbeitgebermeldungen": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Arbeitgebermeldung"
+            }
+          },
+          "ratenplan": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "faellig": {
+                      "type": "string"
+                    },
+                    "betrag": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "faellig",
+                    "betrag"
+                  ]
+                }
+              }
+            ],
+            "description": "Genehmigte Ratenzahlung (null = keine)"
+          },
+          "freiwillig": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/FreiwilligeVersicherung"
+              }
+            ],
+            "description": "Freiwillig Versicherte: Mandat, Einkommensnachweis, Mahnung (nur echtes Backend)"
+          }
+        },
+        "required": [
+          "aktuell",
+          "zusatzbeitrag",
+          "allgemeinerSatz",
+          "selbstzahler",
+          "zahlungsweg",
+          "entwicklung",
+          "konto",
+          "kontostand",
+          "arbeitgebermeldungen",
+          "ratenplan"
+        ],
+        "description": "GET /api/beitraege"
       },
       "Benachrichtigung": {
         "type": "object",
@@ -27547,6 +26211,71 @@
         ],
         "description": "Digitaler Assistent der Online-Geschäftsstelle.\n\nArbeitet regelbasiert in drei Stufen: (1) Antwort auf eine offene Rückfrage des Assistenten,\n(2) Erkennung eines Anliegens mit ggf. geführtem Dialog, (3) Gesprächsführung nach dem ELIZA-Prinzip\n(Spiegeln von Aussagen, Rückfragen). Der Gesprächskontext wird vom Client mitgeschickt."
       },
+      "DigitaleAngebote": {
+        "type": "object",
+        "properties": {
+          "digas": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "bereich": {
+                  "type": "string"
+                },
+                "dauerTage": {
+                  "type": "number"
+                },
+                "preis": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "bereich",
+                "dauerTage",
+                "preis"
+              ]
+            }
+          },
+          "dmps": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "code",
+                "name"
+              ]
+            }
+          },
+          "eigene": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Vorgang"
+            }
+          }
+        },
+        "required": [
+          "digas",
+          "dmps",
+          "eigene"
+        ],
+        "description": "GET /api/digital"
+      },
       "DokumentAnforderung": {
         "type": "object",
         "properties": {
@@ -27635,6 +26364,67 @@
           "zeitpunkt",
           "historie"
         ]
+      },
+      "Einwilligungsstatus": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "titel": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "pflichtFuer": {
+            "type": "string"
+          },
+          "erteilt": {
+            "type": "boolean"
+          },
+          "zeitpunkt": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "historie": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "zeitpunkt": {
+                  "type": "string"
+                },
+                "erteilt": {
+                  "type": "boolean"
+                },
+                "kanal": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "zeitpunkt",
+                "erteilt",
+                "kanal"
+              ]
+            }
+          }
+        },
+        "required": [
+          "code",
+          "titel",
+          "text",
+          "erteilt",
+          "zeitpunkt",
+          "historie"
+        ],
+        "description": "GET /api/einwilligungen"
       },
       "EpaAkte": {
         "type": "object",
@@ -27810,6 +26600,89 @@
           "grenzwerteJahr",
           "grenzwerteEndgueltig"
         ]
+      },
+      "ErhalteneVollmacht": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "benutzerId": {
+            "type": "string"
+          },
+          "vorname": {
+            "type": "string"
+          },
+          "nachname": {
+            "type": "string"
+          },
+          "geburtsdatum": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "beziehung": {
+            "type": "string"
+          },
+          "umfang": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "gueltigAb": {
+            "type": "string"
+          },
+          "gueltigBis": {
+            "type": "string"
+          },
+          "onlineZugriff": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "AKTIV",
+              "ABGELAUFEN",
+              "WIDERRUFEN",
+              "AUSSTEHEND"
+            ]
+          },
+          "erteiltAm": {
+            "type": "string"
+          },
+          "widerrufenAm": {
+            "type": "string"
+          },
+          "art": {
+            "type": "string",
+            "enum": [
+              "VOLLMACHT",
+              "BETREUUNG",
+              "VORSORGEVOLLMACHT"
+            ]
+          },
+          "vollmachtgeber": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "benutzerId",
+          "vorname",
+          "nachname",
+          "geburtsdatum",
+          "beziehung",
+          "umfang",
+          "gueltigAb",
+          "onlineZugriff",
+          "status",
+          "erteiltAm",
+          "art",
+          "vollmachtgeber"
+        ],
+        "description": "Vollmacht, die eine andere Person der angemeldeten Person erteilt hat"
       },
       "Ersatzbescheinigung": {
         "type": "object",
@@ -28188,6 +27061,126 @@
           "meldung"
         ]
       },
+      "FreiwilligeVersicherung": {
+        "type": "object",
+        "properties": {
+          "glaeubigerId": {
+            "type": "string"
+          },
+          "mandat": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kontoinhaber": {
+                    "type": "string"
+                  },
+                  "iban": {
+                    "type": "string"
+                  },
+                  "bic": {
+                    "type": "string"
+                  },
+                  "bankname": {
+                    "type": "string"
+                  },
+                  "sepaMandat": {
+                    "type": "boolean"
+                  },
+                  "mandatsreferenz": {
+                    "type": "string"
+                  },
+                  "mandatErteiltAm": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kontoinhaber",
+                  "iban",
+                  "sepaMandat"
+                ]
+              }
+            ]
+          },
+          "einkommensanfrage": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Vorgang"
+              }
+            ],
+            "description": "Offene Anfrage nach dem Einkommensteuerbescheid"
+          },
+          "mahnung": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "stufe": {
+                    "type": "number"
+                  },
+                  "am": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "stufe",
+                  "am"
+                ]
+              }
+            ]
+          },
+          "hoechstbeitragSeit": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "monatsbeitrag": {
+            "type": "number"
+          },
+          "naechsteFaelligkeit": {
+            "type": "object",
+            "properties": {
+              "datum": {
+                "type": "string"
+              },
+              "betrag": {
+                "type": "number"
+              },
+              "angekuendigt": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "datum",
+              "betrag",
+              "angekuendigt"
+            ]
+          }
+        },
+        "required": [
+          "glaeubigerId",
+          "mandat",
+          "einkommensanfrage",
+          "mahnung",
+          "hoechstbeitragSeit",
+          "monatsbeitrag"
+        ],
+        "description": "Teil von GET /api/beitraege für freiwillig Versicherte"
+      },
       "Geraet": {
         "type": "object",
         "properties": {
@@ -28551,6 +27544,154 @@
           "erinnerungVorsorge"
         ]
       },
+      "Kontaktdaten": {
+        "type": "object",
+        "properties": {
+          "telefon": {
+            "type": "object",
+            "properties": {
+              "nummer": {
+                "type": "string"
+              },
+              "kostenfrei": {
+                "type": "boolean"
+              },
+              "offen": {
+                "type": "boolean"
+              },
+              "zeiten": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "nummer",
+              "kostenfrei",
+              "offen",
+              "zeiten"
+            ]
+          },
+          "notfall": {
+            "type": "object",
+            "properties": {
+              "nummer": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "nummer",
+              "text"
+            ]
+          },
+          "chat": {
+            "type": "object",
+            "properties": {
+              "offen": {
+                "type": "boolean"
+              },
+              "zeiten": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "offen",
+              "zeiten"
+            ]
+          },
+          "ausland": {
+            "type": "string"
+          },
+          "ansprechpartner": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "team": {
+                    "type": "string"
+                  },
+                  "telefon": {
+                    "type": "string"
+                  },
+                  "email": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name",
+                  "telefon",
+                  "email"
+                ]
+              }
+            ]
+          },
+          "zustaendig": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "leistungen": {
+                    "type": "string"
+                  },
+                  "beitraege": {
+                    "type": "string"
+                  },
+                  "pflege": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "leistungen",
+                  "beitraege",
+                  "pflege"
+                ]
+              }
+            ]
+          },
+          "aufsicht": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "aufgabe": {
+                  "type": "string"
+                },
+                "adresse": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name",
+                "aufgabe",
+                "adresse"
+              ]
+            }
+          }
+        },
+        "required": [
+          "telefon",
+          "notfall",
+          "chat",
+          "ausland",
+          "ansprechpartner",
+          "zustaendig",
+          "aufsicht"
+        ],
+        "description": "GET /api/kontakt"
+      },
       "Kontostand": {
         "type": "object",
         "properties": {
@@ -28600,7 +27741,166 @@
           "ueberfaellig",
           "mahnstufe",
           "saeumniszuschlagVorschau"
-        ]
+        ],
+        "description": "Beitragskonto: Soll, Zahlungen, Rückstand und Mahnstufe"
+      },
+      "KrankengeldBerechnung": {
+        "type": "object",
+        "properties": {
+          "regelentgeltTag": {
+            "type": "number"
+          },
+          "nettoentgeltTag": {
+            "type": "number"
+          },
+          "bruttoTag": {
+            "type": "number"
+          },
+          "begrenzung": {
+            "type": "string"
+          },
+          "rentenversicherungTag": {
+            "type": "number"
+          },
+          "arbeitslosenversicherungTag": {
+            "type": "number"
+          },
+          "pflegeversicherungTag": {
+            "type": "number"
+          },
+          "pflegeSatz": {
+            "type": "number"
+          },
+          "abzuegeTag": {
+            "type": "number"
+          },
+          "auszahlungTag": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "regelentgeltTag",
+          "nettoentgeltTag",
+          "bruttoTag",
+          "begrenzung",
+          "rentenversicherungTag",
+          "arbeitslosenversicherungTag",
+          "pflegeversicherungTag",
+          "pflegeSatz",
+          "auszahlungTag"
+        ],
+        "description": "Berechnung des Krankengelds je Kalendertag (nur echtes Backend)"
+      },
+      "KrankengeldFall": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "vorgangsnummer": {
+            "type": "string"
+          },
+          "titel": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "GENEHMIGT",
+              "TEILWEISE_GENEHMIGT",
+              "ABGELEHNT",
+              "AUSGEZAHLT",
+              "VERSENDET",
+              "ENTWURF",
+              "EINGEREICHT",
+              "IN_BEARBEITUNG",
+              "RUECKFRAGE",
+              "STORNIERT"
+            ]
+          },
+          "kettenTage": {
+            "type": "number"
+          },
+          "arbeitsunfaehigSeit": {
+            "type": "string"
+          },
+          "beginn": {
+            "type": "string"
+          },
+          "bezahltBis": {
+            "type": "string"
+          },
+          "endeAm": {
+            "type": "string"
+          },
+          "berechnung": {
+            "$ref": "#/components/schemas/KrankengeldBerechnung"
+          }
+        },
+        "required": [
+          "id",
+          "vorgangsnummer",
+          "titel"
+        ],
+        "description": "Fall mit Krankengeld; Status, Zeitraum und Berechnung liefert nur das echte Backend"
+      },
+      "KrankengeldUebersicht": {
+        "type": "object",
+        "properties": {
+          "anspruch": {
+            "type": "boolean"
+          },
+          "zahlungen": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/KrankengeldZahlung"
+            }
+          },
+          "faelle": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/KrankengeldFall"
+            }
+          },
+          "schaetzungTag": {
+            "type": "number"
+          },
+          "regeln": {
+            "type": "object",
+            "properties": {
+              "prozentBrutto": {
+                "type": "number"
+              },
+              "maxProzentNetto": {
+                "type": "number"
+              },
+              "hoechstbetragTag": {
+                "type": "number"
+              },
+              "beginnNachTagen": {
+                "type": "number"
+              },
+              "maxWochen": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "prozentBrutto",
+              "maxProzentNetto",
+              "hoechstbetragTag",
+              "beginnNachTagen",
+              "maxWochen"
+            ]
+          }
+        },
+        "required": [
+          "anspruch",
+          "zahlungen",
+          "faelle",
+          "schaetzungTag",
+          "regeln"
+        ],
+        "description": "GET /api/krankengeld"
       },
       "KrankengeldZahlung": {
         "type": "object",
@@ -28648,6 +27948,89 @@
           "netto",
           "ausgezahltAm"
         ]
+      },
+      "KursAngebot": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "titel": {
+            "type": "string"
+          },
+          "kategorie": {
+            "type": "string",
+            "enum": [
+              "BEWEGUNG",
+              "ERNAEHRUNG",
+              "PFLEGE",
+              "STRESS",
+              "SUCHT"
+            ]
+          },
+          "anbieter": {
+            "type": "string"
+          },
+          "plz": {
+            "type": "string"
+          },
+          "ort": {
+            "type": "string"
+          },
+          "online": {
+            "type": "boolean"
+          },
+          "start": {
+            "type": "string"
+          },
+          "termine": {
+            "type": "number"
+          },
+          "preis": {
+            "type": "number"
+          },
+          "zertifiziert": {
+            "type": "boolean"
+          },
+          "plaetze": {
+            "type": "number"
+          },
+          "belegt": {
+            "type": "number"
+          },
+          "beschreibung": {
+            "type": "string"
+          },
+          "frei": {
+            "type": "number"
+          },
+          "gebucht": {
+            "type": "boolean"
+          },
+          "zuschussMoeglich": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "titel",
+          "kategorie",
+          "anbieter",
+          "plz",
+          "ort",
+          "online",
+          "start",
+          "termine",
+          "preis",
+          "zertifiziert",
+          "plaetze",
+          "belegt",
+          "beschreibung",
+          "frei",
+          "gebucht",
+          "zuschussMoeglich"
+        ],
+        "description": "GET /api/kurse – mit freien Plätzen und eigener Buchung"
       },
       "Leistung": {
         "type": "object",
@@ -28852,6 +28235,32 @@
           "beschreibung",
           "betrag"
         ]
+      },
+      "LeistungsdatenUebersicht": {
+        "type": "object",
+        "properties": {
+          "eintraege": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Leistungsdatensatz"
+            }
+          },
+          "summe": {
+            "type": "number"
+          },
+          "personen": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "eintraege",
+          "summe",
+          "personen"
+        ],
+        "description": "GET /api/leistungsdaten (Patientenquittung)"
       },
       "Loeschlauf": {
         "type": "object",
@@ -29716,6 +29125,60 @@
           "verhinderungKurzzeitGenutzt"
         ]
       },
+      "Pflegewerte": {
+        "type": "object",
+        "properties": {
+          "pflegegeld": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "sachleistung": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "entlastungsbetragMonat": {
+            "type": "number"
+          },
+          "entlastungsuebertragBis": {
+            "type": "string"
+          },
+          "gemeinsamerJahresbetrag": {
+            "type": "number"
+          },
+          "kurzzeitpflegeMaxTage": {
+            "type": "number"
+          },
+          "verhinderungspflegeMaxTage": {
+            "type": "number"
+          },
+          "pflegehilfsmittelMonat": {
+            "type": "number"
+          },
+          "wohnumfeldMax": {
+            "type": "number"
+          },
+          "pflegepersonMindestStunden": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "pflegegeld",
+          "sachleistung",
+          "entlastungsbetragMonat",
+          "entlastungsuebertragBis",
+          "gemeinsamerJahresbetrag",
+          "kurzzeitpflegeMaxTage",
+          "verhinderungspflegeMaxTage",
+          "pflegehilfsmittelMonat",
+          "wohnumfeldMax",
+          "pflegepersonMindestStunden"
+        ],
+        "description": "Leistungsbeträge der Pflegeversicherung je Pflegegrad (Index 0 = Pflegegrad 1)"
+      },
       "Praxis": {
         "type": "object",
         "properties": {
@@ -29979,6 +29442,87 @@
         ],
         "description": "GET /api/admin/protokoll"
       },
+      "Sendungsverfolgung": {
+        "type": "object",
+        "properties": {
+          "kartennummer": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "VERSENDET",
+              "AKTIV",
+              "GESPERRT",
+              "IN_PRODUKTION",
+              "ABGELAUFEN"
+            ]
+          },
+          "sendungsnummer": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "schritte": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "text": {
+                  "type": "string"
+                },
+                "erledigt": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "text",
+                "erledigt"
+              ]
+            }
+          }
+        },
+        "required": [
+          "kartennummer",
+          "status",
+          "sendungsnummer",
+          "schritte"
+        ],
+        "description": "GET /api/karten/:id/versand"
+      },
+      "Sitzungseintrag": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "geraet": {
+            "type": "string"
+          },
+          "angemeldetSeit": {
+            "type": "string"
+          },
+          "letzteAktivitaet": {
+            "type": "string"
+          },
+          "aktuell": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "geraet",
+          "angemeldetSeit",
+          "letzteAktivitaet",
+          "aktuell"
+        ],
+        "description": "GET /api/konto/sitzungen"
+      },
       "Systemstatus": {
         "type": "object",
         "properties": {
@@ -30162,6 +29706,151 @@
         ],
         "description": "Vergleich eines Wertes. 'feld' ist ein Punktpfad relativ zur Ebene der Bedingung (Formular bzw. Listeneintrag),\nz. B. 'einkommen.minijob', ein berechneter Wert ('_alter') oder Kontextdaten ('_kontext.partnerVorhanden')."
       },
+      "Versicherungsstatus": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "versicherungsart": {
+            "type": "string",
+            "enum": [
+              "STUDENT",
+              "PFLICHT",
+              "FREIWILLIG",
+              "KVDR"
+            ]
+          },
+          "beschaeftigung": {
+            "type": "string",
+            "enum": [
+              "ANGESTELLT",
+              "SELBSTSTAENDIG",
+              "STUDENT",
+              "RENTNER"
+            ]
+          },
+          "arbeitgeber": {
+            "type": "string"
+          },
+          "tarif": {
+            "type": "string",
+            "enum": [
+              "BASIS",
+              "KOMFORT",
+              "PREMIUM"
+            ]
+          },
+          "tarifName": {
+            "type": "string"
+          },
+          "tarifBeschreibung": {
+            "type": "string"
+          },
+          "mitgliedSeit": {
+            "type": "string"
+          },
+          "mitgliedBis": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "kuendigungVorgang": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "zeiten": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "von": {
+                  "type": "string"
+                },
+                "bis": {
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ]
+                },
+                "art": {
+                  "type": "string"
+                },
+                "kasse": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "von",
+                "bis",
+                "art",
+                "kasse"
+              ]
+            }
+          },
+          "pflegeversichert": {
+            "type": "boolean"
+          },
+          "krankengeldanspruch": {
+            "type": "boolean"
+          },
+          "kundenberater": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "team": {
+                    "type": "string"
+                  },
+                  "telefon": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "name",
+                  "telefon"
+                ]
+              }
+            ]
+          }
+        },
+        "required": [
+          "status",
+          "beschaeftigung",
+          "tarif",
+          "tarifName",
+          "tarifBeschreibung",
+          "mitgliedSeit",
+          "mitgliedBis",
+          "kuendigungVorgang",
+          "zeiten",
+          "pflegeversichert",
+          "krankengeldanspruch",
+          "kundenberater"
+        ],
+        "description": "GET /api/versicherung"
+      },
       "Vollmacht": {
         "type": "object",
         "properties": {
@@ -30239,6 +29928,67 @@
           "erteiltAm",
           "art"
         ]
+      },
+      "VollmachtUebersicht": {
+        "type": "object",
+        "properties": {
+          "erteilt": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Vollmacht"
+            }
+          },
+          "erhalten": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ErhalteneVollmacht"
+            }
+          },
+          "gesetzlich": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "alter": {
+                  "type": "number"
+                },
+                "endetAm": {
+                  "type": "string"
+                },
+                "eigenerZugangAb": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "alter",
+                "endetAm",
+                "eigenerZugangAb"
+              ]
+            },
+            "description": "Kinder, für die die Eltern gesetzlich vertreten (bis zum eigenen Zugang)"
+          },
+          "umfaenge": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "erteilt",
+          "erhalten",
+          "gesetzlich",
+          "umfaenge"
+        ],
+        "description": "GET /api/vollmachten"
       },
       "Vorgang": {
         "type": "object",
@@ -30567,6 +30317,97 @@
           "betrag",
           "leistungserbringer"
         ]
+      },
+      "ZuzahlungsUebersicht": {
+        "type": "object",
+        "properties": {
+          "jahr": {
+            "type": "string"
+          },
+          "liste": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Zuzahlung"
+            }
+          },
+          "summe": {
+            "type": "number"
+          },
+          "nachArt": {
+            "type": "object",
+            "properties": {},
+            "additionalProperties": {
+              "type": "number"
+            },
+            "description": "Summe je Zuzahlungsart"
+          },
+          "schaetzung": {
+            "type": "object",
+            "properties": {
+              "chroniker": {
+                "type": "boolean"
+              },
+              "angehoerige": {
+                "type": "number"
+              },
+              "kinder": {
+                "type": "number"
+              },
+              "erreicht": {
+                "type": "boolean"
+              },
+              "prozentErreicht": {
+                "type": "number"
+              },
+              "grundlage": {
+                "type": "number"
+              },
+              "prozent": {
+                "type": "number"
+              },
+              "grenze": {
+                "type": "number"
+              },
+              "freibetraege": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "chroniker",
+              "angehoerige",
+              "kinder",
+              "erreicht",
+              "prozentErreicht",
+              "grundlage",
+              "prozent",
+              "grenze",
+              "freibetraege"
+            ]
+          },
+          "befreit": {
+            "type": "boolean"
+          },
+          "befreiungsnummer": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "required": [
+          "jahr",
+          "liste",
+          "summe",
+          "nachArt",
+          "schaetzung",
+          "befreit",
+          "befreiungsnummer"
+        ],
+        "description": "GET /api/zuzahlungen"
       }
     }
   }

@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, isDevMode,
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Protokolleintrag } from '../../core/models';
-import { Geraet, VorgangsUebersicht } from '../../core/api-typen';
+import { Geraet, Sitzungseintrag, VorgangsUebersicht } from '../../core/api-typen';
 import { Api } from '../../core/services/api.service';
 import { fehlertext } from '../../core/services/auth.interceptor';
 import { SitzungService } from '../../core/services/sitzung.service';
@@ -171,7 +171,7 @@ export class EinstellungenComponent implements OnInit {
   readonly ereignis = EREIGNIS;
   /** Echtes Backend: Authenticator-App statt SMS-Code der Simulation */
   readonly authenticatorApp = anEchtesBackend('POST', '/api/profil/zwei-faktor/einrichten');
-  readonly sitzungen = signal<any[]>([]);
+  readonly sitzungen = signal<Sitzungseintrag[]>([]);
   readonly geraete = signal<Geraet[]>([]);
   readonly protokoll = signal<Protokolleintrag[]>([]);
   readonly zfCodeGesendet = signal(false);
@@ -225,7 +225,7 @@ export class EinstellungenComponent implements OnInit {
     this.bn = structuredClone(b.benachrichtigungen || {});
     this.ds = { sprache: b.sprache, schriftgroesse: b.schriftgroesse, hoherKontrast: b.hoherKontrast };
     this.dsp = { ...b.datenschutzPraeferenzen };
-    this.sitzungen.set(await this.api.get('/api/konto/sitzungen'));
+    this.sitzungen.set(await this.api.get<Sitzungseintrag[]>('/api/konto/sitzungen'));
     if (b.rolle === 'VERSICHERTER') {
       const [g, ue] = await Promise.all([this.api.get<Geraet[]>('/api/konto/geraete'), this.api.get<VorgangsUebersicht>('/api/vorgaenge/uebersicht')]);
       this.geraete.set(g);
@@ -272,12 +272,12 @@ export class EinstellungenComponent implements OnInit {
 
   async sitzungBeenden(id: string) {
     await this.api.delete(`/api/konto/sitzungen/${id}`);
-    this.sitzungen.set(await this.api.get('/api/konto/sitzungen'));
+    this.sitzungen.set(await this.api.get<Sitzungseintrag[]>('/api/konto/sitzungen'));
   }
 
   async alleAbmelden() {
     await this.api.delete('/api/konto/sitzungen/andere');
-    this.sitzungen.set(await this.api.get('/api/konto/sitzungen'));
+    this.sitzungen.set(await this.api.get<Sitzungseintrag[]>('/api/konto/sitzungen'));
     this.ui.erfolg('Alle anderen Sitzungen wurden beendet.');
   }
 
