@@ -1,7 +1,7 @@
 import { afterNextRender, ChangeDetectionStrategy, Component, computed, effect, ElementRef, inject, Injector, OnDestroy, OnInit, signal, viewChild } from '@angular/core';
 import { Router } from '@angular/router';
-import { AusgehendeNachricht } from '../core/models';
-import type { DemoStatus, Testausweis } from '../core/api-typen';
+import { AusgehendeNachricht, Kassenwahlmeldung } from '../core/models';
+import type { DemoStatus, KassenwahlDemo, Testausweis, ZusatzbeitragErhoehung } from '../core/api-typen';
 import { Api } from '../core/services/api.service';
 import { fehlertext } from '../core/services/auth.interceptor';
 import { UiService } from '../core/services/ui.service';
@@ -66,6 +66,22 @@ import { Tab, TabList, TabPanel, Tabs } from '@angular/aria/tabs';
             } @else {
               <p class="klein leise">Nur mit dem echten Backend verfügbar.</p>
             }
+
+            <h3>Andere Krankenkasse <span class="badge blau">Demo</span></h3>
+            <p class="klein leise">Simuliert die andere Krankenkasse im elektronischen Meldeverfahren beim Kassenwechsel. Antwortet sie nicht, antwortet sie nach Ablauf der Rückmeldefrist von 14 Tagen von selbst (Demo-Datum vorstellen).</p>
+            @for (m of offeneMeldungen(); track m.id) {
+              <div class="meldung klein">
+                <strong>{{ m.richtung === 'ZUGANG' ? 'Wechsel zur VitaPlus' : 'Wechsel weg' }}: {{ m.name }}</strong><br />
+                {{ m.andereKasse }} (Demo) · {{ m.richtung === 'ZUGANG' ? 'Beginn' : 'Ende' }} {{ datumText(m.richtung === 'ZUGANG' ? m.beginnNeu : m.endeBisher) }} · Rückmeldung bis {{ datumText(m.rueckmeldungBis) }}
+                <div class="aktionen-klein">
+                  <button type="button" class="btn klein" (click)="kassenAntwort(m, 'BESTAETIGEN')" [disabled]="beschaeftigt()">{{ m.richtung === 'ZUGANG' ? 'Kündigungsbestätigung eingehen lassen' : 'Aufnahme bestätigen' }}</button>
+                  <button type="button" class="btn klein link" (click)="kassenAntwort(m, 'ABLEHNEN')" [disabled]="beschaeftigt()">Ablehnen</button>
+                </div>
+              </div>
+            } @empty { <p class="klein leise">Keine Meldung wartet auf Antwort. Meldungen entstehen beim Mitgliedsantrag mit bisheriger gesetzlicher Kasse und beim Wechsel eines Mitglieds.</p> }
+            @if (kassenwahl(); as kw) { <p class="klein">Zusatzbeitrag der VitaPlus heute: <strong>{{ prozent(kw.zusatzbeitrag) }}</strong></p> }
+            <button type="button" class="btn klein" (click)="zusatzbeitragErhoehen()" [disabled]="beschaeftigt()">Zusatzbeitrag zum nächsten Monat erhöhen (+0,3 Punkte)</button>
+            <p class="klein leise">Alle Mitglieder erhalten einen Hinweisbrief auf ihr Sonderkündigungsrecht. Arbeitgeber rufen die Mitgliedsbescheinigung elektronisch bei der Krankenkasse ab.</p>
 
             <h3>Fragebögen per Brief</h3>
             <p class="klein leise">Die Kasse verschickt einen Fragebogen mit Einmal-PIN an die angemeldete versicherte Person. Den Brief mit PIN finden Sie im Postausgang.</p>
@@ -154,6 +170,8 @@ import { Tab, TabList, TabPanel, Tabs } from '@angular/aria/tabs';
     .demo-reiter button.aktiv { color: var(--vp-primaer); border-bottom-color: var(--vp-primaer); }
     .werkzeuge h3 { font-size: .95rem; margin: 1rem 0 .25rem; }
     .werkzeuge p { margin: .2rem 0 .5rem; }
+    .meldung { border: 1px solid var(--vp-rand); border-radius: var(--vp-radius-klein); padding: .4rem .5rem; margin: 0 0 .4rem; }
+    .meldung .aktionen-klein { margin-top: .3rem; }
     .werkzeug-liste { display: flex; flex-direction: column; gap: .35rem; align-items: flex-start; }
     .btn.gefahr { border-color: var(--vp-fehler); color: var(--vp-fehler); }
     @media (max-width: 640px) { :host { right: 4.75rem; } .postausgang-panel { right: -3.75rem; } .postausgang-knopf .text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } }
@@ -177,7 +195,7 @@ export class PostausgangComponent implements OnInit, OnDestroy {
 
   constructor() {
     // Beim Wechsel auf „Testdaten“ den aktuellen Stand laden
-    effect(() => { if (this.reiter() === 'test' && this.offen()) this.statusLaden(); });
+    effect(() => { if (this.reiter() === 'test' && this.offen()) { this.statusLaden(); this.kassenwahlLaden(); } });
   }
 
   ngOnInit() {
@@ -273,6 +291,42 @@ export class PostausgangComponent implements OnInit, OnDestroy {
       await this.api.post(`/api/demo/testausweise/${id}/entsperren`, {});
       this.ui.erfolg('Testausweis entsperrt.');
       await this.testausweiseLaden();
+    } catch (e) {
+      this.ui.fehler(fehlertext(e));
+    } finally { this.beschaeftigt.set(false); }
+  }
+
+  /** Simulierte andere Krankenkasse: Meldungen im Testbestand und heutiger Zusatzbeitrag */
+  readonly kassenwahl = signal<KassenwahlDemo | null>(null);
+  readonly offeneMeldungen = computed(() => (this.kassenwahl()?.meldungen ?? []).filter(m => m.status === 'GEMELDET'));
+  readonly prozent = (n: number) => n.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' %';
+
+  async kassenwahlLaden() {
+    try {
+      this.kassenwahl.set(await this.api.get<KassenwahlDemo>('/api/demo/kassenwahl'));
+    } catch { /* nicht kritisch */ }
+  }
+
+  async kassenAntwort(m: Kassenwahlmeldung, antwort: 'BESTAETIGEN' | 'ABLEHNEN') {
+    this.beschaeftigt.set(true);
+    try {
+      await this.api.post(`/api/demo/kassenwahl/${m.id}/antwort`, { antwort });
+      this.ui.erfolg(antwort === 'ABLEHNEN' ? `Die ${m.andereKasse} (Demo) hat abgelehnt.`
+        : m.richtung === 'ZUGANG' ? `Kündigungsbestätigung der ${m.andereKasse} (Demo) eingegangen.` : `Die ${m.andereKasse} (Demo) hat die Aufnahme bestätigt.`);
+      await this.kassenwahlLaden();
+      this.neuLadenNachAktion();
+    } catch (e) {
+      this.ui.fehler(fehlertext(e));
+    } finally { this.beschaeftigt.set(false); }
+  }
+
+  async zusatzbeitragErhoehen() {
+    this.beschaeftigt.set(true);
+    try {
+      const r = await this.api.post<ZusatzbeitragErhoehung>('/api/demo/zusatzbeitrag', {});
+      this.ui.erfolg(`Zusatzbeitrag ab ${formatDatum(r.ab)}: ${this.prozent(r.satzNeu)} – ${r.briefe} Hinweisbrief(e), Sonderkündigung bis ${formatDatum(r.sonderkuendigungBis)}.`);
+      await this.kassenwahlLaden();
+      await this.laden();
     } catch (e) {
       this.ui.fehler(fehlertext(e));
     } finally { this.beschaeftigt.set(false); }

@@ -383,6 +383,10 @@ export interface Store {
   passwortResetTokens: { token: string; benutzerId: string; gueltigBis: string }[];
   /** Simulierter Versand über externe Kanäle (E-Mail-Gateway, SMS-Gateway, Druckstraße) */
   postausgang: AusgehendeNachricht[];
+  /** Kassenwechsel im elektronischen Meldeverfahren mit der simulierten anderen Krankenkasse */
+  kassenwahlmeldungen?: Kassenwahlmeldung[];
+  /** Im Testbestand angekündigte Änderungen des Zusatzbeitrags */
+  zusatzbeitragsaenderungen?: { ab: string; satz: number; bekanntgabe: string }[];
   /** Fragebögen mit Einmal-PIN per Brief */
   einmalformulare?: Einmalformular[];
   /** Zugänge nach der Freischaltung (nur Hash des Tokens) */
@@ -642,4 +646,39 @@ export function widerspruchsfaehig(v: Pick<Vorgang, 'typ' | 'status' | 'betragBe
 /** Hochgeladene Datei: Metadaten wie beim Anhang, dazu der Eigentümer (fehlt bei Uploads ohne Anmeldung) */
 export interface Datei extends Anhang {
   benutzerId?: string;
+}
+
+/** Schritt im Verlauf einer Meldung: wer (VitaPlus, Mitglied oder andere Kasse) hat was getan */
+export interface KassenwahlSchritt {
+  datum: string;
+  status: KassenwahlStatus;
+  von: string;
+  text: string;
+}
+
+export type KassenwahlStatus = 'GEMELDET' | 'BESTAETIGT' | 'WIRKSAM' | 'ABGELEHNT';
+
+/**
+ * Kassenwechsel im elektronischen Meldeverfahren (§ 175 Abs. 2 SGB V). ZUGANG: Wechsel zur VitaPlus, ABGANG: Wechsel weg.
+ * Die andere Krankenkasse ist simuliert (demo = true).
+ */
+export interface Kassenwahlmeldung {
+  id: string;
+  richtung: 'ZUGANG' | 'ABGANG';
+  status: KassenwahlStatus;
+  art: string;
+  andereKasse: string;
+  demo: true;
+  benutzerId?: string;
+  vorgangId?: string;
+  name: string;
+  email?: string;
+  grund?: string;
+  eingang: string;
+  rueckmeldungBis: string;
+  endeBisher: string;
+  beginnNeu: string;
+  ergebnisText?: string;
+  ablehnungsgrund?: string;
+  verlauf: KassenwahlSchritt[];
 }

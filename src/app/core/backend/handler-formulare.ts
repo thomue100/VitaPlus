@@ -1,3 +1,4 @@
+import { zugang } from './handler-kassenwahl';
 import { BINDUNGSFRIST_MONATE, DIGA_LISTE, DMP_PROGRAMME, PFLEGE, WIDERSPRUCHSFRIST_TAGE } from '../konfiguration';
 import { familienKontext, formularKontext } from './handler-familie-karten';
 import { ausFragebogen, ausGeburt, ausMitgliedsantrag, geburtFeld, mitgliedsantragFeld } from './familienangaben';
@@ -651,6 +652,11 @@ function oeffentlichEinreichen(a: Anfrage) {
   };
   v.historie.push({ zeitpunkt: v.erstelltAm, status: 'EINGEREICHT', text: 'Über die Website eingereicht', von: v.externKontakt!.name });
   eingangErfassen(a.store, v);
+  // Wechsel aus einer anderen gesetzlichen Kasse: Meldung an die bisherige Kasse im Meldeverfahren
+  if (code === 'MITGLIEDSANTRAG' && d['vorversicherung'] === 'GKV' && d['bisherigeKasse'] && d['beginn']
+    && !['private Krankenversicherung', 'Krankenversicherung im Ausland'].includes(d['bisherigeKasse'])) {
+    zugang(v.id, v.externKontakt!.name, v.externKontakt!.email || undefined, String(d['bisherigeKasse']), String(d['beginn']).slice(0, 10));
+  }
   if (v.externKontakt?.email) {
     versenden('EMAIL', v.externKontakt.email, `Eingangsbestätigung ${v.vorgangsnummer}`,
       `Guten Tag ${v.externKontakt.name},\n\nvielen Dank – wir haben Ihre Angaben „${def.titel}“ erhalten. Ihre Vorgangsnummer lautet ${v.vorgangsnummer}.\n\n` +

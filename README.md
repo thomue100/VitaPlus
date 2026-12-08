@@ -79,6 +79,10 @@ Der Knopf „Demo: E-Mail, SMS & Testdaten“ öffnet zwei Reiter:
   Beispielfälle für das angemeldete Konto anlegen (offene Rückfrage, Ablehnung, Teilerstattung), eine Störung simulieren
   (Antragsannahme antwortet mit HTTP 503) und alle Daten auf den Ausgangszustand zurücksetzen. Außerdem: Fragebögen per Brief
   anstoßen (siehe unten) und – nur mit dem echten Backend – das Demo-Datum um 30 Tage, ein Jahr oder bis zum 31.12. vorspulen
+- **Andere Krankenkasse (Demo):** simuliert die Gegenstelle im elektronischen Meldeverfahren beim Kassenwechsel. Offene Meldungen
+  lassen sich bestätigen („Kündigungsbestätigung eingehen lassen“ bzw. „Aufnahme bestätigen“) oder ablehnen; ohne Antwort antwortet
+  sie nach Ablauf der Rückmeldefrist von 14 Tagen von selbst. „Zusatzbeitrag erhöhen“ kündigt eine Erhöhung zum nächsten Monat an und
+  schickt allen Mitgliedern einen Hinweisbrief auf das Sonderkündigungsrecht. Den Stand eines Wechsels zeigt „Meine Versicherung“.
 
 Hochgeladene Dateien werden im Browser (IndexedDB) gespeichert und lassen sich im Dokumentbetrachter öffnen.
 Angefangene Formulare werden sieben Tage lang lokal zwischengespeichert.

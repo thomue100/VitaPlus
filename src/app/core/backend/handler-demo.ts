@@ -9,6 +9,7 @@ import { hintergrundverarbeitung } from './verarbeitung';
 import { zeitgesteuerteUebergaenge } from './handler-vorgaenge';
 import { fristenNachholen } from './familienfristen';
 import { einmalNachholenAlle } from './einmal-routen';
+import { meldungenNachholen } from './handler-kassenwahl';
 import { AusgehendeNachricht, Vorgang } from '../models';
 
 /**
@@ -72,6 +73,8 @@ async function demoZeit(a: Anfrage): Promise<DemoStatus> {
   for (const p of a.store.benutzer.filter(x => x.rolle === 'VERSICHERTER' && x.konto !== 'AKTIV')) fristenNachholen(a.store, p);
   // Fragebögen aller Personen im Testbestand (auch ohne Online-Konto)
   await einmalNachholenAlle();
+  // Kassenwechsel: Antwort der anderen Kasse nach Ablauf der Rückmeldefrist, Wirksamkeit zum Termin
+  meldungenNachholen();
   return status(a);
 }
 

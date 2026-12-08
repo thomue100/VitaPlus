@@ -12,7 +12,7 @@ import type { Leistung } from './inhalte/leistungen';
 export type Team = (typeof TEAMS)[number];
 import type { BeitragsErgebnis } from './util/berechnungen';
 import type {
-  Anrede, Arbeitgebermeldung, Bankverbindung, Benachrichtigung, Benutzer, Beschaeftigung, Buchung, DokumentAnforderung, EinmalformularStatus, EpaAkte, Feedback, Gesundheitsziel,
+  Anrede, Arbeitgebermeldung, Bankverbindung, Kassenwahlmeldung, Benachrichtigung, Benutzer, Beschaeftigung, Buchung, DokumentAnforderung, EinmalformularStatus, EpaAkte, Feedback, Gesundheitsziel,
   KartenStatus, KrankengeldZahlung, Leistungsdatensatz, Meldung, Nachricht, Pflegeakte, Protokolleintrag, Rolle, Tarif, Vollmacht, Vorgang, VorgangStatus, Zuzahlung,
 } from './models';
 
@@ -537,3 +537,21 @@ export interface Kontaktdaten {
 
 /** GET /api/karten/:id/versand */
 export interface Sendungsverfolgung { kartennummer: string; status: KartenStatus; sendungsnummer: string | null; schritte: { text: string; erledigt: boolean }[] }
+
+// ------------------------------------------------------------------ Kassenwahl: Meldeverfahren (Demo-Gegenstelle)
+
+/** GET /api/demo/kassenwahl: Meldungen im Testbestand (im gemeinsamen Bestand leer) und der heutige Zusatzbeitrag */
+export interface KassenwahlDemo {
+  meldungen: Kassenwahlmeldung[];
+  zusatzbeitrag: number;
+}
+
+/** POST /api/demo/zusatzbeitrag: angekündigte Erhöhung mit Sonderkündigungsrecht bis zum Ende des Monats der Erhöhung */
+export interface ZusatzbeitragErhoehung {
+  ab: string;
+  satzAlt: number;
+  satzNeu: number;
+  bekanntgabe: string;
+  sonderkuendigungBis: string;
+  briefe: number;
+}

@@ -5369,6 +5369,130 @@
         "x-rolle": "VERSICHERTER"
       }
     },
+    "/api/demo/kassenwahl": {
+      "get": {
+        "tags": [
+          "handler-kassenwahl"
+        ],
+        "operationId": "getDemoKassenwahl",
+        "summary": "GET /api/demo/kassenwahl",
+        "responses": {
+          "200": {
+            "description": "Erfolg",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "meldungen": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Kassenwahlmeldung"
+                      }
+                    },
+                    "zusatzbeitrag": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "meldungen",
+                    "zusatzbeitrag"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {},
+          {
+            "sitzung": []
+          }
+        ]
+      }
+    },
+    "/api/demo/kassenwahl/{id}/antwort": {
+      "post": {
+        "tags": [
+          "handler-kassenwahl"
+        ],
+        "operationId": "postDemoKassenwahlIdAntwort",
+        "summary": "POST /api/demo/kassenwahl/:id/antwort",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "antwort": {
+                    "type": "object",
+                    "properties": {}
+                  }
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Erfolg",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Kassenwahlmeldung"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Ungültige Anfrage\n- Antwort ist BESTAETIGEN oder ABLEHNEN.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Nicht gefunden\n- Diese Meldung gibt es nicht.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Konflikt mit dem aktuellen Zustand\n- Die ${m.andereKasse}${DEMO} hat bereits geantwortet.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {},
+          {
+            "sitzung": []
+          }
+        ]
+      }
+    },
     "/api/demo/postausgang": {
       "get": {
         "tags": [
@@ -5880,6 +6004,71 @@
                   "required": [
                     "ok"
                   ]
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {},
+          {
+            "sitzung": []
+          }
+        ]
+      }
+    },
+    "/api/demo/zusatzbeitrag": {
+      "post": {
+        "tags": [
+          "handler-kassenwahl"
+        ],
+        "operationId": "postDemoZusatzbeitrag",
+        "summary": "Demo: Die VitaPlus erhöht den Zusatzbeitrag zum nächsten Monatsersten; Hinweisbriefe auf das Sonderkündigungsrecht.",
+        "responses": {
+          "201": {
+            "description": "Erfolg",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ab": {
+                      "type": "string"
+                    },
+                    "satzAlt": {
+                      "type": "number"
+                    },
+                    "satzNeu": {
+                      "type": "number"
+                    },
+                    "bekanntgabe": {
+                      "type": "string"
+                    },
+                    "sonderkuendigungBis": {
+                      "type": "string"
+                    },
+                    "briefe": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "ab",
+                    "satzAlt",
+                    "satzNeu",
+                    "bekanntgabe",
+                    "sonderkuendigungBis",
+                    "briefe"
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Konflikt mit dem aktuellen Zustand\n- Zum ${datumText(z.ab)} ist bereits eine Erhöhung angekündigt.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
                 }
               }
             }
@@ -10146,6 +10335,347 @@
         "x-rolle": "VERSICHERTER"
       }
     },
+    "/api/kassenwahl/fristen": {
+      "get": {
+        "tags": [
+          "handler-kassenwahl"
+        ],
+        "operationId": "getKassenwahlFristen",
+        "summary": "GET /api/kassenwahl/fristen",
+        "responses": {
+          "200": {
+            "description": "Erfolg",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "bindungMonate": {
+                      "type": "number"
+                    },
+                    "kuendigungMonate": {
+                      "type": "number"
+                    },
+                    "rueckmeldungTage": {
+                      "type": "number"
+                    },
+                    "wahlPflichtTage": {
+                      "type": "number"
+                    },
+                    "beitrittMonate": {
+                      "type": "number"
+                    },
+                    "wahlrechtAbJahre": {
+                      "type": "number"
+                    },
+                    "vorausMonate": {
+                      "type": "number"
+                    },
+                    "zusatzbeitraege": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Zusatzbeitrag"
+                      }
+                    },
+                    "zusatzbeitragAktuell": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "bindungMonate",
+                    "kuendigungMonate",
+                    "rueckmeldungTage",
+                    "wahlPflichtTage",
+                    "beitrittMonate",
+                    "wahlrechtAbJahre",
+                    "vorausMonate",
+                    "zusatzbeitraege",
+                    "zusatzbeitragAktuell"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {},
+          {
+            "sitzung": []
+          }
+        ]
+      }
+    },
+    "/api/kassenwahl/meldungen": {
+      "get": {
+        "tags": [
+          "handler-kassenwahl"
+        ],
+        "operationId": "getKassenwahlMeldungen",
+        "summary": "GET /api/kassenwahl/meldungen",
+        "responses": {
+          "200": {
+            "description": "Erfolg",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Kassenwahlmeldung"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Nicht angemeldet oder Sitzung abgelaufen\nCodes: SITZUNG_ABGELAUFEN\n- Ihre Sitzung ist abgelaufen. Bitte melden Sie sich erneut an.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Keine Berechtigung\n- Keine Berechtigung für diese Funktion.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sitzung": []
+          }
+        ],
+        "x-rolle": "VERSICHERTER"
+      },
+      "post": {
+        "tags": [
+          "handler-kassenwahl"
+        ],
+        "operationId": "postKassenwahlMeldungen",
+        "summary": "POST /api/kassenwahl/meldungen",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Erfolg",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Kassenwahlmeldung"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Ungültige Anfrage\n- Ohne Wechsel zu einer anderen gesetzlichen Krankenkasse gibt es kein Meldeverfahren. Bitte nutzen Sie dafür die Kündigung.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Nicht angemeldet oder Sitzung abgelaufen\nCodes: SITZUNG_ABGELAUFEN\n- Ihre Sitzung ist abgelaufen. Bitte melden Sie sich erneut an.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Keine Berechtigung\n- Keine Berechtigung für diese Funktion.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Konflikt mit dem aktuellen Zustand\n- Es läuft bereits ein Kassenwechsel. Warten Sie die Antwort der anderen Krankenkasse ab.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sitzung": []
+          }
+        ],
+        "x-rolle": "VERSICHERTER"
+      }
+    },
+    "/api/kassenwahl/rechner": {
+      "post": {
+        "tags": [
+          "handler-kassenwahl"
+        ],
+        "operationId": "postKassenwahlRechner",
+        "summary": "POST /api/kassenwahl/rechner",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "angaben": {},
+                  "sicht": {},
+                  "kontext": {}
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Erfolg",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ergebnis": {
+                      "$ref": "#/components/schemas/Ergebnis"
+                    }
+                  },
+                  "required": [
+                    "ergebnis"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Ungültige Anfrage\n- Unbekannte Sicht.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {},
+          {
+            "sitzung": []
+          }
+        ]
+      }
+    },
+    "/api/kassenwahl/vorpruefung/{sicht}": {
+      "post": {
+        "tags": [
+          "handler-kassenwahl"
+        ],
+        "operationId": "postKassenwahlVorpruefungSicht",
+        "summary": "POST /api/kassenwahl/vorpruefung/:sicht",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": true
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "sicht",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Erfolg",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ergebnis": {
+                      "$ref": "#/components/schemas/Ergebnis"
+                    }
+                  },
+                  "required": [
+                    "ergebnis"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Nicht angemeldet oder Sitzung abgelaufen\nCodes: SITZUNG_ABGELAUFEN\n- Ihre Sitzung ist abgelaufen. Bitte melden Sie sich erneut an.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Keine Berechtigung\n- Keine Berechtigung für diese Funktion.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Nicht gefunden\n- Unbekannte Vorprüfung.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sitzung": []
+          }
+        ],
+        "x-rolle": "VERSICHERTER"
+      }
+    },
     "/api/kontakt": {
       "get": {
         "tags": [
@@ -12279,7 +12809,13 @@
                       "name": {},
                       "melder": {},
                       "email": {},
-                      "kontaktEmail": {}
+                      "kontaktEmail": {},
+                      "vorversicherung": {},
+                      "bisherigeKasse": {},
+                      "beginn": {
+                        "type": "string",
+                        "format": "date"
+                      }
                     }
                   },
                   "anhaenge": {
@@ -23344,6 +23880,124 @@
         ],
         "description": "Jährlich festgelegte Grenzwerte der Sozialversicherung. Maßgeblich ist immer das Kalenderjahr des Stichtags\n(z. B. Beginn der Familienversicherung), nicht das heutige Datum."
       },
+      "Kassenwahlmeldung": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "richtung": {
+            "type": "string",
+            "enum": [
+              "ZUGANG",
+              "ABGANG"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ABGELEHNT",
+              "BESTAETIGT",
+              "GEMELDET",
+              "WIRKSAM"
+            ]
+          },
+          "art": {
+            "type": "string"
+          },
+          "andereKasse": {
+            "type": "string"
+          },
+          "demo": {
+            "type": "boolean",
+            "const": true
+          },
+          "benutzerId": {
+            "type": "string"
+          },
+          "vorgangId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "grund": {
+            "type": "string"
+          },
+          "eingang": {
+            "type": "string"
+          },
+          "rueckmeldungBis": {
+            "type": "string"
+          },
+          "endeBisher": {
+            "type": "string"
+          },
+          "beginnNeu": {
+            "type": "string"
+          },
+          "ergebnisText": {
+            "type": "string"
+          },
+          "ablehnungsgrund": {
+            "type": "string"
+          },
+          "verlauf": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/KassenwahlSchritt"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "richtung",
+          "status",
+          "art",
+          "andereKasse",
+          "demo",
+          "name",
+          "eingang",
+          "rueckmeldungBis",
+          "endeBisher",
+          "beginnNeu",
+          "verlauf"
+        ],
+        "description": "Kassenwechsel im elektronischen Meldeverfahren (§ 175 Abs. 2 SGB V). ZUGANG: Wechsel zur VitaPlus, ABGANG: Wechsel weg.\r\nDie andere Krankenkasse ist simuliert (demo = true)."
+      },
+      "KassenwahlSchritt": {
+        "type": "object",
+        "properties": {
+          "datum": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ABGELEHNT",
+              "BESTAETIGT",
+              "GEMELDET",
+              "WIRKSAM"
+            ]
+          },
+          "von": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "datum",
+          "status",
+          "von",
+          "text"
+        ],
+        "description": "Schritt im Verlauf einer Meldung: wer (VitaPlus, Mitglied oder andere Kasse) hat was getan"
+      },
       "Kennzahlen": {
         "type": "object",
         "properties": {
@@ -27593,6 +28247,33 @@
           "challenges"
         ],
         "description": "GET /api/ziele"
+      },
+      "Zusatzbeitrag": {
+        "type": "object",
+        "properties": {
+          "ab": {
+            "type": "string"
+          },
+          "satz": {
+            "type": "number"
+          },
+          "bekanntgabe": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "required": [
+          "ab",
+          "satz",
+          "bekanntgabe"
+        ],
+        "description": "Ein Zusatzbeitragssatz ab einem Stichtag; ab der Bekanntgabe kann das Sonderkündigungsrecht ausgeübt werden"
       },
       "Zuzahlung": {
         "type": "object",

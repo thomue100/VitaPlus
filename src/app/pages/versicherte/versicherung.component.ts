@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import type { Versicherungsstatus } from '../../core/api-typen';
+import type { Kassenwahlmeldung } from '../../core/models';
 import { Api } from '../../core/services/api.service';
 import { DatumPipe } from '../../shared/pipes';
 
@@ -15,7 +16,7 @@ const BESCHAEFTIGUNG: Record<string, string> = { ANGESTELLT: 'Beschäftigt', SEL
     <div class="seitenkopf"><div><h1>Meine Versicherung</h1><p class="leise">Status, Versicherungszeiten und Änderungen Ihrer Lebenssituation</p></div>
       <a class="btn" routerLink="/dokumente">Mitgliedsbescheinigung herunterladen</a></div>
     @if (v(); as v) {
-      @if (v.status === 'GEKUENDIGT') { <div class="hinweis warnung">Ihre Mitgliedschaft ist gekündigt und endet am {{ v.mitgliedBis | datum }} (Vorgang {{ v.kuendigungVorgang }}).</div> }
+      @if (v.status === 'GEKUENDIGT') { <div class="hinweis warnung">Ihre Mitgliedschaft ist gekündigt und endet am {{ v.mitgliedBis | datum }} @if (v.kuendigungVorgang) { (Vorgang {{ v.kuendigungVorgang }})}.</div> }
       <div class="raster-2">
         <section class="karte hervor"><h2>Versicherungsstatus</h2><dl class="daten">
           <dt>Status</dt><dd><span class="badge" [class.gruen]="v.status === 'AKTIV'" [class.gelb]="v.status === 'GEKUENDIGT'" [class.rot]="v.status === 'BEENDET'">{{ v.status === 'AKTIV' ? 'Versichert' : v.status === 'GEKUENDIGT' ? 'Gekündigt' : 'Beendet' }}</span></dd>
@@ -32,6 +33,25 @@ const BESCHAEFTIGUNG: Record<string, string> = { ANGESTELLT: 'Beschäftigt', SEL
           @if (v.kundenberater; as k) { <h3>Ihr Ansprechpartner</h3><p>{{ k.name }} (Team {{ k.team }})<br />Telefon {{ k.telefon }}</p> }
         </section>
       </div>
+      @if (meldungen().length) {
+        <h2>Kassenwechsel</h2>
+        @for (m of meldungen(); track m.id) {
+          <section class="karte kassenwechsel" [attr.aria-label]="'Wechsel zur ' + m.andereKasse">
+            <div class="titel-mit-status"><h3>Wechsel zur {{ m.andereKasse }} <span class="badge blau" title="Die andere Krankenkasse und das Meldeverfahren sind simuliert">Demo</span></h3>
+              <span class="badge" [class.gruen]="m.status === 'WIRKSAM'" [class.gelb]="m.status === 'GEMELDET'" [class.blau]="m.status === 'BESTAETIGT'" [class.rot]="m.status === 'ABGELEHNT'">{{ statusText[m.status] }}</span></div>
+            <ol class="schritte" aria-label="Ablauf des Meldeverfahrens">
+              @for (s of kette; track s[0]) { <li [class.aktiv]="m.status === s[0]" [class.erledigt]="erreicht(m, s[0]) && m.status !== s[0]" [attr.aria-current]="m.status === s[0] ? 'step' : null"><span>{{ s[1] }}</span></li> }
+            </ol>
+            <dl class="daten">
+              <dt>Mitglied der VitaPlus bis</dt><dd>{{ m.endeBisher | datum }}</dd>
+              <dt>Mitglied der {{ m.andereKasse }} ab</dt><dd>{{ m.beginnNeu | datum }}</dd>
+              @if (m.status === 'GEMELDET') { <dt>Antwort erwartet bis</dt><dd>{{ m.rueckmeldungBis | datum }}</dd> }
+              @if (m.ablehnungsgrund) { <dt>Grund</dt><dd>{{ m.ablehnungsgrund }}</dd> }
+            </dl>
+            <ul class="zeitleiste klein">@for (s of m.verlauf; track $index) { <li><strong>{{ s.datum | datum }} · {{ s.von }}</strong><br />{{ s.text }}</li> }</ul>
+          </section>
+        }
+      }
       <h2>Hat sich etwas geändert?</h2>
       <div class="raster">
         @for (e of verfuegbareEreignisse(); track e[0]) { <a class="kachel" [routerLink]="['/antraege/neu', e[0]]"><span class="titel">{{ e[1] }}</span><br /><span class="klein leise">{{ e[2] }}</span></a> }
@@ -44,6 +64,14 @@ const BESCHAEFTIGUNG: Record<string, string> = { ANGESTELLT: 'Beschäftigt', SEL
 export class VersicherungComponent implements OnInit {
   private api = inject(Api);
   readonly v = signal<Versicherungsstatus | null>(null);
+  /** Kassenwechsel im Meldeverfahren mit der simulierten anderen Krankenkasse */
+  readonly meldungen = signal<Kassenwahlmeldung[]>([]);
+  readonly statusText: Record<string, string> = { GEMELDET: 'Gemeldet', BESTAETIGT: 'Bestätigt', WIRKSAM: 'Wirksam', ABGELEHNT: 'Abgelehnt' };
+  readonly kette: [string, string][] = [['GEMELDET', 'Gemeldet'], ['BESTAETIGT', 'Bestätigt'], ['WIRKSAM', 'Wirksam']];
+  erreicht(m: Kassenwahlmeldung, stufe: string) {
+    const reihe = ['GEMELDET', 'BESTAETIGT', 'WIRKSAM'];
+    return m.status !== 'ABGELEHNT' ? reihe.indexOf(m.status) >= reihe.indexOf(stufe) : stufe === 'GEMELDET';
+  }
   readonly arten = ARTEN;
   readonly beschaeftigung = BESCHAEFTIGUNG;
   readonly ereignisse: [string, string, string][] = [
@@ -59,7 +87,9 @@ export class VersicherungComponent implements OnInit {
   readonly verfuegbareEreignisse = computed(() => this.ereignisse.filter(e => this.verfuegbar().has(e[0])));
 
   async ngOnInit() {
-    const [v, formulare] = await Promise.all([this.api.get<Versicherungsstatus>('/api/versicherung'), this.api.get<{ code: string; verfuegbar: boolean }[]>('/api/formulare')]);
+    const [v, formulare, meldungen] = await Promise.all([this.api.get<Versicherungsstatus>('/api/versicherung'),
+      this.api.get<{ code: string; verfuegbar: boolean }[]>('/api/formulare'), this.api.get<Kassenwahlmeldung[]>('/api/kassenwahl/meldungen').catch(() => [])]);
+    this.meldungen.set(meldungen);
     this.verfuegbar.set(new Set(formulare.filter(f => f.verfuegbar).map(f => f.code)));
     this.v.set(v);
   }
