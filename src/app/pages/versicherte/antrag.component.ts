@@ -44,6 +44,11 @@ export class AntragComponent implements OnInit, HatUngespeicherteAenderungen {
           this.router.navigate(['/vorgaenge', v.id]);
           return;
         }
+        // Entwürfe der Anmeldung zur Familienversicherung auf deren Seite mit Vorprüfung fortsetzen
+        if (v.typ === 'FAMILIENVERSICHERUNG') {
+          this.router.navigate(['/familie/anmelden/entwurf', v.id], { replaceUrl: true });
+          return;
+        }
         code = v.typ;
         this.daten.set(v.daten);
         this.anhaenge.set(v.anhaenge);

@@ -1,11 +1,12 @@
-import { ChangeDetectionStrategy, Component, inject, OnInit, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input, OnInit, signal, viewChild } from '@angular/core';
 import { Title } from '@angular/platform-browser';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { antragPruefen, PersonErgebnis } from '../../core/backend/familienantrag';
-import { Familienmitglied } from '../../core/models';
+import { Anhang, Familienmitglied } from '../../core/models';
 import { fehlertext } from '../../core/services/auth.interceptor';
 import { FormularApi, FormularDefinition } from '../../core/services/formular-api.service';
 import { HatUngespeicherteAenderungen } from '../../core/services/guards';
+import { VorgangApi } from '../../core/services/vorgang-api.service';
 import { FormularRendererComponent } from '../../shared/formular-renderer.component';
 
 const BEZIEHUNG: Record<string, string> = {
@@ -26,7 +27,7 @@ const BEZIEHUNG: Record<string, string> = {
     @if (def(); as d) {
       <div class="seitenkopf"><div><h1>{{ d.titel }}</h1>
         <p class="leise">Zuständig: Team {{ d.zustaendig }}, Bearbeitungsdauer in der Regel bis zu {{ d.bearbeitungTage }} Arbeitstage. Die Pflegeversicherung folgt der Krankenversicherung automatisch.</p></div></div>
-      <vp-formular [definition]="d" [pruefvorlage]="vorpruefung" />
+      <vp-formular [definition]="d" [pruefvorlage]="vorpruefung" [startdaten]="daten()" [startAnhaenge]="anhaenge()" [entwurfId]="id()" (fertig)="fertig($event)" />
     } @else if (fehler()) { <div class="hinweis fehler">{{ fehler() }}</div> }
 
     <ng-template #vorpruefung let-daten let-kontext="kontext">
@@ -69,7 +70,13 @@ const BEZIEHUNG: Record<string, string> = {
 })
 export class FamilienversicherungAntragComponent implements OnInit, HatUngespeicherteAenderungen {
   private formularApi = inject(FormularApi);
+  private vorgangApi = inject(VorgangApi);
+  private router = inject(Router);
   private title = inject(Title);
+  /** Gespeicherter Entwurf, der fortgesetzt wird */
+  readonly id = input<string>();
+  readonly daten = signal<Record<string, any>>({});
+  readonly anhaenge = signal<Anhang[]>([]);
   readonly def = signal<FormularDefinition | undefined>(undefined);
   readonly fehler = signal<string | null>(null);
   readonly beziehung = BEZIEHUNG;
@@ -77,6 +84,15 @@ export class FamilienversicherungAntragComponent implements OnInit, HatUngespeic
 
   async ngOnInit() {
     try {
+      if (this.id()) {
+        const v = await this.vorgangApi.detail(this.id()!);
+        if (v.status !== 'ENTWURF' || v.typ !== 'FAMILIENVERSICHERUNG') {
+          this.router.navigate(['/vorgaenge', v.id], { replaceUrl: true });
+          return;
+        }
+        this.daten.set(v.daten);
+        this.anhaenge.set(v.anhaenge);
+      }
       const d = await this.formularApi.definition('FAMILIENVERSICHERUNG');
       this.def.set(d);
       this.title.setTitle('Angehörige anmelden – VitaPlus');
@@ -110,6 +126,10 @@ export class FamilienversicherungAntragComponent implements OnInit, HatUngespeic
       this.letzte = { schluessel, personen: r.personen };
     }
     return this.letzte.personen;
+  }
+
+  fertig(r: any) {
+    if (r?.entwurf) this.router.navigate(['/antraege']);
   }
 
   ungespeichert() {
