@@ -3,7 +3,8 @@ import { Benutzer, Familienmitglied, Gesundheitskarte } from '../models';
 import { addMonate, alterAm, heute, heuteIso, jetztIso, parseIso } from '../util/datum';
 import { Anfrage, ApiFehler, anrede, pflicht, postfachNachricht, Route, statusSetzen, voller, eingangErfassen } from './api-kontext';
 import { neueId, neueVorgangsnummer } from './db';
-import { Kontext, PARTNER, pruefen } from './familienregeln';
+import { antragPruefen } from './familienantrag';
+import { Kontext, PARTNER } from './familienregeln';
 import { ende, fristenNachholen } from './familienfristen';
 import { anhaengePruefen } from './handler-vorgaenge';
 
@@ -43,8 +44,12 @@ export function formularKontext(a: Anfrage, b: Benutzer): Record<string, any> {
   };
 }
 
+/** Dieselbe Prüfung wie beim Absenden des Antrags (wie FamilienversicherungController.vorpruefung) */
 function vorpruefung(a: Anfrage) {
-  return { ergebnis: pruefen(a.body || {}, familienKontext(a)) };
+  const person = a.body && typeof a.body === 'object' && !Array.isArray(a.body) ? a.body : {};
+  const laufend = a.store.familie.filter(f => f.hauptversicherterId === a.benutzer!.id && !['ABGELEHNT', 'BEENDET'].includes(f.status));
+  const antrag = { personen: [person], ...(person.mitgliedEinkommen !== undefined ? { mitgliedEinkommen: person.mitgliedEinkommen } : {}) };
+  return { ergebnis: antragPruefen(antrag, familienKontext(a), laufend).personen[0].ergebnis };
 }
 
 function familieAnmelden(a: Anfrage) {

@@ -1,6 +1,8 @@
 import { ChangeDetectionStrategy, Component, inject, OnInit, signal, viewChild } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
+import { antragPruefen, PersonErgebnis } from '../../core/backend/familienantrag';
+import { Familienmitglied } from '../../core/models';
 import { fehlertext } from '../../core/services/auth.interceptor';
 import { FormularApi, FormularDefinition } from '../../core/services/formular-api.service';
 import { HatUngespeicherteAenderungen } from '../../core/services/guards';
@@ -27,60 +29,25 @@ const BEZIEHUNG: Record<string, string> = {
       <vp-formular [definition]="d" [pruefvorlage]="vorpruefung" />
     } @else if (fehler()) { <div class="hinweis fehler">{{ fehler() }}</div> }
 
-    <ng-template #vorpruefung let-daten>
+    <ng-template #vorpruefung let-daten let-kontext="kontext">
       <section class="pruefblock vorpruefung">
         <h3>Vorprüfung</h3>
-        <p class="klein leise">Nach Ihren Angaben – verbindlich entscheidet unsere Sachbearbeitung. Einkommen und Versicherung eines anderen Elternteils sowie bereits gespeicherte Angaben prüfen wir zusätzlich.</p>
-        @for (p of daten.personen || []; track $index) {
-          @let kind = ['KIND', 'STIEFKIND', 'ENKELKIND', 'PFLEGEKIND', 'ADOPTIONSPFLEGE'].includes(p.beziehung);
+        <p class="klein leise">Nach Ihren Angaben und denselben Regeln wie beim Absenden – verbindlich entscheidet unsere Sachbearbeitung.</p>
+        @for (pe of pruefung(daten, kontext); track pe.index) {
+          @let p = daten.personen[pe.index];
+          @let e = pe.ergebnis;
+          @let nicht = e.einstufung === 'NICHT_MOEGLICH';
+          @let pruefen = e.einstufung === 'PRUEFUNG';
           @let partner = p.beziehung === 'EHEPARTNER' || p.beziehung === 'LEBENSPARTNER';
-          @let ausbildung = ['SCHULE', 'AUSBILDUNG', 'STUDIUM', 'FREIWILLIGES_JAHR'].includes(p.taetigkeit);
-          @let minijob = (p.einkommen?.minijob || 0) > 0;
-          @let grenze = minijob ? p._grenzeMinijob : p._grenze;
-          @let ausland = p.wohnsitzDeutschland === 'NEIN';
-          @let eigeneVersicherung = (p.vorversicherung === 'GESETZLICH' || p.vorversicherung === 'PRIVAT') && !p.vorversicherungEnde;
-          @let versicherungsfrei = p.versicherungsfreiOderBefreit === true;
-          @let hauptberuflich = p.selbststaendig === true && ((p.wochenstunden || 0) > 20 || (p.beschaeftigte || 0) >= 1);
-          @let minijobZuHoch = (p.einkommen?.minijob || 0) > p._grenzeMinijob;
-          @let einkommenZuHoch = (p._einkommen || 0) > grenze;
-          @let erwerbstaetig = kind && p._alter >= 18 && p.taetigkeit === 'ERWERBSTAETIG';
-          @let ueber23 = kind && p._alter >= 23 && p.taetigkeit === 'NICHT_ERWERBSTAETIG' && !p.behinderung;
-          @let ueber25 = kind && p._alter >= 25 && !p.behinderung && !(p.dienste?.length && p._alter < 26);
-          @let ohneHaushalt = (p.beziehung === 'STIEFKIND' || (p.beziehung === 'ENKELKIND' && !p.elternteilFamilienversichert)) && !p.imHaushalt && !p.ueberwiegendUnterhalten;
-          @let keinPflegekind = p.beziehung === 'PFLEGEKIND' && (p.pflegeBerufsmaessig || !p.pflegeLangfristig);
-          @let ohneEinwilligung = p.beziehung === 'ADOPTIONSPFLEGE' && !p.adoptionEinwilligung;
-          @let elternzeit = partner && p.mutterschutzOderElternzeit && p.vorversicherung !== 'GESETZLICH' && p.vorversicherung !== 'FAMILIENVERSICHERT';
-          @let selbstUnterhalt = kind && p.behinderung && p._alter >= 25 && p.selbstUnterhalt === 'JA';
-          @let nicht = ausland || eigeneVersicherung || versicherungsfrei || hauptberuflich || minijobZuHoch || einkommenZuHoch || erwerbstaetig || ueber23 || ueber25
-            || ohneHaushalt || keinPflegekind || ohneEinwilligung || elternzeit || selbstUnterhalt;
-          @let pruefung = !nicht && ((kind && p.behinderung && p._alter >= 25) || p.dienste?.length || p.beziehung === 'PFLEGEKIND' || p.beziehung === 'ADOPTIONSPFLEGE'
-            || (p.einkommen?.abfindung || 0) > 0);
-          <article class="person" [class.nicht]="nicht" [class.pruefung]="pruefung">
-            <div class="zeile"><strong>{{ p.vorname }} {{ p.nachname }}</strong><span class="leise klein">{{ beziehung[p.beziehung] || p.beziehung }}, {{ p._alter }} Jahre zum Beginn</span>
-              <span class="badge" [class.gruen]="!nicht && !pruefung" [class.rot]="nicht" [class.gelb]="pruefung">
-                {{ nicht ? 'nicht möglich' : pruefung ? 'Prüfung durch Sachbearbeitung' : 'voraussichtlich möglich' }}</span></div>
+          <article class="person" [class.nicht]="nicht" [class.pruefung]="pruefen">
+            <div class="zeile"><strong>{{ p.vorname }} {{ p.nachname }}</strong><span class="leise klein">{{ beziehung[p.beziehung] || p.beziehung }}, {{ e.alterBeiBeginn }} Jahre zum Beginn</span>
+              <span class="badge" [class.gruen]="!nicht && !pruefen" [class.rot]="nicht" [class.gelb]="pruefen">
+                {{ nicht ? 'nicht möglich' : pruefen ? 'Prüfung durch Sachbearbeitung' : 'voraussichtlich möglich' }}</span></div>
             <ul class="gruende">
-              @if (ausland) { <li>Familienversichert werden kann nur, wer in Deutschland wohnt oder sich gewöhnlich hier aufhält.</li> }
-              @if (eigeneVersicherung) { <li>Die eigene Versicherung besteht weiter – ohne Ende ist keine Familienversicherung möglich.</li> }
-              @if (versicherungsfrei) { <li>Versicherungsfreie oder von der Versicherungspflicht befreite Personen sind nicht familienversichert.</li> }
-              @if (hauptberuflich) { <li>Die Selbstständigkeit gilt als hauptberuflich (mehr als 20 Wochenstunden oder mit Beschäftigten).</li> }
-              @if (minijobZuHoch) { <li>Der Minijob liegt über {{ euro(p._grenzeMinijob) }} – die Beschäftigung ist dann versicherungspflichtig.</li> }
-              @else if (einkommenZuHoch) { <li>Das Gesamteinkommen von {{ euro(p._einkommen) }} liegt über der Grenze von {{ euro(grenze) }}{{ minijob ? ' (Minijob)' : '' }}.</li> }
-              @if (erwerbstaetig) { <li>Erwerbstätige Kinder sind nur bis 18 mitversichert.</li> }
-              @if (ueber23) { <li>Kinder ohne Erwerbstätigkeit sind nur bis 23 mitversichert.</li> }
-              @if (ueber25) { <li>Ab 25 ist eine Familienversicherung nur bei Behinderung oder – höchstens zwölf Monate – nach einem Dienst möglich.</li> }
-              @if (ohneHaushalt) { <li>Stief- und Enkelkinder müssen in Ihrem Haushalt leben oder überwiegend von Ihnen unterhalten werden.</li> }
-              @if (keinPflegekind) { <li>Ein Pflegekind muss auf Dauer und nicht berufsmäßig in Ihrem Haushalt leben.</li> }
-              @if (ohneEinwilligung) { <li>Für ein Kind in Adoptionspflege ist die Einwilligung der leiblichen Eltern nötig.</li> }
-              @if (elternzeit) { <li>In Mutterschutz oder Elternzeit nur, wenn vorher eine gesetzliche Versicherung bestand.</li> }
-              @if (selbstUnterhalt) { <li>Über 25 nur, wenn sich das Kind wegen der Behinderung nicht selbst unterhalten kann.</li> }
-              @if (pruefung) {
-                @if (p.behinderung && p._alter >= 25) { <li>Familienversicherung ohne Altersgrenze wegen Behinderung – wir prüfen die Nachweise.</li> }
-                @if (p.dienste?.length) { <li>Verlängerung durch Dienstzeiten – wir prüfen die Dienstzeitbescheinigung.</li> }
-                @if (p.beziehung === 'PFLEGEKIND' || p.beziehung === 'ADOPTIONSPFLEGE') { <li>Wir prüfen den Nachweis des Pflege- bzw. Adoptionspflegeverhältnisses.</li> }
-                @if ((p.einkommen?.abfindung || 0) > 0) { <li>Eine Abfindung kann vorübergehend als Einkommen zählen – wir prüfen den Zeitraum.</li> }
+              @for (g of e.gruende; track $index) { <li>{{ g.text }}</li> }
+              @if (!nicht && !pruefen) {
+                <li>Einkommen {{ euro(e.gesamteinkommen) }} von höchstens {{ euro(e.grenze) }}{{ e.endeVoraussichtlich ? ', voraussichtlich bis ' + datum(e.endeVoraussichtlich) : '' }}.</li>
               }
-              @if (!nicht && !pruefung) { <li>Einkommen {{ euro(p._einkommen || 0) }} von höchstens {{ euro(grenze) }}{{ kind && p._alter >= 18 ? (ausbildung ? ', in Ausbildung' : '') : '' }}.</li> }
             </ul>
             @if (nicht) {
               <p class="klein">{{ partner ? 'Eine eigene Versicherung ist möglich, z. B. als freiwilliges Mitglied.' : p.taetigkeit === 'STUDIUM' ? 'Studierende können sich in der studentischen Krankenversicherung versichern.' : 'Eine eigene Versicherung ist möglich.' }}
@@ -120,6 +87,29 @@ export class FamilienversicherungAntragComponent implements OnInit, HatUngespeic
 
   euro(n: number | undefined): string {
     return (n ?? 0).toLocaleString('de-DE', { style: 'currency', currency: 'EUR' });
+  }
+
+  datum(iso: string): string {
+    return `${iso.slice(8, 10)}.${iso.slice(5, 7)}.${iso.slice(0, 4)}`;
+  }
+
+  private letzte?: { schluessel: string; personen: PersonErgebnis[] };
+
+  /**
+   * Vorprüfung je Person mit denselben Regeln wie beim Absenden und wie POST /api/familie/vorpruefung: Kontext (heutiges Datum,
+   * Einkommen des Mitglieds, gespeicherte Angehörige) kommt vom Server mit der Formulardefinition.
+   */
+  pruefung(daten: Record<string, any>, kontext: Record<string, any>): PersonErgebnis[] {
+    const schluessel = JSON.stringify([daten, kontext]);
+    if (this.letzte?.schluessel !== schluessel) {
+      const angehoerige = (kontext?.['angehoerige'] ?? []) as Familienmitglied[];
+      const r = antragPruefen(daten ?? {}, {
+        heute: kontext?.['heute'] ?? new Date().toLocaleDateString('sv-SE'), mitgliedEinkommenMonat: Number(kontext?.['mitgliedEinkommenMonat']) || 0,
+        mitgliedFamilienversichert: kontext?.['mitgliedFamilienversichert'] === true, partnerVorhanden: kontext?.['partnerVorhanden'] === true,
+      }, angehoerige);
+      this.letzte = { schluessel, personen: r.personen };
+    }
+    return this.letzte.personen;
   }
 
   ungespeichert() {
