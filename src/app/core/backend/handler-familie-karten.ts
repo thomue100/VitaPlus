@@ -8,8 +8,6 @@ import { Kontext, PARTNER } from './familienregeln';
 import { ende, fristenNachholen } from './familienfristen';
 import { anhaengePruefen } from './handler-vorgaenge';
 
-const KIND_BEZIEHUNGEN = ['KIND', 'STIEFKIND', 'ENKELKIND'];
-
 function familieListe(a: Anfrage) {
   // Fälliges nachholen: Nachweis-Anfragen, Ende ohne Nachweis, Bestandsprüfung
   fristenNachholen(a.store, a.benutzer);
@@ -50,70 +48,6 @@ function vorpruefung(a: Anfrage) {
   const laufend = a.store.familie.filter(f => f.hauptversicherterId === a.benutzer!.id && !['ABGELEHNT', 'BEENDET'].includes(f.status));
   const antrag = { personen: [person], ...(person.mitgliedEinkommen !== undefined ? { mitgliedEinkommen: person.mitgliedEinkommen } : {}) };
   return { ergebnis: antragPruefen(antrag, familienKontext(a), laufend).personen[0].ergebnis };
-}
-
-function familieAnmelden(a: Anfrage) {
-  const b = a.benutzer!;
-  const d = a.body || {};
-  pflicht(d.vorname, 'vorname');
-  pflicht(d.nachname, 'nachname');
-  pflicht(d.geburtsdatum, 'geburtsdatum');
-  pflicht(d.beziehung, 'beziehung');
-  pflicht(d.geschlecht, 'geschlecht');
-  const gd = parseIso(d.geburtsdatum);
-  if (gd > heute()) throw new ApiFehler(400, 'Das Geburtsdatum darf nicht in der Zukunft liegen.', 'geburtsdatum');
-  const alter = alterAm(d.geburtsdatum);
-  const eigene = a.store.familie.filter(f => f.hauptversicherterId === b.id && f.status !== 'ABGELEHNT' && f.status !== 'BEENDET');
-
-  if (eigene.some(f => f.vorname.trim().toLowerCase() === String(d.vorname).trim().toLowerCase() && f.geburtsdatum === d.geburtsdatum)) {
-    throw new ApiFehler(409, 'Diese Person ist bereits bei Ihnen familienversichert oder angemeldet.');
-  }
-  if (['EHEPARTNER', 'LEBENSPARTNER'].includes(d.beziehung)) {
-    if (eigene.some(f => ['EHEPARTNER', 'LEBENSPARTNER'].includes(f.beziehung))) {
-      throw new ApiFehler(409, 'Es ist bereits ein Ehe- bzw. Lebenspartner familienversichert.', 'beziehung');
-    }
-    if (alter < 18) throw new ApiFehler(400, 'Bitte prüfen Sie das Geburtsdatum.', 'geburtsdatum');
-  }
-  if (KIND_BEZIEHUNGEN.includes(d.beziehung)) {
-    if (alter >= 25 && !d.behinderung) {
-      throw new ApiFehler(422, 'Kinder können nur bis zur Vollendung des 25. Lebensjahres familienversichert werden.', 'geburtsdatum', 'ALTERSGRENZE');
-    }
-    if (alter >= 18 && !d.inAusbildung && !d.behinderung) {
-      throw new ApiFehler(422, 'Kinder ab 18 Jahren können nur während einer Schul- oder Berufsausbildung oder eines Studiums familienversichert werden.', 'inAusbildung', 'ALTERSGRENZE');
-    }
-    if (d.beziehung === 'ENKELKIND' && !d.ueberwiegendUnterhalten) {
-      throw new ApiFehler(422, 'Enkelkinder können nur familienversichert werden, wenn Sie sie überwiegend unterhalten.', 'ueberwiegendUnterhalten');
-    }
-    if (d.beziehung === 'STIEFKIND' && !d.imHaushalt) {
-      throw new ApiFehler(422, 'Stiefkinder müssen in Ihrem Haushalt leben.', 'imHaushalt');
-    }
-  }
-  if (d.anderweitigVersichert) throw new ApiFehler(422, 'Wer selbst gesetzlich oder privat versichert ist, kann nicht familienversichert werden.', 'anderweitigVersichert');
-  if (d.hauptberuflichSelbststaendig) throw new ApiFehler(422, 'Eine hauptberufliche Selbstständigkeit schließt die Familienversicherung aus.', 'hauptberuflichSelbststaendig');
-  const einkommen = Number(d.einkommenMonat) || 0;
-  const grenze = d.minijob ? grenzwerte(heute()).minijob : grenzwerte(heute()).gesamteinkommen;
-  if (einkommen > grenze) {
-    throw new ApiFehler(422, `Das regelmäßige monatliche Gesamteinkommen darf ${grenze} € nicht überschreiten.`, 'einkommenMonat', 'EINKOMMEN');
-  }
-  if (alter >= 15) anhaengePruefen(d.anhaenge, false, 2);
-
-  const f: Familienmitglied = {
-    id: neueId('f'), hauptversicherterId: b.id, vorname: String(d.vorname).trim(), nachname: String(d.nachname).trim(),
-    geburtsdatum: d.geburtsdatum, geschlecht: d.geschlecht, beziehung: d.beziehung, status: 'BEANTRAGT', einkommenMonat: einkommen,
-    inAusbildung: !!d.inAusbildung, anderweitigVersichert: false, beantragtAm: heuteIso(),
-  };
-  const v = {
-    id: neueId('v'), vorgangsnummer: neueVorgangsnummer(), zustaendig: 'Mitgliedschaft & Beiträge', benutzerId: b.id, typ: 'FAMILIENVERSICHERUNG' as const,
-    titel: `Familienversicherung für ${f.vorname} ${f.nachname}`, status: 'EINGEREICHT' as const, erstelltAm: jetztIso(), geaendertAm: jetztIso(),
-    daten: { familienmitgliedId: f.id, beziehung: f.beziehung, geburtsdatum: f.geburtsdatum, einkommenMonat: einkommen, minijob: !!d.minijob,
-      inAusbildung: !!d.inAusbildung, ausbildungsende: d.ausbildungsende || null, vorversicherung: d.vorversicherung || null, beginn: d.beginn || heuteIso() },
-    anhaenge: d.anhaenge || [], historie: [],
-  };
-  statusSetzen(v as any, 'EINGEREICHT', 'Anmeldung zur Familienversicherung eingereicht', voller(b));
-  f.vorgangId = v.id;
-  a.store.familie.push(f);
-  eingangErfassen(a.store, v as any);
-  return { familienmitglied: f, vorgang: v };
 }
 
 function familieAbmelden(a: Anfrage) {
@@ -242,7 +176,6 @@ export const FAMILIE_KARTEN_ROUTEN: Route[] = [
   { methode: 'GET', muster: '/api/grenzwerte', handler: () => ({ jahre: GRENZWERTE, aktuellesJahr: grenzwerte(heute()).jahr, fortgeschrieben: fortgeschrieben(heute()) }), oeffentlich: true },
   { methode: 'GET', muster: '/api/familie', handler: familieListe, rolle: 'VERSICHERTER' },
   { methode: 'POST', muster: '/api/familie/vorpruefung', handler: vorpruefung, rolle: 'VERSICHERTER' },
-  { methode: 'POST', muster: '/api/familie', handler: familieAnmelden, rolle: 'VERSICHERTER' },
   { methode: 'POST', muster: '/api/familie/:id/abmelden', handler: familieAbmelden, rolle: 'VERSICHERTER' },
   { methode: 'GET', muster: '/api/karten', handler: kartenListe, rolle: 'VERSICHERTER' },
   { methode: 'POST', muster: '/api/karten/:id/sperren', handler: karteSperren, rolle: 'VERSICHERTER' },

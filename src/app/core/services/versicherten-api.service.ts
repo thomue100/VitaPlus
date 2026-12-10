@@ -61,9 +61,6 @@ export class FamilieApi {
   liste() {
     return firstValueFrom(this.http.get<FamilienEintrag[]>('/api/familie'));
   }
-  anmelden(daten: any) {
-    return firstValueFrom(this.http.post<{ familienmitglied: Familienmitglied; vorgang: Vorgang }>('/api/familie', daten));
-  }
   abmelden(id: string, zum: string, grund: string) {
     return firstValueFrom(this.http.post<Familienmitglied>(`/api/familie/${id}/abmelden`, { zum, grund }));
   }
