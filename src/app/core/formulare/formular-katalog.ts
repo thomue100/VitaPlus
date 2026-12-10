@@ -689,7 +689,8 @@ export const FORMULARE: FormularDef[] = [
             f.datum('vorversicherungEnde', 'Die bisherige Versicherung endet bzw. endete am', { sichtbarWenn: { feld: 'vorversicherung', in: ['GESETZLICH', 'PRIVAT', 'FAMILIENVERSICHERT'] },
               hilfe: 'Die Familienversicherung schließt nahtlos am Folgetag an.' }),
             f.check('versicherungsfreiOderBefreit', 'Die Person ist versicherungsfrei (z. B. Beamtin/Beamter) oder von der Versicherungspflicht befreit', {
-              sichtbarWenn: { eine: [{ feld: 'beziehung', in: PARTNERARTEN }, { feld: '_alter', mindestens: 16 }] } }),
+              hilfe: 'Ein Minijob zählt hier nicht: Wer nur wegen eines Minijobs versicherungsfrei ist, kann familienversichert werden. Das Einkommen tragen Sie unten ein.',
+              sichtbarWenn:{ eine: [{ feld: 'beziehung', in: PARTNERARTEN }, { feld: '_alter', mindestens: 16 }] } }),
             f.check('mutterschutzOderElternzeit', 'Die Person ist derzeit in Mutterschutz oder Elternzeit', { sichtbarWenn: { feld: 'beziehung', in: PARTNERARTEN } }),
             f.check('teilrente', 'Die Person bezieht eine Altersrente als Teilrente', { sichtbarWenn: { feld: 'beziehung', in: PARTNERARTEN } }),
             f.betrag('vollrenteMonat', 'Monatliche Rente bei Bezug als Vollrente (Zahlbetrag)', { min: 0, sichtbarWenn: { feld: 'teilrente', gleich: true },
