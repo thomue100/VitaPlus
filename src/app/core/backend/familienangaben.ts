@@ -27,6 +27,28 @@ export function geburtFeld(g: Grund): string | undefined {
   return g.feld === 'andererElternteil.einkommenMonat' ? 'einkommenAnderesElternteil' : g.feld === 'andererElternteil.wahl' ? 'versicherungUeber' : undefined;
 }
 
+/** Angaben, die bei der Anmeldung geprüft und gespeichert wurden und die der Fragebogen nicht erneut abfragt */
+export const GESPEICHERTE_VORAUSSETZUNGEN = ['imHaushalt', 'ueberwiegendUnterhalten', 'elternteilFamilienversichert',
+  'pflegeLangfristig', 'pflegeBerufsmaessig', 'adoptionEinwilligung', 'adoptionAufnahmedatum', 'dienste', 'andererElternteil'];
+
+/**
+ * Gespeicherte Voraussetzungen übernehmen: Haushalt und Unterhalt, Pflege- und Adoptionspflegeverhältnis, Dienstzeiten,
+ * anderer Elternteil. Eine gespeicherte Behinderung gilt als festgestellt, innerhalb der Altersgrenzen eingetreten und ohne
+ * Fähigkeit, sich selbst zu unterhalten (so wurde sie bei der Anmeldung geprüft).
+ */
+function gespeicherteVoraussetzungen(person: object): Record<string, any> {
+  const f = person as Record<string, any>;
+  const p: Record<string, any> = {};
+  for (const feld of GESPEICHERTE_VORAUSSETZUNGEN) {
+    if (f[feld] !== undefined && f[feld] !== null) p[feld] = structuredClone(f[feld]);
+  }
+  if (f['behinderung'] === true) {
+    Object.assign(p, { behinderung: true, selbstUnterhalt: 'NEIN',
+      behinderungSeit: typeof f['behinderungSeit'] === 'string' && f['behinderungSeit'].length >= 10 ? f['behinderungSeit'] : f['geburtsdatum'] });
+  }
+  return p;
+}
+
 /** Fragebogen: gespeicherte Person mit den aktuellen Angaben (Status, Einkommen, Ausland, eigene Versicherung) */
 export function ausFragebogen(f: Familienmitglied, d: Record<string, any>): Record<string, any> {
   const status = d['status'];
@@ -38,7 +60,7 @@ export function ausFragebogen(f: Familienmitglied, d: Record<string, any>): Reco
   return {
     // Nach Scheidung bzw. Aufhebung der Lebenspartnerschaft ist die Person kein Ehe- oder Lebenspartner mehr
     beziehung: d['geschieden'] === true && ['EHEPARTNER', 'LEBENSPARTNER'].includes(f.beziehung) ? 'GESCHIEDEN' : f.beziehung,
-    vorname: f.vorname, nachname: f.nachname, geburtsdatum: f.geburtsdatum, wohnsitzDeutschland: !d['wohnsitzAusland'],
+    vorname: f.vorname, nachname: f.nachname, geburtsdatum: f.geburtsdatum, ...gespeicherteVoraussetzungen(f), wohnsitzDeutschland: !d['wohnsitzAusland'],
     // Beschäftigte und anderweitig Versicherte haben eine eigene Versicherung
     vorversicherung: d['anderweitigVersichert'] || status === 'BESCHAEFTIGT' ? 'GESETZLICH' : 'KEINE',
     beginn: heuteIso(), taetigkeit, ...(d['ausbildungEnde'] ? { ausbildungEnde: d['ausbildungEnde'] } : {}),

@@ -1,5 +1,6 @@
 import { Familienmitglied } from '../models';
-import { AUSBILDUNG, Einstufung, Ergebnis, gesamteinkommen, Grund, Kontext, PARTNER, pruefen } from './familienregeln';
+import { GESPEICHERTE_VORAUSSETZUNGEN } from './familienangaben';
+import { AUSBILDUNG, dienstTage, Einstufung, Ergebnis, gesamteinkommen, Grund, Kontext, PARTNER, pruefen } from './familienregeln';
 
 /**
  * Anmeldung zur Familienversicherung: jede Person nach den Familienregeln, dazu der Abgleich mit gespeicherten
@@ -62,16 +63,6 @@ export function antragPruefen(daten: Record<string, any>, kontext: Kontext, lauf
   return ergebnis;
 }
 
-function dienstTage(p: Record<string, any>): number {
-  let tage = 0;
-  for (const d of Array.isArray(p['dienste']) ? p['dienste'] : []) {
-    if (/^d{4}-d{2}-d{2}/.test(d?.von || '') && /^d{4}-d{2}-d{2}/.test(d?.bis || '')) {
-      tage += Math.max(0, Math.round((Date.parse(d.bis) - Date.parse(d.von)) / 86_400_000) + 1);
-    }
-  }
-  return tage;
-}
-
 /** Gespeicherte Angaben zu einer angemeldeten Person (Status beantragt) */
 export function mitgliedAus(p: Record<string, any>, e: Ergebnis): Partial<Familienmitglied> {
   return {
@@ -80,7 +71,10 @@ export function mitgliedAus(p: Record<string, any>, e: Ergebnis): Partial<Famili
     beginn: e.beginn, endeVoraussichtlich: e.endeVoraussichtlich, ...(p['ausbildungEnde'] ? { ausbildungEnde: p['ausbildungEnde'] } : {}),
     ...(p['taetigkeit'] ? { taetigkeit: p['taetigkeit'] } : {}),
     // Ohne Altersgrenze nur bei Behinderung, wenn sich die Person nicht selbst unterhalten kann
-    behinderung: p['behinderung'] === true && p['selbstUnterhalt'] !== 'JA',
+    behinderung: p['behinderung'] === true && !(p['selbstUnterhalt'] === true || p['selbstUnterhalt'] === 'JA'),
+    ...(p['behinderung'] === true && !(p['selbstUnterhalt'] === true || p['selbstUnterhalt'] === 'JA') && p['behinderungSeit'] ? { behinderungSeit: p['behinderungSeit'] } : {}),
     ...(dienstTage(p) > 0 ? { dienstTage: dienstTage(p) } : {}),
+    // Voraussetzungen für die spätere Bestandsprüfung (familienangaben.ts#ausFragebogen)
+    ...Object.fromEntries(GESPEICHERTE_VORAUSSETZUNGEN.filter(feld => p[feld] !== undefined && p[feld] !== null).map(feld => [feld, structuredClone(p[feld])])),
   } as Partial<Familienmitglied>;
 }

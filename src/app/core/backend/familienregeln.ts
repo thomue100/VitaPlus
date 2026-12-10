@@ -9,6 +9,8 @@ export const PARTNER = ['EHEPARTNER', 'LEBENSPARTNER'];
 export const KINDER = ['KIND', 'STIEFKIND', 'ENKELKIND', 'PFLEGEKIND', 'ADOPTIONSPFLEGE'];
 const LEIBLICH_ODER_STIEF = ['KIND', 'STIEFKIND', 'ADOPTIONSPFLEGE'];
 export const AUSBILDUNG = ['SCHULE', 'AUSBILDUNG', 'STUDIUM', 'FREIWILLIGES_JAHR'];
+/** Dienste, die die Altersgrenze von 25 Jahren verlängern (Wehrdienst, Freiwilligendienst, Entwicklungsdienst) */
+export const DIENSTARTEN = ['WEHRDIENST', 'FREIWILLIGENDIENST', 'ENTWICKLUNGSDIENST'];
 
 const VERLAENGERUNG_MAX_TAGE = 365;
 const SPARER_PAUSCHBETRAG = 1000;
@@ -145,6 +147,17 @@ export function mitMinijob(p: Angaben): boolean {
   return betrag(p['einkommen'], 'minijob') > 0;
 }
 
+/** Kalendertage der Dienste unter „dienste“; es zählen nur die Dienstarten nach DIENSTARTEN. */
+export function dienstTage(p: Angaben): number {
+  let tage = 0;
+  for (const dienst of Array.isArray(p['dienste']) ? p['dienste'] : []) {
+    if (!DIENSTARTEN.includes(text(dienst, 'art'))) continue;
+    const von = datum(dienst, 'von'), bis = datum(dienst, 'bis');
+    if (von !== null && bis !== null && bis >= von) tage += tageZwischen(von, bis) + 1;
+  }
+  return tage;
+}
+
 // ---------------------------------------------------------------- Prüfung
 
 /** Beginn: Wunschtermin, frühestens nach dem Ende der Vorversicherung, ab Geburt bzw. ab Aufnahme in Adoptionspflege. */
@@ -249,15 +262,14 @@ export function pruefen(p: Angaben, k: Kontext): Ergebnis {
 
     const taetigkeit = text(p, 'taetigkeit');
     const bis18 = vollendung(geburt, 18), bis23 = vollendung(geburt, 23), bis25 = vollendung(geburt, 25);
-    let dienstTage = 0;
-    for (const dienst of Array.isArray(p['dienste']) ? p['dienste'] : []) {
-      const von = datum(dienst, 'von'), bis = datum(dienst, 'bis');
-      if (von !== null && bis !== null && bis >= von) dienstTage += tageZwischen(von, bis) + 1;
+    const tage = dienstTage(p);
+    if ((Array.isArray(p['dienste']) ? p['dienste'] : []).some((d: Angaben) => !DIENSTARTEN.includes(text(d, 'art')))) {
+      hinweise.push('Die Altersgrenze verlängern nur Wehrdienst, Freiwilligendienst oder Entwicklungsdienst; andere Zeiten zählen nicht.');
     }
-    const verlaengerung = Math.min(dienstTage, VERLAENGERUNG_MAX_TAGE);
+    const verlaengerung = Math.min(tage, VERLAENGERUNG_MAX_TAGE);
     const bis25verlaengert = plusTage(bis25, verlaengerung);
-    if (dienstTage > 0) nachweise.add('DIENSTZEIT');
-    if (dienstTage > VERLAENGERUNG_MAX_TAGE) hinweise.push('Dienstzeiten verlängern die Altersgrenze um höchstens zwölf Monate.');
+    if (tage > 0) nachweise.add('DIENSTZEIT');
+    if (tage > VERLAENGERUNG_MAX_TAGE) hinweise.push('Dienstzeiten verlängern die Altersgrenze um höchstens zwölf Monate.');
 
     if (alter < 18) ende = bis18;
     else if (AUSBILDUNG.includes(taetigkeit)) {
