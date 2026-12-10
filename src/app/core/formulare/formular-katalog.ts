@@ -691,6 +691,11 @@ export const FORMULARE: FormularDef[] = [
             f.check('versicherungsfreiOderBefreit', 'Die Person ist versicherungsfrei (z. B. Beamtin/Beamter) oder von der Versicherungspflicht befreit', {
               sichtbarWenn: { eine: [{ feld: 'beziehung', in: PARTNERARTEN }, { feld: '_alter', mindestens: 16 }] } }),
             f.check('mutterschutzOderElternzeit', 'Die Person ist derzeit in Mutterschutz oder Elternzeit', { sichtbarWenn: { feld: 'beziehung', in: PARTNERARTEN } }),
+            f.check('teilrente', 'Die Person bezieht eine Altersrente als Teilrente', { sichtbarWenn: { feld: 'beziehung', in: PARTNERARTEN } }),
+            f.betrag('vollrenteMonat', 'Monatliche Rente bei Bezug als Vollrente (Zahlbetrag)', { min: 0, sichtbarWenn: { feld: 'teilrente', gleich: true },
+              hilfe: 'Steht im Rentenbescheid. Die tatsächlich gezahlte Teilrente tragen Sie unten beim Einkommen ein.' }),
+            f.radio('vorTeilrenteGesetzlich', 'War die Person unmittelbar vor Beginn der Teilrente gesetzlich krankenversichert (auch familienversichert)?', jaNein, {
+              sichtbarWenn: { feld: 'teilrente', gleich: true } }),
             // Einkommen
             f.check('selbststaendig', 'Die Person ist selbstständig tätig', { sichtbarWenn: { eine: [{ feld: 'beziehung', in: PARTNERARTEN }, { feld: '_alter', mindestens: 15 }] } }),
             f.zahl('wochenstunden', 'Wochenstunden der Selbstständigkeit', { min: 0, max: 80, sichtbarWenn: { feld: 'selbststaendig', gleich: true } }),
