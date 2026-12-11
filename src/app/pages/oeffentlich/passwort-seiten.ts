@@ -31,7 +31,7 @@ import { DatumEingabeComponent } from '../../shared/datum-eingabe.component';
           </div>
           <div class="aktionen"><button class="btn primaer" type="submit">Link anfordern</button><a routerLink="/anmelden">Abbrechen</a></div>
         </form>
-        <p class="klein leise mt">Keine E-Mail-Adresse mehr? Melden Sie sich mit dem <a routerLink="/anmelden/identitaet" [queryParams]="{ verfahren: 'EID' }">Online-Ausweis</a> an oder rufen Sie uns an.</p>
+        <p class="klein leise mt">Keine E-Mail-Adresse mehr? Melden Sie sich mit dem <a routerLink="/ausweis" [queryParams]="{ zweck: 'ANMELDUNG_EID' }">Online-Ausweis</a> an oder rufen Sie uns an.</p>
       }
     </section>`,
 })

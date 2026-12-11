@@ -40,12 +40,6 @@ export class SitzungService {
     return r === 'SACHBEARBEITER' ? '/sachbearbeitung' : r === 'ADMIN' ? '/admin' : '/start';
   }
 
-  async anmeldenExtern(verfahren: 'GESUNDHEITSID' | 'EID', versichertennummer: string, pin: string): Promise<LoginAntwort> {
-    const a = await firstValueFrom(this.http.post<LoginAntwort>('/api/auth/extern', { verfahren, versichertennummer, pin }));
-    this.abschliessen(a);
-    return a;
-  }
-
   /** Anmeldung mit dem Code des Identitätsdienstes (Online-Ausweis bzw. GesundheitsID) */
   async anmeldenMitAusweis(code: string, verfahren: 'GESUNDHEITSID' | 'EID'): Promise<LoginAntwort> {
     const a = await firstValueFrom(this.http.post<LoginAntwort>('/api/auth/ausweis', { code, verfahren }));

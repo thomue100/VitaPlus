@@ -11,7 +11,6 @@ export const routes: Routes = [
   { path: 'anmelden/entsperren', canActivate: [gastGuard], title: 'Zugang entsperren – VitaPlus', loadComponent: () => import('./pages/oeffentlich/entsperren.component').then(m => m.EntsperrenComponent) },
   { path: 'anmelden/ausweis', canActivate: [gastGuard], title: 'Anmeldung – VitaPlus', loadComponent: () => import('./pages/oeffentlich/ausweis-rueckkehr.component').then(m => m.AusweisRueckkehrComponent) },
   { path: 'ausweis', title: 'Identitätsdienst (Demo) – VitaPlus', loadComponent: () => import('./pages/oeffentlich/ausweis-dienst.component').then(m => m.AusweisDienstComponent) },
-  { path: 'anmelden/identitaet', canActivate: [gastGuard], title: 'Identifizierung – VitaPlus', loadComponent: () => import('./pages/oeffentlich/identitaet.component').then(m => m.IdentitaetComponent) },
   { path: 'registrieren', canActivate: [gastGuard], title: 'Registrieren – VitaPlus', loadComponent: () => import('./pages/oeffentlich/registrieren.component').then(m => m.RegistrierenComponent) },
   { path: 'aktivieren', title: 'Zugang aktivieren – VitaPlus', loadComponent: () => import('./pages/oeffentlich/passwort-seiten').then(m => m.AktivierenComponent) },
   { path: 'fragebogen', title: 'Fragebogen beantworten – VitaPlus', loadComponent: () => import('./pages/oeffentlich/fragebogen.component').then(m => m.FragebogenComponent) },
