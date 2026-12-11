@@ -8,7 +8,8 @@ export const fehlertext: ErrorTranslator = (fehler, _t, uischema?: UISchemaEleme
   const p = fehler.params as any;
   const s = fehler.parentSchema as any;
   switch (fehler.keyword) {
-    case 'required': return 'Bitte füllen Sie dieses Feld aus.';
+    // Nicht angehakte Pflicht-Checkbox: Wert fehlt ganz – derselbe Text wie im Backend
+    case 'required': return s?.properties?.[p?.missingProperty]?.type === 'boolean' ? 'Bitte bestätigen Sie diese Angabe.' : 'Bitte füllen Sie dieses Feld aus.';
     case 'const': return s?.type === 'boolean' ? 'Bitte bestätigen Sie diese Angabe.' : 'Bitte wählen Sie eine gültige Option.';
     case 'oneOf':
     case 'enum': return 'Bitte wählen Sie eine gültige Option.';
