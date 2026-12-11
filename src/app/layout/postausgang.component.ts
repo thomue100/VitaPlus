@@ -32,9 +32,9 @@ import { Tab, TabList, TabPanel, Tabs } from '@angular/aria/tabs';
         <div ngTabs>
           <div class="demo-reiter" ngTabList [(selectedTab)]="reiter" selectionMode="follow" aria-label="Bereiche der Demo-Umgebung">
             <button type="button" ngTab value="post" [class.aktiv]="reiter() === 'post'">E-Mail, SMS &amp; Briefe @if (ungelesen()) { ({{ ungelesen() }}) }</button>
-            <button type="button" ngTab value="test" [class.aktiv]="reiter() === 'test'">Testdaten</button>
+            <button type="button" ngTab value="testdaten" [class.aktiv]="reiter() === 'testdaten'">Testdaten</button>
           </div>
-        <div ngTabPanel value="test" [hidden]="reiter() !== 'test'">
+        <div ngTabPanel value="testdaten" [hidden]="reiter() !== 'testdaten'">
           <section class="werkzeuge">
             <h3>Hintergrundverarbeitung</h3>
             <p class="klein leise">Anträge werden nach kurzer Zeit automatisch bearbeitet. Mit dem Zeitraffer vergeht für alle offenen Vorgänge sofort eine Stunde.</p>
@@ -186,7 +186,7 @@ export class PostausgangComponent implements OnInit, OnDestroy {
 
   constructor() {
     // Beim Wechsel auf „Testdaten“ den aktuellen Stand laden
-    effect(() => { if (this.reiter() === 'test' && this.offen()) { this.statusLaden(); this.kassenwahlLaden(); } });
+    effect(() => { if (this.reiter() === 'testdaten' && this.offen()) { this.statusLaden(); this.kassenwahlLaden(); } });
   }
 
   ngOnInit() {

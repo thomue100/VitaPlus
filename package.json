@@ -7,7 +7,6 @@
     "start": "ng serve",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test",
     "formularkatalog": "node scripts/formularkatalog.mjs"
   },
   "private": true,
