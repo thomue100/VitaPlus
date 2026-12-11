@@ -1,4 +1,5 @@
 import { DIGA_LISTE, DMP_PROGRAMME } from '../konfiguration';
+import { KINDERKRANKENGELD_ALTERSGRENZE } from '../grenzwerte';
 import { FeldDef, FormularDef, Option } from './formular-typen';
 
 export const o = (...werte: [string, string][]): Option[] => werte.map(([wert, text]) => ({ wert, text }));
@@ -209,7 +210,7 @@ export const FORMULARE: FormularDef[] = [
   {
     code: 'KINDERKRANKENGELD', titel: 'Kinderkrankengeld beantragen', kurz: 'Kinderkrankengeld', kategorie: 'FAMILIE', zustaendig: 'Leistungen', bearbeitungTage: 5, entwurfErlaubt: false,
     nurFuer: ['ANGESTELLT'], suchbegriffe: ['kind krank', 'kinderkrank', 'betreuung krankes kind'], lebenslagen: ['FAMILIE', 'KRANK'],
-    // Alter des gewählten Kindes am ersten Tag: Die Angabe zur Behinderung ist erst ab dem 12. Geburtstag nötig
+    // Alter des gewählten Kindes am ersten Tag: Die Angabe zur Behinderung ist erst ab der Altersgrenze nötig
     berechnet: [
       { name: '_kindGeburtsdatum', art: 'eintrag', liste: '_kontext.angehoerige', schluessel: 'id', wert: 'kindId', feld: 'geburtsdatum' },
       { name: '_kindAlter', art: 'alter', geburtsdatum: '_kindGeburtsdatum', stichtag: 'von' },
@@ -217,8 +218,8 @@ export const FORMULARE: FormularDef[] = [
     schritte: [{ titel: 'Angaben', felder: [
       { name: 'kindId', label: 'Erkranktes Kind', typ: 'kind', pflicht: true },
       f.datum('von', 'Erster Tag der Freistellung', { maxTageZurueck: 365 }), f.datum('bis', 'Letzter Tag der Freistellung'),
-      f.check('behinderung', 'Das Kind ist behindert und auf Hilfe angewiesen', { sichtbarWenn: { feld: '_kindAlter', mindestens: 12 },
-        hilfe: 'Ab dem 12. Geburtstag gibt es Kinderkrankengeld nur noch für Kinder mit Behinderung, die auf Hilfe angewiesen sind.' }),
+      f.check('behinderung', 'Das Kind ist behindert und auf Hilfe angewiesen', { sichtbarWenn: { feld: '_kindAlter', mindestens: KINDERKRANKENGELD_ALTERSGRENZE },
+        hilfe: `Ab dem ${KINDERKRANKENGELD_ALTERSGRENZE}. Geburtstag gibt es Kinderkrankengeld nur noch für Kinder mit Behinderung, die auf Hilfe angewiesen sind.` }),
       f.check('alleinerziehend', 'Ich bin alleinerziehend', { hilfe: 'Alleinerziehende haben Anspruch auf doppelt so viele Tage.' }),
       f.check('keineAndereBetreuung', 'Keine andere in meinem Haushalt lebende Person kann das Kind beaufsichtigen, betreuen oder pflegen', { pflicht: true }),
       f.betrag('nettoAusfall', 'Ausgefallenes Nettoarbeitsentgelt für diese Tage',

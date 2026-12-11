@@ -37,12 +37,16 @@ function jahr(jahr: number, gesamteinkommen: number, minijob: number, jahresarbe
   return {
     jahr, gesamteinkommen, minijob, jahresarbeitsentgeltgrenze, jahresarbeitsentgeltgrenzeMonat: Math.round(jahresarbeitsentgeltgrenze / 12 * 100) / 100,
     beitragsbemessungsgrenze,
-    kinderkrankengeld: { tageJeKind: kkg[0], tageJeKindAlleinerziehend: kkg[1], tageGesamt: kkg[2], tageGesamtAlleinerziehend: kkg[3], hoechstbetragTag: Math.round(beitragsbemessungsgrenze * 7 / 36) / 100 },
+    kinderkrankengeld: { tageJeKind: kkg[0], tageJeKindAlleinerziehend: kkg[1], tageGesamt: kkg[2], tageGesamtAlleinerziehend: kkg[3], hoechstbetragTag: Math.round(beitragsbemessungsgrenze * KINDERKRANKENGELD_HOECHST_PROZENT_BBG / 360) / 100 },
     endgueltig,
   };
 }
 
 /** Quellen: Sozialversicherungs-Rechengrößenverordnungen 2025–2027, § 8 Abs. 1a SGB IV, § 45 SGB V – gleichlautend mit dem Backend (GET /api/grenzwerte). */
+/** Kinderkrankengeld (§ 45 SGB V) wie Fachwerte im Backend: Altersgrenze des Kindes, Höchstbetrag je Tag in Prozent der Beitragsbemessungsgrenze */
+export const KINDERKRANKENGELD_ALTERSGRENZE = 12;
+export const KINDERKRANKENGELD_HOECHST_PROZENT_BBG = 70;
+
 export const GRENZWERTE: Jahreswerte[] = [
   jahr(2025, 535, 556, 73_800, 66_150, KINDERKRANKENGELD_ERHOEHT, true),
   jahr(2026, 565, 603, 77_400, 69_750, KINDERKRANKENGELD_ERHOEHT, true),
