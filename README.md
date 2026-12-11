@@ -7,57 +7,70 @@ Web-Frontend der Online-Geschäftsstelle der (fiktiven) VitaPlus Krankenkasse f�
 - Node.js 22 (LTS) oder neuer
 - npm 10
 
-## Start
+## Entwicklung
+
+Das Frontend braucht immer ein laufendes Backend (Repository `VitaPlus-backend`). Die Fachlogik liegt nur dort.
 
 ```bash
 npm install
 npm start
 ```
 
-Danach unter http://localhost:4200 öffnen.
+Danach unter http://localhost:4200 öffnen. Gegen welches Backend die Anwendung läuft, steht in `public/konfiguration.json`
+(siehe [Backend-Anbindung](#backend-anbindung)). Ausgeliefert zeigt sie auf das bereitgestellte Backend:
+
+```json
+{ "backend": { "basisUrl": "https://vitaplus-backend-latest.onrender.com" }, "demo": true }
+```
+
+**Gegen ein lokales Backend:** das Backend im Demo-Betrieb starten (README des Backends, Port 8080) und
+`public/konfiguration.json` lokal so ändern (nicht einchecken):
+
+```json
+{ "backend": { "basisUrl": "http://localhost:8080" }, "demo": true }
+```
+
+Das Backend muss den Ursprung des Entwicklungsservers zulassen: `ERLAUBTE_URSPRUENGE` muss `http://localhost:4200`
+enthalten (Standard des Backends).
 
 Produktions-Build: `npm run build` (Ausgabe unter `dist/`).
 
 ## Backend
 
-Die Anwendung bringt ein simuliertes Backend mit (`src/app/core/backend`). Alle Aufrufe an `/api/**` werden von
-einem HTTP-Interceptor lokal beantwortet. Die Daten liegen im `localStorage` des Browsers (Schlüssel `vp_db`,
-Sitzungen in `vp_sessions`). Zum Zurücksetzen auf den Auslieferungszustand diese Einträge in den Entwicklertools
-löschen und die Seite neu laden.
+Alle Aufrufe an `/api/**` gehen an das Backend. Daten, Sitzungen und hochgeladene Dateien liegen dort.
 
 - **Formular-Service:** Online-Anträge werden als JSON Schema und UI Schema ausgeliefert
   (`GET /api/formulare/{code}/definition`) und im Frontend mit [JSON Forms](https://jsonforms.io) und einem eigenen
   Renderer-Set (`src/app/shared/json-forms`) dargestellt. Jeder Schritt wird zusätzlich serverseitig vorgeprüft
   (`POST /api/formulare/{code}/pruefung`).
-- **Weiterverarbeitung:** Eingegangene Anliegen durchlaufen eine Hintergrundverarbeitung (`core/backend/verarbeitung.ts`,
-  Steuerung über `VERARBEITUNG` in `core/konfiguration.ts`).
-- **Versand:** E-Mails, SMS und Briefe der Kasse landen in der Demo im Postausgang, erreichbar über den Knopf „Demo: E-Mail, SMS & Testdaten“ unten rechts
+- **Weiterverarbeitung:** Eingegangene Anliegen verarbeitet das Backend im Hintergrund.
+- **Versand:** E-Mails, SMS und Briefe der Kasse landen in der Demo im Postausgang, erreichbar über den Knopf „Demo: E-Mail, SMS & Testdaten“
   rechts unten in der Anwendung.
 
 ## Demo-Zugänge
 
-| Rolle | Kennung | Passwort | Simulation: SMS-Code | Echtes Backend: Schlüssel der Authenticator-App |
-|---|---|---|---|---|
-| Versicherte | anna.schmidt@example.de | VitaPlus2026! | – | – |
-| Versicherter | max.mustermann@example.de | Sicher#2026 | 246810 | `KZUXIYKQNR2XGRDFNVXS2TLBPAWTAMBR` |
-| Versicherte | erika.weber@example.de | Erika!Weber1 | – | – |
-| Versicherter | jonas.klein@example.de | Jonas#Klein9 | – | – |
-| Versicherter | paul.weber@example.de | Paul#Weber90 | – | – |
-| Sachbearbeitung | sabine.mueller@vitaplus.de | Sachbearbeitung1! | 135790 | `KZUXIYKQNR2XGRDFNVXS2U3BMJUW4ZJR` |
-| Sachbearbeitung | nicole.hartmann@vitaplus.de | Mitgliedschaft1! | 246802 | `KZUXIYKQNR2XGRDFNVXS2TTJMNXWYZJR` |
-| Sachbearbeitung | oemer.arslan@vitaplus.de | Pflegekasse1! | 135791 | `KZUXIYKQNR2XGRDFNVXS2T3FNVSXEMBR` |
-| Teamleitung | kai.brandt@vitaplus.de | Teamleitung1! | 864200 | `KZUXIYKQNR2XGRDFNVXS2S3BNEWTAMBR` |
-| Administration | admin@vitaplus.de | Administration1! | 102938 | `KZUXIYKQNR2XGRDFNVXS2QLENVUW4MBR` |
+| Rolle | Kennung | Passwort | Schlüssel der Authenticator-App |
+|---|---|---|---|
+| Versicherte | anna.schmidt@example.de | VitaPlus2026! | – |
+| Versicherter | max.mustermann@example.de | Sicher#2026 | `KZUXIYKQNR2XGRDFNVXS2TLBPAWTAMBR` |
+| Versicherte | erika.weber@example.de | Erika!Weber1 | – |
+| Versicherter | jonas.klein@example.de | Jonas#Klein9 | – |
+| Versicherter | paul.weber@example.de | Paul#Weber90 | – |
+| Sachbearbeitung | sabine.mueller@vitaplus.de | Sachbearbeitung1! | `KZUXIYKQNR2XGRDFNVXS2U3BMJUW4ZJR` |
+| Sachbearbeitung | nicole.hartmann@vitaplus.de | Mitgliedschaft1! | `KZUXIYKQNR2XGRDFNVXS2TTJMNXWYZJR` |
+| Sachbearbeitung | oemer.arslan@vitaplus.de | Pflegekasse1! | `KZUXIYKQNR2XGRDFNVXS2T3FNVSXEMBR` |
+| Teamleitung | kai.brandt@vitaplus.de | Teamleitung1! | `KZUXIYKQNR2XGRDFNVXS2S3BNEWTAMBR` |
+| Administration | admin@vitaplus.de | Administration1! | `KZUXIYKQNR2XGRDFNVXS2QLENVUW4MBR` |
 
 Die Zugänge können auf der Anmeldeseite unter „Testzugänge für die Demo“ per Klick übernommen werden.
 
-- **Simulation:** Der zweite Faktor ist ein SMS-Code; er steht zusätzlich im Demo-Postausgang.
-- **Echtes Backend:** Der zweite Faktor ist eine Authenticator-App (TOTP, 6 Ziffern, 30 Sekunden). Im Demo-Betrieb zeigen die
-  Liste der Testzugänge und die Code-Seite den aktuellen Code an; jeder Code gilt nur einmal. Wer eine echte App nutzen möchte,
-  trägt den Schlüssel aus der Tabelle ein. Unter Einstellungen → Sicherheit lässt sich die App für jedes Konto einrichten
-  (QR-Code, danach zehn Wiederherstellungscodes für den Notfall). Mitarbeitende ohne eingerichtete App werden dorthin geleitet.
+Der zweite Faktor ist eine Authenticator-App (TOTP, 6 Ziffern, 30 Sekunden). Im Demo-Betrieb zeigen die
+Liste der Testzugänge und die Code-Seite den aktuellen Code an; jeder Code gilt nur einmal. Wer eine echte App nutzen möchte,
+trägt den Schlüssel aus der Tabelle ein. Unter Einstellungen → Sicherheit lässt sich die App für jedes Konto einrichten
+(QR-Code, danach zehn Wiederherstellungscodes für den Notfall). Mitarbeitende ohne eingerichtete App werden dorthin geleitet.
 
-Anmeldung mit GesundheitsID/Online-Ausweis (simuliert): Versichertennummer und eine beliebige 6-stellige PIN.
+Anmeldung mit GesundheitsID/Online-Ausweis über den Demo-Identitätsdienst: Die Testausweise mit PIN stehen in der
+Demo-Umgebung unter „Testausweise“.
 
 Eigenes Konto: Über „Mitglied werden“ einen Antrag stellen. Nach der Annahme kommt die Mitgliedsbestätigung mit
 Versichertennummer per E-Mail (Demo-Postausgang); der Link darin führt zur Registrierung.
@@ -78,14 +91,14 @@ Der Knopf „Demo: E-Mail, SMS & Testdaten“ öffnet zwei Reiter:
 - **Testdaten:** eine Stunde vorspulen (Hintergrundverarbeitung, Zahlläufe und Antworten des Service-Teams laufen sofort weiter),
   Beispielfälle für das angemeldete Konto anlegen (offene Rückfrage, Ablehnung, Teilerstattung), eine Störung simulieren
   (Antragsannahme antwortet mit HTTP 503) und alle Daten auf den Ausgangszustand zurücksetzen. Außerdem: Fragebögen per Brief
-  anstoßen (siehe unten) und – nur mit dem echten Backend – das Demo-Datum um 30 Tage, ein Jahr oder bis zum 31.12. vorspulen
+  anstoßen (siehe unten) und das Demo-Datum um 30 Tage, ein Jahr oder bis zum 31.12. vorspulen
 - **Andere Krankenkasse (Demo):** simuliert die Gegenstelle im elektronischen Meldeverfahren beim Kassenwechsel. Offene Meldungen
   lassen sich bestätigen („Kündigungsbestätigung eingehen lassen“ bzw. „Aufnahme bestätigen“) oder ablehnen; ohne Antwort antwortet
   sie nach Ablauf der Rückmeldefrist von 14 Tagen von selbst. „Zusatzbeitrag erhöhen“ kündigt eine Erhöhung zum nächsten Monat an und
   schickt allen Mitgliedern einen Hinweisbrief auf das Sonderkündigungsrecht. Den Stand eines Wechsels zeigt „Meine Versicherung“.
 
-Hochgeladene Dateien werden im Browser (IndexedDB) gespeichert und lassen sich im Dokumentbetrachter öffnen.
-Angefangene Formulare werden sieben Tage lang lokal zwischengespeichert.
+Hochgeladene Dateien liegen im Backend und lassen sich im Dokumentbetrachter öffnen.
+Angefangene Formulare werden sieben Tage lang im Browser zwischengespeichert.
 
 ## Fragebögen mit Brief-PIN
 
@@ -99,7 +112,7 @@ Damit beantwortet sie genau diesen einen Fragebogen, auch ohne Benutzerkonto.
 | Einkommensanfrage | freiwillig Versicherte ohne Online-Konto, einmal im Jahr | Einnahmenliste nur bei Einnahmen, Steuerbescheid nur bei dieser Nachweisart |
 | Statusklärung „Wie sind Sie künftig versichert?“ | Abmeldung durch Arbeitgeber, Ende des Leistungsbezugs | Folge (Beschäftigung, Leistung, Studium, Rente, Familie, Ausland, privat) mit eigenem Schritt |
 
-Die Fragebögen stehen in `core/formulare/einmal-katalog.ts`. Sie nutzen dieselbe Formulartechnik wie die Anträge (siehe Formularkatalog), `npm run api:vertrag` schreibt sie mit in `docs/api/formularkatalog.json`.
+Die Fragebögen stehen in `core/formulare/einmal-katalog.ts`. Sie nutzen dieselbe Formulartechnik wie die Anträge (siehe Formularkatalog), `npm run formularkatalog` schreibt sie mit in `docs/api/formularkatalog.json`.
 
 **Drei Wege**
 - **Brief-PIN** (`/fragebogen`, Link im Brief: `/fragebogen?kennung=…`): Versichertennummer und PIN eingeben. Groß-/Kleinschreibung und Trennzeichen in der PIN sind egal. Danach gilt ein eigener Zugang nur für diesen Fragebogen (Kopfzeile `X-VP-Einmal`, keine Anmeldung). „Neuen Brief anfordern“ verlangt Versichertennummer und Geburtsdatum und antwortet immer gleich.
@@ -115,7 +128,7 @@ Die Fragebögen stehen in `core/formulare/einmal-katalog.ts`. Sie nutzen dieselb
 
 **Ausprobieren:** Als Versicherte/r anmelden, Demo-Umgebung → Testdaten → „Fragebögen per Brief“ (Unfall, Bestandsprüfung,
 Abmeldung durch Arbeitgeber, Ende Leistungsbezug, Einkommensanfrage). Der Brief mit PIN steht danach im Reiter „E-Mail, SMS & Briefe“.
-Erinnerung und Fristablauf lassen sich mit dem echten Backend über „+ 30 Tage“ prüfen: einmal vorspulen bringt die Erinnerung, zweimal weiter ist auch die neue Frist abgelaufen.
+Erinnerung und Fristablauf lassen sich über „+ 30 Tage“ prüfen: einmal vorspulen bringt die Erinnerung, zweimal weiter ist auch die neue Frist abgelaufen.
 
 ## Backend-Anbindung
 
@@ -124,28 +137,23 @@ Das Frontend spricht ausschließlich über HTTP mit `/api/**`. Welches Backend a
 
 ```json
 {
-  "backend": { "modus": "simulation", "basisUrl": "", "echteRouten": [] },
+  "backend": { "basisUrl": "https://vitaplus-backend-latest.onrender.com" },
   "demo": true
 }
 ```
 
-| Modus | Verhalten |
-| --- | --- |
-| `simulation` | Alle Aufrufe beantwortet das eingebaute Simulations-Backend im Browser (Standard). |
-| `mischbetrieb` | Aufrufe, die auf ein Muster in `echteRouten` passen, gehen an `basisUrl`, alle anderen an die Simulation. Muster: `"/api/auth/**"`, `"GET /api/vorgaenge/*"` (`*` = ein Pfadabschnitt, `**` = beliebig viele, auch keiner – `"/api/dateien/**"` umfasst also `POST /api/dateien`). |
-| `echt` | Alle Aufrufe gehen an `basisUrl`. |
+- `basisUrl` leer lassen, wenn das Backend unter demselben Ursprung erreichbar ist (z. B. per Rewrite in `vercel.json`); sonst muss das Backend den Ursprung des Frontends zulassen (CORS, auch für den `Authorization`-Header).
+- `demo` blendet Postausgang, Testzugänge und Testdaten-Werkzeuge ein oder aus (ohne Angabe: aus). Die Werkzeuge nutzen die Endpunkte `/api/demo/**` des Backends, die es nur im Demo-Betrieb gibt.
+- Fehlt die Datei oder ist sie fehlerhaft, startet die Anwendung nicht, sondern zeigt „Konfiguration konnte nicht geladen werden“.
+- Eigene Testdaten: Mit `demo` schickt jeder Browser eine zufällige Kennung im Header `X-VP-Sandbox` mit (gespeichert unter `vp_sandbox`). Das Backend führt dafür einen eigenen Testbestand. Nach „Testdaten zurücksetzen“ wechselt der Browser auf eine neue Kennung und damit auf einen frischen Bestand.
+- Dauert eine Anfrage länger als drei Sekunden, erscheint der Hinweis „Der Server wacht auf“ – ein Backend im Free-Tarif braucht nach einer Ruhepause bis zu etwa einer Minute.
 
-- `basisUrl` leer lassen, wenn das Backend unter demselben Ursprung erreichbar ist (z. B. per Rewrite in `vercel.json`); sonst muss das Backend CORS für den `Authorization`-Header erlauben.
-- `demo` blendet Postausgang, Testzugänge und Testdaten-Werkzeuge ein oder aus (Standard: an in der Simulation, sonst aus).
-- Im Mischbetrieb übernimmt die Simulation die Sitzungen, die das echte Backend bei der Anmeldung ausstellt. Voraussetzung sind dieselben Benutzer-IDs wie in den Testdaten. Daten eines Bereichs sollten vollständig in einem der beiden Backends liegen – am besten Bereich für Bereich umstellen.
-- Demo-Werkzeuge betreffen im Mischbetrieb beide Backends: Der Demo-Postausgang zeigt die Nachrichten aus beiden (z. B. SMS-Codes des echten Backends), „Störung simulieren“, Zeitraffer und „Testdaten zurücksetzen“ gelten in beiden. Ist das echte Backend nicht erreichbar, zählt nur die Simulation.
-- Eigene Testdaten im echten Backend: Mit `demo` schickt jeder Browser eine zufällige Kennung im Header `X-VP-Sandbox` mit (gespeichert unter `vp_sandbox`). Das Backend führt dafür einen eigenen Testbestand, wie die Simulation im Browser. Nach „Testdaten zurücksetzen“ wechselt der Browser auf eine neue Kennung und damit auf einen frischen Bestand.
-- Dauert eine Anfrage an das echte Backend länger als drei Sekunden, erscheint der Hinweis „Der Server wacht auf“ – ein Backend im Free-Tarif braucht nach einer Ruhepause bis zu etwa einer Minute.
+**Schnittstelle:**
 
-**Vertrag:** `npm run api:vertrag` erzeugt aus den Routen und Typen des Simulations-Backends
-
-- `docs/api/openapi.json` – OpenAPI 3.1 mit allen Endpunkten, Anmeldung, Rollen, Antwortschemas und Fehlercodes
-- `docs/api/formularkatalog.json` – alle Formulare mit Feldern, Regeln und Optionen, damit ein anderes Backend dieselben Formulare ausliefert und prüft
+- `docs/api/openapi.json` – OpenAPI 3.1 mit Endpunkten, Anmeldung, Rollen, Antwortschemas und Fehlercodes. Die Datei ist der letzte
+  erzeugte Stand und wird nicht mehr automatisch aktualisiert; maßgeblich ist das Backend.
+- `docs/api/formularkatalog.json` – alle Formulare mit Feldern, Regeln und Optionen. `npm run formularkatalog` schreibt die Datei
+  aus `core/formulare`; das Backend liest eine Kopie davon.
 
 **Konventionen:**
 
@@ -167,7 +175,7 @@ Das Frontend spricht ausschließlich über HTTP mit `/api/**`. Welches Backend a
 
 ## Formularkatalog
 
-Die Online-Anträge stehen deklarativ in `core/formulare/formular-katalog.ts`. `npm run api:vertrag` erzeugt daraus `docs/api/formularkatalog.json`, das Backend liest dieselbe Datei. Der Formular-Service liefert je Antrag ein JSON Schema und ein UI Schema für JSON Forms. Frontend, Simulation und Backend prüfen nach denselben Regeln; ausgeblendete Angaben werden auf allen Seiten verworfen.
+Die Online-Anträge stehen deklarativ in `core/formulare/formular-katalog.ts`. `npm run formularkatalog` erzeugt daraus `docs/api/formularkatalog.json`, das Backend liest dieselbe Datei. Der Formular-Service des Backends liefert je Antrag ein JSON Schema und ein UI Schema für JSON Forms und prüft die Angaben; ausgeblendete Angaben werden verworfen.
 
 **Bedingungen und Pflichtfelder**
 - **Bedingungen** (`sichtbarWenn`) gibt es für Felder, ganze Schritte und Optionen:
@@ -191,10 +199,9 @@ Die Online-Anträge stehen deklarativ in `core/formulare/formular-katalog.ts`. `
 ```
 src/app
 ├── core
-│   ├── backend      simuliertes Backend (Routen, Handler, Startdaten)
-│   ├── formulare    Formularkatalog und Prüfungen der Online-Anträge
+│   ├── formulare    Formularkatalog, Bedingungen und berechnete Werte der Online-Anträge
 │   ├── inhalte      Leistungskatalog
-│   ├── services     API-Zugriff, Sitzung, Guards, Interceptor
+│   ├── services     API-Zugriff, Sitzung, Guards, Interceptoren (Anmeldung, Backend-Adresse)
 │   └── util         Datum, Berechnungen, Prüfroutinen
 ├── layout           Rahmen, Navigation, Chat
 ├── shared           wiederverwendbare Bausteine, Pipes, PDF-Erzeugung
