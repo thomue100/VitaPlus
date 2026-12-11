@@ -12,7 +12,7 @@ export async function totp(geheimnis: string, zeitpunkt = Date.now()): Promise<s
   return String(zahl).padStart(6, '0');
 }
 
-/** Schlüssel der Testzugänge mit Authenticator-App (echtes Backend, Demo-Betrieb), nach E-Mail-Adresse. */
+/** Schlüssel der Testzugänge mit Authenticator-App (Demo-Betrieb), nach E-Mail-Adresse. */
 export const DEMO_TOTP: Record<string, string> = {
   'max.mustermann@example.de': 'VitaPlusDemo-Max-001',
   'sabine.mueller@vitaplus.de': 'VitaPlusDemo-Sabine1',

@@ -1,4 +1,4 @@
-/** Demo-Zeit: Versatz in Tagen gegenüber dem echten Datum (Simulation aus dem Datenbestand, echtes Backend aus /api/demo/status) */
+/** Demo-Zeit: Versatz in Tagen gegenüber dem echten Datum (aus /api/demo/status) */
 let zeitVersatzTage = 0;
 
 export function zeitVersatzSetzen(tage: number | undefined) {

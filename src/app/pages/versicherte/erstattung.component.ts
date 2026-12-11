@@ -11,7 +11,6 @@ import { UiService } from '../../core/services/ui.service';
 import { Budget, Person, VorgangApi } from '../../core/services/vorgang-api.service';
 import { berechneErstattung } from '../../core/util/berechnungen';
 import { addMonate, alterAm, heute, toIso } from '../../core/util/datum';
-import { anEchtesBackend } from '../../core/laufzeit';
 import { Api } from '../../core/services/api.service';
 import { DateienComponent, FeldfehlerComponent, StatusComponent } from '../../shared/bausteine';
 import { EuroPipe } from '../../shared/pipes';
@@ -116,9 +115,8 @@ export class ErstattungComponent implements OnInit, HatUngespeicherteAenderungen
   readonly fehler = signal<string | null>(null);
   readonly sendet = signal(false);
   readonly belegFehler = signal(false);
-  /** Ergebnis der automatischen Belegerkennung (nur echtes Backend) */
+  /** Ergebnis der automatischen Belegerkennung */
   readonly belegHinweis = signal<{ text: string; duplikat: string | null; uebernommen: string[] } | null>(null);
-  private readonly belegleser = anEchtesBackend('POST', '/api/erstattung/beleg');
   private readonly gelesen = new Set<string>();
   private gApi = inject(Api);
 
@@ -159,7 +157,6 @@ export class ErstattungComponent implements OnInit, HatUngespeicherteAenderungen
 
   /** Neu hochgeladene Belege lesen und leere Felder mit dem Vorschlag füllen */
   async belegeGeaendert(liste: Anhang[]) {
-    if (!this.belegleser) return;
     for (const a of liste) {
       if (this.gelesen.has(a.id)) continue;
       this.gelesen.add(a.id);

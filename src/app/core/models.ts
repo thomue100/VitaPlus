@@ -52,7 +52,7 @@ export interface Benutzer {
   arbeitgeber?: string;
   mitgliedSeit: string;
   zweiFaktorAktiv: boolean;
-  /** Verbleibende Wiederherstellungscodes der Authenticator-App (nur echtes Backend) */
+  /** Verbleibende Wiederherstellungscodes der Authenticator-App */
   wiederherstellungscodesUebrig?: number;
   zweiFaktorCode: string;
   gesperrt: boolean;
@@ -199,7 +199,7 @@ export interface Vorgang {
   externKontakt?: { name: string; email: string };
   /** Steuerung der maschinellen Weiterverarbeitung (Eingangszeitpunkt, Bearbeitungsspur) */
   verarbeitung?: { eingang: number; spur: 'DUNKEL' | 'SACHBEARBEITUNG'; manuell?: boolean; rueckfrageGestellt?: boolean };
-  /** Vier-Augen-Prinzip: Entscheidungsvorschlag, den eine zweite Person freigeben muss (nur echtes Backend) */
+  /** Vier-Augen-Prinzip: Entscheidungsvorschlag, den eine zweite Person freigeben muss */
   vierAugen?: VierAugenVorschlag;
 }
 
@@ -413,7 +413,7 @@ export interface EpaAkte {
   widerspruchForschung: boolean;
   berechtigungen: { id: string; einrichtung: string; art: string; bis: string; quelle: 'EGK' | 'APP'; aktiv: boolean }[];
   zugriffe: { zeitpunkt: string; einrichtung: string; aktion: string }[];
-  /** Angaben zur eingerichteten GesundheitsID (nur echtes Backend) */
+  /** Angaben zur eingerichteten GesundheitsID */
   gesundheitsIdDaten?: { kennung: string; eingerichtetAm: string; identifizierung: string; einwilligungAm: string; einwilligungText: string };
 }
 

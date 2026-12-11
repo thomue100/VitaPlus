@@ -5,7 +5,7 @@ import { fehlertext } from '../../core/services/auth.interceptor';
 import { SitzungService } from '../../core/services/sitzung.service';
 import { FeldfehlerComponent } from '../../shared/bausteine';
 import { SymbolComponent } from '../../shared/symbol.component';
-import { anEchtesBackend, laufzeit } from '../../core/laufzeit';
+import { laufzeit } from '../../core/laufzeit';
 import { passkeysMoeglich } from '../../core/util/webauthn';
 import { DEMO_TOTP, totp, totpRestSekunden } from '../../core/util/totp';
 import { apiFehler } from '../../core/api-typen';
@@ -38,7 +38,7 @@ import { apiFehler } from '../../core/api-typen';
         @if (fehler()) {
           <div class="hinweis fehler" role="alert">
             {{ fehler() }}
-            @if (gesperrt()) { <p class="mt">@if (briefCodeVerfuegbar) { <a routerLink="/anmelden/entsperren">Mit dem Brief-Code entsperren</a> · } <a routerLink="/passwort-vergessen">Passwort zurücksetzen und Zugang entsperren</a></p> }
+            @if (gesperrt()) { <p class="mt"><a routerLink="/anmelden/entsperren">Mit dem Brief-Code entsperren</a> · <a routerLink="/passwort-vergessen">Passwort zurücksetzen und Zugang entsperren</a></p> }
             @if (nichtAktiviert()) { <p class="mt"><a routerLink="/aktivieren">Jetzt mit Aktivierungscode freischalten</a></p> }
           </div>
         }
@@ -62,29 +62,20 @@ import { apiFehler } from '../../core/api-typen';
         <div class="trenner"><span>oder sicher anmelden mit</span></div>
         <div class="alternativen">
           @if (passkeyVerfuegbar) { <button class="btn" type="button" (click)="mitPasskey()" [disabled]="laedt()"><vp-symbol name="fingerprint" [groesse]="18" /> Mit Passkey anmelden</button> }
-          @if (identitaetsdienst) {
-            <a class="btn" routerLink="/ausweis" [queryParams]="{ zweck: 'ANMELDUNG_GESUNDHEITSID' }"><vp-symbol name="fingerprint" [groesse]="18" /> GesundheitsID</a>
-            <a class="btn" routerLink="/ausweis" [queryParams]="{ zweck: 'ANMELDUNG_EID' }"><vp-symbol name="id-card" [groesse]="18" /> Mit Online-Ausweis anmelden</a>
-          } @else {
-            <a class="btn" routerLink="/anmelden/identitaet" [queryParams]="{ verfahren: 'GESUNDHEITSID' }"><vp-symbol name="fingerprint" [groesse]="18" /> GesundheitsID</a>
-            <a class="btn" routerLink="/anmelden/identitaet" [queryParams]="{ verfahren: 'EID' }"><vp-symbol name="id-card" [groesse]="18" /> Online-Ausweis</a>
-          }
+          <a class="btn" routerLink="/ausweis" [queryParams]="{ zweck: 'ANMELDUNG_GESUNDHEITSID' }"><vp-symbol name="fingerprint" [groesse]="18" /> GesundheitsID</a>
+          <a class="btn" routerLink="/ausweis" [queryParams]="{ zweck: 'ANMELDUNG_EID' }"><vp-symbol name="id-card" [groesse]="18" /> Mit Online-Ausweis anmelden</a>
         </div>
         <p class="zentriert mt klein"><a routerLink="/fragebogen"><vp-symbol name="mail" [groesse]="16" /> Fragebogen mit Brief-PIN beantworten</a></p>
         @if (demo) {
         <details class="testzugaenge">
           <summary><vp-symbol name="users" [groesse]="18" /> Testzugänge für die Demo</summary>
-          @if (authenticatorApp) {
-            <p class="leise klein">Ein Klick trägt die Zugangsdaten ein. Zugänge mit Authenticator-App fragen danach einen Code ab – hier steht der aktuelle (wechselt alle 30 Sekunden, noch {{ codeRest() }} s; jeder Code gilt nur einmal).</p>
-          } @else {
-            <p class="leise klein">Ein Klick trägt die Zugangsdaten ein. Sicherheitscodes per SMS finden Sie unten rechts unter „Demo: E-Mail, SMS &amp; Testdaten“.</p>
-          }
+          <p class="leise klein">Ein Klick trägt die Zugangsdaten ein. Zugänge mit Authenticator-App fragen danach einen Code ab – hier steht der aktuelle (wechselt alle 30 Sekunden, noch {{ codeRest() }} s; jeder Code gilt nur einmal).</p>
           <ul>
-            @for (t of sichtbareTestzugaenge; track t.kennung) {
+            @for (t of testzugaenge; track t.kennung) {
               <li><button type="button" class="testzugang" (click)="eintragen(t.kennung, t.passwort)">
                 <span class="initialen klein-initialen" [style.background]="t.farbe">{{ t.kuerzel }}</span>
-                <span><strong>{{ t.name }}</strong><span class="leise klein">{{ authenticatorApp ? t.rolleApp ?? t.rolle : t.rolle }}</span>
-                  @if (authenticatorApp && codes()[t.kennung]) { <span class="klein">Code <code class="code">{{ codes()[t.kennung] }}</code></span> }</span>
+                <span><strong>{{ t.name }}</strong><span class="leise klein">{{ t.rolle }}</span>
+                  @if (codes()[t.kennung]) { <span class="klein">Code <code class="code">{{ codes()[t.kennung] }}</code></span> }</span>
               </button></li>
             }
           </ul>
@@ -155,36 +146,31 @@ import { apiFehler } from '../../core/api-typen';
 })
 export class AnmeldenComponent implements OnInit, OnDestroy {
   readonly demo = laufzeit.demo;
-  /** Echtes Backend: Identitätsdienst mit Testausweisen statt der vereinfachten Identifizierung */
-  readonly identitaetsdienst = anEchtesBackend('POST', '/api/auth/ausweis');
   readonly testzugaenge = [
     { name: 'Anna Schmidt', rolle: 'Angestellte, Tarif Komfort, Familie mitversichert', kennung: 'anna.schmidt@example.de', passwort: 'VitaPlus2026!', kuerzel: 'AS', farbe: '#0b6e69' },
-    { name: 'Max Mustermann', rolle: 'Selbstständig, Zwei-Faktor-Anmeldung per SMS', rolleApp: 'Selbstständig, Anmeldung mit Authenticator-App', kennung: 'max.mustermann@example.de', passwort: 'Sicher#2026', kuerzel: 'MM', farbe: '#1d6fb8' },
+    { name: 'Max Mustermann', rolle: 'Selbstständig, Anmeldung mit Authenticator-App', kennung: 'max.mustermann@example.de', passwort: 'Sicher#2026', kuerzel: 'MM', farbe: '#1d6fb8' },
     { name: 'Dr. Erika Weber', rolle: 'Rentnerin, Pflegegrad 2', kennung: 'erika.weber@example.de', passwort: 'Erika!Weber1', kuerzel: 'EW', farbe: '#7c5cc4' },
     { name: 'Paul Weber', rolle: 'Bevollmächtigter für Erika Weber', kennung: 'paul.weber@example.de', passwort: 'Paul#Weber90', kuerzel: 'PW', farbe: '#c2507a' },
     { name: 'Sandra Hoffmann', rolle: 'Familienversicherung: Ablehnung mit Widerspruch, Rückfrage offen', kennung: 'sandra.hoffmann@example.de', passwort: 'Sandra#Hoff26', kuerzel: 'SH', farbe: '#2f7d4f' },
     { name: 'Ayşe Yılmaz', rolle: 'Fünf Angehörige: Studium kurz vor 25, Freiwilligendienst, Behinderung, Stiefkind', kennung: 'ayse.yilmaz@example.de', passwort: 'Ayse!Yilmaz26', kuerzel: 'AY', farbe: '#a4572a' },
-    { name: 'Gertrud Lehmann', rolle: 'Rentnerin (KVdR), Zuzahlungsbefreiung, zwei Jahre Vorgeschichte', kennung: 'gertrud.lehmann@example.de', passwort: 'Gertrud#Leh51', kuerzel: 'GL', farbe: '#6a4c93', nurEcht: true },
-    { name: 'Leon Hartmann', rolle: 'Student, studentischer Beitrag', kennung: 'leon.hartmann@example.de', passwort: 'Leon!Hart03', kuerzel: 'LH', farbe: '#2a7f62', nurEcht: true },
-    { name: 'Markus Becker', rolle: 'Selbstständig, freiwillig versichert', kennung: 'markus.becker@example.de', passwort: 'Markus#Beck80', kuerzel: 'MB', farbe: '#b5651d', nurEcht: true },
-    { name: 'Helga Wagner', rolle: 'Pflegegrad 3, Vollmacht für die Tochter', kennung: 'helga.wagner@example.de', passwort: 'Helga!Wag39', kuerzel: 'HW', farbe: '#7a5c58', nurEcht: true },
-    { name: 'Claudia Wagner', rolle: 'Angestellte, bevollmächtigte Tochter von Helga', kennung: 'claudia.wagner@example.de', passwort: 'Claudia#Wag67', kuerzel: 'CW', farbe: '#3d6b99', nurEcht: true },
-    { name: 'Julia Neumann', rolle: 'Familie mit zwei Kindern', kennung: 'julia.neumann@example.de', passwort: 'Julia!Neu87', kuerzel: 'JN', farbe: '#c0392b', nurEcht: true },
+    { name: 'Gertrud Lehmann', rolle: 'Rentnerin (KVdR), Zuzahlungsbefreiung, zwei Jahre Vorgeschichte', kennung: 'gertrud.lehmann@example.de', passwort: 'Gertrud#Leh51', kuerzel: 'GL', farbe: '#6a4c93' },
+    { name: 'Leon Hartmann', rolle: 'Student, studentischer Beitrag', kennung: 'leon.hartmann@example.de', passwort: 'Leon!Hart03', kuerzel: 'LH', farbe: '#2a7f62' },
+    { name: 'Markus Becker', rolle: 'Selbstständig, freiwillig versichert', kennung: 'markus.becker@example.de', passwort: 'Markus#Beck80', kuerzel: 'MB', farbe: '#b5651d' },
+    { name: 'Helga Wagner', rolle: 'Pflegegrad 3, Vollmacht für die Tochter', kennung: 'helga.wagner@example.de', passwort: 'Helga!Wag39', kuerzel: 'HW', farbe: '#7a5c58' },
+    { name: 'Claudia Wagner', rolle: 'Angestellte, bevollmächtigte Tochter von Helga', kennung: 'claudia.wagner@example.de', passwort: 'Claudia#Wag67', kuerzel: 'CW', farbe: '#3d6b99' },
+    { name: 'Julia Neumann', rolle: 'Familie mit zwei Kindern', kennung: 'julia.neumann@example.de', passwort: 'Julia!Neu87', kuerzel: 'JN', farbe: '#c0392b' },
     { name: 'Jonas Klein', rolle: 'Student, Zugang gesperrt', kennung: 'jonas.klein@example.de', passwort: 'Jonas#Klein9', kuerzel: 'JK', farbe: '#d9822b' },
-    { name: 'Sabine Müller', rolle: 'Sachbearbeitung Leistungen (mit SMS-Code)', rolleApp: 'Sachbearbeitung Leistungen (mit Authenticator-App)', kennung: 'sabine.mueller@vitaplus.de', passwort: 'Sachbearbeitung1!', kuerzel: 'SM', farbe: '#5b6b73' },
-    { name: 'Administration', rolle: 'Betrieb und Monitoring (mit SMS-Code)', rolleApp: 'Betrieb und Monitoring (mit Authenticator-App)', kennung: 'admin@vitaplus.de', passwort: 'Administration1!', kuerzel: 'AD', farbe: '#1d3b4a' },
-  ] as { name: string; rolle: string; rolleApp?: string; kennung: string; passwort: string; kuerzel: string; farbe: string; nurEcht?: boolean }[];
-  /** Weitere Testpersonen mit Vorgeschichte gibt es nur im echten Backend */
-  readonly sichtbareTestzugaenge = this.testzugaenge.filter(t => !t.nurEcht || anEchtesBackend('POST', '/api/auth/login'));
+    { name: 'Sabine Müller', rolle: 'Sachbearbeitung Leistungen (mit Authenticator-App)', kennung: 'sabine.mueller@vitaplus.de', passwort: 'Sachbearbeitung1!', kuerzel: 'SM', farbe: '#5b6b73' },
+    { name: 'Administration', rolle: 'Betrieb und Monitoring (mit Authenticator-App)', kennung: 'admin@vitaplus.de', passwort: 'Administration1!', kuerzel: 'AD', farbe: '#1d3b4a' },
+  ] as { name: string; rolle: string; kennung: string; passwort: string; kuerzel: string; farbe: string }[];
 
-  /** Echtes Backend: Zweiter Faktor über die Authenticator-App; die Liste zeigt die aktuellen Codes der Demo-Zugänge. */
-  readonly authenticatorApp = anEchtesBackend('POST', '/api/auth/login');
+  /** Zweiter Faktor über die Authenticator-App; die Liste zeigt die aktuellen Codes der Demo-Zugänge. */
   readonly codes = signal<Record<string, string>>({});
   readonly codeRest = signal(totpRestSekunden());
   private codeTimer?: ReturnType<typeof setInterval>;
 
   ngOnInit() {
-    if (!this.authenticatorApp || !this.demo) return;
+    if (!this.demo) return;
     const aktualisieren = async () => {
       this.codeRest.set(totpRestSekunden());
       const c: Record<string, string> = {};
@@ -231,9 +217,8 @@ export class AnmeldenComponent implements OnInit, OnDestroy {
     passwort: ['', [Validators.required]],
   });
 
-  /** Passkeys nur mit dem echten Backend und unterstützendem Browser */
-  readonly passkeyVerfuegbar = anEchtesBackend('POST', '/api/auth/passkey') && passkeysMoeglich();
-  readonly briefCodeVerfuegbar = anEchtesBackend('POST', '/api/auth/entsperren');
+  /** Passkeys nur mit unterstützendem Browser */
+  readonly passkeyVerfuegbar = passkeysMoeglich();
 
   async mitPasskey() {
     this.laedt.set(true);
@@ -259,7 +244,7 @@ export class AnmeldenComponent implements OnInit, OnDestroy {
       const { kennung, passwort } = this.form.getRawValue();
       const a = await this.sitzung.anmelden(kennung.trim(), passwort);
       if (a.zweiFaktorErforderlich) {
-        this.router.navigate(['/anmelden/code'], { state: { ziel: a.ziel, verfahren: a.verfahren, kennung: kennung.trim().toLowerCase() }, queryParams: { ziel: this.ziel() } });
+        this.router.navigate(['/anmelden/code'], { state: { kennung: kennung.trim().toLowerCase() }, queryParams: { ziel: this.ziel() } });
         return;
       }
       this.router.navigateByUrl(this.ziel() || this.sitzung.startseite());

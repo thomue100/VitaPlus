@@ -244,9 +244,8 @@ export function servicezeitText(z: Servicezeit): string {
 }
 
 /**
- * Kontaktdaten der (fiktiven) VitaPlus – einzige Quelle für Footer, Kontaktseite (Simulation), Impressum und Hinweise.
- * Das Java-Backend liefert dieselben Werte über /api/kontakt (Quelle dort: betrieb/internal/Kontakt.java und Servicezeiten.java).
- * Abgleich beider Seiten: pruefskripte/kontaktabgleich.mjs
+ * Kontaktdaten der (fiktiven) VitaPlus für Footer, Impressum und Hinweise.
+ * Das Backend liefert dieselben Werte über /api/kontakt (Quelle dort: betrieb/internal/Kontakt.java und Servicezeiten.java).
  */
 export const KONTAKT = {
   telefon: '0800 123 456 0',

@@ -1,9 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { Api } from '../../core/services/api.service';
 import { fehlertext } from '../../core/services/auth.interceptor';
-import { anEchtesBackend } from '../../core/laufzeit';
 import { apiFehler } from '../../core/api-typen';
 
 interface Testausweis { id: string; name: string; dokument: string; nummer: string; gesperrt: boolean; fehlversuche: number }
@@ -20,7 +19,7 @@ const ZWECK_TEXT: Record<string, string> = {
  */
 @Component({
   selector: 'vp-ausweis-dienst',
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule],
   changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <div class="ausweis-dienst">
@@ -32,54 +31,48 @@ const ZWECK_TEXT: Record<string, string> = {
             <li [class.aktiv]="schritt() === i + 1" [class.erledigt]="schritt() > i + 1" [attr.aria-current]="schritt() === i + 1 ? 'step' : null">{{ s }}</li>
           }
         </ol>
-        @if (!verfuegbar) {
-          <h1>Nicht verfügbar</h1>
-          <p>Der Identitätsdienst steht in der Simulation nicht zur Verfügung. Nutzen Sie dort die vereinfachte Identifizierung.</p>
-          <a class="btn" routerLink="/anmelden">Zurück</a>
-        } @else {
-          @if (fehler()) { <div class="hinweis fehler" role="alert">{{ fehler() }}</div> }
-          @switch (schritt()) {
-            @case (1) {
-              <h1>Ihre Identität bestätigen</h1>
-              <dl class="daten">
-                <dt>Anbieter</dt><dd>VitaPlus Online-Geschäftsstelle</dd>
-                <dt>Zweck</dt><dd>{{ zweckText() }}</dd>
-                <dt>Angefragte Daten</dt><dd>{{ vorgang()?.daten?.join(', ') || 'Vor- und Nachname, Geburtsdatum, Anschrift, Dokumentart' }}</dd>
-              </dl>
-              <p class="klein leise">Die Daten werden nur für diesen Zweck übermittelt.</p>
-              <div class="aktionen"><button class="btn primaer" type="button" (click)="starten()" [disabled]="laedt()">Weiter zur Ausweisprüfung</button>
+        @if (fehler()) { <div class="hinweis fehler" role="alert">{{ fehler() }}</div> }
+        @switch (schritt()) {
+          @case (1) {
+            <h1>Ihre Identität bestätigen</h1>
+            <dl class="daten">
+              <dt>Anbieter</dt><dd>VitaPlus Online-Geschäftsstelle</dd>
+              <dt>Zweck</dt><dd>{{ zweckText() }}</dd>
+              <dt>Angefragte Daten</dt><dd>{{ vorgang()?.daten?.join(', ') || 'Vor- und Nachname, Geburtsdatum, Anschrift, Dokumentart' }}</dd>
+            </dl>
+            <p class="klein leise">Die Daten werden nur für diesen Zweck übermittelt.</p>
+            <div class="aktionen"><button class="btn primaer" type="button" (click)="starten()" [disabled]="laedt()">Weiter zur Ausweisprüfung</button>
+              <button class="btn" type="button" (click)="abbrechen()">Abbrechen</button></div>
+          }
+          @case (2) {
+            <h1>Ausweis auflegen</h1>
+            <div class="ausweis-bild" aria-hidden="true">🪪</div>
+            <p>Legen Sie Ihren Ausweis auf das Kartenlesegerät oder halten Sie ihn an die Rückseite Ihres Smartphones.</p>
+            <p class="klein leise">Demo: Wählen Sie einen Testausweis – das simuliert das Auflegen. Die PINs stehen im Demo-Bereich unter „Testausweise“.</p>
+            <ul class="liste-ohne testausweise">
+              @for (a of ausweise(); track a.id) {
+                <li><button type="button" class="btn breit" (click)="auflegen(a)" [disabled]="laedt()">
+                  <span>{{ a.name }}</span> <span class="klein leise">{{ a.dokument }} · {{ a.nummer }}</span>
+                  @if (a.gesperrt) { <span class="badge rot">PIN gesperrt</span> }</button></li>
+              }
+            </ul>
+            <div class="aktionen"><button class="btn" type="button" (click)="abbrechen()">Abbrechen</button></div>
+          }
+          @case (3) {
+            <h1>PIN eingeben</h1>
+            <p>Ausweis erkannt: {{ gewaehlt()?.name }}. Geben Sie Ihre 6-stellige PIN ein.</p>
+            <form (ngSubmit)="pinSenden()">
+              <div class="feld"><label for="eid-pin" class="pflicht">Ausweis-PIN</label>
+                <input id="eid-pin" name="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="6" [(ngModel)]="pin"
+                  [attr.aria-invalid]="fehler() ? true : null" [attr.aria-describedby]="'eid-versuche'" /></div>
+              <p id="eid-versuche" class="klein leise">Verbleibende Versuche: {{ versuche() }}. Nach drei falschen Eingaben ist die PIN gesperrt.</p>
+              <div class="aktionen"><button class="btn primaer" type="submit" [disabled]="laedt() || pin.length !== 6">Bestätigen</button>
                 <button class="btn" type="button" (click)="abbrechen()">Abbrechen</button></div>
-            }
-            @case (2) {
-              <h1>Ausweis auflegen</h1>
-              <div class="ausweis-bild" aria-hidden="true">🪪</div>
-              <p>Legen Sie Ihren Ausweis auf das Kartenlesegerät oder halten Sie ihn an die Rückseite Ihres Smartphones.</p>
-              <p class="klein leise">Demo: Wählen Sie einen Testausweis – das simuliert das Auflegen. Die PINs stehen im Demo-Bereich unter „Testausweise“.</p>
-              <ul class="liste-ohne testausweise">
-                @for (a of ausweise(); track a.id) {
-                  <li><button type="button" class="btn breit" (click)="auflegen(a)" [disabled]="laedt()">
-                    <span>{{ a.name }}</span> <span class="klein leise">{{ a.dokument }} · {{ a.nummer }}</span>
-                    @if (a.gesperrt) { <span class="badge rot">PIN gesperrt</span> }</button></li>
-                }
-              </ul>
-              <div class="aktionen"><button class="btn" type="button" (click)="abbrechen()">Abbrechen</button></div>
-            }
-            @case (3) {
-              <h1>PIN eingeben</h1>
-              <p>Ausweis erkannt: {{ gewaehlt()?.name }}. Geben Sie Ihre 6-stellige PIN ein.</p>
-              <form (ngSubmit)="pinSenden()">
-                <div class="feld"><label for="eid-pin" class="pflicht">Ausweis-PIN</label>
-                  <input id="eid-pin" name="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="6" [(ngModel)]="pin"
-                    [attr.aria-invalid]="fehler() ? true : null" [attr.aria-describedby]="'eid-versuche'" /></div>
-                <p id="eid-versuche" class="klein leise">Verbleibende Versuche: {{ versuche() }}. Nach drei falschen Eingaben ist die PIN gesperrt.</p>
-                <div class="aktionen"><button class="btn primaer" type="submit" [disabled]="laedt() || pin.length !== 6">Bestätigen</button>
-                  <button class="btn" type="button" (click)="abbrechen()">Abbrechen</button></div>
-              </form>
-            }
-            @case (4) {
-              <h1>Identität bestätigt</h1>
-              <p>Sie werden zur Online-Geschäftsstelle zurückgeleitet …</p>
-            }
+            </form>
+          }
+          @case (4) {
+            <h1>Identität bestätigt</h1>
+            <p>Sie werden zur Online-Geschäftsstelle zurückgeleitet …</p>
           }
         }
       </section>
@@ -101,7 +94,6 @@ export class AusweisDienstComponent implements OnInit {
   private api = inject(Api);
   private router = inject(Router);
   readonly zweck = input<string>('ANMELDUNG_EID');
-  readonly verfuegbar = anEchtesBackend('POST', '/api/demo-idp/vorgaenge');
   readonly schritt = signal(1);
   readonly fehler = signal<string | null>(null);
   readonly laedt = signal(false);

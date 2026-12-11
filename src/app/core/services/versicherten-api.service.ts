@@ -44,9 +44,6 @@ export class ProfilApi {
   passwort(altesPasswort: string, neuesPasswort: string) {
     return firstValueFrom(this.http.put<{ neuAnmelden: boolean }>('/api/profil/passwort', { altesPasswort, neuesPasswort }));
   }
-  zweiFaktor(aktiv: boolean, passwort: string, code?: string) {
-    return firstValueFrom(this.http.put<any>('/api/profil/zwei-faktor', { aktiv, passwort, code }));
-  }
   schriftgroesse(schriftgroesse: string) {
     return this.aktualisiert(firstValueFrom(this.http.put<AngemeldeterBenutzer>('/api/profil/schriftgroesse', { schriftgroesse })));
   }

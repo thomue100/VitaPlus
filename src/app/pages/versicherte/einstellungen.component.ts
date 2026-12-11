@@ -1,5 +1,5 @@
 import { ScrollbereichDirective } from '../../shared/scrollbereich.directive';
-import { ChangeDetectionStrategy, Component, computed, inject, input, isDevMode, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, OnInit, signal } from '@angular/core';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Geraet, Passkey, Sicherheitsereignis, PasskeyRegistrierungsoptionen, Sitzungseintrag, VorgangsUebersicht } from '../../core/api-typen';
@@ -12,9 +12,8 @@ import { FeldfehlerComponent } from '../../shared/bausteine';
 import { PasswortStaerkeComponent } from '../../shared/passwort-staerke.component';
 import { DatumPipe } from '../../shared/pipes';
 import { serverfehlerSetzen, VpValidatoren } from '../../shared/validatoren';
-import { anEchtesBackend } from '../../core/laufzeit';
 import { AuthenticatorAppComponent } from './authenticator-app.component';
-import { passkeyErzeugen, passkeysMoeglich } from '../../core/util/webauthn';
+import { passkeyErzeugen, passkeysMoeglich } from '../../core/util/webauthn';
 import { apiFehler } from '../../core/api-typen';
 
 type Bereich = 'sicherheit' | 'benachrichtigungen' | 'darstellung' | 'datenschutz' | 'konto';
@@ -51,22 +50,7 @@ const EREIGNIS: Record<string, string> = {
             <p class="klein leise">Das Passwort darf weder Ihren Namen noch Ihr Geburtsjahr enthalten. Nach der Änderung melden wir Sie auf allen Geräten ab.</p>
             <button class="btn primaer" type="submit">Passwort ändern</button>
           </form>
-          @if (authenticatorApp) {
-            <vp-authenticator-app />
-          } @else {
-          <section class="karte">
-            <h2>Zwei-Faktor-Anmeldung</h2>
-            <p>Status: <span class="badge" [class.gruen]="b.zweiFaktorAktiv">{{ b.zweiFaktorAktiv ? 'aktiv' : 'nicht aktiv' }}</span></p>
-            <p class="klein">Bei jeder Anmeldung senden wir Ihnen zusätzlich einen Code per SMS an {{ b.mobil || 'Ihre Mobilnummer' }}.</p>
-            <div class="feld mb"><label for="zf-pw">Passwort zur Bestätigung</label><input id="zf-pw" type="password" [(ngModel)]="zfPasswort" [ngModelOptions]="{ standalone: true }" /></div>
-            @if (zfCodeGesendet()) {
-              <div class="feld mb"><label for="zf-code">Bestätigungscode aus der SMS</label><input id="zf-code" inputmode="numeric" maxlength="6" [(ngModel)]="zfCode" [ngModelOptions]="{ standalone: true }" /></div>
-              @if (entwicklerCode()) { <p class="hinweis info klein">Entwicklungsumgebung – simulierte SMS: {{ entwicklerCode() }}</p> }
-            }
-            @if (b.zweiFaktorAktiv) { <button class="btn gefahr" type="button" (click)="zweiFaktor(false)">Deaktivieren</button> }
-            @else { <button class="btn primaer" type="button" (click)="zweiFaktor(true)">{{ zfCodeGesendet() ? 'Code bestätigen' : 'Aktivieren' }}</button> }
-          </section>
-          }
+          <vp-authenticator-app />
           @if (passkeysVerfuegbar) {
             <section class="karte"><h2>Passkeys</h2>
               <p class="klein">Mit einem Passkey melden Sie sich ohne Passwort an – bestätigt mit Fingerabdruck, Gesichtserkennung oder Geräte-PIN. Der private Schlüssel verlässt Ihr Gerät nie.</p>
@@ -168,16 +152,10 @@ export class EinstellungenComponent implements OnInit {
   readonly kategorien: [string, string][] = [['NACHRICHT', 'Neue Nachrichten'], ['STATUS', 'Statusänderungen meiner Vorgänge'], ['DOKUMENT', 'Neue Bescheide und Dokumente'],
     ['FRIST', 'Fristen und fehlende Unterlagen'], ['BONUS', 'Bonusprogramm'], ['SICHERHEIT', 'Sicherheitshinweise (immer aktiv)']];
   readonly ereignis = EREIGNIS;
-  /** Echtes Backend: Authenticator-App statt SMS-Code der Simulation */
-  readonly authenticatorApp = anEchtesBackend('POST', '/api/profil/zwei-faktor/einrichten');
   readonly sitzungen = signal<Sitzungseintrag[]>([]);
   readonly geraete = signal<Geraet[]>([]);
   readonly protokoll = signal<Sicherheitsereignis[]>([]);
-  readonly zfCodeGesendet = signal(false);
-  readonly entwicklerCode = signal<string | null>(null);
   readonly offeneVorgaenge = signal(0);
-  zfPasswort = '';
-  zfCode = '';
   sperrText = '';
   loeschPasswort = '';
   nurZugriffe = false;
@@ -189,8 +167,8 @@ export class EinstellungenComponent implements OnInit {
     altesPasswort: ['', Validators.required], neuesPasswort: ['', [Validators.required, VpValidatoren.passwort]], wiederholung: ['', Validators.required],
   }, { validators: VpValidatoren.gleich('neuesPasswort', 'wiederholung') });
 
-  /** Passkeys nur mit dem echten Backend und unterstützendem Browser */
-  readonly passkeysVerfuegbar = anEchtesBackend('GET', '/api/konto/passkeys') && passkeysMoeglich();
+  /** Passkeys nur mit unterstützendem Browser */
+  readonly passkeysVerfuegbar = passkeysMoeglich();
   readonly passkeys = signal<Passkey[]>([]);
   passkeyName = '';
 
@@ -248,24 +226,6 @@ export class EinstellungenComponent implements OnInit {
       this.router.navigate(['/anmelden'], { queryParams: { grund: 'passwort' } });
     } catch (e) {
       if (!serverfehlerSetzen(this.pw, e)) this.ui.fehler(fehlertext(e));
-    }
-  }
-
-  async zweiFaktor(aktiv: boolean) {
-    try {
-      const r = await this.profilApi.zweiFaktor(aktiv, this.zfPasswort, this.zfCodeGesendet() ? this.zfCode : undefined);
-      if (r.codeGesendet) {
-        this.zfCodeGesendet.set(true);
-        if (isDevMode()) this.entwicklerCode.set(r.entwicklerCode);
-        this.ui.info('Wir haben Ihnen einen Bestätigungscode per SMS gesendet.');
-        return;
-      }
-      this.sitzung.setzen(r);
-      this.zfCodeGesendet.set(false);
-      this.zfPasswort = this.zfCode = '';
-      this.ui.erfolg(aktiv ? 'Die Zwei-Faktor-Anmeldung ist aktiv.' : 'Die Zwei-Faktor-Anmeldung wurde deaktiviert.');
-    } catch (e) {
-      this.ui.fehler(fehlertext(e));
     }
   }
 

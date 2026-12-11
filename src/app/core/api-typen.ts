@@ -265,7 +265,7 @@ export interface Vertretungsansicht {
   nachrichten: Nachricht[] | null;
   vorgaenge: { vorgangsnummer: string; titel: string; status: VorgangStatus; geaendertAm: string }[] | null;
   pflege: Pflegeakte | null;
-  /** Elektronische Patientenakte (nur echtes Backend) */
+  /** Elektronische Patientenakte */
   epa?: EpaAkte | null;
 }
 
@@ -283,7 +283,7 @@ export interface DemoStatus {
   zeitVersatzTage: number;
 }
 
-/** GET /api/demo/testausweise – Ausweise des Demo-Identitätsdienstes (nur echtes Backend) */
+/** GET /api/demo/testausweise – Ausweise des Demo-Identitätsdienstes */
 export interface Testausweis { id: string; name: string; dokument: string; nummer: string; fehlversuche: number; gesperrt: boolean; pin?: string }
 
 // ------------------------------------------------------------------ Sachbearbeitung
@@ -306,10 +306,10 @@ export type SbVorgang = Vorgang & {
   bearbeiter: string | null;
   ueberfaellig: boolean;
   typText: string;
-  /** Fristampel und Frist (nur echtes Backend) */
+  /** Fristampel und Frist */
   ampel?: 'GRUEN' | 'GELB' | 'ROT';
   frist?: string;
-  /** Vier-Augen-Vorschlag wartet auf Freigabe (nur echtes Backend) */
+  /** Vier-Augen-Vorschlag wartet auf Freigabe */
   freigabeOffen?: boolean;
 };
 
@@ -324,7 +324,7 @@ export type SbVorgangDetail = SbVorgang & {
 /** Stammdaten der versicherten Person im Vorgang (Bankverbindung nur Inhaber und IBAN) */
 export type SbVersichertenDetails = Omit<BenutzerOhneGeheimnisse, 'bank'> & { bank: Pick<Bankverbindung, 'kontoinhaber' | 'iban'> | null };
 
-/** GET/PUT/DELETE /api/sb/abwesenheit – eigene Abwesenheit, mögliche Vertretungen, wen man vertritt (nur echtes Backend) */
+/** GET/PUT/DELETE /api/sb/abwesenheit – eigene Abwesenheit, mögliche Vertretungen, wen man vertritt */
 export interface SbAbwesenheit {
   abwesenheit: { von: string; bis?: string; vertretungId: string; vertretungName: string } | null;
   kollegen: { id: string; name: string; team: string }[];
@@ -352,7 +352,7 @@ export interface PasswortVergessenErgebnis {
   entwicklerLink?: string | null;
 }
 
-// ------------------------------------------------------------------ Passkeys (WebAuthn, nur echtes Backend)
+// ------------------------------------------------------------------ Passkeys (WebAuthn)
 
 /** POST /api/konto/passkeys/optionen – Optionen für navigator.credentials.create (Binärwerte in base64url) */
 export interface PasskeyRegistrierungsoptionen {
@@ -408,7 +408,7 @@ export interface BeitragsUebersicht {
   arbeitgebermeldungen: Arbeitgebermeldung[];
   /** Genehmigte Ratenzahlung (null = keine) */
   ratenplan: { faellig: string; betrag: number }[] | null;
-  /** Freiwillig Versicherte: Mandat, Einkommensnachweis, Mahnung (nur echtes Backend) */
+  /** Freiwillig Versicherte: Mandat, Einkommensnachweis, Mahnung */
   freiwillig?: FreiwilligeVersicherung | null;
 }
 
@@ -449,7 +449,7 @@ export interface ZuzahlungsUebersicht {
 /** GET /api/leistungsdaten (Patientenquittung) */
 export interface LeistungsdatenUebersicht { eintraege: Leistungsdatensatz[]; summe: number; personen: string[] }
 
-/** Berechnung des Krankengelds je Kalendertag (nur echtes Backend) */
+/** Berechnung des Krankengelds je Kalendertag */
 export interface KrankengeldBerechnung {
   regelentgeltTag: number;
   nettoentgeltTag: number;

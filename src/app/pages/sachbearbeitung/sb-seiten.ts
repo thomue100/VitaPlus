@@ -19,7 +19,6 @@ const ERWARTET: Record<string, string> = { KOSTENERSTATTUNG: 'voraussichtlich', 
 
 import { anhangOeffner } from '../../shared/dokumente/anhang-oeffnen';
 import { Api } from '../../core/services/api.service';
-import { anEchtesBackend } from '../../core/laufzeit';
 @Component({
   selector: 'vp-sb-eingang',
   imports: [ScrollbereichDirective, FormsModule, StatusComponent, DatumPipe, EuroPipe],
@@ -89,7 +88,7 @@ export class SbEingangComponent implements OnInit {
   readonly stat = signal<Record<string, number> | null>(null);
   f = { status: 'OFFEN', team: '', typ: '', suche: '', sortierung: 'ALT', meine: false };
   readonly ampelText: Record<string, string> = { GRUEN: 'Frist: im Plan', GELB: 'Frist: läuft in höchstens drei Arbeitstagen ab', ROT: 'Frist: überfällig' };
-  /** Abwesenheit und Vertretung (nur echtes Backend) */
+  /** Abwesenheit und Vertretung */
   readonly abw = signal<SbAbwesenheit | null>(null);
   private gApi = inject(Api);
   private ui = inject(UiService);
@@ -101,7 +100,7 @@ export class SbEingangComponent implements OnInit {
     const b = this.sitzung.benutzer()!;
     this.f.team = b.teamleitung ? 'ALLE' : b.team || 'ALLE';
     this.laden();
-    if (anEchtesBackend('GET', '/api/sb/abwesenheit')) this.gApi.get<SbAbwesenheit>('/api/sb/abwesenheit').then(a => this.abw.set(a)).catch(() => undefined);
+    this.gApi.get<SbAbwesenheit>('/api/sb/abwesenheit').then(a => this.abw.set(a)).catch(() => undefined);
   }
 
   async abwesenheitSpeichern() {

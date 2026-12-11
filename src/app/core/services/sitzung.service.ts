@@ -12,8 +12,7 @@ export type AngemeldeterBenutzer = Omit<Benutzer, 'passwort' | 'zweiFaktorCode' 
 export interface LoginAntwort {
   zweiFaktorErforderlich: boolean;
   token: string;
-  ziel?: string;
-  /** Zweiter Faktor: AUTHENTICATOR_APP (echtes Backend); ohne Angabe SMS (Simulation) */
+  /** Zweiter Faktor: AUTHENTICATOR_APP */
   verfahren?: string;
   benutzer?: AngemeldeterBenutzer;
   letzterLogin?: string;
@@ -102,10 +101,6 @@ export class SitzungService {
       if (e?.error?.code === 'SITZUNG_ABGELAUFEN') this.vorlaeufigesToken = undefined;
       throw e;
     }
-  }
-
-  codeErneutSenden() {
-    return firstValueFrom(this.http.post('/api/auth/zwei-faktor/erneut', { token: this.vorlaeufigesToken }));
   }
 
   zweiFaktorAbbrechen() {

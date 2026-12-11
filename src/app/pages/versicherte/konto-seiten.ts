@@ -1,5 +1,4 @@
 import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
-import { anEchtesBackend } from '../../core/laufzeit';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Anhang, Benachrichtigung, EpaAkte, Vollmacht } from '../../core/models';
@@ -11,7 +10,7 @@ import { DateienComponent, FeldfehlerComponent, StatusComponent } from '../../sh
 import { DatumPipe } from '../../shared/pipes';
 import { herunterladen } from '../../shared/pdf';
 import { serverfehlerSetzen, VpValidatoren } from '../../shared/validatoren';
-import { DatumEingabeComponent } from '../../shared/datum-eingabe.component';
+import { DatumEingabeComponent } from '../../shared/datum-eingabe.component';
 import { apiFehler } from '../../core/api-typen';
 
 const UMFANG: Record<string, string> = { POSTFACH: 'Postfach lesen', ANTRAEGE: 'Anträge stellen', AUSKUNFT: 'Auskünfte erhalten', PFLEGE: 'Pflegeangelegenheiten', BEITRAEGE: 'Beitragsangelegenheiten', EPA: 'Elektronische Patientenakte', ALLES: 'Alle Angelegenheiten' };
@@ -152,21 +151,19 @@ export class VollmachtenComponent implements OnInit {
       @if (d.epa; as e) {
         <section class="karte"><h2>Elektronische Patientenakte</h2>
           <p>Status: <strong>{{ e.status === 'WIDERSPROCHEN' ? 'widersprochen' : 'aktiv' }}</strong></p>
-          @if (epaVertretung) {
-            <div class="auswahlgruppe">
-              <label class="auswahl"><input type="checkbox" [checked]="e.widerspruchMedikation" (change)="epaAktion('WIDERSPRUCH_MEDIKATION')" [disabled]="e.status !== 'AKTIV'" /> Widerspruch gegen die Medikationsliste</label>
-              <label class="auswahl"><input type="checkbox" [checked]="e.widerspruchForschung" (change)="epaAktion('WIDERSPRUCH_FORSCHUNG')" [disabled]="e.status !== 'AKTIV'" /> Widerspruch gegen die Datenfreigabe zu Forschungszwecken</label>
-            </div>
-            <h3>Zugriffsrechte von Praxen <span class="badge gelb">Demo</span></h3>
-            <ul class="liste-ohne">@for (x of e.berechtigungen; track x.id) {
-              <li class="zeile"><span>{{ x.einrichtung }} <span class="klein leise">bis {{ x.bis | datum }}{{ x.aktiv ? '' : ' (abgelaufen)' }}</span></span>
-                @if (x.aktiv) { <button class="btn link klein" type="button" (click)="epaAktion('BERECHTIGUNG_ENTZIEHEN', { berechtigungId: x.id })">Zugriff entziehen</button> }</li>
-            } @empty { <li class="leer">Keine Zugriffsrechte</li> }</ul>
-            <div class="aktionen">
-              @if (e.status === 'AKTIV') { <button class="btn gefahr klein" type="button" (click)="epaAktion('WIDERSPRECHEN')">Der ePA widersprechen</button> }
-              @else { <button class="btn klein" type="button" (click)="epaAktion('WIDERSPRUCH_ZURUECK')">Widerspruch zurücknehmen</button> }
-            </div>
-          } @else { <p class="klein leise">Änderungen in Vertretung sind nur mit dem echten Backend verfügbar.</p> }
+          <div class="auswahlgruppe">
+            <label class="auswahl"><input type="checkbox" [checked]="e.widerspruchMedikation" (change)="epaAktion('WIDERSPRUCH_MEDIKATION')" [disabled]="e.status !== 'AKTIV'" /> Widerspruch gegen die Medikationsliste</label>
+            <label class="auswahl"><input type="checkbox" [checked]="e.widerspruchForschung" (change)="epaAktion('WIDERSPRUCH_FORSCHUNG')" [disabled]="e.status !== 'AKTIV'" /> Widerspruch gegen die Datenfreigabe zu Forschungszwecken</label>
+          </div>
+          <h3>Zugriffsrechte von Praxen <span class="badge gelb">Demo</span></h3>
+          <ul class="liste-ohne">@for (x of e.berechtigungen; track x.id) {
+            <li class="zeile"><span>{{ x.einrichtung }} <span class="klein leise">bis {{ x.bis | datum }}{{ x.aktiv ? '' : ' (abgelaufen)' }}</span></span>
+              @if (x.aktiv) { <button class="btn link klein" type="button" (click)="epaAktion('BERECHTIGUNG_ENTZIEHEN', { berechtigungId: x.id })">Zugriff entziehen</button> }</li>
+          } @empty { <li class="leer">Keine Zugriffsrechte</li> }</ul>
+          <div class="aktionen">
+            @if (e.status === 'AKTIV') { <button class="btn gefahr klein" type="button" (click)="epaAktion('WIDERSPRECHEN')">Der ePA widersprechen</button> }
+            @else { <button class="btn klein" type="button" (click)="epaAktion('WIDERSPRUCH_ZURUECK')">Widerspruch zurücknehmen</button> }
+          </div>
         </section>
       }
     } @else if (fehler()) { <div class="hinweis fehler">{{ fehler() }}</div> }`,
@@ -174,7 +171,6 @@ export class VollmachtenComponent implements OnInit {
 export class VertretungComponent implements OnInit {
   private api = inject(Api);
   private ui = inject(UiService);
-  readonly epaVertretung = anEchtesBackend('POST', '/api/vollmachten/x/epa');
 
   async epaAktion(aktion: string, extra: Record<string, unknown> = {}) {
     if (aktion === 'WIDERSPRECHEN' && !(await this.ui.bestaetigen('Der ePA widersprechen', 'Die Akte der vertretenen Person und alle Dokumente werden gelöscht. Fortfahren?', { gefaehrlich: true, bestaetigen: 'Ja, widersprechen' }))) return;

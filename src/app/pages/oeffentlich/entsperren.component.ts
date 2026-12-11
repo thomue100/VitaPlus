@@ -3,7 +3,6 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Api } from '../../core/services/api.service';
 import { fehlertext } from '../../core/services/auth.interceptor';
-import { anEchtesBackend } from '../../core/laufzeit';
 
 /** Gesperrten Zugang mit dem Code aus dem Brief entsperren. */
 @Component({
@@ -13,10 +12,7 @@ import { anEchtesBackend } from '../../core/laufzeit';
   template: `
     <section class="karte" style="max-width:560px">
       <h1>Zugang mit Brief-Code entsperren</h1>
-      @if (!verfuegbar) {
-        <p>In der Simulation nicht verfügbar. Entsperren Sie den Zugang über „Passwort vergessen“.</p>
-        <a class="btn" routerLink="/passwort-vergessen">Passwort vergessen</a>
-      } @else if (erledigt()) {
+      @if (erledigt()) {
         <div class="hinweis erfolg" role="status">Ihr Zugang ist wieder freigeschaltet. Sie können sich jetzt anmelden.</div>
         <a class="btn primaer" routerLink="/anmelden">Zur Anmeldung</a>
       } @else {
@@ -33,7 +29,6 @@ import { anEchtesBackend } from '../../core/laufzeit';
 })
 export class EntsperrenComponent {
   private api = inject(Api);
-  readonly verfuegbar = anEchtesBackend('POST', '/api/auth/entsperren');
   readonly fehler = signal<string | null>(null);
   readonly erledigt = signal(false);
   kennung = '';

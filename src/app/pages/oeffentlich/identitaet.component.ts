@@ -6,7 +6,7 @@ import { SitzungService } from '../../core/services/sitzung.service';
 import { FeldfehlerComponent } from '../../shared/bausteine';
 import { VpValidatoren } from '../../shared/validatoren';
 
-/** Simulation der Weiterleitung zum Identitätsdienst (GesundheitsID-App bzw. AusweisApp). */
+/** Vereinfachte Identifizierung: nachgestellte Weiterleitung zum Identitätsdienst (GesundheitsID-App bzw. AusweisApp). */
 @Component({
   selector: 'vp-identitaet',
   imports: [ReactiveFormsModule, RouterLink, FeldfehlerComponent],
