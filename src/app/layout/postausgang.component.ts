@@ -337,7 +337,7 @@ export class PostausgangComponent implements OnInit, OnDestroy {
     this.beschaeftigt.set(true);
     try {
       const r = await this.api.post<{ vorgangId: string; vorgangsnummer: string }>('/api/demo/szenario', { code });
-      this.ui.erfolg(`Testfall ${r.vorgangsnummer} angelegt.`);
+      this.ui.erfolg(`Beispielfall ${r.vorgangsnummer} angelegt.`);
       this.offen.set(false);
       this.router.navigate(['/vorgaenge', r.vorgangId]);
     } catch (e) {
