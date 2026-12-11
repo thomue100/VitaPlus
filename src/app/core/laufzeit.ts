@@ -1,74 +1,50 @@
 /**
- * Laufzeitkonfiguration der Online-Geschäftsstelle. Sie wird beim Start aus /konfiguration.json geladen,
- * damit dieselbe Auslieferung ohne neuen Build gegen die Simulation oder ein echtes Backend laufen kann.
- *
- * - simulation:    alle /api-Aufrufe beantwortet das eingebaute Simulations-Backend im Browser
- * - mischbetrieb:  Aufrufe, die auf ein Muster aus `echteRouten` passen, gehen an `basisUrl`, der Rest an die Simulation
- * - echt:          alle /api-Aufrufe gehen an `basisUrl`
+ * Laufzeitkonfiguration der Online-Geschäftsstelle. Sie wird beim Start aus /konfiguration.json geladen, damit dieselbe
+ * Auslieferung ohne neuen Build mit verschiedenen Backends laufen kann.
  */
-export type Backendmodus = 'simulation' | 'mischbetrieb' | 'echt';
-
 export interface Laufzeitkonfiguration {
   backend: {
-    modus: Backendmodus;
     /** Basisadresse des Backends ohne abschließenden Schrägstrich, leer = gleicher Ursprung (z. B. per Rewrite) */
     basisUrl: string;
-    /** Muster wie "/api/auth/**", "GET /api/vorgaenge/*" – nur im Mischbetrieb */
-    echteRouten: string[];
   };
   /** Demo-Werkzeuge (Postausgang, Testzugänge, Testdaten) anzeigen */
   demo: boolean;
 }
 
-const STANDARD: Laufzeitkonfiguration = {
-  backend: { modus: 'simulation', basisUrl: '', echteRouten: [] },
-  demo: true,
-};
+export let laufzeit: Laufzeitkonfiguration = { backend: { basisUrl: '' }, demo: false };
 
-export let laufzeit: Laufzeitkonfiguration = STANDARD;
+/** Die Konfiguration fehlt, ist nicht erreichbar oder fehlerhaft. */
+export class KonfigurationFehlt extends Error {}
 
-function pruefen(roh: any): Laufzeitkonfiguration {
-  const modus: Backendmodus = ['simulation', 'mischbetrieb', 'echt'].includes(roh?.backend?.modus) ? roh.backend.modus : 'simulation';
-  const basisUrl = typeof roh?.backend?.basisUrl === 'string' ? roh.backend.basisUrl.replace(/\/+$/, '') : '';
-  const echteRouten = Array.isArray(roh?.backend?.echteRouten) ? roh.backend.echteRouten.filter((m: unknown) => typeof m === 'string') : [];
-  return { backend: { modus, basisUrl, echteRouten }, demo: typeof roh?.demo === 'boolean' ? roh.demo : modus === 'simulation' };
+function pruefen(roh: unknown): Laufzeitkonfiguration {
+  const k = roh as { backend?: { basisUrl?: unknown }; demo?: unknown } | null;
+  if (typeof k !== 'object' || k === null || typeof k.backend !== 'object' || k.backend === null || typeof k.backend.basisUrl !== 'string') {
+    throw new KonfigurationFehlt('backend.basisUrl fehlt');
+  }
+  if (k.demo !== undefined && typeof k.demo !== 'boolean') throw new KonfigurationFehlt('demo ist kein Wahrheitswert');
+  return { backend: { basisUrl: k.backend.basisUrl.replace(/\/+$/, '') }, demo: k.demo === true };
 }
 
-/** Lädt die Konfiguration; fehlt die Datei oder ist sie fehlerhaft, läuft die Anwendung mit der Simulation. */
+/** Lädt die Konfiguration. Fehlt sie oder ist sie fehlerhaft, wird {@link KonfigurationFehlt} geworfen. */
 export async function laufzeitLaden(): Promise<Laufzeitkonfiguration> {
+  let roh: unknown;
   try {
     const r = await fetch('/konfiguration.json', { cache: 'no-store' });
-    if (r.ok) laufzeit = pruefen(await r.json());
-  } catch {
-    laufzeit = STANDARD;
+    if (!r.ok) throw new KonfigurationFehlt(`HTTP ${r.status}`);
+    roh = await r.json();
+  } catch (e) {
+    throw e instanceof KonfigurationFehlt ? e : new KonfigurationFehlt(String(e));
   }
+  laufzeit = pruefen(roh);
   return laufzeit;
-}
-
-function musterPasst(muster: string, methode: string, pfad: string): boolean {
-  const [m, p] = muster.includes(' ') ? muster.split(/\s+/, 2) : ['*', muster];
-  if (m !== '*' && m.toUpperCase() !== methode) return false;
-  // "/x/**" umfasst auch "/x" selbst (z. B. POST /api/dateien bei "/api/dateien/**")
-  const regex = new RegExp('^' + p.replace(/[.+?^${}()|[\]\\]/g, '\\$&')
-    .replace(/\/\*\*/g, '§').replace(/\*\*/g, '¤').replace(/\*/g, '[^/]+')
-    .replace(/§/g, '(?:/.*)?').replace(/¤/g, '.*') + '$');
-  return regex.test(pfad);
-}
-
-/** Soll dieser Aufruf an das echte Backend gehen? */
-export function anEchtesBackend(methode: string, pfad: string): boolean {
-  const b = laufzeit.backend;
-  if (b.modus === 'echt') return true;
-  if (b.modus === 'simulation') return false;
-  return b.echteRouten.some(m => musterPasst(m, methode, pfad));
 }
 
 const SANDBOX_SCHLUESSEL = 'vp_sandbox';
 let sandboxFluechtig: string | null = null;
 
 /**
- * Kennung des eigenen Testbestands im echten Backend (Header X-VP-Sandbox). Sie bleibt im Browser gespeichert,
- * damit jede Testerin und jeder Tester – wie in der Simulation – mit eigenen Daten arbeitet.
+ * Kennung des eigenen Testbestands im Backend (Header X-VP-Sandbox). Sie bleibt im Browser gespeichert,
+ * damit jede Testerin und jeder Tester mit eigenen Daten arbeitet.
  */
 export function sandboxKennung(): string {
   return gespeichertLesen() ?? sandboxFluechtig ?? sandboxAnlegen();
