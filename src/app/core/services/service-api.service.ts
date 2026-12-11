@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import { Arzt, BonusEintrag, BonusMassnahmeDef, DokumentAnforderung, Nachricht, Ordner, Termin, Vorgang } from '../models';
+import { BonusEintrag, BonusMassnahmeDef, DokumentAnforderung, Nachricht, Ordner, Termin, Vorgang } from '../models';
 
 export interface BonusJahr {
   jahr: string;

@@ -265,5 +265,4 @@ export function telLink(nummer: string): string {
 }
 
 export { BINDUNG_MONATE as BINDUNGSFRIST_MONATE } from './kassenwahlfristen';
-export const PAPIERKORB_AUFBEWAHRUNG_TAGE = 30;
 export const MAHNGEBUEHR = 5;

@@ -11,7 +11,6 @@ import { UiService } from '../../core/services/ui.service';
 import { StatusComponent } from '../../shared/bausteine';
 import { DatumPipe, EuroPipe } from '../../shared/pipes';
 import { pdfHerunterladen } from '../../shared/pdf';
-import { SymbolComponent } from '../../shared/symbol.component';
 import { DatumEingabeComponent } from '../../shared/datum-eingabe.component';
 import { ScrollbereichDirective } from '../../shared/scrollbereich.directive';
 

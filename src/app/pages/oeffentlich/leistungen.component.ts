@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { LEBENSLAGEN } from '../../core/formulare/formular-typen';
 import { formular } from '../../core/formulare/formular-katalog';
 import { Leistung } from '../../core/inhalte/leistungen';
@@ -167,7 +167,6 @@ export class LeistungDetailComponent implements OnInit {
 })
 export class LeistungsfinderComponent {
   private api = inject(Api);
-  private router = inject(Router);
   readonly sitzung = inject(SitzungService);
   readonly lebenslagen = LEBENSLAGEN;
   readonly ergebnis = signal<{ leistungen: Leistung[]; antraege: { code: string; titel: string }[] } | null>(null);

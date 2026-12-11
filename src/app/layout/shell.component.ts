@@ -182,7 +182,6 @@ export class ShellComponent implements OnInit {
   }
 
   private taktStand = '';
-  private taktTimer?: ReturnType<typeof setInterval>;
 
   /** Regelmäßiger Abgleich bei geöffneter Anwendung: neue Bescheide, Rückfragen und Zahlungen sofort sichtbar machen. */
   private async takt() {
@@ -202,7 +201,7 @@ export class ShellComponent implements OnInit {
   ngOnInit() {
     this.meldungenLaden();
     this.takt();
-    this.taktTimer = setInterval(() => this.takt(), 15000);
+    setInterval(() => this.takt(), 15000);
     this.router.events.pipe(filter(e => e instanceof NavigationEnd)).subscribe(e => {
       this.pfad.set((e as NavigationEnd).urlAfterRedirects.split('?')[0]);
       this.zugeklappteAktive.set(null);
