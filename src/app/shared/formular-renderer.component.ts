@@ -311,6 +311,8 @@ export class FormularRendererComponent implements OnInit {
   }
 
   async weiter() {
+    // Doppelklick oder Enter während einer laufenden Anfrage löst nichts doppelt aus
+    if (this.sendet() || this.prueft()) return;
     if (this.zusammenfassung()) return this.absenden();
     this.serverFehler.set(null);
     this.fehlerZeigen.set(true);
@@ -426,6 +428,7 @@ export class FormularRendererComponent implements OnInit {
   }
 
   async absenden() {
+    if (this.sendet()) return;
     this.versucht.set(true);
     if ((this.definition().einwilligung && !this.einwilligung) || !this.richtigkeit) return;
     this.sendet.set(true);
@@ -455,6 +458,7 @@ export class FormularRendererComponent implements OnInit {
   }
 
   async entwurfSpeichern() {
+    if (this.sendet()) return;
     this.sendet.set(true);
     try {
       const { daten, anhaenge } = this.aufteilen();

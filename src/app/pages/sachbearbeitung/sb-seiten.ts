@@ -68,7 +68,7 @@ import { Api } from '../../core/services/api.service';
       <tbody>
         @for (v of liste(); track v.id) {
           <tr class="klickbar" (click)="oeffnen(v)" (keydown.enter)="oeffnen(v)" tabindex="0">
-            <td class="nowrap">@if (v.ampel; as a) { <span class="ampel" [class]="'ampel ' + a" [attr.aria-label]="ampelText[a]" [title]="ampelText[a]"></span> {{ v.frist | datum }} }
+            <td class="nowrap">@if (v.ampel; as a) { <span class="ampel" [class]="'ampel ' + a" role="img" [attr.aria-label]="ampelText[a]" [title]="ampelText[a]"></span> {{ v.frist | datum }} }
               @if (v.freigabeOffen) { <br /><span class="badge gelb">Freigabe offen</span> }</td>
             <td class="nowrap">{{ v.erstelltAm | datum }} @if (v.ueberfaellig) { <span class="badge rot">überfällig</span> }</td>
             <td><strong>{{ v.vorgangsnummer }}</strong><br /><span class="klein">{{ v.titel }}</span></td>
