@@ -32,5 +32,5 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
 export function fehlertext(e: unknown, standard = 'Die Aktion konnte nicht ausgeführt werden.'): string {
   const err = e as HttpErrorResponse;
   if (err?.status === 0) return 'Der Dienst ist gerade nicht erreichbar. Bitte prüfen Sie Ihre Internetverbindung und versuchen Sie es in einigen Minuten erneut.';
-  return err?.error?.detail || err?.error?.meldung || standard;
+  return err?.error?.detail || standard;
 }

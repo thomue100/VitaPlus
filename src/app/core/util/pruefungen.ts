@@ -8,12 +8,6 @@ export function formatiereIban(iban: string): string {
   return normalisiereIban(iban).replace(/(.{4})/g, '$1 ').trim();
 }
 
-export function maskiereIban(iban: string): string {
-  const n = normalisiereIban(iban);
-  if (n.length < 8) return n;
-  return formatiereIban(n.substring(0, 4) + '*'.repeat(n.length - 8) + n.substring(n.length - 4));
-}
-
 const IBAN_LAENGEN: Record<string, number> = { DE: 22, AT: 20, CH: 21, NL: 18, BE: 16, FR: 27, IT: 27, ES: 24, PL: 28, LU: 20, DK: 18 };
 
 export function istIbanGueltig(iban: string): boolean {
@@ -28,10 +22,6 @@ export function istIbanGueltig(iban: string): boolean {
     for (const ziffer of wert) rest = (rest * 10 + Number(ziffer)) % 97;
   }
   return rest === 1;
-}
-
-export function ibanLand(iban: string): string {
-  return normalisiereIban(iban).substring(0, 2);
 }
 
 /** Versichertennummer: ein Großbuchstabe + 9 Ziffern, letzte Ziffer ist Prüfziffer (vereinfachtes Verfahren). */
@@ -82,11 +72,6 @@ export function istPasswortRegelkonform(pw: string): boolean {
   return b.laenge && b.gross && b.klein && b.ziffer && b.sonderzeichen;
 }
 
-export function enthaeltPersoenlicheDaten(pw: string, ...werte: (string | undefined)[]): boolean {
-  const p = (pw || '').toLowerCase();
-  return werte.filter(w => !!w && w.length >= 3).some(w => p.includes(w!.toLowerCase()));
-}
-
 /** Steuerliche Identifikationsnummer (11 Ziffern, Prüfziffer nach ISO 7064 MOD 11,10). */
 export function istSteuerIdGueltig(id: string): boolean {
   const n = (id || '').replace(/\s/g, '');
@@ -104,8 +89,4 @@ export function istSteuerIdGueltig(id: string): boolean {
   let pruefziffer = 11 - produkt;
   if (pruefziffer === 10) pruefziffer = 0;
   return pruefziffer === Number(n[10]);
-}
-
-export function istEmailGueltig(email: string): boolean {
-  return /^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test((email || '').trim());
 }

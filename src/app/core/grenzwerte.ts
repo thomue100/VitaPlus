@@ -32,14 +32,3 @@ export function grenzwerte(stichtag: Date | string): Jahreswerte {
   for (const w of GRENZWERTE) if (w.jahr <= j) gefunden = w;
   return gefunden;
 }
-
-/** true, wenn für das Jahr des Stichtags noch keine Werte vorliegen und die des letzten bekannten Jahres gelten. */
-export function fortgeschrieben(stichtag: Date | string): boolean {
-  const j = typeof stichtag === 'string' ? Number(stichtag.slice(0, 4)) : stichtag.getFullYear();
-  return j > GRENZWERTE[GRENZWERTE.length - 1].jahr;
-}
-
-/** Betrag wie „565 €“ bzw. „7.012,50 €“ */
-export function euroGrenze(n: number): string {
-  return n.toLocaleString('de-DE', { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 }) + ' €';
-}

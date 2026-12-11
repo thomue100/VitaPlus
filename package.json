@@ -8,7 +8,7 @@
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
-    "api:vertrag": "node scripts/api-vertrag.mjs"
+    "formularkatalog": "node scripts/formularkatalog.mjs"
   },
   "private": true,
   "packageManager": "npm@10.9.9",

@@ -1,9 +1,8 @@
 /**
- * Typen der REST-Schnittstelle, die Seiten und Simulations-Backend gemeinsam nutzen.
+ * Typen der REST-Schnittstelle des Backends.
  *
- * Die Handler der Simulation sind mit diesen Typen annotiert; aus ihnen erzeugt `npm run api:vertrag` den OpenAPI-Vertrag.
- * Seiten verwenden dieselben Typen beim Aufruf (`api.get<Kennzahlen>(…)`) – so prüft der Compiler, dass Anzeige, Simulation
- * und Vertrag zusammenpassen. Fachliche Stammtypen (Vorgang, Benutzer, …) liegen weiter in `models.ts`.
+ * Seiten verwenden sie beim Aufruf (`api.get<Kennzahlen>(…)`), damit der Compiler prüft, dass die Anzeige zu den Antworten
+ * passt. Fachliche Stammtypen (Vorgang, Benutzer, …) liegen in `models.ts`.
  */
 import type { TEAMS } from './konfiguration';
 import type { Leistung } from './inhalte/leistungen';
@@ -37,8 +36,6 @@ export interface Problem {
   code?: string;
   feld?: string;
   details?: FeldFehler[];
-  /** Ältere Handler der Simulation melden den Text unter diesem Namen */
-  meldung?: string;
 }
 
 /** Fehler, wie ihn HttpClient bei einer Fehlerantwort wirft (oder ein sonstiger Laufzeitfehler) */

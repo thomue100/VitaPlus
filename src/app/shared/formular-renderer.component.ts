@@ -446,7 +446,7 @@ export class FormularRendererComponent implements OnInit {
       const e = apiFehler(ausnahme);
       // Feldfehler ohne Meldungstext: allgemeinen Text zeigen statt eines leeren Hinweises am Feld
       const details: FeldFehler[] = e?.error?.details
-        || (e?.error?.feld ? [{ feld: e.error.feld, meldung: e.error.detail || e.error.meldung || 'Bitte prüfen Sie diese Angabe.' }] : []);
+        || (e?.error?.feld ? [{ feld: e.error.feld, meldung: e.error.detail || 'Bitte prüfen Sie diese Angabe.' }] : []);
       if (details.length) this.serverfehlerZeigen(details);
       else this.serverFehler.set(serverFehlertext(e));
     } finally {

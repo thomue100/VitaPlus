@@ -918,7 +918,3 @@ export const FORMULARE: FormularDef[] = [
 export function formular(code: string): FormularDef | undefined {
   return FORMULARE.find(x => x.code === code);
 }
-
-export function alleFelder(def: FormularDef): FeldDef[] {
-  return def.schritte.flatMap(s => s.felder);
-}

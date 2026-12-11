@@ -1,6 +1,6 @@
 /**
  * Fachliche Datenmodelle der VitaPlus Online-Geschäftsstelle.
- * Alle Daten sind fiktiv und werden ausschließlich im localStorage des Browsers gehalten.
+ * Alle Daten sind fiktiv; sie liegen im Backend.
  */
 
 export type Rolle = 'VERSICHERTER' | 'SACHBEARBEITER' | 'ADMIN';
@@ -94,25 +94,6 @@ export interface BenachrichtigungsEinstellungen {
   ruhezeitAktiv: boolean;
   ruhezeitVon: string;
   ruhezeitBis: string;
-}
-
-/** Stammdaten von Mitgliedern, die noch kein Online-Konto besitzen (für die Registrierung). */
-export interface Stammdatensatz {
-  versichertennummer: string;
-  vorname: string;
-  nachname: string;
-  geburtsdatum: string;
-  tarif: Tarif;
-  beschaeftigung: Beschaeftigung;
-  adresse: Adresse;
-  registriert: boolean;
-  anrede?: Anrede;
-  email?: string;
-  telefon?: string;
-  mitgliedSeit?: string;
-  arbeitgeber?: string;
-  bruttoMonat?: number;
-  familie?: { vorname: string; nachname: string; geburtsdatum: string; beziehung: Beziehung; versichertennummer: string }[];
 }
 
 export type Beziehung = 'EHEPARTNER' | 'LEBENSPARTNER' | 'KIND' | 'STIEFKIND' | 'ENKELKIND' | 'PFLEGEKIND' | 'ADOPTIONSPFLEGE';
@@ -349,79 +330,7 @@ export interface DokumentAnforderung {
   parameter: Record<string, string>;
 }
 
-export interface Store {
-  version: number;
-  benutzer: Benutzer[];
-  stammdaten: Stammdatensatz[];
-  familie: Familienmitglied[];
-  vorgaenge: Vorgang[];
-  nachrichten: Nachricht[];
-  bonus: BonusEintrag[];
-  karten: Gesundheitskarte[];
-  termine: Termin[];
-  dokumente: DokumentAnforderung[];
-  arztFavoriten: Record<string, string[]>;
-  beitragskonto: Buchung[];
-  arbeitgebermeldungen: Arbeitgebermeldung[];
-  zuzahlungen: Zuzahlung[];
-  leistungsdaten: Leistungsdatensatz[];
-  pflege: Pflegeakte[];
-  epa: EpaAkte[];
-  vollmachten: Vollmacht[];
-  einwilligungen: Einwilligung[];
-  benachrichtigungen: Benachrichtigung[];
-  protokoll: Protokolleintrag[];
-  aenderungshistorie: Aenderung[];
-  feedback: Feedback[];
-  inhalte: { faq: FaqEintrag[]; meldungen: Meldung[]; glossar: GlossarEintrag[] };
-  kursbuchungen: Kursbuchung[];
-  gesundheitsziele: Gesundheitsziel[];
-  challengeTeilnahmen: { benutzerId: string; challengeId: string; seit: string; fortschritt: number }[];
-  krankengeldZahlungen: KrankengeldZahlung[];
-  system: { wartungsmodus: boolean; wartungstext: string; version: string; stoerung?: boolean; zeitVersatzTage?: number };
-  seitenaufrufe: { seite: string; zeitpunkt: string }[];
-  passwortResetTokens: { token: string; benutzerId: string; gueltigBis: string }[];
-  /** Simulierter Versand über externe Kanäle (E-Mail-Gateway, SMS-Gateway, Druckstraße) */
-  postausgang: AusgehendeNachricht[];
-  /** Kassenwechsel im elektronischen Meldeverfahren mit der simulierten anderen Krankenkasse */
-  kassenwahlmeldungen?: Kassenwahlmeldung[];
-  /** Im Testbestand angekündigte Änderungen des Zusatzbeitrags */
-  zusatzbeitragsaenderungen?: { ab: string; satz: number; bekanntgabe: string }[];
-  /** Fragebögen mit Einmal-PIN per Brief */
-  einmalformulare?: Einmalformular[];
-  /** Zugänge nach der Freischaltung (nur Hash des Tokens) */
-  einmalZugaenge?: { tokenHash: string; einmalformularId: string; ablauf: number }[];
-  /** Metadaten hochgeladener Dateien; die Inhalte liegen in der Dokumentenablage */
-  dateien?: Datei[];
-  zaehler: number;
-}
-
 export type EinmalformularStatus = 'VERSENDET' | 'GEOEFFNET' | 'ZWISCHENGESPEICHERT' | 'ABGESENDET' | 'ABGELAUFEN' | 'GESPERRT' | 'WIDERRUFEN';
-
-export interface Einmalformular {
-  id: string;
-  kennung: string;
-  benutzerId: string;
-  typ: string;
-  anlass: string;
-  status: EinmalformularStatus;
-  /** PBKDF2-Hash der PIN (nie die PIN selbst) */
-  pinHash: string | null;
-  fehlversuche: number;
-  versendet: string;
-  zustellung: string;
-  gueltigBis: string;
-  erinnert?: string | null;
-  /** Anzahl der Briefe (erster Brief, Erinnerung, neue Briefe) */
-  briefe?: number;
-  daten?: Record<string, any> | null;
-  kontext?: Record<string, any> | null;
-  vorgangId?: string | null;
-  abgesendet?: string | null;
-  weg?: 'BRIEF' | 'KONTO' | null;
-  von?: string | null;
-  erstellt: string;
-}
 
 export interface AusgehendeNachricht {
   id: string;
@@ -601,14 +510,6 @@ export interface Meldung {
 export interface GlossarEintrag {
   begriff: string;
   erklaerung: string;
-}
-
-export interface Kursbuchung {
-  id: string;
-  benutzerId: string;
-  kursId: string;
-  gebuchtAm: string;
-  status: 'GEBUCHT' | 'STORNIERT' | 'ABGESCHLOSSEN';
 }
 
 export interface Gesundheitsziel {

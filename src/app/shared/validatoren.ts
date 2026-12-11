@@ -33,7 +33,7 @@ export const VpValidatoren = {
 export function serverfehlerSetzen(form: AbstractControl, ausnahme: unknown): boolean {
   const e = apiFehler(ausnahme);
   const feld = e?.error?.feld;
-  const meldung = e?.error?.detail || e?.error?.meldung;
+  const meldung = e?.error?.detail;
   const c = feld ? form.get(feld) : null;
   if (c && meldung) {
     c.setErrors({ server: meldung });

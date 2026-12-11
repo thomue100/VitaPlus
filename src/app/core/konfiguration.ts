@@ -1,5 +1,5 @@
 import { ZUSATZBEITRAEGE } from './kassenwahlfristen';
-import { BonusMassnahmeDef, Tarif, VorgangTyp } from './models';
+import { Tarif, VorgangTyp } from './models';
 
 /** Rechengrößen der VitaPlus (fiktiv). */
 export const BEITRAG = {
@@ -98,22 +98,6 @@ export const ERSTATTUNGEN: ErstattungsRegel[] = [
 export const AUTO_GENEHMIGUNG_BIS = 50;
 /** Rechnungen dürfen höchstens so viele Monate alt sein. */
 export const RECHNUNG_MAX_ALTER_MONATE = 12;
-export const RECHNUNG_MAX_BETRAG = 10000;
-
-export const BONUS_KATALOG: BonusMassnahmeDef[] = [
-  { code: 'CHECKUP', bezeichnung: 'Gesundheits-Check-up', kategorie: 'VORSORGE', punkte: 300, maxProJahr: 1, nachweisErforderlich: true, mindestalter: 18 },
-  { code: 'ZAHN', bezeichnung: 'Zahnärztliche Vorsorgeuntersuchung', kategorie: 'VORSORGE', punkte: 150, maxProJahr: 2, nachweisErforderlich: true },
-  { code: 'KREBS', bezeichnung: 'Krebsfrüherkennung', kategorie: 'VORSORGE', punkte: 200, maxProJahr: 1, nachweisErforderlich: true, mindestalter: 20 },
-  { code: 'HAUT', bezeichnung: 'Hautkrebs-Screening', kategorie: 'VORSORGE', punkte: 150, maxProJahr: 1, nachweisErforderlich: true, mindestalter: 35 },
-  { code: 'IMPFUNG', bezeichnung: 'Schutzimpfung (STIKO-empfohlen)', kategorie: 'IMPFUNG', punkte: 100, maxProJahr: 3, nachweisErforderlich: true },
-  { code: 'VEREIN', bezeichnung: 'Mitgliedschaft im Sportverein', kategorie: 'BEWEGUNG', punkte: 200, maxProJahr: 1, nachweisErforderlich: true },
-  { code: 'FITNESS', bezeichnung: 'Mitgliedschaft im zertifizierten Fitnessstudio', kategorie: 'BEWEGUNG', punkte: 200, maxProJahr: 1, nachweisErforderlich: true },
-  { code: 'SPORTABZ', bezeichnung: 'Deutsches Sportabzeichen', kategorie: 'BEWEGUNG', punkte: 250, maxProJahr: 1, nachweisErforderlich: true },
-  { code: 'KURS', bezeichnung: 'Zertifizierter Präventionskurs', kategorie: 'ERNAEHRUNG', punkte: 250, maxProJahr: 2, nachweisErforderlich: true },
-  { code: 'NICHTRAUCHER', bezeichnung: 'Nichtraucher-Erklärung', kategorie: 'LEBENSSTIL', punkte: 150, maxProJahr: 1, nachweisErforderlich: false },
-  { code: 'BMI', bezeichnung: 'BMI im Normalbereich (ärztlich bestätigt)', kategorie: 'LEBENSSTIL', punkte: 100, maxProJahr: 1, nachweisErforderlich: true },
-  { code: 'BLUTSPENDE', bezeichnung: 'Blutspende', kategorie: 'LEBENSSTIL', punkte: 50, maxProJahr: 4, nachweisErforderlich: true },
-];
 
 export const BONUS = {
   euroProPunkt: 0.1,
@@ -183,11 +167,9 @@ export const STATUS_TEXT: Record<string, string> = {
 };
 
 export const SESSION_TIMEOUT_MINUTEN = 15;
-export const MAX_LOGIN_FEHLVERSUCHE = 5;
 export const MAX_OFFENE_TERMINE = 3;
 export const MAX_ANHANG_BYTES = 5 * 1024 * 1024;
 export const ERLAUBTE_DATEITYPEN = ['application/pdf', 'image/jpeg', 'image/png'];
-export const KINDERKRANKENGELD_TAGE_PRO_KIND = 15;
 
 export const TEAMS = ['Leistungen', 'Mitgliedschaft & Beiträge', 'Pflegekasse', 'Kundenservice', 'Datenschutz'] as const;
 
@@ -221,15 +203,6 @@ export const KRANKENGELD = {
   maxWochen: 78,
 };
 
-export const EINWILLIGUNGEN = [
-  { code: 'BONUS_DATEN', titel: 'Verarbeitung meiner Daten im Bonusprogramm', text: 'Ich willige ein, dass die VitaPlus die von mir eingereichten Nachweise zur Berechnung meines Bonus verarbeitet.', pflichtFuer: 'BONUS' },
-  { code: 'PERSONALISIERTE_INFOS', titel: 'Individuelle Gesundheitsinformationen', text: 'Die VitaPlus darf meine Abrechnungsdaten auswerten, um mich gezielt über passende Vorsorge- und Versorgungsangebote zu informieren (§ 68b SGB V).' },
-  { code: 'WERBUNG_EMAIL', titel: 'Angebote per E-Mail', text: 'Ich möchte Informationen zu Zusatzangeboten, Aktionen und Kursen per E-Mail erhalten.' },
-  { code: 'WERBUNG_TELEFON', titel: 'Telefonische Beratung', text: 'Die VitaPlus darf mich zu Zusatzangeboten telefonisch kontaktieren.' },
-  { code: 'KUNDENBEFRAGUNG', titel: 'Teilnahme an Kundenbefragungen', text: 'Ich nehme gelegentlich an Befragungen zur Servicequalität teil.' },
-  { code: 'DIGITALER_ASSISTENT', titel: 'Digitaler Assistent', text: 'Meine Eingaben im Service-Chat dürfen zur Beantwortung automatisiert ausgewertet werden.', pflichtFuer: 'CHAT' },
-];
-
 export const DIGA_LISTE = [
   { id: 'DIGA01', name: 'somnio', bereich: 'Schlafstörungen', dauerTage: 90, preis: 224.99 },
   { id: 'DIGA02', name: 'Vivira', bereich: 'Rückenschmerzen', dauerTage: 90, preis: 239.96 },
@@ -252,12 +225,6 @@ export const DMP_PROGRAMME = [
   { code: 'DEPRESSION', name: 'Depression' },
   { code: 'OSTEOPOROSE', name: 'Osteoporose' },
   { code: 'RHEUMA', name: 'Rheumatoide Arthritis' },
-];
-
-export const CHALLENGES = [
-  { id: 'C1', titel: '30 Tage Treppe statt Aufzug', zielwert: 30, einheit: 'Tage', punkte: 50, bis: '2026-12-31' },
-  { id: 'C2', titel: 'Winter-Schrittchallenge: 300.000 Schritte', zielwert: 300000, einheit: 'Schritte', punkte: 80, bis: '2027-02-28' },
-  { id: 'C3', titel: 'Trink-Challenge: 2 Liter täglich', zielwert: 21, einheit: 'Tage', punkte: 30, bis: '2026-12-20' },
 ];
 
 export const SERVICEZEITEN = {
@@ -299,29 +266,5 @@ export function telLink(nummer: string): string {
 }
 
 export { BINDUNG_MONATE as BINDUNGSFRIST_MONATE } from './kassenwahlfristen';
-export const RUECKFRAGE_FRIST_TAGE = 14;
-
-/**
- * Maschinelle Weiterverarbeitung online eingegangener Anliegen (Sekunden nach Eingang bzw. letzter Statusänderung).
- * DUNKEL: regelbasierte Entscheidung ohne Sachbearbeitung; SACHBEARBEITUNG: Zuweisung an das zuständige Team.
- */
-export const VERARBEITUNG = {
-  aktiv: true,
-  dunkelEntscheidungNachSek: 45,
-  zuweisungNachSek: 40,
-  sachbearbeitungEntscheidungNachSek: 150,
-  nachNachreichungSek: 60,
-  auszahlungNachSek: 90,
-  /** Antwort des Kundenservice auf Nachrichten aus dem Postfach */
-  nachrichtAntwortNachSek: 120,
-  /** Vorgangstypen, die ohne Sachbearbeitung regelbasiert entschieden werden */
-  dunkelTypen: ['KOSTENERSTATTUNG', 'FAHRKOSTEN', 'ZUZAHLUNGSBEFREIUNG', 'DIGA', 'DMP', 'FAMILIENSTAND', 'STAATSANGEHOERIGKEIT', 'ARBEITGEBERWECHSEL',
-    'BESCHAEFTIGUNGSENDE', 'AUSBILDUNG', 'STUDIUM', 'AUSLAND', 'EINKOMMEN', 'LEISTUNGSAUSKUNFT', 'DATENSCHUTZANFRAGE', 'RUECKRUF', 'MITGLIEDSANTRAG',
-    'PFLEGEHILFSMITTEL', 'ENTLASTUNGSBETRAG', 'ELTERNZEIT', 'KINDERKRANKENGELD', 'HAUSHALTSHILFE', 'KRANKENTRANSPORT', 'AKTENEINSICHT', 'BONUS_AUSZAHLUNG'],
-  /** Team → Sachbearbeiter-Kennung, an die das Team neue Vorgänge verteilt */
-  teamZuweisung: { 'Leistungen': 's1', 'Mitgliedschaft & Beiträge': 's3', 'Pflegekasse': 's4', 'Beschwerdemanagement': 's2', 'Widerspruchsstelle': 's2', 'Datenschutz': 's2', 'Kundenservice': 's1' } as Record<string, string>,
-};
-export const WIDERSPRUCHSFRIST_TAGE = 31;
 export const PAPIERKORB_AUFBEWAHRUNG_TAGE = 30;
-export const SAEUMNISZUSCHLAG_PROZENT = 1;
 export const MAHNGEBUEHR = 5;
