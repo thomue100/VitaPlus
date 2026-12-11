@@ -90,6 +90,11 @@ function berechne(b: Berechnung, ebene: any, wurzel: any): any {
     }
     case 'kopie':
       return operand(b.quelle, ebene, wurzel);
+    case 'eintrag': {
+      const liste = operand(b.liste, ebene, wurzel), gesucht = operand(b.wert, ebene, wurzel);
+      if (!Array.isArray(liste) || gesucht === undefined || gesucht === null || gesucht === '') return undefined;
+      return liste.find(e => e && e[b.schluessel] === gesucht)?.[b.feld];
+    }
   }
 }
 

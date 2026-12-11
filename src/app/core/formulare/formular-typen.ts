@@ -44,7 +44,9 @@ export type Berechnung =
   | { name: string; art: 'grenzwert'; wert: GrenzwertArt; stichtag?: string }
   | { name: string; art: 'vergleich'; links: string; op: '>' | '>=' | '<' | '<=' | '=='; rechts: string | number }
   | { name: string; art: 'anzahl'; liste: string; bedingung?: Bedingung }
-  | { name: string; art: 'kopie'; quelle: string };
+  | { name: string; art: 'kopie'; quelle: string }
+  /** Feld 'feld' des Eintrags aus 'liste', dessen 'schluessel' dem Wert von 'wert' entspricht (z. B. Geburtsdatum des gewählten Kindes) */
+  | { name: string; art: 'eintrag'; liste: string; schluessel: string; wert: string; feld: string };
 
 export interface FeldDef {
   name: string;
