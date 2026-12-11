@@ -555,3 +555,23 @@ export interface ZusatzbeitragErhoehung {
   sonderkuendigungBis: string;
   briefe: number;
 }
+
+/** Ergebnis der Familienregeln für eine Person */
+export interface FamilienErgebnis {
+  einstufung: 'MOEGLICH' | 'PRUEFUNG' | 'NICHT_MOEGLICH';
+  gruende: { art: 'PRUEFUNG' | 'NICHT_MOEGLICH'; text: string; feld: string }[];
+  hinweise: string[];
+  beginn: string | null;
+  alterBeiBeginn: number;
+  gesamteinkommen: number;
+  grenze: number;
+  endeVoraussichtlich: string | null;
+  nachweise: string[];
+  grenzwerteJahr: number;
+  grenzwerteEndgueltig: boolean;
+}
+
+/** POST /api/familie/vorpruefung mit dem ganzen Antrag ({ personen: [...] }): Ergebnis je Person wie beim Absenden */
+export interface FamilienVorpruefung {
+  personen: { index: number; vorname: string; nachname: string; ergebnis: FamilienErgebnis }[];
+}

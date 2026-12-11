@@ -1,8 +1,9 @@
 import { ChangeDetectionStrategy, Component, inject, input, OnInit, signal, viewChild } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { Router, RouterLink } from '@angular/router';
-import { antragPruefen, PersonErgebnis } from '../../core/backend/familienantrag';
-import { Anhang, Familienmitglied } from '../../core/models';
+import { FamilienVorpruefung } from '../../core/api-typen';
+import { Anhang } from '../../core/models';
+import { Api } from '../../core/services/api.service';
 import { fehlertext } from '../../core/services/auth.interceptor';
 import { FormularApi, FormularDefinition } from '../../core/services/formular-api.service';
 import { HatUngespeicherteAenderungen } from '../../core/services/guards';
@@ -30,11 +31,11 @@ const BEZIEHUNG: Record<string, string> = {
       <vp-formular [definition]="d" [pruefvorlage]="vorpruefung" [startdaten]="daten()" [startAnhaenge]="anhaenge()" [entwurfId]="id()" (fertig)="fertig($event)" />
     } @else if (fehler()) { <div class="hinweis fehler">{{ fehler() }}</div> }
 
-    <ng-template #vorpruefung let-daten let-kontext="kontext">
+    <ng-template #vorpruefung let-daten>
       <section class="pruefblock vorpruefung">
         <h3>Vorprüfung</h3>
         <p class="klein leise">Nach Ihren Angaben und denselben Regeln wie beim Absenden – verbindlich entscheidet unsere Sachbearbeitung.</p>
-        @for (pe of pruefung(daten, kontext); track pe.index) {
+        @for (pe of pruefung(daten); track pe.index) {
           @let p = daten.personen[pe.index];
           @let e = pe.ergebnis;
           @let nicht = e.einstufung === 'NICHT_MOEGLICH';
@@ -55,7 +56,7 @@ const BEZIEHUNG: Record<string, string> = {
                 <a routerLink="/mitglied-werden">Mitgliedschaft beantragen</a></p>
             }
           </article>
-        } @empty { <p class="leise">Keine Personen erfasst.</p> }
+        } @empty { <p class="leise">{{ vorpruefungStand(daten) }}</p> }
       </section>
     </ng-template>`,
   styles: [`
@@ -69,6 +70,7 @@ const BEZIEHUNG: Record<string, string> = {
   `],
 })
 export class FamilienversicherungAntragComponent implements OnInit, HatUngespeicherteAenderungen {
+  private api = inject(Api);
   private formularApi = inject(FormularApi);
   private vorgangApi = inject(VorgangApi);
   private router = inject(Router);
@@ -109,23 +111,42 @@ export class FamilienversicherungAntragComponent implements OnInit, HatUngespeic
     return `${iso.slice(8, 10)}.${iso.slice(5, 7)}.${iso.slice(0, 4)}`;
   }
 
-  private letzte?: { schluessel: string; personen: PersonErgebnis[] };
+  private vorpruefungSchluessel?: string;
+  private vorpruefungZeitgeber?: ReturnType<typeof setTimeout>;
+  /** Letzte Antwort des Backends zu den Angaben mit diesem Schlüssel */
+  private readonly vorpruefungAntwort = signal<{ schluessel: string; personen: FamilienVorpruefung['personen']; fehler?: string } | undefined>(undefined);
 
   /**
-   * Vorprüfung je Person mit denselben Regeln wie beim Absenden und wie POST /api/familie/vorpruefung: Kontext (heutiges Datum,
-   * Einkommen des Mitglieds, gespeicherte Angehörige) kommt vom Server mit der Formulardefinition.
+   * Vorprüfung je Person durch das Backend (POST /api/familie/vorpruefung mit dem ganzen Antrag) – dieselben Regeln wie
+   * beim Absenden. Nach einer Änderung der Angaben wird kurz gewartet und dann neu geprüft; bis dahin bleibt die Liste leer.
    */
-  pruefung(daten: Record<string, any>, kontext: Record<string, any>): PersonErgebnis[] {
-    const schluessel = JSON.stringify([daten, kontext]);
-    if (this.letzte?.schluessel !== schluessel) {
-      const angehoerige = (kontext?.['angehoerige'] ?? []) as Familienmitglied[];
-      const r = antragPruefen(daten ?? {}, {
-        heute: kontext?.['heute'] ?? new Date().toLocaleDateString('sv-SE'), mitgliedEinkommenMonat: Number(kontext?.['mitgliedEinkommenMonat']) || 0,
-        mitgliedFamilienversichert: kontext?.['mitgliedFamilienversichert'] === true, partnerVorhanden: kontext?.['partnerVorhanden'] === true,
-      }, angehoerige);
-      this.letzte = { schluessel, personen: r.personen };
+  pruefung(daten: Record<string, any>): FamilienVorpruefung['personen'] {
+    const personen = this.personenAus(daten);
+    const schluessel = JSON.stringify(daten ?? {});
+    if (this.vorpruefungSchluessel !== schluessel) {
+      this.vorpruefungSchluessel = schluessel;
+      clearTimeout(this.vorpruefungZeitgeber);
+      if (personen.length) {
+        this.vorpruefungZeitgeber = setTimeout(() => this.api.post<FamilienVorpruefung>('/api/familie/vorpruefung', { ...daten, personen })
+          .then(r => this.vorpruefungAntwort.set({ schluessel, personen: r.personen }))
+          .catch(e => this.vorpruefungAntwort.set({ schluessel, personen: [], fehler: fehlertext(e, 'Die Vorprüfung ist gerade nicht möglich.') })), 300);
+      }
     }
-    return this.letzte.personen;
+    const antwort = this.vorpruefungAntwort();
+    // Nur Ergebnisse zu genau diesen Angaben
+    return antwort?.schluessel === schluessel ? antwort.personen.filter(pe => personen[pe.index]) : [];
+  }
+
+  /** Text, solange keine Person angezeigt wird */
+  vorpruefungStand(daten: Record<string, any>): string {
+    if (!this.personenAus(daten).length) return 'Keine Personen erfasst.';
+    const antwort = this.vorpruefungAntwort();
+    if (antwort?.schluessel !== JSON.stringify(daten ?? {})) return 'Vorprüfung läuft …';
+    return antwort.fehler ?? 'Keine Personen erfasst.';
+  }
+
+  private personenAus(daten: Record<string, any>): unknown[] {
+    return Array.isArray(daten?.['personen']) ? daten['personen'] : [];
   }
 
   fertig(r: any) {
