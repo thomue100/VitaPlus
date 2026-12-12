@@ -148,7 +148,7 @@ export class AnmeldenComponent implements OnInit, OnDestroy {
   readonly demo = laufzeit.demo;
   readonly testzugaenge = [
     { name: 'Anna Schmidt', rolle: 'Angestellte, Tarif Komfort, Familie mitversichert', kennung: 'anna.schmidt@example.de', passwort: 'VitaPlus2026!', kuerzel: 'AS', farbe: '#0b6e69' },
-    { name: 'Max Mustermann', rolle: 'Selbstständig, Anmeldung mit Authenticator-App', kennung: 'max.mustermann@example.de', passwort: 'Sicher#2026', kuerzel: 'MM', farbe: '#1d6fb8' },
+    { name: 'Max Mustermann', rolle: 'Selbstständig, Anmeldung mit Authenticator-App oder SMS', kennung: 'max.mustermann@example.de', passwort: 'Sicher#2026', kuerzel: 'MM', farbe: '#1d6fb8' },
     { name: 'Dr. Erika Weber', rolle: 'Rentnerin, Pflegegrad 2', kennung: 'erika.weber@example.de', passwort: 'Erika!Weber1', kuerzel: 'EW', farbe: '#7c5cc4' },
     { name: 'Paul Weber', rolle: 'Bevollmächtigter für Erika Weber', kennung: 'paul.weber@example.de', passwort: 'Paul#Weber90', kuerzel: 'PW', farbe: '#c2507a' },
     { name: 'Sandra Hoffmann', rolle: 'Familienversicherung: Ablehnung mit Widerspruch, Rückfrage offen', kennung: 'sandra.hoffmann@example.de', passwort: 'Sandra#Hoff26', kuerzel: 'SH', farbe: '#2f7d4f' },
@@ -244,7 +244,7 @@ export class AnmeldenComponent implements OnInit, OnDestroy {
       const { kennung, passwort } = this.form.getRawValue();
       const a = await this.sitzung.anmelden(kennung.trim(), passwort);
       if (a.zweiFaktorErforderlich) {
-        this.router.navigate(['/anmelden/code'], { state: { kennung: kennung.trim().toLowerCase() }, queryParams: { ziel: this.ziel() } });
+        this.router.navigate(['/anmelden/code'], { state: { kennung: kennung.trim().toLowerCase(), verfahren: a.verfahren }, queryParams: { ziel: this.ziel() } });
         return;
       }
       this.router.navigateByUrl(this.ziel() || this.sitzung.startseite());

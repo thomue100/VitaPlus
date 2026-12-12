@@ -54,6 +54,8 @@ export interface Benutzer {
   zweiFaktorAktiv: boolean;
   /** Verbleibende Wiederherstellungscodes der Authenticator-App */
   wiederherstellungscodesUebrig?: number;
+  /** Code bei der Anmeldung zusätzlich per SMS an {@link mobil} (nur mit Authenticator-App) */
+  smsZweitfaktor?: boolean;
   zweiFaktorCode: string;
   gesperrt: boolean;
   fehlversuche: number;

@@ -73,6 +73,17 @@ type Schritt = 'start' | 'scannen' | 'codes';
             }
           </div>
           @if (pflicht() && b.zweiFaktorAktiv) { <p class="klein leise mt">Für Mitarbeitende ist die Anmeldung mit Authenticator-App Pflicht.</p> }
+          @if (b.zweiFaktorAktiv) {
+            <h3 class="mt">Code zusätzlich per SMS</h3>
+            <p class="klein">Smartphone nicht zur Hand? Auf Wunsch schicken wir Ihnen bei der Anmeldung zusätzlich einen Code per SMS
+              @if (b.mobil) { an {{ b.mobil }} } @else { an Ihre Mobilnummer (bitte zuerst in den persönlichen Daten hinterlegen) }.
+              Der Code aus der App gilt weiterhin. Ein Code per SMS ist etwas weniger sicher als die App.</p>
+            <p>Status: <span class="badge" [class.gruen]="b.smsZweitfaktor">{{ b.smsZweitfaktor ? 'aktiv' : 'nicht aktiv' }}</span></p>
+            <div class="aktionen">
+              <button class="btn" type="button" (click)="sms(!b.smsZweitfaktor)" [disabled]="laedt() || !passwort || (!b.smsZweitfaktor && !b.mobil)">
+                {{ b.smsZweitfaktor ? 'SMS-Code ausschalten' : 'SMS-Code einschalten' }}</button>
+            </div>
+          }
         }
       }
     </section>`,
@@ -157,6 +168,14 @@ export class AuthenticatorAppComponent {
     this.passwort = '';
     this.sitzung.setzen(r);
     this.ui.erfolg('Die Anmeldung mit Authenticator-App ist ausgeschaltet.');
+  }
+
+  async sms(aktiv: boolean) {
+    const r = await this.aufruf(() => this.api.put<AngemeldeterBenutzer>('/api/profil/zwei-faktor/sms', { aktiv, passwort: this.passwort }));
+    if (!r) return;
+    this.passwort = '';
+    this.sitzung.setzen(r);
+    this.ui.erfolg(aktiv ? 'Bei der Anmeldung schicken wir Ihnen zusätzlich einen Code per SMS.' : 'Der Code per SMS ist ausgeschaltet.');
   }
 
   herunterladen() {
