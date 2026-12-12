@@ -22,11 +22,17 @@ import { ScrollbereichDirective } from '../../shared/scrollbereich.directive';
     <div class="seitenkopf"><div><h1>Vorsorge & Gesundheitsziele</h1><p class="leise">Ihre persönlichen Vorsorgeansprüche nach Alter und Geschlecht</p></div>
       <a class="btn" routerLink="/bonus">Zum Bonusprogramm</a></div>
     <section class="karte"><h2>Ihr Vorsorgekalender</h2>
-      <ul class="liste-ohne">@for (v of vorsorge(); track v.code) {
+      <h3>Untersuchungen</h3>
+      <ul class="liste-ohne">@for (v of untersuchungen(); track v.code) {
         <li class="zeile"><span><strong>{{ v.titel }}</strong><br /><span class="klein leise">{{ v.intervall }}{{ v.bonuspunkte ? ', ' + v.bonuspunkte + ' Bonuspunkte' : '' }}</span></span>
           @if (v.erledigtImJahr) { <span class="badge gruen">in diesem Jahr erledigt</span> } @else { <span class="badge">offen</span> }</li>
       }</ul>
-      <p class="klein">Impfungen: Alle von der STIKO empfohlenen Impfungen sind kostenfrei. <a routerLink="/leistungen/IMPFUNGEN">Mehr erfahren</a></p>
+      <h3 class="mt">Impfungen nach der Empfehlung der STIKO</h3>
+      <ul class="liste-ohne">@for (v of impfungen(); track v.code) {
+        <li class="zeile"><span><strong>{{ v.titel }}</strong><br /><span class="klein leise">{{ v.intervall }}{{ v.bonuspunkte ? ', ' + v.bonuspunkte + ' Bonuspunkte' : '' }}</span></span>
+          @if (v.erledigtImJahr) { <span class="badge gruen">in diesem Jahr erledigt</span> } @else { <span class="badge">Impfpass prüfen</span> }</li>
+      } @empty { <li class="leer">Für Ihr Alter stehen keine Standardimpfungen an.</li> }</ul>
+      <p class="klein">Alle von der STIKO empfohlenen Impfungen sind kostenfrei. Ob eine Impfung fällig ist, steht in Ihrem Impfpass – Ihre Ärztin oder Ihr Arzt berät Sie. <a routerLink="/leistungen/IMPFUNGEN">Mehr erfahren</a></p>
     </section>
     @if (daten(); as d) {
       <div class="raster-2">
@@ -67,6 +73,8 @@ export class VorsorgeComponent implements OnInit {
   private api = inject(Api);
   private ui = inject(UiService);
   readonly vorsorge = signal<Vorsorgeuntersuchung[]>([]);
+  readonly untersuchungen = computed(() => this.vorsorge().filter(v => v.art !== 'IMPFUNG'));
+  readonly impfungen = computed(() => this.vorsorge().filter(v => v.art === 'IMPFUNG'));
   readonly daten = signal<ZieleUebersicht | null>(null);
   ziel = { titel: '', zielwert: null as number | null, einheit: '', bis: '' };
 

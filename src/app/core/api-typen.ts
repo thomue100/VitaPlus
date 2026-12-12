@@ -178,6 +178,8 @@ export interface Vorsorgeuntersuchung {
   ab: number;
   bis: number;
   intervall: string;
+  /** Vorsorgeuntersuchung oder Impfung nach STIKO */
+  art: 'UNTERSUCHUNG' | 'IMPFUNG';
   bonus: string | null;
   geschlecht?: string;
   erledigtImJahr: boolean;
