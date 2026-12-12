@@ -103,6 +103,15 @@ export class VorgaengeComponent implements OnInit {
           <div class="aktionen"><button class="btn primaer" type="button" (click)="nachreichen()">Unterlagen nachreichen</button></div>
         </section>
       }
+      @if (nachweisOffen()) {
+        <section class="karte hervor" style="border-left-color: var(--vp-akzent)">
+          <h2>Nachweis Ihrer anderweitigen Absicherung</h2>
+          <p>Ihre Kündigung wird nur wirksam, wenn Sie uns bis <strong>{{ v.daten['nachweisBis'] | datum }}</strong> nachweisen, dass Sie anderweitig
+            abgesichert sind (z. B. Bestätigung Ihrer privaten Krankenversicherung). Ohne Nachweis besteht Ihre Mitgliedschaft bei der VitaPlus fort.</p>
+          <vp-dateien label="Nachweis hochladen" [max]="5" [(dateien)]="nachreichung" />
+          <div class="aktionen"><button class="btn primaer" type="button" [disabled]="!nachreichung().length" (click)="nachreichen()">Nachweis einreichen</button></div>
+        </section>
+      }
       @if (v.status === 'ABGELEHNT' && v.ablehnungsgrund) { <div class="hinweis fehler"><strong>Begründung der Ablehnung:</strong> {{ v.ablehnungsgrund }}</div> }
 
       <div class="raster-2">
@@ -163,7 +172,13 @@ export class VorgangComponent implements OnInit {
   readonly nachreichung = signal<Anhang[]>([]);
   antwort = '';
 
-  readonly offen = computed(() => ['EINGEREICHT', 'IN_BEARBEITUNG', 'RUECKFRAGE'].includes(this.v()?.status || ''));
+  /** Kündigung ohne neue gesetzliche Kasse: Nachweis der Absicherung fehlt noch (Backend lehnt das Nachreichen nach der Frist ab) */
+  readonly nachweisOffen = computed(() => {
+    const v = this.v();
+    return !!v && v.typ === 'KUENDIGUNG' && !!v.daten['nachweisBis'] && !v.daten['unwirksam'] && !v.anhaenge.length
+      && !['ABGELEHNT', 'STORNIERT', 'ENTWURF', 'RUECKFRAGE'].includes(v.status);
+  });
+  readonly offen = computed(() =>['EINGEREICHT', 'IN_BEARBEITUNG', 'RUECKFRAGE'].includes(this.v()?.status || ''));
   readonly verlauf = computed(() => [...(this.v()?.historie || [])].reverse());
   readonly widerspruchsfrist = computed(() => {
     const v = this.v();
