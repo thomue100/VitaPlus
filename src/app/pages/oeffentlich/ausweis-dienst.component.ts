@@ -11,6 +11,8 @@ const ZWECK_TEXT: Record<string, string> = {
   ANMELDUNG_EID: 'Anmeldung bei der Online-Geschäftsstelle',
   ANMELDUNG_GESUNDHEITSID: 'Anmeldung mit Ihrer GesundheitsID',
   GESUNDHEITSID: 'Einrichtung Ihrer GesundheitsID',
+  REGISTRIERUNG_EID: 'Registrierung für die Online-Geschäftsstelle',
+  REGISTRIERUNG_GESUNDHEITSID: 'Registrierung mit Ihrer GesundheitsID',
 };
 
 /**
@@ -147,6 +149,7 @@ export class AusweisDienstComponent implements OnInit {
         this.schritt.set(4);
         const ziel = r.zweck === 'GESUNDHEITSID'
           ? { pfad: '/epa', query: { gesundheitsidCode: r.code } }
+          : r.zweck.startsWith('REGISTRIERUNG_') ? { pfad: '/registrieren', query: { identitaet: r.code } }
           : { pfad: '/anmelden/ausweis', query: { code: r.code, verfahren: r.zweck === 'ANMELDUNG_GESUNDHEITSID' ? 'GESUNDHEITSID' : 'EID' } };
         setTimeout(() => this.router.navigate([ziel.pfad], { queryParams: ziel.query, replaceUrl: true }), 600);
       } catch (ausnahme) {
@@ -161,6 +164,7 @@ export class AusweisDienstComponent implements OnInit {
   }
 
   abbrechen() {
-    this.router.navigate([this.zweck() === 'GESUNDHEITSID' ? '/epa' : '/anmelden']);
+    this.router.navigate([this.zweck() === 'GESUNDHEITSID' ? '/epa' : this.zweck().startsWith('REGISTRIERUNG_') ? '/registrieren' : '/anmelden'],
+      this.zweck().startsWith('REGISTRIERUNG_') ? { queryParams: { identitaet: 'abgebrochen' } } : undefined);
   }
 }

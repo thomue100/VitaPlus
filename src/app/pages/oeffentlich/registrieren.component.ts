@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, OnInit, inject, input, isDevMode, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import type { Registrierungsergebnis, Registrierungspruefung } from '../../core/api-typen';
 import { fehlertext } from '../../core/services/auth.interceptor';
@@ -9,6 +9,15 @@ import { FeldfehlerComponent } from '../../shared/bausteine';
 import { PasswortStaerkeComponent } from '../../shared/passwort-staerke.component';
 import { serverfehlerSetzen, VpValidatoren } from '../../shared/validatoren';
 import { DatumEingabeComponent } from '../../shared/datum-eingabe.component';
+import { SitzungService } from '../../core/services/sitzung.service';
+import { Api } from '../../core/services/api.service';
+import { passkeyErzeugen, passkeysMoeglich } from '../../core/util/webauthn';
+import type { PasskeyRegistrierungsoptionen } from '../../core/api-typen';
+import { apiFehler } from '../../core/api-typen';
+
+/** Zwischenstand während der Identifizierung beim Identitätsdienst (nur im Tab, ohne Passwort) */
+const ZWISCHENSTAND = 'vp_registrierung';
+interface Zwischenstand { versichertennummer: string; geburtsdatum: string; person: Registrierungspruefung; identifizierung: 'EID' | 'GESUNDHEITSID' }
 
 @Component({
   selector: 'vp-registrieren',
@@ -50,12 +59,19 @@ import { DatumEingabeComponent } from '../../shared/datum-eingabe.component';
               <label class="auswahl"><input type="radio" name="ident" value="POST" [checked]="identifizierung() === 'POST'" (change)="identifizierung.set('POST')" />
                 <span><strong>Aktivierungscode per Post</strong> – Brief an {{ person()?.ort }} in 3–5 Werktagen</span></label>
             </div></fieldset>
+          @if (identifizierung() === 'EID' || identifizierung() === 'GESUNDHEITSID') {
+            <p class="klein leise">Mit „Weiter“ gelangen Sie zum Identitätsdienst. Danach geht es hier mit Ihren Zugangsdaten weiter.</p>
+          }
           <div class="aktionen"><button class="btn" type="button" (click)="schritt.set(1)">Zurück</button>
             <button class="btn primaer" type="button" (click)="identifiziert()" [disabled]="!identifizierung()">Weiter</button></div>
         </div>
       }
       @case (3) {
         <form class="karte formular" [formGroup]="zugang" (ngSubmit)="registrieren()" novalidate>
+          @if (identitaetCode()) {
+            <div class="hinweis erfolg" role="status">Ihre Identität ist bestätigt ({{ identifizierung() === 'EID' ? 'Online-Ausweis' : 'GesundheitsID' }}).
+              Legen Sie jetzt Ihre Zugangsdaten fest.</div>
+          }
           <div class="feldgruppe">
             <div class="feld breit"><label for="email" class="pflicht">E-Mail-Adresse</label>
               <input id="email" type="email" formControlName="email" autocomplete="email" /><vp-feldfehler [control]="zugang.controls.email" /></div>
@@ -85,7 +101,22 @@ import { DatumEingabeComponent } from '../../shared/datum-eingabe.component';
           } @else {
             <h2>Willkommen bei der VitaPlus Online-Geschäftsstelle!</h2>
             <p>Ihr Zugang ist eingerichtet. Sie können sich jetzt anmelden.</p>
-            <a class="btn primaer" routerLink="/anmelden">Zur Anmeldung</a>
+            @if (passkeysVerfuegbar) {
+              <section class="mt">
+                <h3>Schneller anmelden mit Passkey</h3>
+                @if (passkeyAngelegt()) {
+                  <div class="hinweis erfolg" role="status">Der Passkey ist angelegt. Künftig melden Sie sich mit „Mit Passkey anmelden“ an – ohne Passwort.</div>
+                } @else {
+                  <p class="klein">Mit einem Passkey melden Sie sich per Fingerabdruck, Gesichtserkennung oder Geräte-PIN an – ohne Passwort und geschützt
+                    gegen Phishing. Sie können ihn auch später in den Einstellungen anlegen.</p>
+                  <button class="btn" type="button" (click)="passkeyAnlegen()" [disabled]="laedt()">Passkey jetzt anlegen</button>
+                }
+              </section>
+            }
+            <div class="aktionen mt">
+              @if (passkeyAngelegt()) { <button class="btn primaer" type="button" (click)="zurStartseite()">Zur Online-Geschäftsstelle</button> }
+              @else { <a class="btn primaer" routerLink="/anmelden">Zur Anmeldung</a> }
+            </div>
           }
         </div>
       }
@@ -94,6 +125,13 @@ import { DatumEingabeComponent } from '../../shared/datum-eingabe.component';
 export class RegistrierenComponent implements OnInit {
   private fb = inject(FormBuilder);
   private http = inject(HttpClient);
+  private router = inject(Router);
+  private sitzung = inject(SitzungService);
+  private api = inject(Api);
+  /** Einmaliger Code des Identitätsdienstes (Rücksprung nach Online-Ausweis bzw. GesundheitsID) */
+  readonly identitaetCode = signal<string | null>(null);
+  readonly passkeysVerfuegbar = passkeysMoeglich();
+  readonly passkeyAngelegt = signal(false);
   readonly schritt = signal(1);
   readonly fehler = signal<string | null>(null);
   readonly laedt = signal(false);
@@ -118,9 +156,28 @@ export class RegistrierenComponent implements OnInit {
   /** Vorbelegung aus dem Link in der Willkommens-E-Mail */
   readonly versichertennummer = input<string>();
   readonly geburtsdatum = input<string>();
+  /** Rücksprung vom Identitätsdienst: Code oder „abgebrochen“ */
+  readonly identitaet = input<string>();
 
   ngOnInit() {
     if (this.versichertennummer()) this.pruefung.patchValue({ versichertennummer: this.versichertennummer()!.toUpperCase(), geburtsdatum: this.geburtsdatum() || '' });
+    const roh = sessionStorage.getItem(ZWISCHENSTAND);
+    if (this.identitaet() && roh) {
+      const z = JSON.parse(roh) as Zwischenstand;
+      this.pruefung.patchValue({ versichertennummer: z.versichertennummer, geburtsdatum: z.geburtsdatum });
+      this.person.set(z.person);
+      if (z.person.email && !this.zugang.controls.email.value) this.zugang.patchValue({ email: z.person.email });
+      this.identifizierung.set(z.identifizierung);
+      if (this.identitaet() === 'abgebrochen') {
+        this.fehler.set('Die Identifizierung wurde abgebrochen. Wählen Sie ein Verfahren und versuchen Sie es erneut.');
+        this.schritt.set(2);
+      } else {
+        this.identitaetCode.set(this.identitaet()!);
+        this.schritt.set(3);
+      }
+      sessionStorage.removeItem(ZWISCHENSTAND);
+      this.router.navigate([], { queryParams: {}, replaceUrl: true });
+    }
   }
 
   grossschreiben() {
@@ -147,7 +204,39 @@ export class RegistrierenComponent implements OnInit {
 
   identifiziert() {
     this.fehler.set(null);
+    const art = this.identifizierung();
+    if (art === 'EID' || art === 'GESUNDHEITSID') {
+      // Zum Identitätsdienst; der Rücksprung führt mit dem einmaligen Code zurück zu Schritt 3
+      const z: Zwischenstand = { ...this.pruefung.getRawValue(), person: this.person()!, identifizierung: art };
+      sessionStorage.setItem(ZWISCHENSTAND, JSON.stringify(z));
+      this.router.navigate(['/ausweis'], { queryParams: { zweck: 'REGISTRIERUNG_' + art } });
+      return;
+    }
+    this.identitaetCode.set(null);
     this.schritt.set(3);
+  }
+
+  /** Passkey direkt nach der Einrichtung: mit den eben gewählten Zugangsdaten anmelden und den Passkey speichern */
+  async passkeyAnlegen() {
+    this.laedt.set(true);
+    this.fehler.set(null);
+    try {
+      if (!this.sitzung.benutzer()) await this.sitzung.anmelden(this.zugang.controls.email.value.trim(), this.zugang.controls.passwort.value);
+      const optionen = await this.api.post<PasskeyRegistrierungsoptionen>('/api/konto/passkeys/optionen', {});
+      const credential = await passkeyErzeugen(optionen);
+      await this.api.post('/api/konto/passkeys', { credential, name: 'Passkey aus der Registrierung' });
+      this.passkeyAngelegt.set(true);
+    } catch (ausnahme) {
+      const e = apiFehler(ausnahme);
+      this.fehler.set(e?.name === 'NotAllowedError' ? 'Das Anlegen des Passkeys wurde abgebrochen. Sie können ihn später in den Einstellungen anlegen.' : fehlertext(e));
+    } finally {
+      this.laedt.set(false);
+    }
+  }
+
+  zurStartseite() {
+    this.zugang.reset();
+    this.router.navigateByUrl(this.sitzung.startseite());
   }
 
   async registrieren() {
@@ -157,7 +246,7 @@ export class RegistrierenComponent implements OnInit {
     this.fehler.set(null);
     try {
       const { passwort2, ...rest } = this.zugang.getRawValue();
-      const r = await firstValueFrom(this.http.post<Registrierungsergebnis>('/api/registrierung', { ...this.pruefung.getRawValue(), ...rest, identifizierung: this.identifizierung() }));
+      const r = await firstValueFrom(this.http.post<Registrierungsergebnis>('/api/registrierung', { ...this.pruefung.getRawValue(), ...rest, identifizierung: this.identifizierung(), identitaetCode: this.identitaetCode() }));
       this.aktivierungPerPost.set(r.aktivierungPerPost);
       if (isDevMode()) this.entwicklerCode.set(r.entwicklerCode || null);
       this.schritt.set(4);
