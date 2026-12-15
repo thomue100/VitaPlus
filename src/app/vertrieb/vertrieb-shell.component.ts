@@ -1,10 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, HostListener, inject, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, HostListener, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { laufzeit } from '../core/laufzeit';
 import { SitzungService } from '../core/services/sitzung.service';
 import { PostausgangComponent } from '../layout/postausgang.component';
 import { SymbolComponent } from '../shared/symbol.component';
-import { ROLLEN_TEXT, VertriebApi } from './vertrieb-api.service';
+import { VERTRIEBSGEBIETE } from '../core/models';
+import { ROLLEN_TEXT } from './vertrieb-api.service';
 
 /** Rahmen von VitaSale: kompakte Kopfleiste mit eigener Navigation, ohne Elemente der Kundensicht. */
 @Component({
@@ -14,16 +15,25 @@ import { ROLLEN_TEXT, VertriebApi } from './vertrieb-api.service';
   template: `
     <a class="skip-link" href="#vs-inhalt">Zum Inhalt springen</a>
     <header class="vs-kopf">
-      <a class="vs-marke" routerLink="/vertrieb" aria-label="VitaSale – Pipeline">
+      <a class="vs-marke" [routerLink]="sitzung.startseite()" aria-label="VitaSale – Startseite">
         <span class="vs-zeichen" aria-hidden="true">V</span><span class="vs-name">Vita<strong>Sale</strong></span>
         <span class="vs-intern">intern</span>
       </a>
       <nav class="vs-nav" aria-label="VitaSale">
-        <a routerLink="/vertrieb" routerLinkActive="aktiv" [routerLinkActiveOptions]="{ exact: true }"><vp-symbol name="layout-dashboard" [groesse]="16" /> Pipeline</a>
-        <a routerLink="/vertrieb/leads" routerLinkActive="aktiv" [routerLinkActiveOptions]="{ exact: true }"><vp-symbol name="list-checks" [groesse]="16" /> Leads</a>
-        <a routerLink="/vertrieb/cockpit" routerLinkActive="aktiv"><vp-symbol name="gauge" [groesse]="16" /> Cockpit</a>
+        @if (leads()) {
+          <a routerLink="/vertrieb" routerLinkActive="aktiv" [routerLinkActiveOptions]="{ exact: true }"><vp-symbol name="layout-dashboard" [groesse]="16" /> Pipeline</a>
+          <a routerLink="/vertrieb/leads" routerLinkActive="aktiv" [routerLinkActiveOptions]="{ exact: true }"><vp-symbol name="list-checks" [groesse]="16" /> Leads</a>
+          <a routerLink="/vertrieb/cockpit" routerLinkActive="aktiv"><vp-symbol name="gauge" [groesse]="16" /> Cockpit</a>
+        }
+        @if (partner()) {
+          @if (leads()) { <span class="vs-trenner" aria-hidden="true"></span> }
+          <a routerLink="/vertrieb/partner" routerLinkActive="aktiv" [routerLinkActiveOptions]="{ exact: true }"><vp-symbol name="briefcase-business" [groesse]="16" /> Partner</a>
+          <a routerLink="/vertrieb/partner/uebersicht" routerLinkActive="aktiv"><vp-symbol name="activity" [groesse]="16" /> Partner-Dashboard</a>
+        }
+        @if (protokoll()) { <a routerLink="/vertrieb/protokoll" routerLinkActive="aktiv"><vp-symbol name="scroll-text" [groesse]="16" /> Protokoll</a> }
       </nav>
-      <a class="btn akzent klein vs-neu" routerLink="/vertrieb/leads/neu"><vp-symbol name="plus" [groesse]="16" /> Neuer Lead</a>
+      @if (leads()) { <a class="btn akzent klein vs-neu" routerLink="/vertrieb/leads/neu"><vp-symbol name="plus" [groesse]="16" /> Neuer Lead</a> }
+      @if (partnerAnlegen()) { <a class="btn akzent klein vs-neu" routerLink="/vertrieb/partner/neu"><vp-symbol name="plus" [groesse]="16" /> Neuer Partner</a> }
       <div class="vs-person">
         <span class="vs-wer"><strong>{{ name() }}</strong><span>{{ rolle() }}@if (gebiete()) { · {{ gebiete() }} }</span></span>
         <span class="vs-zeit" [class.warnen]="sitzung.restSekunden() <= 120" title="Abmeldung nach 15 Minuten ohne Aktivität"><vp-symbol name="clock" [groesse]="14" /> {{ restzeit() }}</span>
@@ -44,6 +54,7 @@ import { ROLLEN_TEXT, VertriebApi } from './vertrieb-api.service';
     .vs-nav a { color: #d7ecea; text-decoration: none; padding: .35rem .65rem; border-radius: var(--vp-radius-klein); display: inline-flex; align-items: center; gap: .35rem; }
     .vs-nav a:hover { background: rgba(255,255,255,.1); color: #fff; }
     .vs-nav a.aktiv { background: #fff; color: var(--vp-primaer-dunkel); font-weight: 600; }
+    .vs-trenner { width: 1px; background: rgba(255,255,255,.35); margin: .2rem .35rem; }
     .vs-person { margin-left: auto; display: flex; align-items: center; gap: .75rem; }
     .vs-wer { display: flex; flex-direction: column; line-height: 1.2; font-size: .8125rem; text-align: right; }
     .vs-wer span { color: #cfe5e2; }
@@ -55,24 +66,25 @@ import { ROLLEN_TEXT, VertriebApi } from './vertrieb-api.service';
     .vs-inhalt:focus { outline: none; }
   `],
 })
-export class VertriebShellComponent implements OnInit {
+export class VertriebShellComponent {
   readonly sitzung = inject(SitzungService);
-  private api = inject(VertriebApi);
   readonly demo = laufzeit.demo;
   readonly name = computed(() => { const b = this.sitzung.benutzer(); return b ? b.vorname + ' ' + b.nachname : ''; });
   readonly rolle = computed(() => ROLLEN_TEXT[this.sitzung.benutzer()?.rolle ?? ''] ?? '');
-  readonly gebiete = signal('');
+  private readonly r = computed(() => this.sitzung.benutzer()?.rolle ?? '');
+  readonly leads = computed(() => ['VERTRIEB', 'AUSSENDIENST', 'VERTRIEBSLEITUNG'].includes(this.r()));
+  readonly partner = computed(() => ['PARTNERBETREUER', 'COMPLIANCE', 'VERTRIEBSLEITUNG'].includes(this.r()));
+  readonly partnerAnlegen = computed(() => ['PARTNERBETREUER', 'VERTRIEBSLEITUNG'].includes(this.r()));
+  readonly protokoll = computed(() => ['AUDITOR', 'COMPLIANCE', 'VERTRIEBSLEITUNG'].includes(this.r()));
+  readonly gebiete = computed(() => {
+    const g = this.sitzung.benutzer()?.gebiete ?? [];
+    if (g.length) return g.map(x => VERTRIEBSGEBIETE[x] ?? x).join(', ');
+    return ['VERTRIEBSLEITUNG', 'COMPLIANCE', 'AUDITOR'].includes(this.r()) ? 'alle Gebiete' : '';
+  });
   readonly restzeit = computed(() => {
     const s = this.sitzung.restSekunden();
     return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
   });
-
-  async ngOnInit() {
-    try {
-      const k = await this.api.kataloge(true);
-      this.gebiete.set(k.ich.gebiete.map(g => k.gebiete[g]?.split(' (')[0] ?? g).join(', ') || (k.ich.rolle === 'VERTRIEBSLEITUNG' ? 'alle Gebiete' : ''));
-    } catch { /* Anzeige ohne Gebiete */ }
-  }
 
   @HostListener('document:click')
   @HostListener('document:keydown')

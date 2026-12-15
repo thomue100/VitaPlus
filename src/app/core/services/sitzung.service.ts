@@ -4,7 +4,7 @@ import { computed, inject, Injectable, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { SESSION_TIMEOUT_MINUTEN } from '../konfiguration';
-import { Benutzer, Rolle, VERTRIEBSROLLEN } from '../models';
+import { Benutzer, Rolle, VERTRIEBSROLLEN, VITASALE_ROLLEN } from '../models';
 import { apiFehler, type PasskeyAnmeldeoptionen } from '../api-typen';
 
 export type AngemeldeterBenutzer = Omit<Benutzer, 'passwort' | 'zweiFaktorCode' | 'fehlversuche'> & { bank?: Benutzer['bank'] & { ibanMaskiert?: string } };
@@ -29,6 +29,8 @@ export class SitzungService {
   readonly angemeldet = computed(() => !!this.benutzer());
   readonly istSachbearbeitung = computed(() => this.benutzer()?.rolle === 'SACHBEARBEITER');
   readonly istVertrieb = computed(() => VERTRIEBSROLLEN.includes(this.benutzer()?.rolle as Rolle));
+  /** Alle Rollen des internen Bereichs VitaSale (Leads und Partnermanagement) */
+  readonly istVitasale = computed(() => VITASALE_ROLLEN.includes(this.benutzer()?.rolle as Rolle));
   /** Mitarbeitende (Sachbearbeitung, Administration, Vertrieb) – nicht Versicherte */
   readonly istMitarbeiter = computed(() => !!this.benutzer() && this.benutzer()?.rolle !== 'VERSICHERTER');
   readonly restSekunden = signal(SESSION_TIMEOUT_MINUTEN * 60);
@@ -41,6 +43,8 @@ export class SitzungService {
   startseite(): string {
     const r = this.benutzer()?.rolle;
     if (this.istVertrieb()) return '/vertrieb';
+    if (r === 'PARTNERBETREUER' || r === 'COMPLIANCE') return '/vertrieb/partner';
+    if (r === 'AUDITOR') return '/vertrieb/protokoll';
     return r === 'SACHBEARBEITER' ? '/sachbearbeitung' : r === 'ADMIN' ? '/admin' : '/start';
   }
 

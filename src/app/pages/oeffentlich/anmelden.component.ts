@@ -166,6 +166,11 @@ export class AnmeldenComponent implements OnInit, OnDestroy {
     { name: 'Miriam Schäfer', rolle: 'VitaSale: Vertrieb Innendienst, Gebiet Süd (mit Authenticator-App)', kennung: 'miriam.schaefer@vitaplus.de', passwort: 'Vertrieb#Miriam1', kuerzel: 'MS', farbe: '#7a3e6b' },
     { name: 'Jan Kowalski', rolle: 'VitaSale: Außendienst, Gebiet Ost (mit Authenticator-App)', kennung: 'jan.kowalski@vitaplus.de', passwort: 'Aussendienst#Jan1', kuerzel: 'JK', farbe: '#2f5f7a' },
     { name: 'Petra Albrecht', rolle: 'VitaSale: Vertriebsleitung, alle Gebiete (mit Authenticator-App)', kennung: 'petra.albrecht@vitaplus.de', passwort: 'Vertriebsleitung#1', kuerzel: 'PA', farbe: '#5e3a1f' },
+    { name: 'Svenja Krämer', rolle: 'VitaSale: Partnerbetreuung, Regionen Ost und Nord (mit Authenticator-App)', kennung: 'svenja.kraemer@vitaplus.de', passwort: 'Partner#Svenja1', kuerzel: 'SK', farbe: '#2f6b5f' },
+    { name: 'Malte Jansen', rolle: 'VitaSale: Partnerbetreuung, Regionen West und Süd (mit Authenticator-App)', kennung: 'malte.jansen@vitaplus.de', passwort: 'Partner#Malte1', kuerzel: 'MJ', farbe: '#3d5a80' },
+    { name: 'Hanna Berger', rolle: 'VitaSale: Compliance – Prüfung und Freigabe von Partnern (mit Authenticator-App)', kennung: 'hanna.berger@vitaplus.de', passwort: 'Compliance#Hanna1', kuerzel: 'HB', farbe: '#6b2f4d' },
+    { name: 'Robert Kühn', rolle: 'VitaSale: Compliance – zweite Person für Vier-Augen-Freigaben (mit Authenticator-App)', kennung: 'robert.kuehn@vitaplus.de', passwort: 'Compliance#Robert1', kuerzel: 'RK', farbe: '#59471f' },
+    { name: 'Ingrid Vossberg', rolle: 'VitaSale: Revision (Auditor) – liest nur Protokolle (mit Authenticator-App)', kennung: 'ingrid.vossberg@vitaplus.de', passwort: 'Revision#Ingrid1', kuerzel: 'IV', farbe: '#474747' },
     { name: 'Administration', rolle: 'Betrieb und Monitoring (mit Authenticator-App)', kennung: 'admin@vitaplus.de', passwort: 'Administration1!', kuerzel: 'AD', farbe: '#1d3b4a' },
   ] as { name: string; rolle: string; kennung: string; passwort: string; kuerzel: string; farbe: string }[];
 

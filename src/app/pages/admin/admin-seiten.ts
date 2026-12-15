@@ -2,7 +2,7 @@ import { ScrollbereichDirective } from '../../shared/scrollbereich.directive';
 import { ChangeDetectionStrategy, Component, inject, OnDestroy, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TEAMS } from '../../core/konfiguration';
-import { FaqEintrag, Meldung, MITARBEITERROLLEN, VERTRIEBSGEBIETE } from '../../core/models';
+import { FaqEintrag, GEBIETSROLLEN, Meldung, MITARBEITERROLLEN, VERTRIEBSGEBIETE } from '../../core/models';
 import { FeedbackAuswertung, Fehlereintrag, Kennzahlen, Loeschlauf, Meldungsstand, Mitarbeiter, MitarbeiterAenderung, MitarbeiterAnlage, Monitoring, NeuerZugang, ProtokollZeile, Systemstatus } from '../../core/api-typen';
 import { ortszeit } from '../../core/util/datum';
 import { Api } from '../../core/services/api.service';
@@ -135,7 +135,7 @@ export class AdminKennzahlenComponent implements OnInit {
                 @for (g of gebiete; track g[0]) { <label class="auswahl klein"><input type="checkbox" [checked]="(m.gebiete ?? []).includes(g[0])" (change)="gebieteAendern(m, g[0])" /> {{ g[1] }}</label> }
               </span>
               @if (!(m.gebiete ?? []).length) { <div class="feldfehler klein">Bitte mindestens ein Gebiet wählen – erst dann wird die Rolle gespeichert.</div> }
-            } @else if (m.rolle === 'VERTRIEBSLEITUNG') { <span class="leise klein">alle Gebiete</span> }
+            } @else if (m.rolle === 'VERTRIEBSLEITUNG' || m.rolle === 'COMPLIANCE' || m.rolle === 'AUDITOR') { <span class="leise klein">alle Gebiete</span> }
             @else { <select [(ngModel)]="m.team" (ngModelChange)="aendern(m, { team: $event })" [attr.aria-label]="'Team von ' + m.vorname"><option [ngValue]="undefined">–</option>@for (t of teams; track t) { <option [value]="t">{{ t }}</option> }</select> }</td>
           <td><input type="checkbox" [(ngModel)]="m.teamleitung" (ngModelChange)="aendern(m, { teamleitung: $event })" [attr.aria-label]="'Teamleitung ' + m.vorname" /></td>
           <td class="betrag">{{ m.freigabeLimit | euro }} <button class="btn link klein" type="button" (click)="limit(m)">ändern</button></td>
@@ -157,7 +157,7 @@ export class AdminMitarbeitendeComponent implements OnInit {
   neu: MitarbeiterAnlage = { vorname: '', nachname: '', email: '', rolle: 'SACHBEARBEITER', team: '', freigabeLimit: 1000, teamleitung: false, gebiete: [] };
 
   /** Innendienst und Außendienst arbeiten in Gebieten; die Vertriebsleitung sieht alle. */
-  mitGebiet(rolle: string) { return rolle === 'VERTRIEB' || rolle === 'AUSSENDIENST'; }
+  mitGebiet(rolle: string) { return (GEBIETSROLLEN as readonly string[]).includes(rolle); }
   umschalten(liste: string[], g: string) { return liste.includes(g) ? liste.filter(x => x !== g) : [...liste, g]; }
 
   /** Wechsel in eine Gebietsrolle ohne Gebiete wird erst mit dem ersten gewählten Gebiet gespeichert. */
