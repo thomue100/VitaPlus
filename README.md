@@ -67,6 +67,11 @@ Alle Aufrufe an `/api/**` gehen an das Backend. Daten, Sitzungen und hochgeladen
 | VitaSale – Vertrieb (Süd) | miriam.schaefer@vitaplus.de | Vertrieb#Miriam1 | `KZUXIYKQNR2XGRDFNVXS2TLJOJUWC3JR` |
 | VitaSale – Außendienst (Ost) | jan.kowalski@vitaplus.de | Aussendienst#Jan1 | `KZUXIYKQNR2XGRDFNVXS2STBNYWTAMBR` |
 | VitaSale – Vertriebsleitung | petra.albrecht@vitaplus.de | Vertriebsleitung#1 | `KZUXIYKQNR2XGRDFNVXS2UDFORZGCMBR` |
+| VitaSale – Partnerbetreuung (Ost, Nord) | svenja.kraemer@vitaplus.de | Partner#Svenja1 | `KZUXIYKQNR2XGRDFNVXS2U3WMVXGUYJR` |
+| VitaSale – Partnerbetreuung (West, Süd) | malte.jansen@vitaplus.de | Partner#Malte1 | `KZUXIYKQNR2XGRDFNVXS2TLBNR2GKMBR` |
+| VitaSale – Compliance | hanna.berger@vitaplus.de | Compliance#Hanna1 | `KZUXIYKQNR2XGRDFNVXS2SDBNZXGCMBR` |
+| VitaSale – Compliance | robert.kuehn@vitaplus.de | Compliance#Robert1 | `KZUXIYKQNR2XGRDFNVXS2UTPMJSXE5BR` |
+| VitaSale – Revision (nur Protokoll) | ingrid.vossberg@vitaplus.de | Revision#Ingrid1 | `KZUXIYKQNR2XGRDFNVXS2SLOM5ZGSZBR` |
 
 Die Zugänge können auf der Anmeldeseite unter „Testzugänge für die Demo“ per Klick übernommen werden.
 
@@ -109,7 +114,8 @@ Angefangene Formulare werden sieben Tage lang im Browser zwischengespeichert.
 ## VitaSale (Vertrieb)
 
 Internes CRM des Vertriebs unter `/vertrieb`, mit eigener Shell und eigener Navigation (Pipeline, Leads, Cockpit, „Neuer Lead“).
-Es steht nur den Rollen Vertrieb, Außendienst und Vertriebsleitung zur Verfügung. Alles liegt in `src/app/vertrieb`. Mit der
+Leads und Pipeline sehen Vertrieb, Außendienst und Vertriebsleitung; das Partnermanagement sehen Partnerbetreuung, Compliance und
+Vertriebsleitung, die Revision liest nur das Protokoll. Alles liegt in `src/app/vertrieb`. Mit der
 Online-Geschäftsstelle teilt sich VitaSale nur Anmeldung, HTTP-Interceptoren, Symbole und Gestaltung; `app.routes.ts` hängt beide
 Bereiche als Elternrouten unter ein Router-Outlet. Später lässt sich der Ordner deshalb als eigene Anwendung ausliefern.
 
@@ -121,6 +127,21 @@ Bereiche als Elternrouten unter ein Router-Outlet. Später lässt sich der Ordne
 - **Anlegen/Bearbeiten:** Die Fehlermeldungen des Backends erscheinen am Feld. Bei einer möglichen Dublette gibt es eine Rückfrage
   „trotzdem speichern“.
 - **Cockpit:** Kennzahlen, Balken je Status und Quelle, Abschlussquote je Quelle und eine Tabellenansicht.
+
+**Partnermanagement** (`src/app/vertrieb/partner`):
+
+- **Partner:** Liste mit Filtern (Typ, Status, Region, Betreuung, Vertragsablauf) und Suche, Filter in der URL. Die Partnerbetreuung sieht
+  die Partner ihrer Gebiete und die eigenen; fremde Partner sind „nicht gefunden“.
+- **Partner-Detail:** Reiter Übersicht (Stammdaten, Ansprechpartner, Lebenszyklus, Nachweise mit Upload), Vermittler, Verträge
+  (Versionen mit Dokument, Einreichen, Freigabe, Ablehnung, Kündigung), Betreuung (Kontakte, Termine, Aufgaben), Bewertung und
+  Vermittlungen, Historie aus dem Revisionsprotokoll.
+- **Vermittler-Detail:** Angaben, Berechtigungszeitraum, Nachweise, Lebenszyklus und ob Vermittlungen möglich sind.
+- **Partner-Dashboard:** Kennzahlen, ausstehende Freigaben, Vertragsabläufe, Sperren, fällige Aufgaben, Partner je Status und Typ.
+- **Protokoll:** alle Änderungen mit Person, Rolle und Grund, Filter und Prüfung der Hash-Kette.
+- **Partnertypen:** Pflichtnachweise und Regeln je Typ; pflegen dürfen Compliance und Vertriebsleitung.
+
+Prüfung und Freigabe übernehmen zwei verschiedene Personen (Compliance oder Vertriebsleitung). Im Lead-Formular verlangt die Quelle
+„Vermittler“ eine Vermittler-ID; Vermittler gesperrter oder nicht freigegebener Partner lehnt das Backend am Feld ab.
 
 Die Einladung führt auf `/mitglied-werden?einladung=…`. Die Seite füllt die Angaben aus dem Lead vor und schickt das Token beim
 Einreichen mit; der Lead steht danach auf „Antrag läuft“.
@@ -231,7 +252,7 @@ src/app
 ├── layout           Rahmen, Navigation, Chat
 ├── shared           wiederverwendbare Bausteine, Pipes, PDF-Erzeugung
 ├── pages            Seiten (öffentlich, Versicherte, Sachbearbeitung, Administration)
-└── vertrieb         VitaSale: eigene Shell, Pipeline, Leads, Cockpit, API-Zugriff
+└── vertrieb         VitaSale: eigene Shell, Pipeline, Leads, Cockpit, Partnermanagement (partner/), API-Zugriff
 ```
 
 Alle Personen, Daten, Beträge und Rechengrößen sind frei erfunden bzw. vereinfacht und haben keine Rechtsverbindlichkeit.

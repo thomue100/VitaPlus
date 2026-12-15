@@ -5,12 +5,12 @@ import { HatUngespeicherteAenderungen } from '../core/services/guards';
 import { SitzungService } from '../core/services/sitzung.service';
 import { SymbolComponent } from '../shared/symbol.component';
 import { fehlerAus, VS_STIL } from './vertrieb-bausteine';
-import { Lead, VertriebApi, Vertriebskataloge } from './vertrieb-api.service';
+import { Lead, VermittlerAuswahl, VertriebApi, Vertriebskataloge } from './vertrieb-api.service';
 
-type Eingabe = Partial<Pick<Lead, 'vorname' | 'nachname' | 'email' | 'telefon' | 'plz' | 'ort' | 'geburtsdatum' | 'quelle' | 'kanal' | 'vermittler'
+type Eingabe = Partial<Pick<Lead, 'vorname' | 'nachname' | 'email' | 'telefon' | 'plz' | 'ort' | 'geburtsdatum' | 'quelle' | 'kanal' | 'vermittlerId'
   | 'empfohlenVon' | 'kampagne' | 'herkunft' | 'einwilligung' | 'einwilligungAm' | 'einwilligungNachweis' | 'rechtsgrundlage' | 'zustaendigId'>>;
 
-const FELDER: (keyof Eingabe)[] = ['vorname', 'nachname', 'email', 'telefon', 'plz', 'ort', 'geburtsdatum', 'quelle', 'kanal', 'vermittler', 'empfohlenVon',
+const FELDER: (keyof Eingabe)[] = ['vorname', 'nachname', 'email', 'telefon', 'plz', 'ort', 'geburtsdatum', 'quelle', 'kanal', 'vermittlerId', 'empfohlenVon',
   'kampagne', 'herkunft', 'einwilligung', 'einwilligungAm', 'einwilligungNachweis', 'rechtsgrundlage', 'zustaendigId'];
 
 /** Lead anlegen oder bearbeiten. Pflichtangaben, Einwilligung und Dubletten prüft das Backend; die Seite zeigt die Meldungen am Feld. */
@@ -69,12 +69,17 @@ const FELDER: (keyof Eingabe)[] = ['vorname', 'nachname', 'email', 'telefon', 'p
               @for (q of eintraege(kat()?.kanaele); track q[0]) { <option [value]="q[0]">{{ q[1] }}</option> }
             </select>
             @if (fehler()['kanal']) { <span class="feldfehler" id="kanal-f">{{ fehler()['kanal'] }}</span> }</div>
-          @if (d.quelle === 'VERMITTLER') {
-            <div class="feld"><label for="vermittler" class="pflicht">Vermittler</label><input id="vermittler" name="vermittler" [(ngModel)]="d.vermittler" (ngModelChange)="geaendert()" [attr.aria-invalid]="!!fehler()['vermittler']" [attr.aria-describedby]="fehler()['vermittler'] ? 'verm-f' : 'verm-h'" />
-              @if (fehler()['vermittler']) { <span class="feldfehler" id="verm-f">{{ fehler()['vermittler'] }}</span> } @else { <span class="hilfe" id="verm-h">Nur Vermittler mit Vertrag; die Vergütung ist gesetzlich begrenzt.</span> }</div>
+          @if (d.quelle === 'VERMITTLER' || d.quelle === 'EMPFEHLUNG') {
+            <div class="feld"><label for="vermittlerId" [class.pflicht]="d.quelle === 'VERMITTLER'">Vermittler-ID{{ d.quelle === 'EMPFEHLUNG' ? ' (registrierter Werber, optional)' : '' }}</label>
+              <input id="vermittlerId" name="vermittlerId" list="vermittler-liste" [(ngModel)]="d.vermittlerId" (ngModelChange)="geaendert()" placeholder="VM-…" autocomplete="off"
+                [attr.aria-invalid]="!!fehler()['vermittlerId']" [attr.aria-describedby]="fehler()['vermittlerId'] ? 'verm-f' : 'verm-h'" />
+              <datalist id="vermittler-liste">@for (v of auswahl(); track v.id) { <option [value]="v.id">{{ v.name }} – {{ v.partnerName }}{{ v.zulaessig ? '' : ' (nicht zulässig)' }}</option> }</datalist>
+              @if (fehler()['vermittlerId']) { <span class="feldfehler" id="verm-f">{{ fehler()['vermittlerId'] }}</span> }
+              @else if (gewaehlt(); as v) { <span class="hilfe" id="verm-h">{{ v.name }}, {{ v.partnerName }} ({{ v.partnerTyp }}){{ v.zulaessig ? '' : ' – ' + v.grund }}</span> }
+              @else { <span class="hilfe" id="verm-h">Nur freigegebene Partner und Vermittler können Vermittlungen übermitteln.</span> }</div>
           }
           @if (d.quelle === 'EMPFEHLUNG') {
-            <div class="feld"><label for="empfohlenVon" class="pflicht">Empfohlen von</label><input id="empfohlenVon" name="empfohlenVon" [(ngModel)]="d.empfohlenVon" (ngModelChange)="geaendert()" [attr.aria-invalid]="!!fehler()['empfohlenVon']" [attr.aria-describedby]="fehler()['empfohlenVon'] ? 'empf-f' : null" />
+            <div class="feld"><label for="empfohlenVon" [class.pflicht]="!d.vermittlerId">Empfohlen von</label><input id="empfohlenVon" name="empfohlenVon" [(ngModel)]="d.empfohlenVon" (ngModelChange)="geaendert()" [attr.aria-invalid]="!!fehler()['empfohlenVon']" [attr.aria-describedby]="fehler()['empfohlenVon'] ? 'empf-f' : null" />
               @if (fehler()['empfohlenVon']) { <span class="feldfehler" id="empf-f">{{ fehler()['empfohlenVon'] }}</span> }</div>
           }
           @if (d.quelle === 'KAMPAGNE') {
@@ -153,10 +158,17 @@ export class LeadFormularComponent implements OnInit, HatUngespeicherteAenderung
   readonly quellen = computed(() => Object.entries(this.kat()?.quellen ?? {}).filter(([k]) => k !== 'WEB'));
   d: Eingabe = {};
   private dirty = false;
+  readonly auswahl = signal<VermittlerAuswahl[]>([]);
+
+  gewaehlt(): VermittlerAuswahl | undefined {
+    const id = (this.d.vermittlerId ?? '').trim().toUpperCase();
+    return this.auswahl().find(v => v.id === id);
+  }
 
   async ngOnInit() {
     try {
       this.kat.set(await this.api.kataloge());
+      this.api.vermittlerauswahl().then(a => this.auswahl.set(a), () => undefined);
       const id = this.id();
       if (id) {
         const l = await this.api.lead(id);

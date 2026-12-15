@@ -30,7 +30,13 @@ export interface Lead {
   geburtsdatum?: string;
   quelle: string;
   kanal: string;
+  /** Früherer Freitext (vor dem Partnermanagement) */
   vermittler?: string;
+  /** Vermittler-ID aus dem Partnermanagement (VM-…) mit Partner */
+  vermittlerId?: string;
+  vermittlerName?: string;
+  partnerId?: string;
+  partnerName?: string;
   empfohlenVon?: string;
   kampagne?: string;
   herkunft?: string;
@@ -57,6 +63,9 @@ export interface Lead {
   geaendertAm: string;
   historie?: LeadEreignis[];
 }
+
+/** GET /api/vertrieb/vermittlerauswahl */
+export interface VermittlerAuswahl { id: string; name: string; partnerName: string; partnerTyp: string; zulaessig: boolean; grund?: string }
 
 export interface VertriebsPerson { id: string; name: string; rolle: string; gebiete: string[] }
 
@@ -152,6 +161,10 @@ export class VertriebApi {
 
   einladen(id: string): Promise<Lead> {
     return firstValueFrom(this.http.post<Lead>(`/api/vertrieb/leads/${encodeURIComponent(id)}/antrag`, { einladen: true }));
+  }
+
+  vermittlerauswahl(): Promise<VermittlerAuswahl[]> {
+    return firstValueFrom(this.http.get<VermittlerAuswahl[]>('/api/vertrieb/vermittlerauswahl'));
   }
 
   cockpit(): Promise<Cockpit> {
