@@ -72,6 +72,8 @@ Alle Aufrufe an `/api/**` gehen an das Backend. Daten, Sitzungen und hochgeladen
 | VitaSale – Compliance | hanna.berger@vitaplus.de | Compliance#Hanna1 | `KZUXIYKQNR2XGRDFNVXS2SDBNZXGCMBR` |
 | VitaSale – Compliance | robert.kuehn@vitaplus.de | Compliance#Robert1 | `KZUXIYKQNR2XGRDFNVXS2UTPMJSXE5BR` |
 | VitaSale – Revision (nur Protokoll) | ingrid.vossberg@vitaplus.de | Revision#Ingrid1 | `KZUXIYKQNR2XGRDFNVXS2SLOM5ZGSZBR` |
+| VitaSale – Abrechnung | katrin.lorenz@vitaplus.de | Abrechnung#Katrin1 | `KZUXIYKQNR2XGRDFNVXS2S3BORZGS3RR` |
+| VitaSale – Abrechnung | oliver.brandes@vitaplus.de | Abrechnung#Oliver1 | `KZUXIYKQNR2XGRDFNVXS2T3MNF3GK4RR` |
 
 Die Zugänge können auf der Anmeldeseite unter „Testzugänge für die Demo“ per Klick übernommen werden.
 

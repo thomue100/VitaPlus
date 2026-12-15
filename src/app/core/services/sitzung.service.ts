@@ -45,6 +45,7 @@ export class SitzungService {
     if (this.istVertrieb()) return '/vertrieb';
     if (r === 'PARTNERBETREUER' || r === 'COMPLIANCE') return '/vertrieb/partner';
     if (r === 'AUDITOR') return '/vertrieb/protokoll';
+    if (r === 'ABRECHNUNG') return '/vertrieb/verguetung';
     return r === 'SACHBEARBEITER' ? '/sachbearbeitung' : r === 'ADMIN' ? '/admin' : '/start';
   }
 

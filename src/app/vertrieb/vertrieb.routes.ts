@@ -7,6 +7,8 @@ const LEADS = rollenGuard('VERTRIEB', 'AUSSENDIENST', 'VERTRIEBSLEITUNG');
 const PARTNER = rollenGuard('PARTNERBETREUER', 'COMPLIANCE', 'VERTRIEBSLEITUNG');
 /** Partner anlegen und Stammdaten pflegen */
 const PFLEGE = rollenGuard('PARTNERBETREUER', 'VERTRIEBSLEITUNG');
+/** Vergütung: Vermittlungen, Abrechnungen, Regelwerk, Kontrollen */
+const VERGUETUNG = rollenGuard('ABRECHNUNG', 'COMPLIANCE', 'VERTRIEBSLEITUNG');
 /** Revisionsprotokoll */
 const PROTOKOLL = rollenGuard('AUDITOR', 'COMPLIANCE', 'VERTRIEBSLEITUNG');
 
@@ -33,6 +35,7 @@ export const VERTRIEB_ROUTES: Routes = [
       { path: 'partner/:id/bearbeiten', title: 'Partner bearbeiten – VitaSale', canActivate: [PFLEGE], canDeactivate: [ungespeichertGuard], loadComponent: () => import('./partner/partner-formular.component').then(m => m.PartnerFormularComponent) },
       { path: 'vermittler/:id', title: 'Vermittler – VitaSale', canActivate: [PARTNER], loadComponent: () => import('./partner/vermittler-detail.component').then(m => m.VermittlerDetailComponent) },
       { path: 'partnertypen', title: 'Partnertypen – VitaSale', canActivate: [PARTNER], loadComponent: () => import('./partner/partnertypen.component').then(m => m.PartnertypenComponent) },
+      { path: 'verguetung', title: 'Vergütung – VitaSale', canActivate: [VERGUETUNG], loadComponent: () => import('./verguetung/vermittlungen.component').then(m => m.VermittlungenComponent) },
       { path: 'protokoll', title: 'Protokoll – VitaSale', canActivate: [PROTOKOLL], loadComponent: () => import('./partner/protokoll.component').then(m => m.ProtokollComponent) },
     ],
   },

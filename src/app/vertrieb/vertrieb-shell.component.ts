@@ -30,6 +30,10 @@ import { ROLLEN_TEXT } from './vertrieb-api.service';
           <a routerLink="/vertrieb/partner" routerLinkActive="aktiv" [routerLinkActiveOptions]="{ exact: true }"><vp-symbol name="briefcase-business" [groesse]="16" /> Partner</a>
           <a routerLink="/vertrieb/partner/uebersicht" routerLinkActive="aktiv"><vp-symbol name="activity" [groesse]="16" /> Partner-Dashboard</a>
         }
+        @if (verguetung()) {
+          @if (leads() || partner()) { <span class="vs-trenner" aria-hidden="true"></span> }
+          <a routerLink="/vertrieb/verguetung" routerLinkActive="aktiv"><vp-symbol name="file-text" [groesse]="16" /> Vergütung</a>
+        }
         @if (protokoll()) { <a routerLink="/vertrieb/protokoll" routerLinkActive="aktiv"><vp-symbol name="scroll-text" [groesse]="16" /> Protokoll</a> }
       </nav>
       @if (leads()) { <a class="btn akzent klein vs-neu" routerLink="/vertrieb/leads/neu"><vp-symbol name="plus" [groesse]="16" /> Neuer Lead</a> }
@@ -75,11 +79,12 @@ export class VertriebShellComponent {
   readonly leads = computed(() => ['VERTRIEB', 'AUSSENDIENST', 'VERTRIEBSLEITUNG'].includes(this.r()));
   readonly partner = computed(() => ['PARTNERBETREUER', 'COMPLIANCE', 'VERTRIEBSLEITUNG'].includes(this.r()));
   readonly partnerAnlegen = computed(() => ['PARTNERBETREUER', 'VERTRIEBSLEITUNG'].includes(this.r()));
+  readonly verguetung = computed(() => ['ABRECHNUNG', 'COMPLIANCE', 'VERTRIEBSLEITUNG'].includes(this.r()));
   readonly protokoll = computed(() => ['AUDITOR', 'COMPLIANCE', 'VERTRIEBSLEITUNG'].includes(this.r()));
   readonly gebiete = computed(() => {
     const g = this.sitzung.benutzer()?.gebiete ?? [];
     if (g.length) return g.map(x => VERTRIEBSGEBIETE[x] ?? x).join(', ');
-    return ['VERTRIEBSLEITUNG', 'COMPLIANCE', 'AUDITOR'].includes(this.r()) ? 'alle Gebiete' : '';
+    return ['VERTRIEBSLEITUNG', 'COMPLIANCE', 'AUDITOR', 'ABRECHNUNG'].includes(this.r()) ? 'alle Gebiete' : '';
   });
   readonly restzeit = computed(() => {
     const s = this.sitzung.restSekunden();

@@ -135,7 +135,7 @@ export class AdminKennzahlenComponent implements OnInit {
                 @for (g of gebiete; track g[0]) { <label class="auswahl klein"><input type="checkbox" [checked]="(m.gebiete ?? []).includes(g[0])" (change)="gebieteAendern(m, g[0])" /> {{ g[1] }}</label> }
               </span>
               @if (!(m.gebiete ?? []).length) { <div class="feldfehler klein">Bitte mindestens ein Gebiet wählen – erst dann wird die Rolle gespeichert.</div> }
-            } @else if (m.rolle === 'VERTRIEBSLEITUNG' || m.rolle === 'COMPLIANCE' || m.rolle === 'AUDITOR') { <span class="leise klein">alle Gebiete</span> }
+            } @else if (m.rolle === 'VERTRIEBSLEITUNG' || m.rolle === 'COMPLIANCE' || m.rolle === 'AUDITOR' || m.rolle === 'ABRECHNUNG') { <span class="leise klein">alle Gebiete</span> }
             @else { <select [(ngModel)]="m.team" (ngModelChange)="aendern(m, { team: $event })" [attr.aria-label]="'Team von ' + m.vorname"><option [ngValue]="undefined">–</option>@for (t of teams; track t) { <option [value]="t">{{ t }}</option> }</select> }</td>
           <td><input type="checkbox" [(ngModel)]="m.teamleitung" (ngModelChange)="aendern(m, { teamleitung: $event })" [attr.aria-label]="'Teamleitung ' + m.vorname" /></td>
           <td class="betrag">{{ m.freigabeLimit | euro }} <button class="btn link klein" type="button" (click)="limit(m)">ändern</button></td>

@@ -171,6 +171,8 @@ export class AnmeldenComponent implements OnInit, OnDestroy {
     { name: 'Hanna Berger', rolle: 'VitaSale: Compliance – Prüfung und Freigabe von Partnern (mit Authenticator-App)', kennung: 'hanna.berger@vitaplus.de', passwort: 'Compliance#Hanna1', kuerzel: 'HB', farbe: '#6b2f4d' },
     { name: 'Robert Kühn', rolle: 'VitaSale: Compliance – zweite Person für Vier-Augen-Freigaben (mit Authenticator-App)', kennung: 'robert.kuehn@vitaplus.de', passwort: 'Compliance#Robert1', kuerzel: 'RK', farbe: '#59471f' },
     { name: 'Ingrid Vossberg', rolle: 'VitaSale: Revision (Auditor) – liest nur Protokolle (mit Authenticator-App)', kennung: 'ingrid.vossberg@vitaplus.de', passwort: 'Revision#Ingrid1', kuerzel: 'IV', farbe: '#474747' },
+    { name: 'Katrin Lorenz', rolle: 'VitaSale: Abrechnung – Vergütungs- und Rechnungsprüfung (mit Authenticator-App)', kennung: 'katrin.lorenz@vitaplus.de', passwort: 'Abrechnung#Katrin1', kuerzel: 'KL', farbe: '#2f4d6b' },
+    { name: 'Oliver Brandes', rolle: 'VitaSale: Abrechnung – zweite Person für Zahlungsfreigaben (mit Authenticator-App)', kennung: 'oliver.brandes@vitaplus.de', passwort: 'Abrechnung#Oliver1', kuerzel: 'OB', farbe: '#5a3d80' },
     { name: 'Administration', rolle: 'Betrieb und Monitoring (mit Authenticator-App)', kennung: 'admin@vitaplus.de', passwort: 'Administration1!', kuerzel: 'AD', farbe: '#1d3b4a' },
   ] as { name: string; rolle: string; kennung: string; passwort: string; kuerzel: string; farbe: string }[];
 

@@ -3,19 +3,19 @@
  * Alle Daten sind fiktiv; sie liegen im Backend.
  */
 
-export type Rolle = 'VERSICHERTER' | 'SACHBEARBEITER' | 'ADMIN' | 'VERTRIEB' | 'AUSSENDIENST' | 'VERTRIEBSLEITUNG' | 'PARTNERBETREUER' | 'COMPLIANCE' | 'AUDITOR';
+export type Rolle = 'VERSICHERTER' | 'SACHBEARBEITER' | 'ADMIN' | 'VERTRIEB' | 'AUSSENDIENST' | 'VERTRIEBSLEITUNG' | 'PARTNERBETREUER' | 'COMPLIANCE' | 'AUDITOR' | 'ABRECHNUNG';
 
 /** Rollen mit Leads und Pipeline (VitaSale) */
 export const VERTRIEBSROLLEN: readonly Rolle[] = ['VERTRIEB', 'AUSSENDIENST', 'VERTRIEBSLEITUNG'];
 /** Rollen mit Partnermanagement (VitaSale); der Auditor liest nur Protokolle */
 export const PARTNERROLLEN: readonly Rolle[] = ['PARTNERBETREUER', 'COMPLIANCE', 'VERTRIEBSLEITUNG', 'AUDITOR'];
 /** Alle Rollen des internen Bereichs VitaSale */
-export const VITASALE_ROLLEN: readonly Rolle[] = ['VERTRIEB', 'AUSSENDIENST', 'VERTRIEBSLEITUNG', 'PARTNERBETREUER', 'COMPLIANCE', 'AUDITOR'];
+export const VITASALE_ROLLEN: readonly Rolle[] = ['VERTRIEB', 'AUSSENDIENST', 'VERTRIEBSLEITUNG', 'PARTNERBETREUER', 'COMPLIANCE', 'AUDITOR', 'ABRECHNUNG'];
 /** Rollen, die in Vertriebsgebieten arbeiten */
 export const GEBIETSROLLEN: readonly Rolle[] = ['VERTRIEB', 'AUSSENDIENST', 'PARTNERBETREUER'];
 /** Bezeichnungen der Mitarbeiterrollen */
 export const MITARBEITERROLLEN: Partial<Record<Rolle, string>> = { SACHBEARBEITER: 'Sachbearbeitung', ADMIN: 'Administration', VERTRIEB: 'Vertrieb (Innendienst)',
-  AUSSENDIENST: 'Außendienst', VERTRIEBSLEITUNG: 'Vertriebsleitung', PARTNERBETREUER: 'Partnerbetreuung', COMPLIANCE: 'Compliance', AUDITOR: 'Revision (Auditor)' };
+  AUSSENDIENST: 'Außendienst', VERTRIEBSLEITUNG: 'Vertriebsleitung', PARTNERBETREUER: 'Partnerbetreuung', COMPLIANCE: 'Compliance', AUDITOR: 'Revision (Auditor)', ABRECHNUNG: 'Abrechnung' };
 /** Vertriebsgebiete nach der ersten Ziffer der Postleitzahl */
 export const VERTRIEBSGEBIETE: Record<string, string> = { OST: 'Ost', NORD: 'Nord', WEST: 'West', SUED: 'Süd' };
 export type Tarif = 'BASIS' | 'KOMFORT' | 'PREMIUM';

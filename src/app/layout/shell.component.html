@@ -109,6 +109,7 @@
         @case ('PARTNERBETREUER') { <ng-container *ngTemplateOutlet="vertriebNav" /> }
         @case ('COMPLIANCE') { <ng-container *ngTemplateOutlet="vertriebNav" /> }
         @case ('AUDITOR') { <ng-container *ngTemplateOutlet="vertriebNav" /> }
+        @case ('ABRECHNUNG') { <ng-container *ngTemplateOutlet="vertriebNav" /> }
         @case ('ADMIN') {
           <h2 class="nav-gruppe">Administration</h2>
           <ul>@for (e of adminNavigation; track e.route) { <li><a [routerLink]="e.route" routerLinkActive="aktiv" [routerLinkActiveOptions]="{ exact: true }"><span class="nav-text"><vp-symbol [name]="e.symbol" [groesse]="19" /> {{ e.text }}</span></a></li> }</ul>
