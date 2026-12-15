@@ -26,6 +26,13 @@ export const sachbearbeitungGuard: CanActivateFn = () => {
   return inject(Router).createUrlTree([s.startseite()]);
 };
 
+/** VitaSale: nur Vertrieb, Außendienst und Vertriebsleitung */
+export const vertriebGuard: CanActivateFn = () => {
+  const s = inject(SitzungService);
+  if (s.istVertrieb()) return true;
+  return inject(Router).createUrlTree([s.startseite()]);
+};
+
 export const gastGuard: CanActivateFn = () => {
   const s = inject(SitzungService);
   if (!s.angemeldet()) return true;

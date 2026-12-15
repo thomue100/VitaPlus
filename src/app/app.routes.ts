@@ -1,8 +1,10 @@
 import { Routes } from '@angular/router';
+import { ShellComponent } from './layout/shell.component';
 import { adminGuard, angemeldetGuard, gastGuard, sachbearbeitungGuard, ungespeichertGuard, versicherterGuard, zweiFaktorGuard } from './core/services/guards';
 
 
-export const routes: Routes = [
+/** Online-Geschäftsstelle (Kundensicht, Sachbearbeitung, Administration) – alles in der Shell vp-shell */
+const GESCHAEFTSSTELLE: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'anmelden' },
 
   // Öffentlicher Bereich
@@ -81,6 +83,7 @@ export const routes: Routes = [
     ],
   },
 
+
   // Administration
   {
     path: 'admin', canActivate: [angemeldetGuard, adminGuard], children: [
@@ -97,3 +100,11 @@ export const routes: Routes = [
   { path: '**', title: 'Seite nicht gefunden – VitaPlus', loadComponent: () => import('./pages/oeffentlich/nicht-gefunden.component').then(m => m.NichtGefundenComponent) },
 ];
 
+/**
+ * Zwei Bereiche mit eigener Shell unter einem Router-Outlet: VitaSale (/vertrieb, intern) und die Online-Geschäftsstelle.
+ * VitaSale teilt mit der Kundensicht nur Anmeldung, Backend und Gestaltung und lässt sich so später getrennt ausliefern.
+ */
+export const routes: Routes = [
+  { path: 'vertrieb', loadChildren: () => import('./vertrieb/vertrieb.routes').then(m => m.VERTRIEB_ROUTES) },
+  { path: '', component: ShellComponent, children: GESCHAEFTSSTELLE },
+];

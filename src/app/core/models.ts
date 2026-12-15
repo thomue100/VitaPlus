@@ -3,7 +3,15 @@
  * Alle Daten sind fiktiv; sie liegen im Backend.
  */
 
-export type Rolle = 'VERSICHERTER' | 'SACHBEARBEITER' | 'ADMIN';
+export type Rolle = 'VERSICHERTER' | 'SACHBEARBEITER' | 'ADMIN' | 'VERTRIEB' | 'AUSSENDIENST' | 'VERTRIEBSLEITUNG';
+
+/** Rollen des Vertriebs (VitaSale) */
+export const VERTRIEBSROLLEN: readonly Rolle[] = ['VERTRIEB', 'AUSSENDIENST', 'VERTRIEBSLEITUNG'];
+/** Bezeichnungen der Mitarbeiterrollen */
+export const MITARBEITERROLLEN: Partial<Record<Rolle, string>> = { SACHBEARBEITER: 'Sachbearbeitung', ADMIN: 'Administration', VERTRIEB: 'Vertrieb (Innendienst)',
+  AUSSENDIENST: 'Außendienst', VERTRIEBSLEITUNG: 'Vertriebsleitung' };
+/** Vertriebsgebiete nach der ersten Ziffer der Postleitzahl */
+export const VERTRIEBSGEBIETE: Record<string, string> = { OST: 'Ost', NORD: 'Nord', WEST: 'West', SUED: 'Süd' };
 export type Tarif = 'BASIS' | 'KOMFORT' | 'PREMIUM';
 export type Beschaeftigung = 'ANGESTELLT' | 'SELBSTSTAENDIG' | 'STUDENT' | 'RENTNER';
 export type Anrede = 'FRAU' | 'HERR' | 'DIVERS';
@@ -67,6 +75,8 @@ export interface Benutzer {
   freigabeLimit?: number;
   teamleitung?: boolean;
   team?: string;
+  /** Vertriebsgebiete (VitaSale, Innen- und Außendienst) */
+  gebiete?: string[];
   familienstand?: Familienstand;
   staatsangehoerigkeit?: string;
   geburtsort?: string;

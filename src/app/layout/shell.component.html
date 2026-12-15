@@ -103,6 +103,9 @@
           <h2 class="nav-gruppe">Sachbearbeitung</h2>
           <ul>@for (e of sbNavigation; track e.route) { <li><a [routerLink]="e.route" routerLinkActive="aktiv" [routerLinkActiveOptions]="{ exact: true }"><span class="nav-text"><vp-symbol [name]="e.symbol" [groesse]="19" /> {{ e.text }}</span></a></li> }</ul>
         }
+        @case ('VERTRIEB') { <ng-container *ngTemplateOutlet="vertriebNav" /> }
+        @case ('AUSSENDIENST') { <ng-container *ngTemplateOutlet="vertriebNav" /> }
+        @case ('VERTRIEBSLEITUNG') { <ng-container *ngTemplateOutlet="vertriebNav" /> }
         @case ('ADMIN') {
           <h2 class="nav-gruppe">Administration</h2>
           <ul>@for (e of adminNavigation; track e.route) { <li><a [routerLink]="e.route" routerLinkActive="aktiv" [routerLinkActiveOptions]="{ exact: true }"><span class="nav-text"><vp-symbol [name]="e.symbol" [groesse]="19" /> {{ e.text }}</span></a></li> }</ul>
@@ -110,6 +113,10 @@
       }
     </nav>
   }
+  <ng-template #vertriebNav>
+    <h2 class="nav-gruppe">Vertrieb</h2>
+    <ul><li><a routerLink="/vertrieb"><span class="nav-text"><vp-symbol name="layout-dashboard" [groesse]="19" /> Zu VitaSale</span></a></li></ul>
+  </ng-template>
   <main id="inhalt" tabindex="-1">
     @if (sitzung.benutzer()?.sprache === 'en') { <p class="hinweis info klein">{{ 'hinweis.nurDeutsch' | t }}</p> }
     <router-outlet />
@@ -151,7 +158,7 @@
   </div>
 </footer>
 
-@if (sitzung.benutzer()?.rolle !== 'SACHBEARBEITER' && sitzung.benutzer()?.rolle !== 'ADMIN') { <vp-chat /> }
+@if (!sitzung.istMitarbeiter()) { <vp-chat /> }
 @if (demo) { @defer (on idle) { <vp-postausgang /> } }
 <vp-dokument-betrachter />
 <vp-cookie-hinweis />

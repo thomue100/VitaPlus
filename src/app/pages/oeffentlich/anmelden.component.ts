@@ -161,6 +161,11 @@ export class AnmeldenComponent implements OnInit, OnDestroy {
     { name: 'Julia Neumann', rolle: 'Familie mit zwei Kindern', kennung: 'julia.neumann@example.de', passwort: 'Julia!Neu87', kuerzel: 'JN', farbe: '#c0392b' },
     { name: 'Jonas Klein', rolle: 'Student, Zugang gesperrt', kennung: 'jonas.klein@example.de', passwort: 'Jonas#Klein9', kuerzel: 'JK', farbe: '#d9822b' },
     { name: 'Sabine Müller', rolle: 'Sachbearbeitung Leistungen (mit Authenticator-App)', kennung: 'sabine.mueller@vitaplus.de', passwort: 'Sachbearbeitung1!', kuerzel: 'SM', farbe: '#5b6b73' },
+    { name: 'Lena Vogt', rolle: 'VitaSale: Vertrieb Innendienst, Gebiet Ost (mit Authenticator-App)', kennung: 'lena.vogt@vitaplus.de', passwort: 'Vertrieb#Lena1', kuerzel: 'LV', farbe: '#8a4f1d' },
+    { name: 'Tobias Brandt', rolle: 'VitaSale: Vertrieb Innendienst, Gebiete Nord und West (mit Authenticator-App)', kennung: 'tobias.brandt@vitaplus.de', passwort: 'Vertrieb#Tobias1', kuerzel: 'TB', farbe: '#4d6b2f' },
+    { name: 'Miriam Schäfer', rolle: 'VitaSale: Vertrieb Innendienst, Gebiet Süd (mit Authenticator-App)', kennung: 'miriam.schaefer@vitaplus.de', passwort: 'Vertrieb#Miriam1', kuerzel: 'MS', farbe: '#7a3e6b' },
+    { name: 'Jan Kowalski', rolle: 'VitaSale: Außendienst, Gebiet Ost (mit Authenticator-App)', kennung: 'jan.kowalski@vitaplus.de', passwort: 'Aussendienst#Jan1', kuerzel: 'JK', farbe: '#2f5f7a' },
+    { name: 'Petra Albrecht', rolle: 'VitaSale: Vertriebsleitung, alle Gebiete (mit Authenticator-App)', kennung: 'petra.albrecht@vitaplus.de', passwort: 'Vertriebsleitung#1', kuerzel: 'PA', farbe: '#5e3a1f' },
     { name: 'Administration', rolle: 'Betrieb und Monitoring (mit Authenticator-App)', kennung: 'admin@vitaplus.de', passwort: 'Administration1!', kuerzel: 'AD', farbe: '#1d3b4a' },
   ] as { name: string; rolle: string; kennung: string; passwort: string; kuerzel: string; farbe: string }[];
 

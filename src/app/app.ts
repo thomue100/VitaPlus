@@ -1,9 +1,13 @@
 import { Component } from '@angular/core';
-import { ShellComponent } from './layout/shell.component';
+import { RouterOutlet } from '@angular/router';
 
+/**
+ * Wurzel: Welche Shell erscheint, entscheiden die Routen (app.routes.ts) – die Online-Geschäftsstelle läuft in vp-shell,
+ * der interne Bereich VitaSale (/vertrieb) in seiner eigenen Shell.
+ */
 @Component({
   selector: 'app-root',
-  imports: [ShellComponent],
-  template: '<vp-shell />',
+  imports: [RouterOutlet],
+  template: '<router-outlet />',
 })
 export class App {}

@@ -1,6 +1,7 @@
 # VitaPlus – Online-Geschäftsstelle
 
-Web-Frontend der Online-Geschäftsstelle der (fiktiven) VitaPlus Krankenkasse für Versicherte, Sachbearbeitung und Administration.
+Web-Frontend der Online-Geschäftsstelle der (fiktiven) VitaPlus Krankenkasse für Versicherte, Sachbearbeitung und Administration –
+dazu VitaSale, das interne Vertriebswerkzeug unter `/vertrieb`.
 
 ## Voraussetzungen
 
@@ -61,6 +62,11 @@ Alle Aufrufe an `/api/**` gehen an das Backend. Daten, Sitzungen und hochgeladen
 | Sachbearbeitung | oemer.arslan@vitaplus.de | Pflegekasse1! | `KZUXIYKQNR2XGRDFNVXS2T3FNVSXEMBR` |
 | Teamleitung | kai.brandt@vitaplus.de | Teamleitung1! | `KZUXIYKQNR2XGRDFNVXS2S3BNEWTAMBR` |
 | Administration | admin@vitaplus.de | Administration1! | `KZUXIYKQNR2XGRDFNVXS2QLENVUW4MBR` |
+| VitaSale – Vertrieb (Ost) | lena.vogt@vitaplus.de | Vertrieb#Lena1 | `KZUXIYKQNR2XGRDFNVXS2TDFNZQS2MBR` |
+| VitaSale – Vertrieb (Nord, West) | tobias.brandt@vitaplus.de | Vertrieb#Tobias1 | `KZUXIYKQNR2XGRDFNVXS2VDPMJUWC4ZR` |
+| VitaSale – Vertrieb (Süd) | miriam.schaefer@vitaplus.de | Vertrieb#Miriam1 | `KZUXIYKQNR2XGRDFNVXS2TLJOJUWC3JR` |
+| VitaSale – Außendienst (Ost) | jan.kowalski@vitaplus.de | Aussendienst#Jan1 | `KZUXIYKQNR2XGRDFNVXS2STBNYWTAMBR` |
+| VitaSale – Vertriebsleitung | petra.albrecht@vitaplus.de | Vertriebsleitung#1 | `KZUXIYKQNR2XGRDFNVXS2UDFORZGCMBR` |
 
 Die Zugänge können auf der Anmeldeseite unter „Testzugänge für die Demo“ per Klick übernommen werden.
 
@@ -99,6 +105,25 @@ Der Knopf „Demo: E-Mail, SMS & Testdaten“ öffnet zwei Reiter:
 
 Hochgeladene Dateien liegen im Backend und lassen sich im Dokumentbetrachter öffnen.
 Angefangene Formulare werden sieben Tage lang im Browser zwischengespeichert.
+
+## VitaSale (Vertrieb)
+
+Internes CRM des Vertriebs unter `/vertrieb`, mit eigener Shell und eigener Navigation (Pipeline, Leads, Cockpit, „Neuer Lead“).
+Es steht nur den Rollen Vertrieb, Außendienst und Vertriebsleitung zur Verfügung. Alles liegt in `src/app/vertrieb`. Mit der
+Online-Geschäftsstelle teilt sich VitaSale nur Anmeldung, HTTP-Interceptoren, Symbole und Gestaltung; `app.routes.ts` hängt beide
+Bereiche als Elternrouten unter ein Router-Outlet. Später lässt sich der Ordner deshalb als eigene Anwendung ausliefern.
+
+- **Pipeline:** Kanban-Board über alle Status. Karten lassen sich ziehen oder mit „Weiter“ verschieben, „Verloren“ fragt nach dem Grund.
+  Karten ohne Einwilligung und überfällige Wiedervorlagen (Ampel) sind markiert.
+- **Leads:** Liste mit Filtern (Status, Quelle, Zuständige, Gebiet, Zeitraum, Einwilligung) und Suche. Die Filter stehen in der URL.
+- **Lead:** Stammdaten, Herkunft und Einwilligung, Statusaktionen, „Kontakt erfassen“ (mit Erklärung, wenn er gesperrt ist), Wiedervorlage,
+  Notizen, Beitritt (Mitgliedsantrag verknüpfen oder Einladung senden) und Historie.
+- **Anlegen/Bearbeiten:** Die Fehlermeldungen des Backends erscheinen am Feld. Bei einer möglichen Dublette gibt es eine Rückfrage
+  „trotzdem speichern“.
+- **Cockpit:** Kennzahlen, Balken je Status und Quelle, Abschlussquote je Quelle und eine Tabellenansicht.
+
+Die Einladung führt auf `/mitglied-werden?einladung=…`. Die Seite füllt die Angaben aus dem Lead vor und schickt das Token beim
+Einreichen mit; der Lead steht danach auf „Antrag läuft“.
 
 ## Fragebögen mit Brief-PIN
 
@@ -205,7 +230,8 @@ src/app
 │   └── util         Datum, Berechnungen, Prüfroutinen
 ├── layout           Rahmen, Navigation, Chat
 ├── shared           wiederverwendbare Bausteine, Pipes, PDF-Erzeugung
-└── pages            Seiten (öffentlich, Versicherte, Sachbearbeitung, Administration)
+├── pages            Seiten (öffentlich, Versicherte, Sachbearbeitung, Administration)
+└── vertrieb         VitaSale: eigene Shell, Pipeline, Leads, Cockpit, API-Zugriff
 ```
 
 Alle Personen, Daten, Beträge und Rechengrößen sind frei erfunden bzw. vereinfacht und haben keine Rechtsverbindlichkeit.

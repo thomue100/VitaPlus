@@ -135,10 +135,12 @@ export interface MitarbeiterAnlage {
   team: string;
   freigabeLimit: number;
   teamleitung: boolean;
+  /** nur Vertrieb und Außendienst */
+  gebiete: string[];
 }
 
 /** PUT /api/admin/mitarbeitende/:id – nur die geänderten Felder */
-export type MitarbeiterAenderung = Partial<Pick<Benutzer, 'freigabeLimit' | 'gesperrt' | 'rolle' | 'team' | 'teamleitung'>>;
+export type MitarbeiterAenderung = Partial<Pick<Benutzer, 'freigabeLimit' | 'gesperrt' | 'rolle' | 'team' | 'teamleitung' | 'gebiete'>>;
 
 // ------------------------------------------------------------------ Versicherte
 

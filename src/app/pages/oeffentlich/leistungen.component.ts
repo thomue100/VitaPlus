@@ -159,7 +159,7 @@ export class LeistungDetailComponent implements OnInit {
     @if (ergebnis(); as e) {
       <h2>Das könnte für Sie passen</h2>
       <div class="raster">@for (l of e.leistungen; track l.code) { <a class="kachel" [routerLink]="['/leistungen', l.code]"><span class="titel">{{ l.titel }}</span><br /><span class="klein">{{ l.kurz }}</span></a> }</div>
-      @if (e.antraege.length && sitzung.benutzer()?.rolle !== 'SACHBEARBEITER' && sitzung.benutzer()?.rolle !== 'ADMIN') {
+      @if (e.antraege.length && !sitzung.istMitarbeiter()) {
         <h2>Passende Anträge</h2>
         <ul>@for (a of e.antraege; track a.code) { <li><a [routerLink]="sitzung.angemeldet() ? ['/antraege/neu', a.code] : ['/anmelden']" [queryParams]="sitzung.angemeldet() ? {} : { ziel: '/antraege/neu/' + a.code }">{{ a.titel }}</a></li> }</ul>
       }

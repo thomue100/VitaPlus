@@ -59,9 +59,10 @@ export class FormularApi {
     return this.api.post<Pruefergebnis>(`${this.basis(oeffentlich)}/${code}/pruefung`, { daten, schritt });
   }
 
-  einreichen(code: string, daten: Record<string, any>, anhaenge: Anhang[], oeffentlich = false) {
+  /** @param zusatz weitere Angaben neben den Formulardaten, z. B. die Einladung aus dem Vertrieb */
+  einreichen(code: string, daten: Record<string, any>, anhaenge: Anhang[], oeffentlich = false, zusatz: Record<string, unknown> = {}) {
     return oeffentlich
-      ? this.api.post<Eingangsbestaetigung>(`/api/oeffentlich/formulare/${code}`, { daten, anhaenge })
+      ? this.api.post<Eingangsbestaetigung>(`/api/oeffentlich/formulare/${code}`, { ...zusatz, daten, anhaenge })
       : this.api.post<Eingangsbestaetigung>('/api/antraege', { typ: code, daten, anhaenge, entwurf: false });
   }
 

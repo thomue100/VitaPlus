@@ -73,6 +73,8 @@ export class FormularRendererComponent implements OnInit {
   readonly startAnhaenge = input<Anhang[]>([]);
   readonly entwurfId = input<string | undefined>();
   readonly oeffentlich = input(false);
+  /** Weitere Angaben, die beim öffentlichen Einreichen mitgeschickt werden */
+  readonly zusatz = input<Record<string, unknown>>({});
   /** Eigene Darstellung oberhalb der Zusammenfassung (z. B. Vorprüfung); erhält die sichtbaren Angaben mit berechneten Werten */
   readonly pruefvorlage = input<TemplateRef<any> | undefined>(undefined);
   readonly fertig = output<Eingangsbestaetigung>();
@@ -438,7 +440,7 @@ export class FormularRendererComponent implements OnInit {
       const kanal = this.kanal();
       const r = kanal ? await kanal.einreichen(daten, anhaenge) : this.entwurfId()
         ? await this.formularApi.entwurfEinreichen(this.entwurfId()!, daten, anhaenge)
-        : await this.formularApi.einreichen(this.definition().code, daten, anhaenge, this.oeffentlich());
+        : await this.formularApi.einreichen(this.definition().code, daten, anhaenge, this.oeffentlich(), this.zusatz());
       this.ergebnis.set(r);
       this.geaendert = false;
       clearTimeout(this.speicherTimer);
