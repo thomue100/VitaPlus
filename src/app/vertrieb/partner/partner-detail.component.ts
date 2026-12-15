@@ -7,14 +7,15 @@ import { fehlerAus, VS_STIL } from '../vertrieb-bausteine';
 import { MITARBEITERROLLEN } from '../../core/models';
 import { Partner, PartnerApi, Partnerkataloge, Vertrag } from './partner-api.service';
 import { dokumentOeffner, PARTNER_STIL, PartnerStatusComponent } from './partner-bausteine';
+import { PartnerVerguetungComponent } from '../verguetung/partner-verguetung.component';
 import { Aktionswunsch, HistorieComponent, LebenszyklusComponent, NachweiseComponent } from './partner-teile';
 
-type Reiter = 'uebersicht' | 'vermittler' | 'vertraege' | 'betreuung' | 'bewertung' | 'historie';
+type Reiter = 'uebersicht' | 'vermittler' | 'vertraege' | 'betreuung' | 'bewertung' | 'verguetung' | 'historie';
 
 /** Partner-Detail: Stammdaten, Lebenszyklus, Nachweise, Vermittler, Verträge, Betreuung, Bewertung und Historie. */
 @Component({
   selector: 'vs-partner-detail',
-  imports: [FormsModule, RouterLink, DatumPipe, SymbolComponent, PartnerStatusComponent, LebenszyklusComponent, NachweiseComponent, HistorieComponent],
+  imports: [FormsModule, RouterLink, DatumPipe, SymbolComponent, PartnerStatusComponent, LebenszyklusComponent, NachweiseComponent, HistorieComponent, PartnerVerguetungComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (fehlerSeite()) { <div class="hinweis fehler" role="alert">{{ fehlerSeite() }} <a routerLink="/vertrieb/partner">Zur Partnerliste</a></div> }
@@ -62,7 +63,9 @@ type Reiter = 'uebersicht' | 'vermittler' | 'vertraege' | 'betreuung' | 'bewertu
                   <dt>Kontakt</dt><dd>{{ p.email ?? '–' }}<br />{{ p.telefon }}</dd>
                   @if (p.website) { <dt>Website</dt><dd>{{ p.website }}</dd> }
                   <dt>Betreuung</dt><dd>{{ p.betreuerName ?? 'niemand' }}</dd>
-                  @if (p.bank) { <dt>Bankverbindung</dt><dd>{{ p.bank.kontoinhaber }}<br />{{ p.bank.ibanMaskiert }}</dd> }
+                  @if (p.bank) { <dt>Bankverbindung</dt><dd>{{ p.bank.kontoinhaber }}<br />{{ p.bank.ibanMaskiert }}
+                    @if (p.bank.freigabeOffen) { <div class="mangel klein">geändert von {{ p.bank.geaendertVon }} – Freigabe durch die Abrechnung offen</div> }
+                    @else if (p.bank.freigegebenVon) { <div class="leise klein">freigegeben von {{ p.bank.freigegebenVon }}</div> }</dd> }
                   @if (p.rechnung?.empfaenger) { <dt>Rechnung an</dt><dd>{{ p.rechnung?.empfaenger }}{{ p.rechnung?.ustId ? ' · ' + p.rechnung?.ustId : '' }}</dd> }
                   <dt>Vertrag</dt><dd>{{ p.vertragsstatusText }}@if (p.vertragsende) { <span> bis {{ p.vertragsende | datum }}</span> }
                     @if (p.verguetungsvereinbarung) { <div class="leise klein">Vergütung: {{ p.verguetungsvereinbarung }}</div> }</dd>
@@ -258,6 +261,7 @@ type Reiter = 'uebersicht' | 'vermittler' | 'vertraege' | 'betreuung' | 'bewertu
             <p class="hilfe">Ohne Namen und Kontaktdaten der Interessenten.</p>
           </section>
         }
+        @case ('verguetung') { <vs-partner-verguetung [partnerId]="p.id" /> }
         @case ('historie') {
           <section class="vs-box"><h2>Historie (Revisionsprotokoll)</h2>
             <vs-historie [eintraege]="p.historie ?? []" [status]="kat()?.status ?? {}" [rollen]="rollen" /></section>
@@ -294,7 +298,7 @@ export class PartnerDetailComponent implements OnInit {
   readonly vertragOffen = signal<string | null>(null);
   readonly rollen = MITARBEITERROLLEN as Record<string, string>;
   readonly reiterListe: [Reiter, string][] = [['uebersicht', 'Übersicht'], ['vermittler', 'Vermittler'], ['vertraege', 'Verträge'], ['betreuung', 'Betreuung'],
-    ['bewertung', 'Bewertung und Vermittlungen'], ['historie', 'Historie']];
+    ['bewertung', 'Bewertung und Vermittlungen'], ['verguetung', 'Vergütung'], ['historie', 'Historie']];
   readonly vermittlerFelder: [string, string, boolean, string?][] = [['vorname', 'Vorname', true], ['nachname', 'Nachname', true], ['email', 'E-Mail', false, 'email'],
     ['telefon', 'Telefon', false, 'tel'], ['berechtigungVon', 'Berechtigt ab', false, 'date'], ['berechtigungBis', 'Berechtigt bis', false, 'date']];
   nv: Record<string, string> = { typ: '' };

@@ -7,12 +7,13 @@ import { fehlerAus, VS_STIL } from '../vertrieb-bausteine';
 import { MITARBEITERROLLEN } from '../../core/models';
 import { PartnerApi, Partnerkataloge, Vermittler } from './partner-api.service';
 import { PARTNER_STIL, PartnerStatusComponent } from './partner-bausteine';
+import { PartnerVerguetungComponent } from '../verguetung/partner-verguetung.component';
 import { Aktionswunsch, HistorieComponent, LebenszyklusComponent, NachweiseComponent } from './partner-teile';
 
 /** Vermittler-Profil: Angaben, Berechtigungszeitraum, Nachweise, Lebenszyklus, Vermittlungen und Historie. */
 @Component({
   selector: 'vs-vermittler-detail',
-  imports: [FormsModule, RouterLink, DatumPipe, SymbolComponent, PartnerStatusComponent, LebenszyklusComponent, NachweiseComponent, HistorieComponent],
+  imports: [PartnerVerguetungComponent, FormsModule, RouterLink, DatumPipe, SymbolComponent, PartnerStatusComponent, LebenszyklusComponent, NachweiseComponent, HistorieComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (fehlerSeite()) { <div class="hinweis fehler" role="alert">{{ fehlerSeite() }} <a routerLink="/vertrieb/partner">Zur Partnerliste</a></div> }
@@ -68,17 +69,7 @@ import { Aktionswunsch, HistorieComponent, LebenszyklusComponent, NachweiseCompo
               </dl>
             }
           </section>
-          <section class="vs-box">
-            <h2>Vermittlungen</h2>
-            <table class="tabelle vs-tabelle">
-              <caption class="sr-only">Vermittlungen</caption>
-              <thead><tr><th scope="col">Lead</th><th scope="col">Status</th><th scope="col">Datum</th></tr></thead>
-              <tbody>
-                @for (x of v.vermittlungen ?? []; track x.nummer) { <tr><td>{{ x.nummer }}</td><td>{{ x.statusText }}</td><td>{{ x.datum | datum }}</td></tr> }
-                @empty { <tr><td colspan="3" class="leise">Noch keine Vermittlungen.</td></tr> }
-              </tbody>
-            </table>
-          </section>
+          <vs-partner-verguetung [partnerId]="v.partnerId" [vermittlerId]="v.id" />
         </div>
         <div class="stapel">
           <section class="vs-box">

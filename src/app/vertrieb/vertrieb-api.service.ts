@@ -37,6 +37,8 @@ export interface Lead {
   vermittlerName?: string;
   partnerId?: string;
   partnerName?: string;
+  /** Festgeschriebene Vermittlung (Vergütung) */
+  vermittlung?: { id: string; status: string; statusText: string; leadStatus: string };
   empfohlenVon?: string;
   kampagne?: string;
   herkunft?: string;

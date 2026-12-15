@@ -53,7 +53,8 @@ const ART_SYMBOL: Record<LeadEreignis['art'], string> = { ANGELEGT: 'plus', STAT
             <h2>Herkunft und Einwilligung</h2>
             <dl class="daten">
               <dt>Quelle</dt><dd>{{ kat()?.quellen?.[l.quelle] }} · {{ kat()?.kanaele?.[l.kanal] }}</dd>
-              @if (l.vermittlerId) { <dt>Vermittler</dt><dd>{{ l.vermittlerName }} ({{ l.vermittlerId }})<div class="leise klein">{{ l.partnerName }}</div></dd> }
+              @if (l.vermittlerId) { <dt>Vermittler</dt><dd>{{ l.vermittlerName }} ({{ l.vermittlerId }})<div class="leise klein">{{ l.partnerName }}</div>
+                @if (l.vermittlung; as vm) { <div class="klein">Vermittlung {{ vm.id }}: {{ vm.statusText }}</div> }</dd> }
               @else if (l.vermittler) { <dt>Vermittler</dt><dd>{{ l.vermittler }}</dd> }
               @if (l.empfohlenVon) { <dt>Empfohlen von</dt><dd>{{ l.empfohlenVon }}</dd> }
               @if (l.kampagne) { <dt>Kampagne</dt><dd>{{ l.kampagne }}</dd> }

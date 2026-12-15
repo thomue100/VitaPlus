@@ -108,7 +108,7 @@ export interface Partner {
   bemerkung?: string;
   anschrift?: Anschrift;
   ansprechpartner?: Ansprechpartner[];
-  bank?: { kontoinhaber: string; ibanMaskiert: string };
+  bank?: { kontoinhaber: string; ibanMaskiert: string; freigabeOffen?: boolean; geaendertVon?: string; geaendertAm?: string; freigegebenVon?: string; freigegebenAm?: string };
   rechnung?: { empfaenger?: string; ustId?: string; email?: string };
   betreuerId?: string;
   betreuerName?: string;
