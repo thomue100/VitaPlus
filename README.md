@@ -117,7 +117,7 @@ Angefangene Formulare werden sieben Tage lang im Browser zwischengespeichert.
 
 Internes CRM des Vertriebs unter `/vertrieb`, mit eigener Shell und eigener Navigation (Pipeline, Leads, Cockpit, „Neuer Lead“).
 Leads und Pipeline sehen Vertrieb, Außendienst und Vertriebsleitung; das Partnermanagement sehen Partnerbetreuung, Compliance und
-Vertriebsleitung, die Revision liest nur das Protokoll. Alles liegt in `src/app/vertrieb`. Mit der
+Vertriebsleitung, die Vergütung sehen Abrechnung, Compliance und Vertriebsleitung, die Revision liest nur das Protokoll. Alles liegt in `src/app/vertrieb`. Mit der
 Online-Geschäftsstelle teilt sich VitaSale nur Anmeldung, HTTP-Interceptoren, Symbole und Gestaltung; `app.routes.ts` hängt beide
 Bereiche als Elternrouten unter ein Router-Outlet. Später lässt sich der Ordner deshalb als eigene Anwendung ausliefern.
 
@@ -144,6 +144,19 @@ Bereiche als Elternrouten unter ein Router-Outlet. Später lässt sich der Ordne
 
 Prüfung und Freigabe übernehmen zwei verschiedene Personen (Compliance oder Vertriebsleitung). Im Lead-Formular verlangt die Quelle
 „Vermittler“ eine Vermittler-ID; Vermittler gesperrter oder nicht freigegebener Partner lehnt das Backend am Feld ab.
+
+**Vergütung** (`src/app/vertrieb/verguetung`, Startseite der Rolle Abrechnung):
+
+- **Vermittlungen:** Kennzahlen als Filterknöpfe, Liste mit Leadstatus und Vergütungsstatus, Filter in der URL.
+- **Vermittlung:** Zuordnung (Vermittler, Partner, Zeitstempel, Herkunft, Klärung), Stand bei der Übermittlung, Berechnungsgrundlage
+  (Modell, Höchstbetrag mit Herleitung) oder Mängel, Aktionen je Rolle (Prüfen, Freigeben, Zurückweisen, Stornieren; Compliance:
+  Zuordnung bestätigen, verwerfen, korrigieren), Buchungen und Verlauf.
+- **Abrechnungen:** Abrechnungen je Partner und Monat, Bankverbindungen zur Freigabe, CSV-Export an die Finanzbuchhaltung. Im Detail
+  Rechnung mit Beleg erfassen oder Gutschrift erstellen, prüfen, zurückweisen, Zahlung freigeben, als bezahlt buchen.
+- **Buchungen:** alle Buchungen mit Filtern; Korrekturbuchungen beantragen und von einer zweiten Person freigeben lassen.
+- **Regelwerk:** gesetzliche Höchstbeträge des Jahres, gültige Modelle je Partnertyp, Modellanträge mit Compliance-Freigabe.
+- **Kontrollen:** Kennzahlen, Auffälligkeiten, Werbebudget, dokumentierte Prüfungen.
+- Partner-Detail (Reiter „Vergütung“), Vermittler-Detail und Lead-Detail zeigen die Vermittlungen und ihren Vergütungsstatus.
 
 Die Einladung führt auf `/mitglied-werden?einladung=…`. Die Seite füllt die Angaben aus dem Lead vor und schickt das Token beim
 Einreichen mit; der Lead steht danach auf „Antrag läuft“.
@@ -254,7 +267,7 @@ src/app
 ├── layout           Rahmen, Navigation, Chat
 ├── shared           wiederverwendbare Bausteine, Pipes, PDF-Erzeugung
 ├── pages            Seiten (öffentlich, Versicherte, Sachbearbeitung, Administration)
-└── vertrieb         VitaSale: eigene Shell, Pipeline, Leads, Cockpit, Partnermanagement (partner/), API-Zugriff
+└── vertrieb         VitaSale: eigene Shell, Pipeline, Leads, Cockpit, Partnermanagement (partner/), Vergütung (verguetung/), API-Zugriff
 ```
 
 Alle Personen, Daten, Beträge und Rechengrößen sind frei erfunden bzw. vereinfacht und haben keine Rechtsverbindlichkeit.
