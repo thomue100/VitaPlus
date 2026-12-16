@@ -195,9 +195,11 @@ export class ArztsucheComponent implements OnInit, OnDestroy {
     const el = this.karteElement()?.nativeElement;
     const e = this.ergebnis();
     if (!this.karteSichtbar() || !el || !e) return;
-    const leaflet = await import('leaflet');
+    // Leaflet ist ein CommonJS-Paket: im Produktions-Build liegen die Funktionen unter default
+    const modul = await import('leaflet');
+    const leaflet: typeof L = (modul as unknown as { default?: typeof L }).default ?? modul;
     if (!document.getElementById('leaflet-stil')) {
-      const link = Object.assign(document.createElement('link'), { id: 'leaflet-stil', rel: 'stylesheet', href: 'leaflet.css' });
+      const link = Object.assign(document.createElement('link'), { id: 'leaflet-stil', rel: 'stylesheet', href: '/leaflet.css' });
       document.head.appendChild(link);
     }
     if (!this.karte) {

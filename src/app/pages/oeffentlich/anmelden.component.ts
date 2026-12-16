@@ -27,7 +27,7 @@ import { apiFehler } from '../../core/api-typen';
           <li><vp-symbol name="mail" [groesse]="20" />Bescheide und Nachrichten sicher im Postfach empfangen</li>
           <li><vp-symbol name="map-pin" [groesse]="20" />Anschrift und Bankverbindung selbst ändern</li>
         </ul>
-        <img class="buehne-bild" src="bilder/hero-familie.svg" alt="" width="600" height="420" />
+        <img class="buehne-bild" src="/bilder/hero-familie.svg" alt="" width="600" height="420" />
       </section>
 
       <section class="karte anmelde-karte" aria-labelledby="anmelden-titel">

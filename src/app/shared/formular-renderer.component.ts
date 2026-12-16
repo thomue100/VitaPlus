@@ -4,7 +4,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { JsonForms } from '@jsonforms/angular';
-import { Actions, ControlElement, createAjv, isVisible, JsonSchema, Middleware, UISchemaElement } from '@jsonforms/core';
+import { Actions, ControlElement, isVisible, JsonSchema, Middleware, UISchemaElement } from '@jsonforms/core';
 import { ohneBerechnung, planAnwenden } from '../core/formulare/formular-pruefung';
 import type { ErrorObject } from 'ajv';
 import { Anhang } from '../core/models';
@@ -18,6 +18,7 @@ import { pdfHerunterladen } from './pdf';
 import { SymbolComponent } from './symbol.component';
 import { formatDatumZeit } from '../core/util/datum';
 import { apiFehler, FeldFehler } from '../core/api-typen';
+import { schemaPruefer } from './json-forms/schema-pruefung';
 
 interface Zeile { label: string; wert: string }
 
@@ -86,7 +87,8 @@ export class FormularRendererComponent implements OnInit {
   readonly Math = Math;
   readonly renderer = VP_RENDERER;
   readonly i18n = DEUTSCH;
-  readonly ajv = createAjv({ useDefaults: false });
+  /** Schema-Prüfung ohne Codeerzeugung (Content-Security-Policy ohne 'unsafe-eval') */
+  readonly ajv = schemaPruefer();
 
   /** Rechnet Kontext und berechnete Werte nach jeder Änderung in die Formulardaten (für Regeln und Prüfung). */
   readonly middleware: Middleware = (state, action, reducer) => {

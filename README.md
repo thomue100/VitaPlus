@@ -42,8 +42,9 @@ Alle Aufrufe an `/api/**` gehen an das Backend. Daten, Sitzungen und hochgeladen
 
 - **Formular-Service:** Online-Anträge werden als JSON Schema und UI Schema ausgeliefert
   (`GET /api/formulare/{code}/definition`) und im Frontend mit [JSON Forms](https://jsonforms.io) und einem eigenen
-  Renderer-Set (`src/app/shared/json-forms`) dargestellt. Jeder Schritt wird zusätzlich serverseitig vorgeprüft
-  (`POST /api/formulare/{code}/pruefung`).
+  Renderer-Set (`src/app/shared/json-forms`) dargestellt. Die Schema-Prüfung im Browser übernimmt statt AJV ein eigener
+  Prüfer ohne Codeerzeugung (`schema-pruefung.ts`), weil die Content-Security-Policy `eval` verbietet; Fehler haben
+  dieselbe Form wie bei AJV. Jeder Schritt wird zusätzlich serverseitig vorgeprüft (`POST /api/formulare/{code}/pruefung`).
 - **Weiterverarbeitung:** Eingegangene Anliegen verarbeitet das Backend im Hintergrund.
 - **Versand:** E-Mails, SMS und Briefe der Kasse landen in der Demo im Postausgang, erreichbar über den Knopf „Demo: E-Mail, SMS & Testdaten“
   rechts unten in der Anwendung.
@@ -308,7 +309,12 @@ Alle Personen, Daten, Beträge und Rechengrößen sind frei erfunden bzw. verein
 
 ## Bereitstellung auf Vercel
 
-Die Datei `vercel.json` enthält Build-Befehl, Ausgabeverzeichnis (`dist/vitaplus-geschaeftsstelle/browser`) und die Weiterleitung aller App-Routen auf `index.html`.
+Die Datei `vercel.json` enthält Build-Befehl, Ausgabeverzeichnis (`dist/vitaplus-geschaeftsstelle/browser`), die Weiterleitung aller App-Routen auf `index.html` und die Sicherheits-Header:
+
+- `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `Permissions-Policy` (Kamera, Mikrofon, Standort aus)
+- `Content-Security-Policy`: `default-src 'self'`; Skripte nur von der eigenen Adresse (kein Inline-Skript, kein `eval`); Stile zusätzlich inline (Angular, Leaflet); Bilder auch `data:`, `blob:` und Kartenkacheln von `tile.openstreetmap.org`; `connect-src` nur die eigene Adresse und das Backend; `frame-src blob:` für die Dokumentvorschau; `frame-ancestors 'none'`, `object-src 'none'`, `base-uri 'none'`.
+
+Daraus folgt für den Build: Das Inline-Laden kritischer Stile ist aus (es bräuchte ein Inline-Skript), `index.html` hat kein `<base>` (`base-uri 'none'`), alle Adressen sind absolut (`deployUrl: "/"`, Router über `APP_BASE_HREF`). Nur die Entwicklungskonfiguration für `ng serve` setzt `baseHref`. **Zieht das Backend um, muss die Adresse in `connect-src` mitgeändert werden**, sonst blockiert der Browser alle API-Aufrufe.
 
 1. In Vercel „Add New → Project“ wählen und dieses Repository importieren.
 2. Im Projekt unter „Analytics“ die Web Analytics aktivieren.

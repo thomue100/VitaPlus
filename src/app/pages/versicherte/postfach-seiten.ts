@@ -42,7 +42,7 @@ export const KATEGORIEN: Record<string, string> = { ALLGEMEIN: 'Allgemeine Anfra
             <td>{{ ordner() === 'GESENDET' ? n.empfaenger : n.absender }}</td>
             <td>{{ n.betreff }}<br /><span class="klein leise">{{ n.text }}…</span></td>
             <td class="nowrap">{{ n.datum | datum }}</td></tr>
-        } @empty { <tr><td colspan="4" class="leer"><img class="leer-bild" src="bilder/leer-postfach.svg" alt="" width="280" height="190" />Keine Nachrichten in diesem Ordner.</td></tr> }
+        } @empty { <tr><td colspan="4" class="leer"><img class="leer-bild" src="/bilder/leer-postfach.svg" alt="" width="280" height="190" />Keine Nachrichten in diesem Ordner.</td></tr> }
       </tbody></table></div>`,
 })
 export class PostfachComponent implements OnInit {
