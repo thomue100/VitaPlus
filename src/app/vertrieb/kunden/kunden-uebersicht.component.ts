@@ -12,6 +12,7 @@ import {
   ART_TEXT, BEZIEHUNG_TEXT, KANAL_TEXT, Kontakt, Kontaktaenderung, KundenApi, KundenEinwilligung, Kundenservicekraft, NeuerHinweis, RICHTUNG_TEXT,
   Versichertenuebersicht, VERSICHERUNGSSTATUS_TEXT,
 } from './kunden-api.service';
+import { KundenAktionenComponent, KundenGespraechComponent } from './kunden-aktionen.component';
 
 /**
  * Versichertenübersicht (360°): alle Angaben, die die angemeldete Person sehen darf, auf einer Seite. Stammdaten und
@@ -19,7 +20,7 @@ import {
  */
 @Component({
   selector: 'vs-kunden-uebersicht',
-  imports: [FormsModule, NgTemplateOutlet, RouterLink, DatumPipe, SymbolComponent],
+  imports: [FormsModule, NgTemplateOutlet, RouterLink, DatumPipe, SymbolComponent, KundenAktionenComponent, KundenGespraechComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <nav class="klein" aria-label="Brotkrumen"><a routerLink="/vertrieb/kunden">Kunden</a> › Versichertenübersicht</nav>
@@ -51,7 +52,9 @@ import {
       @if (!k.rechte.leistungsbezug) {
         <p class="hinweis info klein">Angaben mit Leistungs- oder Gesundheitsbezug (Leistungsvorgänge, Inhalte der Korrespondenz, Bonuspunkte, Hinweise mit Leistungsbezug) sind für das Servicecenter ausgeblendet.</p>
       }
+      <vs-kunden-gespraech [kontaktId]="gespraech()" (beendet)="laden()" />
       <nav class="sprungziele klein" aria-label="Bereiche der Übersicht">
+        <a href="#b-aktionen" (click)="springen($event, 'b-aktionen')">Aktionen</a>
         <a href="#b-stamm" (click)="springen($event, 'b-stamm')">Stammdaten</a><a href="#b-vers" (click)="springen($event, 'b-vers')">Versicherung</a>
         <a href="#b-kontakt" (click)="springen($event, 'b-kontakt')">Kontaktverlauf</a><a href="#b-vorgang" (click)="springen($event, 'b-vorgang')">Vorgänge</a>
         <a href="#b-beschwerde" (click)="springen($event, 'b-beschwerde')">Beschwerden</a><a href="#b-hinweise" (click)="springen($event, 'b-hinweise')">Hinweise</a>
@@ -162,7 +165,8 @@ import {
                 <li>
                   <span class="wann nowrap">{{ e.zeitpunkt | datum: true }}</span>
                   <span class="kanal">{{ kanalText[e.kanal] ?? e.kanal }} · {{ richtungText[e.richtung] ?? e.richtung }}</span>
-                  <span class="betreff" [class.leise]="e.geschuetzt">{{ e.betreff }}</span>
+                  <span class="betreff" [class.leise]="e.geschuetzt">@if (e.kontaktId) { <a [routerLink]="['/vertrieb/kontakte', e.kontaktId]">{{ e.betreff }}</a> } @else { {{ e.betreff }} }
+                    @if (e.vorgangNummer) { <span class="leise klein"> · {{ e.vorgangNummer }}</span> }</span>
                   @if (e.text) { <details><summary class="klein">Inhalt anzeigen</summary><p class="text klein">{{ e.text }}</p></details> }
                 </li>
               } @empty { <li class="leise klein">Keine Kontakte.</li> }
@@ -185,6 +189,11 @@ import {
         </div>
 
         <div class="spalte">
+          <section class="vs-box" id="b-aktionen" aria-labelledby="t-aktionen" tabindex="-1">
+            <h2 id="t-aktionen">Mit der Person kommunizieren</h2>
+            <vs-kunden-aktionen [k]="k" [kontaktId]="kontaktBezug()" (geaendert)="laden()" />
+          </section>
+
           <section class="vs-box" id="b-hinweise" aria-labelledby="t-hinweise" tabindex="-1">
             <h2 id="t-hinweise">Interne Hinweise</h2>
             <form (submit)="$event.preventDefault(); hinweisSpeichern()" class="formular-dicht" aria-label="Internen Hinweis anlegen">
@@ -227,7 +236,7 @@ import {
             <h2 id="t-aufgaben">Zugeordnete Aufgaben</h2>
             <ul class="liste-ohne zeilen">
               @for (a of k.aufgaben; track $index) {
-                <li><span class="nowrap" [class.rot]="a.ueberfaellig">{{ a.datum | datum }}</span> · {{ a.art === 'TERMIN' ? 'Termin' : 'Wiedervorlage' }}
+                <li><span class="nowrap" [class.rot]="a.ueberfaellig">{{ a.datum | datum }}</span> · {{ a.art === 'TERMIN' ? 'Termin' : a.art === 'RUECKRUF' ? 'Rückruf' : 'Wiedervorlage' }}
                   <span class="leise klein">({{ a.zustaendig }})</span>@if (a.ueberfaellig) { <span class="rot klein"> überfällig</span> }<div class="klein text">{{ a.text }}</div></li>
               } @empty { <li class="leise klein">Keine offenen Aufgaben.</li> }
             </ul>
@@ -376,6 +385,9 @@ export class KundenUebersichtComponent implements OnInit {
   readonly wMeldung = signal<string | null>(null);
   readonly kanal = signal('');
   readonly mitarbeitende = signal<Kundenservicekraft[]>([]);
+  /** Laufendes Gespräch (?gespraech=…) und Bezug auf einen Kontakt (?kontakt=…) aus dem Kontaktcenter */
+  readonly gespraech = signal<string | null>(null);
+  readonly kontaktBezug = signal<string | null>(null);
   readonly artText = ART_TEXT;
   readonly kanalText = KANAL_TEXT;
   readonly richtungText = RICHTUNG_TEXT;
@@ -404,6 +416,11 @@ export class KundenUebersichtComponent implements OnInit {
       this.kanal.set('');
       this.laden();
     });
+    this.route.queryParamMap.subscribe(q => {
+      this.gespraech.set(q.get('gespraech'));
+      this.kontaktBezug.set(q.get('kontakt'));
+    });
+    this.route.fragment.subscribe(f => { if (f) setTimeout(() => document.getElementById(f)?.scrollIntoView({ block: 'start' }), 300); });
     this.api.mitarbeitende().then(m => this.mitarbeitende.set(m)).catch(() => this.mitarbeitende.set([]));
     this.neu.zustaendigId = this.sitzung.benutzer()?.id;
   }

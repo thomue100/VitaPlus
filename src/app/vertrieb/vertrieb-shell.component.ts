@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, HostListener, inject } fr
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { laufzeit } from '../core/laufzeit';
 import { SitzungService } from '../core/services/sitzung.service';
+import { UiService } from '../core/services/ui.service';
 import { PostausgangComponent } from '../layout/postausgang.component';
 import { DokumentBetrachterComponent } from '../shared/dokumente/dokument-betrachter.component';
 import { SymbolComponent } from '../shared/symbol.component';
@@ -38,6 +39,7 @@ import { ROLLEN_TEXT } from './vertrieb-api.service';
         }
         @if (kundenservice()) {
           <a routerLink="/vertrieb/kunden" routerLinkActive="aktiv"><vp-symbol name="users" [groesse]="16" /> Kunden 360°</a>
+          <a routerLink="/vertrieb/kontakte" routerLinkActive="aktiv"><vp-symbol name="headset" [groesse]="16" /> Kontakte</a>
         }
         @if (protokoll()) { <a routerLink="/vertrieb/protokoll" routerLinkActive="aktiv"><vp-symbol name="scroll-text" [groesse]="16" /> Protokoll</a> }
       </nav>
@@ -52,6 +54,11 @@ import { ROLLEN_TEXT } from './vertrieb-api.service';
     <main id="vs-inhalt" class="vs-inhalt" tabindex="-1"><router-outlet /></main>
     <vp-dokument-betrachter />
     @if (demo) { <vp-postausgang /> }
+    <div class="toasts" aria-live="assertive">
+      @for (h of ui.hinweise(); track h.id) {
+        <div class="toast {{ h.art }}" role="status"><span>{{ h.text }}</span><button type="button" (click)="ui.schliessen(h.id)" aria-label="Hinweis schließen">×</button></div>
+      }
+    </div>
   `,
   styles: [`
     :host { display: block; min-height: 100vh; background: #eef1f1; font-size: .9375rem; }
@@ -78,6 +85,8 @@ import { ROLLEN_TEXT } from './vertrieb-api.service';
 })
 export class VertriebShellComponent {
   readonly sitzung = inject(SitzungService);
+  /** Bestätigungen und Fehlermeldungen (UiService) – wie im Portal */
+  readonly ui = inject(UiService);
   readonly demo = laufzeit.demo;
   readonly name = computed(() => { const b = this.sitzung.benutzer(); return b ? b.vorname + ' ' + b.nachname : ''; });
   readonly rolle = computed(() => ROLLEN_TEXT[this.sitzung.benutzer()?.rolle ?? ''] ?? '');

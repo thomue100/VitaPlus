@@ -9,7 +9,7 @@ const PARTNER = rollenGuard('PARTNERBETREUER', 'COMPLIANCE', 'VERTRIEBSLEITUNG')
 const PFLEGE = rollenGuard('PARTNERBETREUER', 'VERTRIEBSLEITUNG');
 /** Vergütung: Vermittlungen, Abrechnungen, Regelwerk, Kontrollen */
 const VERGUETUNG = rollenGuard('ABRECHNUNG', 'COMPLIANCE', 'VERTRIEBSLEITUNG');
-/** Kundenservice: Versichertenübersicht (360°) */
+/** Kundenservice: Versichertenübersicht (360°) und Kontaktcenter */
 const KUNDENSERVICE = rollenGuard('KUNDENBERATER', 'SERVICECENTER');
 /** Revisionsprotokoll */
 const PROTOKOLL = rollenGuard('AUDITOR', 'COMPLIANCE', 'VERTRIEBSLEITUNG');
@@ -48,6 +48,8 @@ export const VERTRIEB_ROUTES: Routes = [
       { path: 'portalnachrichten/:id', title: 'Portalnachricht – VitaSale', canActivate: [PARTNER], loadComponent: () => import('./portal/portalnachrichten.component').then(m => m.PortalnachrichtComponent) },
       { path: 'portaldokumente', title: 'Bibliothek des Partnerportals – VitaSale', canActivate: [PARTNER], loadComponent: () => import('./portal/bibliothek.component').then(m => m.BibliothekComponent) },
       { path: 'kunden', title: 'Kunden – VitaSale', canActivate: [KUNDENSERVICE], loadComponent: () => import('./kunden/kunden-suche.component').then(m => m.KundenSucheComponent) },
+      { path: 'kontakte', title: 'Kontakte – VitaSale', canActivate: [KUNDENSERVICE], loadComponent: () => import('./kunden/kontakte.component').then(m => m.KontakteComponent) },
+      { path: 'kontakte/:id', title: 'Kontakt – VitaSale', canActivate: [KUNDENSERVICE], loadComponent: () => import('./kunden/kontakt-detail.component').then(m => m.KontaktDetailComponent) },
       { path: 'kunden/:kundenId', title: 'Versichertenübersicht – VitaSale', canActivate: [KUNDENSERVICE], loadComponent: () => import('./kunden/kunden-uebersicht.component').then(m => m.KundenUebersichtComponent) },
       { path: 'protokoll', title: 'Protokoll – VitaSale', canActivate: [PROTOKOLL], loadComponent: () => import('./partner/protokoll.component').then(m => m.ProtokollComponent) },
     ],

@@ -184,6 +184,14 @@ ein Widerruf von Werbe-Einwilligungen und interne Hinweise. Das Servicecenter si
 nicht aktuell aus dem Bestand, kennzeichnet ein Hinweis den Stand des letzten Abgleichs; in der Demo lässt sich das über
 „Demo: Bestand nicht erreichbar schalten“ ausprobieren.
 
+**Kundenservice – Kontaktcenter** (`/vertrieb/kontakte`, Kundenberatung und Servicecenter): Eingang aller Kanäle mit Filtern, Kontakt
+erfassen und – in der Demo – Beispiel-Eingänge simulieren; Telefonie mit Warteschlangen, „Anruf simulieren“ (bekannte Nummern:
+030 1234567 Anna Schmidt, 0152 9876543 Max Mustermann), Annahme, Identifikation und Gesprächsleiste in der Versichertenübersicht;
+Rückrufliste mit Ergebnis je Versuch; Statistik für 1, 7 oder 30 Tage. Im Kontakt: Zuordnung zu Person und offenem Vorgang
+(automatisch oder von Hand), Hinweis auf doppelte Anliegen, Notizen, Weiterleitung, Status, Eingangsbestätigung und der
+Kommunikationsstatus. In der Versichertenübersicht stehen unter „Mit der Person kommunizieren“ Nachricht (mit Vorlagen), Rückruf,
+Beratungstermin und Kontakt erfassen. Telefonie ist simuliert, Gespräche werden nicht aufgezeichnet.
+
 ## Partnerportal
 
 Externes Portal für Vertriebspartner und ihre Vermittler unter `/partnerportal`, mit eigener Shell, eigenen öffentlichen Seiten und

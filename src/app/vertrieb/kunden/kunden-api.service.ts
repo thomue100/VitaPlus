@@ -77,6 +77,9 @@ export interface KundenVorgang {
 }
 
 export interface Kontakt {
+  kontaktId?: string;
+  vorgangNummer?: string;
+  status?: string;
   zeitpunkt: string;
   kanal: string;
   richtung: 'EIN' | 'AUS' | 'BERATUNG' | 'KONTAKT' | 'INTERN';
@@ -115,7 +118,7 @@ export interface Kundenhinweis {
   erledigtVon?: string;
 }
 
-export interface Kundenaufgabe { art: 'WIEDERVORLAGE' | 'TERMIN'; datum: string; text: string; zustaendig: string; hinweisId?: string; ueberfaellig: boolean }
+export interface Kundenaufgabe { art: 'WIEDERVORLAGE' | 'TERMIN' | 'RUECKRUF'; datum: string; text: string; zustaendig: string; hinweisId?: string; rueckrufId?: string; ueberfaellig: boolean }
 
 export interface Versichertenuebersicht {
   kundenId: string;
@@ -155,13 +158,117 @@ export interface Wiedervorlage { hinweisId: string; kundenId: string; name: stri
 export interface Kundenservicekraft { id: string; name: string; rolle: string; team?: string | null }
 
 export const KANAL_TEXT: Record<string, string> = { APP: 'Postfach (App)', EMAIL: 'E-Mail', SMS: 'SMS', BRIEF: 'Brief', TELEFON: 'Telefon', FILIALE: 'Geschäftsstelle',
-  ONLINE: 'Online-Antrag', VERTRIEB: 'Vertrieb', AUSSENDIENST: 'Außendienst', EVENT: 'Veranstaltung', WEBSITE: 'Website' };
+  ONLINE: 'Online-Antrag', VERTRIEB: 'Vertrieb', AUSSENDIENST: 'Außendienst', EVENT: 'Veranstaltung', WEBSITE: 'Website', LIVECHAT: 'Live-Chat', CHATBOT: 'Chatbot',
+  DIGITALER_POSTEINGANG: 'Digitaler Posteingang', VIDEO: 'Videoberatung', GESCHAEFTSSTELLE: 'Geschäftsstelle' };
 export const RICHTUNG_TEXT: Record<string, string> = { EIN: 'eingehend', AUS: 'ausgehend', BERATUNG: 'Beratung', KONTAKT: 'Kontakt', INTERN: 'intern' };
 export const ART_TEXT: Record<Kundenart, string> = { VERSICHERT: 'Versicherte Person', FAMILIENVERSICHERT: 'Familienversichert', INTERESSENT: 'Interessent' };
 export const VERSICHERUNGSSTATUS_TEXT: Record<string, string> = { AKTIV: 'Mitglied', GEKUENDIGT: 'Gekündigt', BEENDET: 'Beendet', BEANTRAGT: 'Beantragt',
   INTERESSENT: 'Interessent – noch kein Mitglied', MITGLIED: 'Mitglied' };
 export const BEZIEHUNG_TEXT: Record<string, string> = { EHEPARTNER: 'Ehe-/Lebenspartner', KIND: 'Kind', HAUPTVERSICHERT: 'Hauptversichert', LEBENSPARTNER: 'Lebenspartner' };
 export const MERKMAL_TEXT: Record<string, string> = { KUNDEN_ID: 'Kunden-ID', VERSICHERTENNUMMER: 'Versichertennummer', EMAIL: 'E-Mail-Adresse', TELEFON: 'Telefonnummer', NAME: 'Name' };
+
+// ------------------------------------------------------------------ Kontaktcenter (Omnichannel)
+
+export interface Kontaktkataloge {
+  kanaele: Record<string, string>;
+  anliegen: Record<string, string>;
+  anliegenMitLeistungsbezug: string[];
+  abteilungen: Record<string, string>;
+  status: Record<string, string>;
+  warteschlangen: { code: string; text: string; darf: boolean }[];
+  vorlagen: { code: string; titel: string }[];
+  versandkanaele: Record<string, string>;
+  termine: { themen: string[]; filialen: string[] };
+  rueckruf: { ab: string; bis: string; maxVersuche: number };
+  leistungsbezug: boolean;
+  servicelevelSekunden: number;
+}
+
+export interface Absender { name?: string; email?: string; telefon?: string; anschrift?: string }
+export interface Verlaufseintrag { zeitpunkt: string; status: string; text: string; von: string }
+export interface Anruf {
+  rufnummer: string; warteschlange: string; warteschlangeText?: string; eingereiht?: string; beginn?: string; ende?: string;
+  wartezeitSek?: number; dauerSek?: number; wartetSek?: number; laeuftSek?: number; identifikationVersuche?: number; identifikationGesperrt?: boolean;
+  identifiziert?: { am: string; merkmale: string }; weiterleitungen?: { zeitpunkt: string; ziel: string; von: string }[]; aufzeichnung: boolean;
+}
+export interface Kurzkontakt {
+  id: string; kanal: string; kanalText: string; richtung: 'EIN' | 'AUS'; eingang: string; betreff: string; status: string; statusText: string;
+  anliegenText?: string; vorgangNummer?: string; kundenId?: string; kundenName?: string;
+}
+export interface Kundenkontakt extends Kurzkontakt {
+  absender: Absender;
+  inhalt?: string;
+  anliegen: string;
+  anliegenErkannt?: boolean;
+  geschuetzt: boolean;
+  vorgangId?: string;
+  zuordnung?: { art: 'AUTOMATISCH' | 'IDENTIFIZIERT' | 'MANUELL' | 'RUECKRUF'; merkmal?: string; von?: string; am: string };
+  abteilung?: string;
+  abteilungText?: string;
+  bearbeiterId?: string;
+  bearbeiter?: string;
+  erfasstVon: string;
+  notizen: { zeitpunkt: string; von: string; text: string }[];
+  verlauf: Verlaufseintrag[];
+  eingangsbestaetigung?: { am: string; kanal: string; an?: string };
+  versand?: boolean;
+  anruf?: Anruf;
+}
+export interface Vorschlag extends Suchtreffer { merkmal: 'EMAIL' | 'TELEFON' | 'VERSICHERTENNUMMER' }
+export interface Kontaktdetail extends Kundenkontakt {
+  vorschlaege?: Vorschlag[];
+  person?: { kundenId: string; name: string; art: Kundenart; onlineKonto: boolean };
+  vorgaenge?: KundenVorgang[];
+  doppel: Kurzkontakt[];
+  verknuepft: Kurzkontakt[];
+  vorgangskontakte: Kurzkontakt[];
+  abteilungVorschlag?: string;
+  rechte: { gespraech: boolean; identifizieren: boolean; bearbeiten: boolean; eingangsbestaetigung: boolean; anliegenAendern: boolean };
+}
+export interface Kontaktliste { kontakte: Kundenkontakt[]; neu: number; offen: number; wartend: number }
+export interface NeuerKontakt {
+  kanal: string; richtung: 'EIN' | 'AUS'; betreff: string; inhalt?: string; anliegen?: string; absender?: Absender; kundenId?: string; vorgangId?: string; erledigt?: boolean;
+}
+export interface Kennzahlen {
+  eingegangen: number; angenommen: number; wartendJetzt: number; wartezeitDurchschnittSek: number; gespraechsdauerDurchschnittSek: number;
+  servicelevelProzent: number | null; weitergeleitet: number; identifiziert: number;
+}
+export interface Telefonie {
+  warteschlangen: { code: string; text: string; wartend: number; darf: boolean; laengsteWartezeitSek: number }[];
+  anrufe: { id: string; rufnummer: string; warteschlange: string; warteschlangeText: string; wartetSek: number; weitergeleitet: boolean }[];
+  gespraech: Kundenkontakt | null;
+  heute: Kennzahlen;
+  aufzeichnung: boolean;
+}
+export interface Rueckruf {
+  id: string; kundenId: string; kundenName: string; telefon: string; datum: string; von: string; bis: string; anliegen: string; anliegenText: string;
+  notiz: string; zustaendigId?: string; zustaendig: string; kontaktId?: string; status: 'OFFEN' | 'ERLEDIGT' | 'NICHT_ERREICHT'; statusText: string;
+  versuche: { zeitpunkt: string; ergebnis: 'ERREICHT' | 'NICHT_ERREICHT'; notiz: string; von: string }[];
+  faellig: boolean; ueberfaellig: boolean; geschuetzt: boolean; benachrichtigt?: boolean; erstellt: string; erstelltVon: string;
+}
+export interface NeuerRueckruf { telefon?: string; datum: string; von: string; bis: string; anliegen: string; notiz?: string; zustaendigId?: string; kontaktId?: string }
+export interface Kontaktstatistik {
+  von: string; bis: string; tage: number;
+  eingehendNachKanal: Record<string, number>; eingehend: number; ausgehend: number;
+  zuordnung: { AUTOMATISCH: number; IDENTIFIZIERT: number; MANUELL: number; offen: number };
+  status: Record<string, number>; weiterleitungen: Record<string, number>;
+  doppelErkannt: number; eingangsbestaetigungen: number;
+  anrufe: Kennzahlen;
+  rueckrufe: { offen: number; ueberfaellig: number; erreicht: number; nichtErreicht: number };
+}
+export interface Nachricht { kanal: string; betreff: string; text: string; vorgangId?: string; kontaktId?: string }
+export interface Termin { id: string; thema: string; kanal: string; filiale?: string; datum: string; uhrzeit: string; telefon?: string; gebuchtVon?: string }
+export interface NeuerTermin { thema: string; kanal: 'TELEFON' | 'VIDEO' | 'FILIALE'; filiale?: string; datum: string; uhrzeit: string; telefon?: string; anmerkung?: string; kontaktId?: string }
+
+export const ZUORDNUNG_TEXT: Record<string, string> = { AUTOMATISCH: 'automatisch', IDENTIFIZIERT: 'nach Identifikation', MANUELL: 'von Hand', RUECKRUF: 'Rückruf' };
+
+/** Sekunden als „1:05 min“ bzw. „42 s“ */
+export function dauer(sek: number | null | undefined): string {
+  const s = Math.max(0, Math.round(sek ?? 0));
+  if (s < 60) return `${s} s`;
+  if (s < 3600) return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')} min`;
+  return `${Math.floor(s / 3600)} h ${Math.floor((s % 3600) / 60)} min`;
+}
 
 /** Schnittstelle des Kundenservice (/api/kundenservice) */
 @Injectable({ providedIn: 'root' })
@@ -208,5 +315,109 @@ export class KundenApi {
 
   bestandSetzen(erreichbar: boolean): Promise<{ erreichbar: boolean }> {
     return firstValueFrom(this.http.put<{ erreichbar: boolean }>('/api/kundenservice/demo/bestand', { erreichbar }));
+  }
+
+  // ---------------------------------------------------------------- Kontaktcenter
+
+  private kataloge$?: Promise<Kontaktkataloge>;
+
+  kataloge(): Promise<Kontaktkataloge> {
+    this.kataloge$ ??= firstValueFrom(this.http.get<Kontaktkataloge>('/api/kundenservice/kataloge')).catch(e => { this.kataloge$ = undefined; throw e; });
+    return this.kataloge$;
+  }
+
+  kontakte(filter: { status?: string; kanal?: string; q?: string }): Promise<Kontaktliste> {
+    let params = new HttpParams();
+    for (const [k, v] of Object.entries(filter)) if (v) params = params.set(k, v);
+    return firstValueFrom(this.http.get<Kontaktliste>('/api/kundenservice/kontakte', { params }));
+  }
+
+  kontakt(id: string): Promise<Kontaktdetail> {
+    return firstValueFrom(this.http.get<Kontaktdetail>(`/api/kundenservice/kontakte/${encodeURIComponent(id)}`));
+  }
+
+  kontaktErfassen(daten: NeuerKontakt): Promise<Kontaktdetail> {
+    return firstValueFrom(this.http.post<Kontaktdetail>('/api/kundenservice/kontakte', daten));
+  }
+
+  private aktion(id: string, pfad: string, daten: object = {}): Promise<Kontaktdetail> {
+    return firstValueFrom(this.http.post<Kontaktdetail>(`/api/kundenservice/kontakte/${encodeURIComponent(id)}/${pfad}`, daten));
+  }
+
+  zuordnen(id: string, kundenId: string, vorgangId?: string | null): Promise<Kontaktdetail> {
+    return this.aktion(id, 'zuordnung', vorgangId === undefined ? { kundenId } : { kundenId, vorgangId: vorgangId ?? '' });
+  }
+
+  anliegen(id: string, anliegen: string): Promise<Kontaktdetail> {
+    return firstValueFrom(this.http.put<Kontaktdetail>(`/api/kundenservice/kontakte/${encodeURIComponent(id)}/anliegen`, { anliegen }));
+  }
+
+  notiz(id: string, text: string): Promise<Kontaktdetail> { return this.aktion(id, 'notizen', { text }); }
+  weiterleiten(id: string, daten: { abteilung?: string; warteschlange?: string; text?: string }): Promise<Kontaktdetail> { return this.aktion(id, 'weiterleitung', daten); }
+  status(id: string, status: 'IN_BEARBEITUNG' | 'ERLEDIGT', text?: string): Promise<Kontaktdetail> { return this.aktion(id, 'status', { status, text: text ?? '' }); }
+  verknuepfen(id: string, mitId: string, alsDoppel: boolean): Promise<Kontaktdetail> { return this.aktion(id, 'verknuepfung', { mitId, alsDoppel }); }
+  keinDoppel(id: string): Promise<Kontaktdetail> { return this.aktion(id, 'kein-doppel'); }
+  eingangsbestaetigung(id: string): Promise<Kontaktdetail> { return this.aktion(id, 'eingangsbestaetigung'); }
+  identifizieren(id: string, daten: { kundenId: string; geburtsdatum: string; plz?: string; versichertennummer?: string }): Promise<Kontaktdetail> {
+    return this.aktion(id, 'identifizierung', daten);
+  }
+  beenden(id: string, ergebnis: 'ERLEDIGT' | 'IN_BEARBEITUNG', notiz?: string): Promise<Kontaktdetail> { return this.aktion(id, 'ende', { ergebnis, notiz: notiz ?? '' }); }
+
+  telefonie(): Promise<Telefonie> {
+    return firstValueFrom(this.http.get<Telefonie>('/api/kundenservice/telefonie'));
+  }
+
+  annehmen(warteschlange?: string): Promise<Kontaktdetail> {
+    return firstValueFrom(this.http.post<Kontaktdetail>('/api/kundenservice/telefonie/annehmen', warteschlange ? { warteschlange } : {}));
+  }
+
+  anrufSimulieren(rufnummer: string, warteschlange: string): Promise<Telefonie> {
+    return firstValueFrom(this.http.post<Telefonie>('/api/kundenservice/demo/anruf', { rufnummer, warteschlange }));
+  }
+
+  eingangSimulieren(kanal: string): Promise<Kontaktdetail> {
+    return firstValueFrom(this.http.post<Kontaktdetail>('/api/kundenservice/demo/eingang', { kanal }));
+  }
+
+  statistik(tage: number): Promise<Kontaktstatistik> {
+    return firstValueFrom(this.http.get<Kontaktstatistik>('/api/kundenservice/statistik', { params: new HttpParams().set('tage', tage) }));
+  }
+
+  vorlage(kundenId: string, code: string, bezug: { vorgangId?: string; kontaktId?: string }): Promise<{ code: string; titel: string; betreff: string; text: string }> {
+    let params = new HttpParams();
+    if (bezug.vorgangId) params = params.set('vorgangId', bezug.vorgangId);
+    if (bezug.kontaktId) params = params.set('kontaktId', bezug.kontaktId);
+    return firstValueFrom(this.http.get<{ code: string; titel: string; betreff: string; text: string }>(
+      `/api/kundenservice/kunden/${encodeURIComponent(kundenId)}/vorlagen/${code}`, { params }));
+  }
+
+  nachrichtSenden(kundenId: string, daten: Nachricht): Promise<{ id: string; kanal: string; an: string }> {
+    return firstValueFrom(this.http.post<{ id: string; kanal: string; an: string }>(`/api/kundenservice/kunden/${encodeURIComponent(kundenId)}/nachrichten`, daten));
+  }
+
+  rueckrufe(alle: boolean): Promise<Rueckruf[]> {
+    return firstValueFrom(this.http.get<Rueckruf[]>('/api/kundenservice/rueckrufe', { params: alle ? new HttpParams().set('alle', 'true') : undefined }));
+  }
+
+  rueckrufAnlegen(kundenId: string, daten: NeuerRueckruf): Promise<Rueckruf> {
+    return firstValueFrom(this.http.post<Rueckruf>(`/api/kundenservice/kunden/${encodeURIComponent(kundenId)}/rueckrufe`, daten));
+  }
+
+  rueckrufVersuch(id: string, ergebnis: 'ERREICHT' | 'NICHT_ERREICHT', notiz: string): Promise<Rueckruf> {
+    return firstValueFrom(this.http.post<Rueckruf>(`/api/kundenservice/rueckrufe/${encodeURIComponent(id)}/versuch`, { ergebnis, notiz }));
+  }
+
+  termintage(): Promise<string[]> {
+    return firstValueFrom(this.http.get<string[]>('/api/kundenservice/termine/tage'));
+  }
+
+  terminslots(datum: string, kanal: string, filiale?: string): Promise<{ uhrzeit: string; frei: boolean }[]> {
+    let params = new HttpParams().set('datum', datum).set('kanal', kanal);
+    if (filiale) params = params.set('filiale', filiale);
+    return firstValueFrom(this.http.get<{ uhrzeit: string; frei: boolean }[]>('/api/kundenservice/termine/slots', { params }));
+  }
+
+  terminBuchen(kundenId: string, daten: NeuerTermin): Promise<Termin> {
+    return firstValueFrom(this.http.post<Termin>(`/api/kundenservice/kunden/${encodeURIComponent(kundenId)}/termine`, daten));
   }
 }
