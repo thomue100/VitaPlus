@@ -74,6 +74,10 @@ Alle Aufrufe an `/api/**` gehen an das Backend. Daten, Sitzungen und hochgeladen
 | VitaSale – Revision (nur Protokoll) | ingrid.vossberg@vitaplus.de | Revision#Ingrid1 | `KZUXIYKQNR2XGRDFNVXS2SLOM5ZGSZBR` |
 | VitaSale – Abrechnung | katrin.lorenz@vitaplus.de | Abrechnung#Katrin1 | `KZUXIYKQNR2XGRDFNVXS2S3BORZGS3RR` |
 | VitaSale – Abrechnung | oliver.brandes@vitaplus.de | Abrechnung#Oliver1 | `KZUXIYKQNR2XGRDFNVXS2T3MNF3GK4RR` |
+| Partnerportal – Unternehmen P-1001 | c.reuter@finanzberatung-rhein.example | Portal#Claudia1 | `KZUXIYKQNR2XGRDFNVXS2Q3MMF2WI2LB` |
+| Partnerportal – Vermittler VM-1001 | s.lorenz@finanzberatung-rhein.example | Portal#Stefan1 | `KZUXIYKQNR2XGRDFNVXS2U3UMVTGC3RR` |
+| Partnerportal – Einzelvermittlerin P-1008 | petra.lange@example.de | Portal#Petra1 | `KZUXIYKQNR2XGRDFNVXS2UDFORZGCTBR` |
+| Partnerportal – gesperrter Partner P-1003 (nur lesen) | r.neumann@elbe-vertrieb.example | Portal#Rico1 | `KZUXIYKQNR2XGRDFNVXS2UTJMNXU4MBR` |
 
 Die Zugänge können auf der Anmeldeseite unter „Testzugänge für die Demo“ per Klick übernommen werden.
 
@@ -160,6 +164,35 @@ Prüfung und Freigabe übernehmen zwei verschiedene Personen (Compliance oder Ve
 
 Die Einladung führt auf `/mitglied-werden?einladung=…`. Die Seite füllt die Angaben aus dem Lead vor und schickt das Token beim
 Einreichen mit; der Lead steht danach auf „Antrag läuft“.
+
+**Partnerportal intern** (`src/app/vertrieb/portal`, Partnerbetreuung, Compliance, Vertriebsleitung): Nachrichteneingang aus dem
+Portal mit Antwort und „erledigt“, Bibliothek der Portaldokumente (Richtlinien nur Compliance und Vertriebsleitung), im Partner-Detail
+der Reiter „Partnerportal“ mit Zugängen (einladen, sperren) und Nachrichten an den Partner.
+
+## Partnerportal
+
+Externes Portal für Vertriebspartner und ihre Vermittler unter `/partnerportal`, mit eigener Shell, eigenen öffentlichen Seiten und
+eigener Navigation; der Code liegt in `src/app/partnerportal` und teilt mit dem Rest nur Sitzung, Interceptoren und Grundbausteine.
+`app.routes.ts` hängt das Portal als dritte Elternroute unter dasselbe Router-Outlet. Anmelden können sich nur die Rollen
+`EXTERNER_PARTNER` (Unternehmenskonto) und `EXTERNER_VERMITTLER`; die Authenticator-App ist Pflicht, ohne sie führt jede Seite
+zur Einrichtung.
+
+- **Zugang:** Anmeldung (`/partnerportal/anmelden`), Online-Registrierung mit E-Mail-Bestätigung, Einladung durch Kasse oder
+  Unternehmen, Passwort vergessen und ändern, Einrichtung der App mit Wiederherstellungscodes.
+- **Übersicht:** Kennzahlen, Hinweise (Freigabe, Sperre, offene Richtlinien), zuletzt übermittelte Interessenten, Partnerbetreuung.
+- **Vermittlungen:** Liste mit Suche und Filter nach Stufe; „Interessent übermitteln“ nur mit Einwilligung der Person (Fassung,
+  Art, Datum, bei schriftlicher Einwilligung Datei); Detail mit Stufe, Vergütung, Verlauf, Korrektur bis zum ersten Kontakt, Nachweisen
+  und „Rückfrage stellen“.
+- **Abrechnungen:** offene Vergütungen, Abrechnungen mit Zahlungsstatus, Beleg als PDF, Rechnung hochladen (Unternehmen); Vermittler
+  sehen einen Auszug ihrer Positionen.
+- **Dokumente:** Vertragsunterlagen, Werbe- und Informationsmaterial, Richtlinien mit „Gelesen und verstanden“, Abrechnungsbelege.
+- **Nachrichten:** Kontakt, Rückfrage (mit Bezug auf eine Vermittlung oder Abrechnung) und Support, mit Anhängen; Benachrichtigungen
+  über die Glocke.
+- **Unternehmen** (nur Unternehmenskonto): Stammdaten und Ansprechpartner, Nachweise, Vermittler melden und einladen, Zugänge
+  sperren und entsperren, Registrierung zur Prüfung einreichen. Vermittler sehen dort nur ihre eigenen Angaben.
+
+Ein gesperrter Partner kann sich weiter anmelden und lesen, aber nichts übermitteln oder ändern. Interessentendaten sind auf Name und
+Kontaktdaten beschränkt; Versicherten- oder Gesundheitsdaten zeigt das Portal nicht.
 
 ## Fragebögen mit Brief-PIN
 
@@ -267,7 +300,8 @@ src/app
 ├── layout           Rahmen, Navigation, Chat
 ├── shared           wiederverwendbare Bausteine, Pipes, PDF-Erzeugung
 ├── pages            Seiten (öffentlich, Versicherte, Sachbearbeitung, Administration)
-└── vertrieb         VitaSale: eigene Shell, Pipeline, Leads, Cockpit, Partnermanagement (partner/), Vergütung (verguetung/), API-Zugriff
+├── partnerportal    Partnerportal: eigene Shell, Zugang, Vermittlungen, Abrechnungen, Dokumente, Nachrichten, Unternehmen
+└── vertrieb         VitaSale: eigene Shell, Pipeline, Leads, Cockpit, Partnermanagement (partner/), Vergütung (verguetung/), Partnerportal intern (portal/), API-Zugriff
 ```
 
 Alle Personen, Daten, Beträge und Rechengrößen sind frei erfunden bzw. vereinfacht und haben keine Rechtsverbindlichkeit.
