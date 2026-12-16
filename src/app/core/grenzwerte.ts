@@ -28,9 +28,12 @@ export interface Kinderkrankengeld {
   hoechstbetragTag: number;
 }
 
-/** 2024–2026 erhöhter Anspruch (§ 45 Abs. 2a SGB V), ab 2027 nach geltendem Recht wieder der Regelanspruch (§ 45 Abs. 2) */
-const KINDERKRANKENGELD_ERHOEHT = [15, 30, 35, 70] as const;
-const KINDERKRANKENGELD_REGEL = [10, 20, 25, 50] as const;
+/**
+ * Befristete Sonderregel § 45 Abs. 2a SGB V (2024 und 2025 nach dem Pflegestudiumstärkungsgesetz, 2026 in der geltenden Fassung).
+ * Eine Verlängerung über 2026 hinaus ist nicht beschlossen (Stand 16.12.2026). Ab 2027 gilt wieder die dauerhafte Regel § 45 Abs. 2.
+ */
+const KINDERKRANKENGELD_ABS_2A_BEFRISTET = [15, 30, 35, 70] as const;
+const KINDERKRANKENGELD_ABS_2 = [10, 20, 25, 50] as const;
 
 function jahr(jahr: number, gesamteinkommen: number, minijob: number, jahresarbeitsentgeltgrenze: number, beitragsbemessungsgrenze: number,
   kkg: readonly [number, number, number, number], endgueltig: boolean): Jahreswerte {
@@ -48,9 +51,9 @@ export const KINDERKRANKENGELD_ALTERSGRENZE = 12;
 export const KINDERKRANKENGELD_HOECHST_PROZENT_BBG = 70;
 
 export const GRENZWERTE: Jahreswerte[] = [
-  jahr(2025, 535, 556, 73_800, 66_150, KINDERKRANKENGELD_ERHOEHT, true),
-  jahr(2026, 565, 603, 77_400, 69_750, KINDERKRANKENGELD_ERHOEHT, true),
-  jahr(2027, 590, 633, 84_150, 76_500, KINDERKRANKENGELD_REGEL, false),
+  jahr(2025, 535, 556, 73_800, 66_150, KINDERKRANKENGELD_ABS_2A_BEFRISTET, true),
+  jahr(2026, 565, 603, 77_400, 69_750, KINDERKRANKENGELD_ABS_2A_BEFRISTET, true),
+  jahr(2027, 590, 633, 84_150, 76_500, KINDERKRANKENGELD_ABS_2, false),
 ];
 
 /** Werte für das Jahr des Stichtags; vor bzw. nach der Tabelle gelten die Werte des ersten bzw. letzten Jahres. */
