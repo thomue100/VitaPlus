@@ -107,7 +107,8 @@ export interface LeadFilter {
 export const STATUS_REIHE: LeadStatus[] = ['NEU', 'KONTAKTIERT', 'QUALIFIZIERT', 'ANTRAG_LAEUFT', 'GEWONNEN', 'VERLOREN'];
 export const AMPEL_TEXT: Record<Ampel, string> = { GRUEN: 'Wiedervorlage im Plan', GELB: 'Wiedervorlage in höchstens drei Arbeitstagen fällig', ROT: 'Wiedervorlage überfällig' };
 export const ROLLEN_TEXT: Record<string, string> = { VERTRIEB: 'Vertrieb (Innendienst)', AUSSENDIENST: 'Außendienst', VERTRIEBSLEITUNG: 'Vertriebsleitung',
-  PARTNERBETREUER: 'Partnerbetreuung', COMPLIANCE: 'Compliance', AUDITOR: 'Revision (Auditor)', ABRECHNUNG: 'Abrechnung' };
+  PARTNERBETREUER: 'Partnerbetreuung', COMPLIANCE: 'Compliance', AUDITOR: 'Revision (Auditor)', ABRECHNUNG: 'Abrechnung',
+  KUNDENBERATER: 'Kundenberatung', SERVICECENTER: 'Servicecenter' };
 
 /** Schnittstelle von VitaSale (/api/vertrieb) */
 @Injectable({ providedIn: 'root' })

@@ -36,6 +36,9 @@ import { ROLLEN_TEXT } from './vertrieb-api.service';
           @if (leads() || partner()) { <span class="vs-trenner" aria-hidden="true"></span> }
           <a routerLink="/vertrieb/verguetung" routerLinkActive="aktiv"><vp-symbol name="file-text" [groesse]="16" /> Vergütung</a>
         }
+        @if (kundenservice()) {
+          <a routerLink="/vertrieb/kunden" routerLinkActive="aktiv"><vp-symbol name="users" [groesse]="16" /> Kunden 360°</a>
+        }
         @if (protokoll()) { <a routerLink="/vertrieb/protokoll" routerLinkActive="aktiv"><vp-symbol name="scroll-text" [groesse]="16" /> Protokoll</a> }
       </nav>
       @if (leads()) { <a class="btn akzent klein vs-neu" routerLink="/vertrieb/leads/neu"><vp-symbol name="plus" [groesse]="16" /> Neuer Lead</a> }
@@ -83,6 +86,7 @@ export class VertriebShellComponent {
   readonly partner = computed(() => ['PARTNERBETREUER', 'COMPLIANCE', 'VERTRIEBSLEITUNG'].includes(this.r()));
   readonly partnerAnlegen = computed(() => ['PARTNERBETREUER', 'VERTRIEBSLEITUNG'].includes(this.r()));
   readonly verguetung = computed(() => ['ABRECHNUNG', 'COMPLIANCE', 'VERTRIEBSLEITUNG'].includes(this.r()));
+  readonly kundenservice = computed(() => ['KUNDENBERATER', 'SERVICECENTER'].includes(this.r()));
   readonly protokoll = computed(() => ['AUDITOR', 'COMPLIANCE', 'VERTRIEBSLEITUNG'].includes(this.r()));
   readonly gebiete = computed(() => {
     const g = this.sitzung.benutzer()?.gebiete ?? [];

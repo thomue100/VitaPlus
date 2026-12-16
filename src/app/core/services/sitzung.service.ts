@@ -49,6 +49,7 @@ export class SitzungService {
     if (r === 'PARTNERBETREUER' || r === 'COMPLIANCE') return '/vertrieb/partner';
     if (r === 'AUDITOR') return '/vertrieb/protokoll';
     if (r === 'ABRECHNUNG') return '/vertrieb/verguetung';
+    if (r === 'KUNDENBERATER' || r === 'SERVICECENTER') return '/vertrieb/kunden';
     return r === 'SACHBEARBEITER' ? '/sachbearbeitung' : r === 'ADMIN' ? '/admin' : '/start';
   }
 

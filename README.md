@@ -75,6 +75,9 @@ Alle Aufrufe an `/api/**` gehen an das Backend. Daten, Sitzungen und hochgeladen
 | VitaSale – Revision (nur Protokoll) | ingrid.vossberg@vitaplus.de | Revision#Ingrid1 | `KZUXIYKQNR2XGRDFNVXS2SLOM5ZGSZBR` |
 | VitaSale – Abrechnung | katrin.lorenz@vitaplus.de | Abrechnung#Katrin1 | `KZUXIYKQNR2XGRDFNVXS2S3BORZGS3RR` |
 | VitaSale – Abrechnung | oliver.brandes@vitaplus.de | Abrechnung#Oliver1 | `KZUXIYKQNR2XGRDFNVXS2T3MNF3GK4RR` |
+| VitaSale – Kundenberatung | lisa.hoffmann@vitaplus.de | Kundenberatung#Lisa1 | `KZUXIYKQNR2XGRDFNVXS2TDJONQS2MBR` |
+| VitaSale – Kundenberatung | deniz.yildiz@vitaplus.de | Kundenberatung#Deniz1 | `KZUXIYKQNR2XGRDFNVXS2RDFNZUXUMBR` |
+| VitaSale – Servicecenter | mona.fischer@vitaplus.de | Servicecenter#Mona1 | `KZUXIYKQNR2XGRDFNVXS2TLPNZQS2MBR` |
 | Partnerportal – Unternehmen P-1001 | c.reuter@finanzberatung-rhein.example | Portal#Claudia1 | `KZUXIYKQNR2XGRDFNVXS2Q3MMF2WI2LB` |
 | Partnerportal – Vermittler VM-1001 | s.lorenz@finanzberatung-rhein.example | Portal#Stefan1 | `KZUXIYKQNR2XGRDFNVXS2U3UMVTGC3RR` |
 | Partnerportal – Einzelvermittlerin P-1008 | petra.lange@example.de | Portal#Petra1 | `KZUXIYKQNR2XGRDFNVXS2UDFORZGCTBR` |
@@ -169,6 +172,17 @@ Einreichen mit; der Lead steht danach auf „Antrag läuft“.
 **Partnerportal intern** (`src/app/vertrieb/portal`, Partnerbetreuung, Compliance, Vertriebsleitung): Nachrichteneingang aus dem
 Portal mit Antwort und „erledigt“, Bibliothek der Portaldokumente (Richtlinien nur Compliance und Vertriebsleitung), im Partner-Detail
 der Reiter „Partnerportal“ mit Zugängen (einladen, sperren) und Nachrichten an den Partner.
+
+**Kundenservice – Versichertenübersicht 360°** (`src/app/vertrieb/kunden`, Kundenberatung und Servicecenter): Suche nach Name,
+Versichertennummer, Kunden-ID, E-Mail oder Telefonnummer (mit Geburtsdatum eingrenzbar, Suche steht in der URL), daneben die eigenen
+Wiedervorlagen. Die Übersicht zeigt auf einer Seite Stammdaten, Versicherungsstatus mit Familienversicherung, Ansprechpartner,
+Kontaktverlauf über alle Kanäle (neueste zuerst, Filter nach Kanal), offene und abgeschlossene Vorgänge, Beschwerden, interne
+Hinweise mit Wiedervorlage, zugeordnete Aufgaben, Einwilligungen und Änderungshistorie, Kampagnen (Herkunft aus dem Vertrieb) und
+Dokumente. Bearbeiten lassen sich Telefon, Mobilnummer, Sprache und Kontaktwege (mit Angabe, wie die Änderung mitgeteilt wurde),
+ein Widerruf von Werbe-Einwilligungen und interne Hinweise. Das Servicecenter sieht nichts mit Leistungs- oder Gesundheitsbezug
+(Leistungsvorgänge nur als „Leistungsvorgang“, keine Nachrichteninhalte, kein Pflegegrad, keine Bonuspunkte). Kommen die Daten
+nicht aktuell aus dem Bestand, kennzeichnet ein Hinweis den Stand des letzten Abgleichs; in der Demo lässt sich das über
+„Demo: Bestand nicht erreichbar schalten“ ausprobieren.
 
 ## Partnerportal
 
