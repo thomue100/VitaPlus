@@ -3,6 +3,7 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { laufzeit } from '../core/laufzeit';
 import { SitzungService } from '../core/services/sitzung.service';
 import { PostausgangComponent } from '../layout/postausgang.component';
+import { DokumentBetrachterComponent } from '../shared/dokumente/dokument-betrachter.component';
 import { SymbolComponent } from '../shared/symbol.component';
 import { VERTRIEBSGEBIETE } from '../core/models';
 import { ROLLEN_TEXT } from './vertrieb-api.service';
@@ -10,7 +11,7 @@ import { ROLLEN_TEXT } from './vertrieb-api.service';
 /** Rahmen von VitaSale: kompakte Kopfleiste mit eigener Navigation, ohne Elemente der Kundensicht. */
 @Component({
   selector: 'vs-shell',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, SymbolComponent, PostausgangComponent],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, SymbolComponent, PostausgangComponent, DokumentBetrachterComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <a class="skip-link" href="#vs-inhalt">Zum Inhalt springen</a>
@@ -29,6 +30,7 @@ import { ROLLEN_TEXT } from './vertrieb-api.service';
           @if (leads()) { <span class="vs-trenner" aria-hidden="true"></span> }
           <a routerLink="/vertrieb/partner" routerLinkActive="aktiv" [routerLinkActiveOptions]="{ exact: true }"><vp-symbol name="briefcase-business" [groesse]="16" /> Partner</a>
           <a routerLink="/vertrieb/partner/uebersicht" routerLinkActive="aktiv"><vp-symbol name="activity" [groesse]="16" /> Partner-Dashboard</a>
+          <a routerLink="/vertrieb/portalnachrichten" routerLinkActive="aktiv"><vp-symbol name="mail" [groesse]="16" /> Partnerportal</a>
         }
         @if (verguetung()) {
           @if (leads() || partner()) { <span class="vs-trenner" aria-hidden="true"></span> }
@@ -45,6 +47,7 @@ import { ROLLEN_TEXT } from './vertrieb-api.service';
       </div>
     </header>
     <main id="vs-inhalt" class="vs-inhalt" tabindex="-1"><router-outlet /></main>
+    <vp-dokument-betrachter />
     @if (demo) { <vp-postausgang /> }
   `,
   styles: [`

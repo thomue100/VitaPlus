@@ -16,8 +16,14 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
   return next(anfrage).pipe(
     catchError((e: HttpErrorResponse) => {
       if (e.status === 401 && e.error?.code === 'SITZUNG_ABGELAUFEN' && sitzung.angemeldet()) {
+        const portal = sitzung.istPortal();
         sitzung.lokalBeenden();
-        router.navigate(['/anmelden'], { queryParams: { grund: 'timeout' } });
+        router.navigate([portal ? '/partnerportal/anmelden' : '/anmelden'], { queryParams: { grund: 'timeout' } });
+      }
+      // Partnerportal: Authenticator-App im Portal einrichten
+      if (e.status === 403 && e.error?.code === 'ZWEI_FAKTOR_EINRICHTEN' && sitzung.istPortal()) {
+        if (!router.url.startsWith('/partnerportal/einrichtung')) router.navigate(['/partnerportal/einrichtung']);
+        return throwError(() => e);
       }
       // Mitarbeitende ohne Authenticator-App: zuerst einrichten (alle anderen Funktionen sind bis dahin gesperrt)
       if (e.status === 403 && e.error?.code === 'ZWEI_FAKTOR_EINRICHTEN' && !router.url.startsWith('/einstellungen/sicherheit')) {

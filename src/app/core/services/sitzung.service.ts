@@ -31,6 +31,8 @@ export class SitzungService {
   readonly istVertrieb = computed(() => VERTRIEBSROLLEN.includes(this.benutzer()?.rolle as Rolle));
   /** Alle Rollen des internen Bereichs VitaSale (Leads und Partnermanagement) */
   readonly istVitasale = computed(() => VITASALE_ROLLEN.includes(this.benutzer()?.rolle as Rolle));
+  /** Externe Konten des Partnerportals (Partnerunternehmen, Vermittler) */
+  readonly istPortal = computed(() => ['EXTERNER_PARTNER', 'EXTERNER_VERMITTLER'].includes(this.benutzer()?.rolle ?? ''));
   /** Mitarbeitende (Sachbearbeitung, Administration, Vertrieb) – nicht Versicherte */
   readonly istMitarbeiter = computed(() => !!this.benutzer() && this.benutzer()?.rolle !== 'VERSICHERTER');
   readonly restSekunden = signal(SESSION_TIMEOUT_MINUTEN * 60);
@@ -43,6 +45,7 @@ export class SitzungService {
   startseite(): string {
     const r = this.benutzer()?.rolle;
     if (this.istVertrieb()) return '/vertrieb';
+    if (this.istPortal()) return '/partnerportal';
     if (r === 'PARTNERBETREUER' || r === 'COMPLIANCE') return '/vertrieb/partner';
     if (r === 'AUDITOR') return '/vertrieb/protokoll';
     if (r === 'ABRECHNUNG') return '/vertrieb/verguetung';
@@ -145,8 +148,9 @@ export class SitzungService {
         /* ignorieren */
       }
     }
+    const portal = this.istPortal();
     this.lokalBeenden();
-    this.router.navigate(['/anmelden'], { queryParams: grund && grund !== 'manuell' ? { grund } : {} });
+    this.router.navigate([portal ? '/partnerportal/anmelden' : '/anmelden'], { queryParams: grund && grund !== 'manuell' ? { grund } : {} });
   }
 
   lokalBeenden() {

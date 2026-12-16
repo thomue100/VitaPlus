@@ -8,14 +8,15 @@ import { MITARBEITERROLLEN } from '../../core/models';
 import { Partner, PartnerApi, Partnerkataloge, Vertrag } from './partner-api.service';
 import { dokumentOeffner, PARTNER_STIL, PartnerStatusComponent } from './partner-bausteine';
 import { PartnerVerguetungComponent } from '../verguetung/partner-verguetung.component';
+import { PartnerPortalComponent } from '../portal/partner-portal.component';
 import { Aktionswunsch, HistorieComponent, LebenszyklusComponent, NachweiseComponent } from './partner-teile';
 
-type Reiter = 'uebersicht' | 'vermittler' | 'vertraege' | 'betreuung' | 'bewertung' | 'verguetung' | 'historie';
+type Reiter = 'uebersicht' | 'vermittler' | 'vertraege' | 'betreuung' | 'bewertung' | 'verguetung' | 'portal' | 'historie';
 
 /** Partner-Detail: Stammdaten, Lebenszyklus, Nachweise, Vermittler, Verträge, Betreuung, Bewertung und Historie. */
 @Component({
   selector: 'vs-partner-detail',
-  imports: [FormsModule, RouterLink, DatumPipe, SymbolComponent, PartnerStatusComponent, LebenszyklusComponent, NachweiseComponent, HistorieComponent, PartnerVerguetungComponent],
+  imports: [FormsModule, RouterLink, DatumPipe, SymbolComponent, PartnerStatusComponent, LebenszyklusComponent, NachweiseComponent, HistorieComponent, PartnerVerguetungComponent, PartnerPortalComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (fehlerSeite()) { <div class="hinweis fehler" role="alert">{{ fehlerSeite() }} <a routerLink="/vertrieb/partner">Zur Partnerliste</a></div> }
@@ -262,6 +263,7 @@ type Reiter = 'uebersicht' | 'vermittler' | 'vertraege' | 'betreuung' | 'bewertu
           </section>
         }
         @case ('verguetung') { <vs-partner-verguetung [partnerId]="p.id" /> }
+        @case ('portal') { <vs-partner-portal [partnerId]="p.id" [vermittler]="p.vermittler ?? []" [darfPflegen]="!!p.darfPflegen" /> }
         @case ('historie') {
           <section class="vs-box"><h2>Historie (Revisionsprotokoll)</h2>
             <vs-historie [eintraege]="p.historie ?? []" [status]="kat()?.status ?? {}" [rollen]="rollen" /></section>
@@ -298,7 +300,7 @@ export class PartnerDetailComponent implements OnInit {
   readonly vertragOffen = signal<string | null>(null);
   readonly rollen = MITARBEITERROLLEN as Record<string, string>;
   readonly reiterListe: [Reiter, string][] = [['uebersicht', 'Übersicht'], ['vermittler', 'Vermittler'], ['vertraege', 'Verträge'], ['betreuung', 'Betreuung'],
-    ['bewertung', 'Bewertung und Vermittlungen'], ['verguetung', 'Vergütung'], ['historie', 'Historie']];
+    ['bewertung', 'Bewertung und Vermittlungen'], ['verguetung', 'Vergütung'], ['portal', 'Partnerportal'], ['historie', 'Historie']];
   readonly vermittlerFelder: [string, string, boolean, string?][] = [['vorname', 'Vorname', true], ['nachname', 'Nachname', true], ['email', 'E-Mail', false, 'email'],
     ['telefon', 'Telefon', false, 'tel'], ['berechtigungVon', 'Berechtigt ab', false, 'date'], ['berechtigungBis', 'Berechtigt bis', false, 'date']];
   nv: Record<string, string> = { typ: '' };
