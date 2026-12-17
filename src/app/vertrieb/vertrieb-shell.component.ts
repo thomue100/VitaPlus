@@ -5,14 +5,15 @@ import { SitzungService } from '../core/services/sitzung.service';
 import { UiService } from '../core/services/ui.service';
 import { PostausgangComponent } from '../layout/postausgang.component';
 import { DokumentBetrachterComponent } from '../shared/dokumente/dokument-betrachter.component';
+import { ModalDirective } from '../shared/modal.directive';
 import { SymbolComponent } from '../shared/symbol.component';
-import { VERTRIEBSGEBIETE } from '../core/models';
+import { VERTRIEBSGEBIETE, WISSENSROLLEN } from '../core/models';
 import { ROLLEN_TEXT } from './vertrieb-api.service';
 
 /** Rahmen von VitaSale: kompakte Kopfleiste mit eigener Navigation, ohne Elemente der Kundensicht. */
 @Component({
   selector: 'vs-shell',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, SymbolComponent, PostausgangComponent, DokumentBetrachterComponent],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, SymbolComponent, PostausgangComponent, DokumentBetrachterComponent, ModalDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <a class="skip-link" href="#vs-inhalt">Zum Inhalt springen</a>
@@ -43,6 +44,7 @@ import { ROLLEN_TEXT } from './vertrieb-api.service';
           <a routerLink="/vertrieb/vorgaenge" routerLinkActive="aktiv"><vp-symbol name="folder-open" [groesse]="16" /> Vorgänge</a>
         }
         @if (crmAdmin()) { <a routerLink="/vertrieb/einstellungen/vorgaenge" routerLinkActive="aktiv"><vp-symbol name="settings" [groesse]="16" /> Vorgangsmanagement</a> }
+        @if (wissen()) { <a routerLink="/vertrieb/wissen" routerLinkActive="aktiv"><vp-symbol name="book-open-text" [groesse]="16" /> Wissen</a> }
         @if (protokoll()) { <a routerLink="/vertrieb/protokoll" routerLinkActive="aktiv"><vp-symbol name="scroll-text" [groesse]="16" /> Protokoll</a> }
       </nav>
       @if (leads()) { <a class="btn akzent klein vs-neu" routerLink="/vertrieb/leads/neu"><vp-symbol name="plus" [groesse]="16" /> Neuer Lead</a> }
@@ -61,6 +63,16 @@ import { ROLLEN_TEXT } from './vertrieb-api.service';
         <div class="toast {{ h.art }}" role="status"><span>{{ h.text }}</span><button type="button" (click)="ui.schliessen(h.id)" aria-label="Hinweis schließen">×</button></div>
       }
     </div>
+    @if (ui.dialog(); as d) {
+      <dialog vpModal class="dialog" role="alertdialog" aria-labelledby="dialog-titel" aria-describedby="dialog-text" (vpAbbrechen)="d.aufloesen(false)">
+        <h2 id="dialog-titel">{{ d.titel }}</h2>
+        <p id="dialog-text">{{ d.text }}</p>
+        <div class="aktionen rechts">
+          <button type="button" class="btn" (click)="d.aufloesen(false)" [attr.autofocus]="d.gefaehrlich ? '' : null">{{ d.abbrechen }}</button>
+          <button type="button" class="btn primaer" [class.gefahr]="d.gefaehrlich" (click)="d.aufloesen(true)" [attr.autofocus]="d.gefaehrlich ? null : ''">{{ d.bestaetigen }}</button>
+        </div>
+      </dialog>
+    }
   `,
   styles: [`
     :host { display: block; min-height: 100vh; background: #eef1f1; font-size: .9375rem; }
@@ -99,6 +111,7 @@ export class VertriebShellComponent {
   readonly verguetung = computed(() => ['ABRECHNUNG', 'COMPLIANCE', 'VERTRIEBSLEITUNG'].includes(this.r()));
   readonly kundenservice = computed(() => ['KUNDENBERATER', 'SERVICECENTER', 'TEAMLEITER'].includes(this.r()));
   readonly crmAdmin = computed(() => this.r() === 'CRM_ADMINISTRATOR');
+  readonly wissen = computed(() => (WISSENSROLLEN as readonly string[]).includes(this.r()));
   readonly protokoll = computed(() => ['AUDITOR', 'COMPLIANCE', 'VERTRIEBSLEITUNG'].includes(this.r()));
   readonly gebiete = computed(() => {
     const g = this.sitzung.benutzer()?.gebiete ?? [];

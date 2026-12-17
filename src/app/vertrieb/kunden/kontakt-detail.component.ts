@@ -4,6 +4,7 @@ import { ActivatedRoute, ParamMap, Router, RouterLink } from '@angular/router';
 import { UiService } from '../../core/services/ui.service';
 import { DatumPipe } from '../../shared/pipes';
 import { SymbolComponent } from '../../shared/symbol.component';
+import { PassendesWissenComponent } from '../wissen/passendes-wissen.component';
 import { fehlerAus, VS_STIL } from '../vertrieb-bausteine';
 import { ART_TEXT, dauer, Kontaktdetail, Kontaktkataloge, KundenApi, MERKMAL_TEXT, Suchtreffer, ZUORDNUNG_TEXT } from './kunden-api.service';
 
@@ -14,7 +15,7 @@ import { ART_TEXT, dauer, Kontaktdetail, Kontaktkataloge, KundenApi, MERKMAL_TEX
  */
 @Component({
   selector: 'vs-kontakt-detail',
-  imports: [FormsModule, RouterLink, DatumPipe, SymbolComponent],
+  imports: [FormsModule, RouterLink, DatumPipe, SymbolComponent, PassendesWissenComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <nav class="klein" aria-label="Brotkrumen"><a routerLink="/vertrieb/kontakte">Kontakte</a> › Kontakt</nav>
@@ -136,6 +137,7 @@ import { ART_TEXT, dauer, Kontaktdetail, Kontaktkataloge, KundenApi, MERKMAL_TEX
         </div>
 
         <div class="spalte">
+          <vs-passendes-wissen [anliegen]="c.anliegen" />
           <section class="vs-box" aria-labelledby="k-zuordnung">
             <h2 id="k-zuordnung">Zuordnung</h2>
             @if (c.person; as p) {

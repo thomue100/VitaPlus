@@ -5,6 +5,7 @@ import { SitzungService } from '../../core/services/sitzung.service';
 import { UiService } from '../../core/services/ui.service';
 import { DatumPipe } from '../../shared/pipes';
 import { SymbolComponent } from '../../shared/symbol.component';
+import { PassendesWissenComponent } from '../wissen/passendes-wissen.component';
 import { fehlerAus, VS_STIL } from '../vertrieb-bausteine';
 import { fristText, VorgaengeApi, Vorgangsdetail, Vorgangskataloge } from './vorgaenge-api.service';
 import { VORGANG_STIL } from './vorgang-stil';
@@ -16,7 +17,7 @@ import { VORGANG_STIL } from './vorgang-stil';
  */
 @Component({
   selector: 'vs-vorgang-detail',
-  imports: [FormsModule, RouterLink, DatumPipe, SymbolComponent],
+  imports: [FormsModule, RouterLink, DatumPipe, SymbolComponent, PassendesWissenComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (fehler()) { <div class="hinweis fehler" role="alert">{{ fehler() }}</div> }
@@ -170,6 +171,7 @@ import { VORGANG_STIL } from './vorgang-stil';
         </div>
 
         <div class="spalte">
+          <vs-passendes-wissen [vorgangsart]="v.art" />
           <section class="vs-box" aria-labelledby="vd-aufgaben">
             <h2 id="vd-aufgaben">Aufgaben</h2>
             <ul class="liste">

@@ -52,6 +52,7 @@ export class SitzungService {
     if (r === 'KUNDENBERATER' || r === 'SERVICECENTER') return '/vertrieb/kunden';
     if (r === 'TEAMLEITER') return '/vertrieb/vorgaenge';
     if (r === 'CRM_ADMINISTRATOR') return '/vertrieb/einstellungen/vorgaenge';
+    if (r === 'WISSENSREDAKTION') return '/vertrieb/wissen';
     return r === 'SACHBEARBEITER' ? '/sachbearbeitung' : r === 'ADMIN' ? '/admin' : '/start';
   }
 

@@ -80,6 +80,7 @@ Alle Aufrufe an `/api/**` gehen an das Backend. Daten, Sitzungen und hochgeladen
 | VitaSale – Servicecenter | mona.fischer@vitaplus.de | Servicecenter#Mona1 | `KZUXIYKQNR2XGRDFNVXS2TLPNZQS2MBR` |
 | VitaSale – Teamleitung Kundenservice | thomas.reuter@vitaplus.de | Teamleitung#Thomas1 | `KZUXIYKQNR2XGRDFNVXS2VDIN5WWC4ZR` |
 | VitaSale – CRM-Administration | carina.wolff@vitaplus.de | CrmAdmin#Carina1 | `KZUXIYKQNR2XGRDFNVXS2Q3BOJUW4YJR` |
+| VitaSale – Wissensredaktion | jana.koehler@vitaplus.de | Wissen#Jana1 | `KZUXIYKQNR2XGRDFNVXS2STBNZQS2MBR` |
 | Partnerportal – Unternehmen P-1001 | c.reuter@finanzberatung-rhein.example | Portal#Claudia1 | `KZUXIYKQNR2XGRDFNVXS2Q3MMF2WI2LB` |
 | Partnerportal – Vermittler VM-1001 | s.lorenz@finanzberatung-rhein.example | Portal#Stefan1 | `KZUXIYKQNR2XGRDFNVXS2U3UMVTGC3RR` |
 | Partnerportal – Einzelvermittlerin P-1008 | petra.lange@example.de | Portal#Petra1 | `KZUXIYKQNR2XGRDFNVXS2UDFORZGCTBR` |
@@ -205,6 +206,16 @@ Arbeitstagen und ruhen in Warteschritten; Überschreitungen werden angezeigt, Es
 zuständige Person oder Eskalation an die Teamleitung, die sie mit einer Maßnahme übernimmt und Fristen ändern darf). Das
 Servicecenter sieht keine Vorgänge mit Leistungsbezug. Die CRM-Administration pflegt unter `/vertrieb/einstellungen/vorgaenge`
 Vorgangsarten, Workflows und Eskalationsregeln, sieht aber keine Vorgänge und keine Kundendaten.
+
+**Wissen** (`/vertrieb/wissen`, alle internen VitaSale-Rollen außer der Revision): Volltextsuche über Leistungen, Prozesse,
+Gesprächsleitfäden, Arbeitsanweisungen, FAQ, rechtliche Grundlagen und Zuständigkeiten, Filter nach Art und Bundesland; ohne Auswahl
+nur gültige Artikel, unter „Alle Fassungen“ auch angekündigte und nicht mehr gültige (gekennzeichnet). Ein Artikel zeigt die heute
+gültige Fassung mit Fundstelle, Gültigkeit und Fassungsverlauf; ältere Fassungen bleiben lesbar. Warnhinweise kennzeichnen
+abgelaufene, angekündigte und zur Überprüfung fällige Inhalte; regionale Hinweise für das eigene Bundesland stehen oben. Jede Person
+kann einen Artikel als veraltet melden. Vorgänge und Kontakte schlagen passende Artikel zu Vorgangsart bzw. Anliegen vor. Die
+Wissensredaktion (und die Teamleitung) legt Artikel und neue Fassungen an (`/vertrieb/wissen/neu`, `/vertrieb/wissen/:id/entwurf`),
+reicht sie zur Freigabe ein und gibt Fassungen anderer frei (Vier-Augen-Prinzip) oder mit Begründung zurück; dazu Arbeitslisten für
+Entwürfe, Freigaben, fällige Überprüfungen, Meldungen und zurückgezogene Artikel.
 
 ## Partnerportal
 
