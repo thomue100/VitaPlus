@@ -136,9 +136,11 @@ export interface Versichertenuebersicht {
   kontaktverlauf: Kontakt[];
   dokumente: KundenDokument[];
   einwilligungen: KundenEinwilligung[];
-  praeferenzen: { newsletter?: boolean; erinnerungVorsorge?: boolean; benachrichtigungEmail?: boolean; benachrichtigungSms?: boolean; kontaktErlaubt?: boolean; einwilligungNachweis?: string | null };
+  praeferenzen: { newsletter?: boolean; erinnerungVorsorge?: boolean; benachrichtigungEmail?: boolean; benachrichtigungSms?: boolean; kontaktErlaubt?: boolean; einwilligungNachweis?: string | null; informationswiderspruch?: boolean };
   bonus: { teilnahme: boolean; seit: string | null; punkteJahr?: number } | null;
-  kampagnen: { art: string; bezeichnung: string; quelle: string; kanal: string; herkunft: string; status: string; seit: string }[];
+  /** art VERTRIEB: Lead-Herkunft; art MARKETING: Sendung einer Kampagne bzw. Strecke mit Reaktionen (Modul 5) */
+  kampagnen: ({ art: 'VERTRIEB'; bezeichnung: string; quelle: string; kanal: string; herkunft: string; status: string; seit: string }
+    | { art: 'MARKETING'; name: string; typ: string; zweck: string; kanal: string; am: string; betreff: string; geklickt: boolean; abgemeldet: boolean; zielaktion: boolean; beantwortet: boolean })[];
   ansprechpartner: { rolle: string; name: string; team?: string | null }[];
   hinweise: Kundenhinweis[];
   aufgaben: Kundenaufgabe[];

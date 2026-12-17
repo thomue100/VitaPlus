@@ -25,6 +25,8 @@ const PROTOKOLL = rollenGuard('AUDITOR', 'COMPLIANCE', 'VERTRIEBSLEITUNG');
 const VORGAENGE = rollenGuard('KUNDENBERATER', 'SERVICECENTER', 'TEAMLEITER', 'BESCHWERDEMANAGEMENT');
 /** Beschwerdecockpit und Qualitätsbericht */
 const BESCHWERDEN = rollenGuard('BESCHWERDEMANAGEMENT', 'TEAMLEITER');
+/** Marketing: Kampagnen, Vorlagen, Strecken; Compliance gibt frei */
+const MARKETING = rollenGuard('MARKETING', 'COMPLIANCE');
 
 /**
  * VitaSale – interner Bereich des Vertriebs. Eigene Shell und eigene Navigation; aus der Online-Geschäftsstelle werden nur
@@ -68,6 +70,10 @@ export const VERTRIEB_ROUTES: Routes = [
       { path: 'vorgaenge/:id', title: 'Vorgang – VitaSale', canActivate: [VORGAENGE], loadComponent: () => import('./vorgaenge/vorgang-detail.component').then(m => m.VorgangDetailComponent) },
       { path: 'einstellungen/vorgaenge', title: 'Einstellungen Vorgangsmanagement – VitaSale', canActivate: [CRM_ADMIN], loadComponent: () => import('./vorgaenge/vorgangs-einstellungen.component').then(m => m.VorgangsEinstellungenComponent) },
       { path: 'beschwerden', title: 'Beschwerden – VitaSale', canActivate: [BESCHWERDEN], loadComponent: () => import('./beschwerden/beschwerden.component').then(m => m.BeschwerdenComponent) },
+      { path: 'marketing', title: 'Marketing – VitaSale', canActivate: [MARKETING], loadComponent: () => import('./marketing/marketing.component').then(m => m.MarketingComponent) },
+      { path: 'marketing/kampagnen/neu', title: 'Neue Kampagne – VitaSale', canActivate: [MARKETING], canDeactivate: [ungespeichertGuard], loadComponent: () => import('./marketing/kampagne-formular.component').then(m => m.KampagneFormularComponent) },
+      { path: 'marketing/kampagnen/:id', title: 'Kampagne – VitaSale', canActivate: [MARKETING], loadComponent: () => import('./marketing/kampagne-detail.component').then(m => m.KampagneDetailComponent) },
+      { path: 'marketing/kampagnen/:id/bearbeiten', title: 'Kampagne bearbeiten – VitaSale', canActivate: [MARKETING], canDeactivate: [ungespeichertGuard], loadComponent: () => import('./marketing/kampagne-formular.component').then(m => m.KampagneFormularComponent) },
       { path: 'servicecenter', title: 'Servicecenter – VitaSale', canActivate: [SERVICECENTER], loadComponent: () => import('./servicecenter/servicecenter.component').then(m => m.ServicecenterComponent) },
       { path: 'wissen', title: 'Wissen – VitaSale', canActivate: [WISSEN], loadComponent: () => import('./wissen/wissen.component').then(m => m.WissenComponent) },
       { path: 'wissen/neu', title: 'Neuer Wissensartikel – VitaSale', canActivate: [REDAKTION], canDeactivate: [ungespeichertGuard], loadComponent: () => import('./wissen/artikel-editor.component').then(m => m.ArtikelEditorComponent) },

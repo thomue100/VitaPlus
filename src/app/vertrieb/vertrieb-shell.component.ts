@@ -45,6 +45,7 @@ import { ROLLEN_TEXT } from './vertrieb-api.service';
         }
         @if (beschwerdemanagement()) { <a routerLink="/vertrieb/vorgaenge" routerLinkActive="aktiv"><vp-symbol name="folder-open" [groesse]="16" /> Vorgänge</a> }
         @if (beschwerdemanagement() || r() === 'TEAMLEITER') { <a routerLink="/vertrieb/beschwerden" routerLinkActive="aktiv"><vp-symbol name="message-square-text" [groesse]="16" /> Beschwerden</a> }
+        @if (marketing()) { <a routerLink="/vertrieb/marketing" routerLinkActive="aktiv"><vp-symbol name="megaphone" [groesse]="16" /> Marketing</a> }
         @if (kundenservice() || crmAdmin()) { <a routerLink="/vertrieb/servicecenter" routerLinkActive="aktiv"><vp-symbol name="gauge" [groesse]="16" /> Servicecenter</a> }
         @if (crmAdmin()) { <a routerLink="/vertrieb/einstellungen/vorgaenge" routerLinkActive="aktiv"><vp-symbol name="settings" [groesse]="16" /> Vorgangsmanagement</a> }
         @if (wissen()) { <a routerLink="/vertrieb/wissen" routerLinkActive="aktiv"><vp-symbol name="book-open-text" [groesse]="16" /> Wissen</a> }
@@ -115,6 +116,7 @@ export class VertriebShellComponent {
   readonly kundenservice = computed(() => ['KUNDENBERATER', 'SERVICECENTER', 'TEAMLEITER'].includes(this.r()));
   readonly crmAdmin = computed(() => this.r() === 'CRM_ADMINISTRATOR');
   readonly beschwerdemanagement = computed(() => this.r() === 'BESCHWERDEMANAGEMENT');
+  readonly marketing = computed(() => ['MARKETING', 'COMPLIANCE'].includes(this.r()));
   readonly wissen = computed(() => (WISSENSROLLEN as readonly string[]).includes(this.r()));
   readonly protokoll = computed(() => ['AUDITOR', 'COMPLIANCE', 'VERTRIEBSLEITUNG'].includes(this.r()));
   readonly gebiete = computed(() => {

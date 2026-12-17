@@ -30,6 +30,10 @@ const GESCHAEFTSSTELLE: Routes = [
   { path: 'kontakt', title: 'Kontakt – VitaPlus', loadComponent: () => import('./pages/oeffentlich/kontakt.component').then(m => m.KontaktComponent) },
   { path: 'kurse', title: 'Gesundheitskurse – VitaPlus', loadComponent: () => import('./pages/oeffentlich/kurse.component').then(m => m.KurseComponent) },
   { path: 'arztsuche', title: 'Arztsuche – VitaPlus', loadComponent: () => import('./pages/oeffentlich/arztsuche.component').then(m => m.ArztsucheComponent) },
+  // Kampagnenlink des Marketings (Token statt Anmeldung)
+  { path: 'k/:token', title: 'Weiterleitung – VitaPlus', data: { modus: 'KLICK' }, loadComponent: () => import('./pages/oeffentlich/kampagnenlink.component').then(m => m.KampagnenlinkComponent) },
+  { path: 'k/:token/abmelden', title: 'Abmelden – VitaPlus', data: { modus: 'ABMELDEN' }, loadComponent: () => import('./pages/oeffentlich/kampagnenlink.component').then(m => m.KampagnenlinkComponent) },
+  { path: 'k/:token/befragung', title: 'Befragung – VitaPlus', data: { modus: 'BEFRAGUNG' }, loadComponent: () => import('./pages/oeffentlich/kampagnenlink.component').then(m => m.KampagnenlinkComponent) },
   { path: 'suche', title: 'Suche – VitaPlus', loadComponent: () => import('./pages/oeffentlich/suche.component').then(m => m.SucheComponent) },
 
   // Versicherte

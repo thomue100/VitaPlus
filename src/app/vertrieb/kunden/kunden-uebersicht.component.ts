@@ -14,6 +14,7 @@ import {
 } from './kunden-api.service';
 import { KundenAktionenComponent, KundenGespraechComponent } from './kunden-aktionen.component';
 import { fristText } from '../vorgaenge/vorgaenge-api.service';
+import { MarketingApi } from '../marketing/marketing-api.service';
 
 /**
  * Versichertenübersicht (360°): alle Angaben, die die angemeldete Person sehen darf, auf einer Seite. Stammdaten und
@@ -297,6 +298,12 @@ import { fristText } from '../vorgaenge/vorgaenge-api.service';
               </table></div>
               <p class="leise klein">Erteilen kann eine Einwilligung nur die versicherte Person selbst; einen Widerruf zu Werbung oder Befragungen erfasst der Kundenservice.</p>
             } @else { <p class="leise klein">Keine Einwilligungen hinterlegt (kein Online-Konto).</p> }
+            @if (k.praeferenzen.informationswiderspruch !== undefined) {
+              <p class="klein" id="info-widerspruch"><span class="leise">Allgemeine Informationen (Marketing):</span>&#32;
+                <strong>{{ k.praeferenzen.informationswiderspruch ? 'widersprochen' : 'kein Widerspruch' }}</strong>
+                <button type="button" class="btn link klein" (click)="infoWiderspruch(!k.praeferenzen.informationswiderspruch)" [disabled]="arbeitet()">
+                  {{ k.praeferenzen.informationswiderspruch ? 'Widerspruch aufheben' : 'Widerspruch erfassen' }}</button></p>
+            }
             @if (k.aenderungen.length) {
               <details><summary class="klein">Änderungshistorie ({{ k.aenderungen.length }})</summary>
                 <ul class="liste-ohne zeilen klein">
@@ -308,9 +315,16 @@ import { fristText } from '../vorgaenge/vorgaenge-api.service';
 
           <section class="vs-box" id="b-kampagnen" aria-labelledby="t-kampagnen" tabindex="-1">
             <h2 id="t-kampagnen">Kampagnenhistorie</h2>
-            @for (c of k.kampagnen; track c.bezeichnung) {
-              <p class="zeile-eng klein"><strong>{{ c.bezeichnung }}</strong> · {{ c.quelle }} / {{ kanalText[c.kanal] ?? c.kanal }} · {{ c.status }}<br />
-                <span class="leise">{{ c.herkunft }} · seit {{ c.seit | datum }}</span></p>
+            @for (c of k.kampagnen; track $index) {
+              @if (c.art === 'MARKETING') {
+                <p class="zeile-eng klein marketing"><strong>{{ c.name }}</strong> · {{ marketingKanal[c.kanal] ?? c.kanal }} · {{ c.am | datum: true }}<br />
+                  <span class="leise">{{ c.betreff }}</span>
+                  @if (c.geklickt) { <span class="marke-k">geklickt</span> }@if (c.zielaktion) { <span class="marke-k gut">Ziel erreicht</span> }
+                  @if (c.beantwortet) { <span class="marke-k">beantwortet</span> }@if (c.abgemeldet) { <span class="marke-k rot">abgemeldet</span> }</p>
+              } @else {
+                <p class="zeile-eng klein"><strong>{{ c.bezeichnung }}</strong> · {{ c.quelle }} / {{ kanalText[c.kanal] ?? c.kanal }} · {{ c.status }}<br />
+                  <span class="leise">{{ c.herkunft }} · seit {{ c.seit | datum }}</span></p>
+              }
             } @empty { <p class="leise klein">Keine zugeordneten Kampagnen.</p> }
           </section>
 
@@ -342,6 +356,9 @@ import { fristText } from '../vorgaenge/vorgaenge-api.service';
     } @else if (!fehler()) { <p class="leise" role="status">Wird geladen …</p> }
   `,
   styles: [VS_STIL, `
+    .marke-k { display: inline-block; font-size: .72rem; border: 1px solid var(--vp-rand); border-radius: 999px; padding: 0 .4rem; margin-left: .3rem; }
+    .marke-k.gut { color: var(--vp-erfolg); border-color: var(--vp-erfolg); }
+    .marke-k.rot { color: var(--vp-fehler); border-color: var(--vp-fehler); }
     .kopf h1 { margin-right: .25rem; }
     .art { font-size: .78rem; font-weight: 600; padding: .05rem .4rem; border-radius: var(--vp-radius-klein); border: 1px solid var(--vp-rand); white-space: nowrap; }
     .art.VERSICHERT { background: var(--vp-primaer-hell); color: var(--vp-primaer-dunkel); }
@@ -396,6 +413,8 @@ export class KundenUebersichtComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private ui = inject(UiService);
   private sitzung = inject(SitzungService);
+  private marketing = inject(MarketingApi);
+  readonly marketingKanal: Record<string, string> = { EMAIL: 'E-Mail', PUSH: 'App-Mitteilung', BRIEF: 'Brief' };
   readonly demo = laufzeit.demo;
   readonly frist = fristText;
   readonly aufgabeText: Record<string, string> = { TERMIN: 'Termin', RUECKRUF: 'Rückruf', WIEDERVORLAGE: 'Wiedervorlage', AUFGABE: 'Aufgabe' };
@@ -550,6 +569,21 @@ export class KundenUebersichtComponent implements OnInit {
     this.wMeldung.set(null);
     this.widerrufCode.set(e.code);
     setTimeout(() => document.getElementById('w-anlass')?.focus());
+  }
+
+  /** Widerspruch gegen allgemeine Informationen im Auftrag der Person (Marketing, Modul 5) */
+  async infoWiderspruch(w: boolean) {
+    this.arbeitet.set(true);
+    try {
+      await this.marketing.widerspruchSetzen(this.kundenId, w);
+      const k = this.k();
+      if (k) this.k.set({ ...k, praeferenzen: { ...k.praeferenzen, informationswiderspruch: w } });
+      this.ui.erfolg(w ? 'Widerspruch gegen Informationen erfasst.' : 'Widerspruch gegen Informationen aufgehoben.');
+    } catch (err) {
+      this.ui.fehler(fehlerAus(err).text);
+    } finally {
+      this.arbeitet.set(false);
+    }
   }
 
   async widerrufSpeichern(e: KundenEinwilligung) {

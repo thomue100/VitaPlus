@@ -207,6 +207,13 @@ export class VertretungComponent implements OnInit {
           <label class="auswahl"><input type="checkbox" [checked]="e.erteilt" (change)="setzen(e, $any($event.target).checked)" /> {{ e.erteilt ? 'erteilt' : 'nicht erteilt' }}</label></div>
           @if (e.historie.length) { <details class="klein"><summary>Verlauf</summary><ul>@for (h of e.historie; track h.zeitpunkt) { <li>{{ h.zeitpunkt | datum: true }}: {{ h.erteilt ? 'erteilt' : 'widerrufen' }} ({{ h.kanal }})</li> }</ul></details> }</li>
       }</ul></section>
+    <section class="karte"><h2>Allgemeine Informationen</h2>
+      <div class="zeile"><span><strong>Informationen der VitaPlus</strong><br /><span class="klein">Als Mitglied erhalten Sie von uns gelegentlich Informationen zu
+        Satzungsleistungen, zum Bonusprogramm und zur Vorsorge – ohne Werbung für Zusatzangebote und ohne Auswertung von Gesundheitsdaten. Sie können
+        dem jederzeit widersprechen. Bescheide und Nachrichten zu Ihren Anliegen erhalten Sie weiterhin.</span></span>
+        <label class="auswahl"><input type="checkbox" id="dc-widerspruch" [checked]="widerspruch()" (change)="widersprechen($any($event.target).checked)" />
+          {{ widerspruch() ? 'widersprochen' : 'kein Widerspruch' }}</label></div>
+    </section>
     <div class="raster-2">
       <section class="karte"><h2>Ihre Rechte</h2><ul class="liste-ohne">
         <li><a routerLink="/antraege/neu/DATENSCHUTZANFRAGE">Auskunft, Berichtigung, Löschung oder Datenübertragung beantragen</a></li>
@@ -227,8 +234,19 @@ export class DatenschutzCenterComponent implements OnInit {
   private ui = inject(UiService);
   private router = inject(Router);
   readonly einwilligungen = signal<Einwilligungsstatus[]>([]);
+  /** Widerspruch gegen allgemeine Informationen (Marketing, Modul 5) */
+  readonly widerspruch = signal(false);
   async ngOnInit() {
     this.einwilligungen.set(await this.api.get<Einwilligungsstatus[]>('/api/einwilligungen'));
+    this.widerspruch.set((await this.api.get<{ widerspruch: boolean }>('/api/marketing/mein-widerspruch')).widerspruch);
+  }
+  async widersprechen(w: boolean): Promise<void> {
+    try {
+      this.widerspruch.set((await this.api.put<{ widerspruch: boolean }>('/api/marketing/mein-widerspruch', { widerspruch: w })).widerspruch);
+      this.ui.erfolg(w ? 'Widerspruch gespeichert: Sie erhalten keine allgemeinen Informationen mehr.' : 'Widerspruch zurückgenommen.');
+    } catch (ausnahme) {
+      this.ui.fehler(fehlertext(apiFehler(ausnahme)));
+    }
   }
   async setzen(e: Einwilligungsstatus, erteilt: boolean, bonusBeenden = false): Promise<void> {
     try {
@@ -257,7 +275,7 @@ export class DatenschutzCenterComponent implements OnInit {
   }
 }
 
-const KATEGORIE: Record<string, string> = { NACHRICHT: 'Nachricht', STATUS: 'Statusänderung', DOKUMENT: 'Dokument', FRIST: 'Frist', BONUS: 'Bonus', SICHERHEIT: 'Sicherheit' };
+const KATEGORIE: Record<string, string> = { NACHRICHT: 'Nachricht', STATUS: 'Statusänderung', DOKUMENT: 'Dokument', FRIST: 'Frist', BONUS: 'Bonus', SICHERHEIT: 'Sicherheit', ANGEBOT: 'Angebot' };
 
 @Component({
   selector: 'vp-benachrichtigungen',

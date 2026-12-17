@@ -82,6 +82,7 @@ Alle Aufrufe an `/api/**` gehen an das Backend. Daten, Sitzungen und hochgeladen
 | VitaSale – CRM-Administration | carina.wolff@vitaplus.de | CrmAdmin#Carina1 | `KZUXIYKQNR2XGRDFNVXS2Q3BOJUW4YJR` |
 | VitaSale – Wissensredaktion | jana.koehler@vitaplus.de | Wissen#Jana1 | `KZUXIYKQNR2XGRDFNVXS2STBNZQS2MBR` |
 | VitaSale – Beschwerdemanagement | sabine.krause@vitaplus.de | Beschwerde#Sabine1 | `KZUXIYKQNR2XGRDFNVXS2S3SMF2XGZJR` |
+| VitaSale – Marketing | vanessa.kessler@vitaplus.de | Marketing#Vanessa1 | `KZUXIYKQNR2XGRDFNVXS2VTBNZSXG43B` |
 | Partnerportal – Unternehmen P-1001 | c.reuter@finanzberatung-rhein.example | Portal#Claudia1 | `KZUXIYKQNR2XGRDFNVXS2Q3MMF2WI2LB` |
 | Partnerportal – Vermittler VM-1001 | s.lorenz@finanzberatung-rhein.example | Portal#Stefan1 | `KZUXIYKQNR2XGRDFNVXS2U3UMVTGC3RR` |
 | Partnerportal – Einzelvermittlerin P-1008 | petra.lange@example.de | Portal#Petra1 | `KZUXIYKQNR2XGRDFNVXS2UDFORZGCTBR` |
@@ -239,6 +240,18 @@ Ursache, Ergebnis und Lösung vorliegen. Danach lädt das Postfach freiwillig zu
 und Tabelle), Quoten, Fristtreue, Kategorien, Kanäle, Ursachen, Ergebnisse, Maßnahmen und die Zufriedenheit erst ab fünf Antworten –
 ohne Werte je Mitarbeiterin oder Mitarbeiter. Betrifft eine Beschwerde eine Person, sieht den Namen nur das Beschwerdemanagement; es
 gibt ihn einmal an die zuständige Teamleitung weiter. Das Beschwerdemanagement sieht nur Beschwerden und keine 360°-Sicht.
+
+**Marketing** (`/vertrieb/marketing`, Marketing und Compliance): Kampagnen, Kommunikationsplanung, Vorlagen, Strecken sowie
+Einwilligungen und Abmeldungen (nur Anzahlen). Eine Kampagne (`…/kampagnen/neu`) hat Zweck (Werbung, Information, Befragung), Kanal
+(E-Mail, App-Mitteilung, Brief), Inhalt mit Platzhaltern, Zielaktion und eine Zielgruppe nur aus Stammdaten (Vorgaben aus dem
+Pflichtenheft: neue Mitglieder, Familien, junge Erwachsene, Berufstätige, Rentner, Interessenten, Bonus-Teilnehmende); die Vorschau
+zeigt erreichbare Personen und Ausschlussgründe. Marketing reicht ein, Compliance gibt in der Kampagnenansicht frei oder mit
+Begründung zurück; versandt wird sofort oder am geplanten Tag. Die Erfolgsmessung (Zustellung, Klicks, Zielaktion, Abmeldungen,
+Befragungsergebnis) erscheint erst ab zehn Empfängerinnen und Empfängern. Strecken senden Vorlagen an festen Tagen nach einem
+Auslöser (neues Mitglied, neue Interessentin bzw. neuer Interessent, Bonusanmeldung). Jede Sendung enthält einen Kampagnenlink
+`/k/:token` (Weiterleitung), `/k/:token/abmelden` und bei Befragungen `/k/:token/befragung` – ohne Anmeldung, ohne Personenangaben.
+Versicherte widersprechen allgemeinen Informationen im Datenschutz-Center; der Kundenservice erfasst den Widerspruch in der
+Versichertenübersicht, wo auch die Kampagnenhistorie der Person steht.
 
 ## Partnerportal
 
