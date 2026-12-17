@@ -27,6 +27,7 @@ const VORGAENGE = rollenGuard('KUNDENBERATER', 'SERVICECENTER', 'TEAMLEITER', 'B
 const BESCHWERDEN = rollenGuard('BESCHWERDEMANAGEMENT', 'TEAMLEITER');
 /** Marketing: Kampagnen, Vorlagen, Strecken; Compliance gibt frei */
 const MARKETING = rollenGuard('MARKETING', 'COMPLIANCE');
+const BERICHTE = rollenGuard('VERTRIEBSCONTROLLING', 'TEAMLEITER', 'MARKETING', 'VERTRIEBSLEITUNG', 'BESCHWERDEMANAGEMENT');
 
 /**
  * VitaSale – interner Bereich des Vertriebs. Eigene Shell und eigene Navigation; aus der Online-Geschäftsstelle werden nur
@@ -70,6 +71,8 @@ export const VERTRIEB_ROUTES: Routes = [
       { path: 'vorgaenge/:id', title: 'Vorgang – VitaSale', canActivate: [VORGAENGE], loadComponent: () => import('./vorgaenge/vorgang-detail.component').then(m => m.VorgangDetailComponent) },
       { path: 'einstellungen/vorgaenge', title: 'Einstellungen Vorgangsmanagement – VitaSale', canActivate: [CRM_ADMIN], loadComponent: () => import('./vorgaenge/vorgangs-einstellungen.component').then(m => m.VorgangsEinstellungenComponent) },
       { path: 'beschwerden', title: 'Beschwerden – VitaSale', canActivate: [BESCHWERDEN], loadComponent: () => import('./beschwerden/beschwerden.component').then(m => m.BeschwerdenComponent) },
+      { path: 'berichte', title: 'Berichte – VitaSale', canActivate: [BERICHTE], loadComponent: () => import('./berichte/berichte.component').then(m => m.BerichteComponent) },
+      { path: 'berichte/:code', title: 'Bericht – VitaSale', canActivate: [BERICHTE], loadComponent: () => import('./berichte/bericht-detail.component').then(m => m.BerichtDetailComponent) },
       { path: 'marketing', title: 'Marketing – VitaSale', canActivate: [MARKETING], loadComponent: () => import('./marketing/marketing.component').then(m => m.MarketingComponent) },
       { path: 'marketing/kampagnen/neu', title: 'Neue Kampagne – VitaSale', canActivate: [MARKETING], canDeactivate: [ungespeichertGuard], loadComponent: () => import('./marketing/kampagne-formular.component').then(m => m.KampagneFormularComponent) },
       { path: 'marketing/kampagnen/:id', title: 'Kampagne – VitaSale', canActivate: [MARKETING], loadComponent: () => import('./marketing/kampagne-detail.component').then(m => m.KampagneDetailComponent) },

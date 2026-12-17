@@ -49,6 +49,7 @@ import { ROLLEN_TEXT } from './vertrieb-api.service';
         @if (kundenservice() || crmAdmin()) { <a routerLink="/vertrieb/servicecenter" routerLinkActive="aktiv"><vp-symbol name="gauge" [groesse]="16" /> Servicecenter</a> }
         @if (crmAdmin()) { <a routerLink="/vertrieb/einstellungen/vorgaenge" routerLinkActive="aktiv"><vp-symbol name="settings" [groesse]="16" /> Vorgangsmanagement</a> }
         @if (wissen()) { <a routerLink="/vertrieb/wissen" routerLinkActive="aktiv"><vp-symbol name="book-open-text" [groesse]="16" /> Wissen</a> }
+        @if (berichte()) { <a routerLink="/vertrieb/berichte" routerLinkActive="aktiv"><vp-symbol name="bar-chart-3" [groesse]="16" /> Berichte</a> }
         @if (protokoll()) { <a routerLink="/vertrieb/protokoll" routerLinkActive="aktiv"><vp-symbol name="scroll-text" [groesse]="16" /> Protokoll</a> }
       </nav>
       @if (leads()) { <a class="btn akzent klein vs-neu" routerLink="/vertrieb/leads/neu"><vp-symbol name="plus" [groesse]="16" /> Neuer Lead</a> }
@@ -118,6 +119,7 @@ export class VertriebShellComponent {
   readonly beschwerdemanagement = computed(() => this.r() === 'BESCHWERDEMANAGEMENT');
   readonly marketing = computed(() => ['MARKETING', 'COMPLIANCE'].includes(this.r()));
   readonly wissen = computed(() => (WISSENSROLLEN as readonly string[]).includes(this.r()));
+  readonly berichte = computed(() => ['VERTRIEBSCONTROLLING', 'TEAMLEITER', 'MARKETING', 'VERTRIEBSLEITUNG', 'BESCHWERDEMANAGEMENT'].includes(this.r()));
   readonly protokoll = computed(() => ['AUDITOR', 'COMPLIANCE', 'VERTRIEBSLEITUNG'].includes(this.r()));
   readonly gebiete = computed(() => {
     const g = this.sitzung.benutzer()?.gebiete ?? [];

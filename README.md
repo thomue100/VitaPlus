@@ -83,6 +83,7 @@ Alle Aufrufe an `/api/**` gehen an das Backend. Daten, Sitzungen und hochgeladen
 | VitaSale – Wissensredaktion | jana.koehler@vitaplus.de | Wissen#Jana1 | `KZUXIYKQNR2XGRDFNVXS2STBNZQS2MBR` |
 | VitaSale – Beschwerdemanagement | sabine.krause@vitaplus.de | Beschwerde#Sabine1 | `KZUXIYKQNR2XGRDFNVXS2S3SMF2XGZJR` |
 | VitaSale – Marketing | vanessa.kessler@vitaplus.de | Marketing#Vanessa1 | `KZUXIYKQNR2XGRDFNVXS2VTBNZSXG43B` |
+| VitaSale – Vertriebscontrolling | nora.brueckner@vitaplus.de | Controlling#Nora1 | `KZUXIYKQNR2XGRDFNVXS2TTPOJQS2MBR` |
 | Partnerportal – Unternehmen P-1001 | c.reuter@finanzberatung-rhein.example | Portal#Claudia1 | `KZUXIYKQNR2XGRDFNVXS2Q3MMF2WI2LB` |
 | Partnerportal – Vermittler VM-1001 | s.lorenz@finanzberatung-rhein.example | Portal#Stefan1 | `KZUXIYKQNR2XGRDFNVXS2U3UMVTGC3RR` |
 | Partnerportal – Einzelvermittlerin P-1008 | petra.lange@example.de | Portal#Petra1 | `KZUXIYKQNR2XGRDFNVXS2UDFORZGCTBR` |
@@ -252,6 +253,14 @@ Auslöser (neues Mitglied, neue Interessentin bzw. neuer Interessent, Bonusanmel
 `/k/:token` (Weiterleitung), `/k/:token/abmelden` und bei Befragungen `/k/:token/befragung` – ohne Anmeldung, ohne Personenangaben.
 Versicherte widersprechen allgemeinen Informationen im Datenschutz-Center; der Kundenservice erfasst den Widerspruch in der
 Versichertenübersicht, wo auch die Kampagnenhistorie der Person steht.
+
+**Berichte** (`/vertrieb/berichte`, Vertriebscontrolling, Teamleitung, Marketing, Vertriebsleitung, Beschwerdemanagement): persönliches
+Dashboard (bis zu 12 Kennzahlen, Zeitraum, Standard je Rolle), die 13 Standardberichte aus dem Pflichtenheft (Vertriebscontrolling alle,
+Fachrollen ihre) sowie Abos und Ablage. Ein Bericht (`/vertrieb/berichte/:code`) hat Zeitraum (vorgegeben oder frei, höchstens
+24 Monate), Filter (Organisation und Merkmale), Kennzahlen mit Vergleich zum Vorzeitraum, die Zeitreihe der Hauptkennzahl (Säulen,
+auch als Tabelle) und eine Aufschlüsselung mit Drill-down bis zum Aggregat; Zeitraum und Filter stehen in der Adresse. Zellen mit 1 bis
+4 Fällen erscheinen als „< 5“, Produktivität gibt es nur je Team. CSV-Export (im Protokoll vermerkt) und Berichtsabos (wöchentlich oder
+monatlich): Stände liegen in der Ablage, die E-Mail enthält keine Zahlen.
 
 ## Partnerportal
 

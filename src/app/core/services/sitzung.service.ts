@@ -55,6 +55,7 @@ export class SitzungService {
     if (r === 'WISSENSREDAKTION') return '/vertrieb/wissen';
     if (r === 'BESCHWERDEMANAGEMENT') return '/vertrieb/beschwerden';
     if (r === 'MARKETING') return '/vertrieb/marketing';
+    if (r === 'VERTRIEBSCONTROLLING') return '/vertrieb/berichte';
     return r === 'SACHBEARBEITER' ? '/sachbearbeitung' : r === 'ADMIN' ? '/admin' : '/start';
   }
 

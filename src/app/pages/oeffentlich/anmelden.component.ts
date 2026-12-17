@@ -181,6 +181,7 @@ export class AnmeldenComponent implements OnInit, OnDestroy {
     { name: 'Jana Köhler', rolle: 'VitaSale: Wissensredaktion – Wissensartikel, Fassungen, Freigaben (mit Authenticator-App)', kennung: 'jana.koehler@vitaplus.de', passwort: 'Wissen#Jana1', kuerzel: 'JK', farbe: '#2f5a6b' },
     { name: 'Sabine Krause', rolle: 'VitaSale: Beschwerdemanagement – Beschwerden, Ursachen, Qualitätsbericht (mit Authenticator-App)', kennung: 'sabine.krause@vitaplus.de', passwort: 'Beschwerde#Sabine1', kuerzel: 'SK', farbe: '#7a3b52' },
     { name: 'Vanessa Kessler', rolle: 'VitaSale: Marketing – Kampagnen, Zielgruppen, Strecken; Freigabe durch Compliance (mit Authenticator-App)', kennung: 'vanessa.kessler@vitaplus.de', passwort: 'Marketing#Vanessa1', kuerzel: 'VK', farbe: '#8a4b1f' },
+    { name: 'Nora Brückner', rolle: 'VitaSale: Vertriebscontrolling – alle Berichte, Dashboard, Berichtsabos (mit Authenticator-App)', kennung: 'nora.brueckner@vitaplus.de', passwort: 'Controlling#Nora1', kuerzel: 'NB', farbe: '#2f4a7a' },
     { name: 'Administration', rolle: 'Betrieb und Monitoring (mit Authenticator-App)', kennung: 'admin@vitaplus.de', passwort: 'Administration1!', kuerzel: 'AD', farbe: '#1d3b4a' },
   ] as { name: string; rolle: string; kennung: string; passwort: string; kuerzel: string; farbe: string }[];
 
