@@ -5,8 +5,9 @@ import { UiService } from '../../core/services/ui.service';
 import { DatumPipe } from '../../shared/pipes';
 import { SymbolComponent } from '../../shared/symbol.component';
 import { PassendesWissenComponent } from '../wissen/passendes-wissen.component';
+import { GespraechsleitfadenComponent, Leitfadenstand } from '../servicecenter/gespraechsleitfaden.component';
 import { fehlerAus, VS_STIL } from '../vertrieb-bausteine';
-import { ART_TEXT, dauer, Kontaktdetail, Kontaktkataloge, KundenApi, MERKMAL_TEXT, Suchtreffer, ZUORDNUNG_TEXT } from './kunden-api.service';
+import { ART_TEXT, dauer, Kontaktdetail, Kontaktkataloge, KundenApi, Loesung, LOESUNG_TEXT, loesungFuer, MERKMAL_TEXT, Suchtreffer, ZUORDNUNG_TEXT } from './kunden-api.service';
 
 /**
  * Ein Kontakt im Kontaktcenter: Inhalt, Zuordnung zu Person und offenem Vorgang, mögliche Doppel, Notizen, Weiterleitung,
@@ -15,7 +16,7 @@ import { ART_TEXT, dauer, Kontaktdetail, Kontaktkataloge, KundenApi, MERKMAL_TEX
  */
 @Component({
   selector: 'vs-kontakt-detail',
-  imports: [FormsModule, RouterLink, DatumPipe, SymbolComponent, PassendesWissenComponent],
+  imports: [FormsModule, RouterLink, DatumPipe, SymbolComponent, PassendesWissenComponent, GespraechsleitfadenComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <nav class="klein" aria-label="Brotkrumen"><a routerLink="/vertrieb/kontakte">Kontakte</a> › Kontakt</nav>
@@ -65,6 +66,7 @@ import { ART_TEXT, dauer, Kontaktdetail, Kontaktkataloge, KundenApi, MERKMAL_TEX
               <span class="leise klein"> · {{ c.anruf.identifiziert?.merkmale ?? zuordnungText[c.zuordnung?.art ?? ''] }}</span></p>
           }
           @if (c.rechte.gespraech) {
+            <vs-gespraechsleitfaden [anliegen]="c.anliegen" [(stand)]="leitfaden" />
             <div class="gespraech-aktionen">
               <form (submit)="$event.preventDefault(); inWarteschlange()" class="inline" aria-label="Anruf weiterleiten">
                 <label for="g-ws">Weiterleiten an</label>
@@ -76,7 +78,10 @@ import { ART_TEXT, dauer, Kontaktdetail, Kontaktkataloge, KundenApi, MERKMAL_TEX
                 <div class="feld"><label for="g-notiz">Gesprächsnotiz</label><textarea id="g-notiz" name="notiz" rows="2" maxlength="2000" [(ngModel)]="ende.notiz"></textarea></div>
                 <div class="inline">
                   <label for="g-erg">Ergebnis</label>
-                  <select id="g-erg" name="ergebnis" [(ngModel)]="ende.ergebnis"><option value="ERLEDIGT">Erledigt</option><option value="IN_BEARBEITUNG">Weiter in Bearbeitung</option></select>
+                  <select id="g-erg" name="ergebnis" [(ngModel)]="ende.ergebnis" (ngModelChange)="ende.loesung = loesungFuer($event, ende.loesung)"><option value="ERLEDIGT">Erledigt</option><option value="IN_BEARBEITUNG">Weiter in Bearbeitung</option></select>
+                  <label for="g-loesung">Lösung</label>
+                  <select id="g-loesung" name="loesung" [(ngModel)]="ende.loesung">
+                    @for (l of loesungen; track l[0]) { @if (l[0] !== 'ERSTLOESUNG' || ende.ergebnis === 'ERLEDIGT') { <option [value]="l[0]">{{ l[1] }}</option> } }</select>
                   <button type="submit" class="btn klein primaer" [disabled]="arbeitet()"><vp-symbol name="x" [groesse]="15" /> Gespräch beenden</button>
                 </div>
               </form>
@@ -101,6 +106,8 @@ import { ART_TEXT, dauer, Kontaktdetail, Kontaktkataloge, KundenApi, MERKMAL_TEX
                     @for (a of anliegenListe(); track a[0]) { <option [value]="a[0]">{{ a[1] }}</option> }</select>
                 } @else { {{ c.anliegenText }} }
                 @if (c.anliegenErkannt) { <span class="leise klein"> · automatisch erkannt</span> }</dd>
+              @if (c.loesungText) { <dt>Lösung</dt><dd id="kd-loesung">{{ c.loesungText }}</dd> }
+              @if (c.anruf?.leitfaden; as lf) { <dt>Leitfaden</dt><dd id="kd-leitfaden">{{ lf.titel }}: {{ lf.erledigt.length }} von {{ lf.schritte }} Schritten abgehakt</dd> }
               @if (c.eingangsbestaetigung; as eb) { <dt>Eingang bestätigt</dt><dd>{{ eb.am | datum: true }} per {{ versandText(eb.kanal) }}</dd> }
             </dl>
             @if (c.geschuetzt) { <p class="hinweis klein">Anliegen mit Leistungsbezug – den Wortlaut sieht nur die Kundenberatung.</p> }
@@ -320,7 +327,10 @@ export class KontaktDetailComponent implements OnInit {
   zielWarteschlange = '';
   identSuche = '';
   ident = { kundenId: '', geburtsdatum: '', plz: '', versichertennummer: '' };
-  ende: { notiz: string; ergebnis: 'ERLEDIGT' | 'IN_BEARBEITUNG' } = { notiz: '', ergebnis: 'ERLEDIGT' };
+  ende: { notiz: string; ergebnis: 'ERLEDIGT' | 'IN_BEARBEITUNG'; loesung: Loesung } = { notiz: '', ergebnis: 'ERLEDIGT', loesung: 'ERSTLOESUNG' };
+  leitfaden: Leitfadenstand | null = null;
+  readonly loesungen = Object.entries(LOESUNG_TEXT) as [Loesung, string][];
+  readonly loesungFuer = loesungFuer;
 
   readonly anliegenListe = computed(() => Object.entries(this.katalog()?.anliegen ?? {}));
   readonly abteilungListe = computed(() => Object.entries(this.katalog()?.abteilungen ?? {}));
@@ -492,8 +502,9 @@ export class KontaktDetailComponent implements OnInit {
   }
 
   async beenden() {
-    if (await this.ausfuehren(() => this.api.beenden(this.id, this.ende.ergebnis, this.ende.notiz), 'Das Gespräch ist beendet.')) {
-      this.ende = { notiz: '', ergebnis: 'ERLEDIGT' };
+    if (await this.ausfuehren(() => this.api.beenden(this.id, this.ende.ergebnis, this.ende.notiz, { loesung: this.ende.loesung, leitfaden: this.leitfaden }), 'Das Gespräch ist beendet.')) {
+      this.ende = { notiz: '', ergebnis: 'ERLEDIGT', loesung: 'ERSTLOESUNG' };
+      this.leitfaden = null;
     }
   }
 }

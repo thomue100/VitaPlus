@@ -6,7 +6,7 @@ import { DatumPipe } from '../../shared/pipes';
 import { SymbolComponent } from '../../shared/symbol.component';
 import { fehlerAus } from '../vertrieb-bausteine';
 import {
-  dauer, Kontaktdetail, Kontaktkataloge, KundenApi, Kundenservicekraft, NeuerKontakt, NeuerRueckruf, NeuerTermin, Versichertenuebersicht,
+  dauer, Kontaktdetail, Kontaktkataloge, KundenApi, Kundenservicekraft, Loesung, LOESUNG_TEXT, loesungFuer, NeuerKontakt, NeuerRueckruf, NeuerTermin, Versichertenuebersicht,
 } from './kunden-api.service';
 
 const DICHT = `
@@ -41,7 +41,10 @@ const DICHT = `
                 <option value="">– kein Vorgang –</option>
                 @for (v of g.vorgaenge ?? []; track v.id) { <option [value]="v.id">{{ v.nummer }} · {{ v.typText }}</option> }</select>
               <label for="gl-erg">Ergebnis</label>
-              <select id="gl-erg" name="ergebnis" [(ngModel)]="ergebnis"><option value="ERLEDIGT">Erledigt</option><option value="IN_BEARBEITUNG">Weiter in Bearbeitung</option></select>
+              <select id="gl-erg" name="ergebnis" [(ngModel)]="ergebnis" (ngModelChange)="loesung = loesungFuer($event, loesung)"><option value="ERLEDIGT">Erledigt</option><option value="IN_BEARBEITUNG">Weiter in Bearbeitung</option></select>
+              <label for="gl-loesung">Lösung</label>
+              <select id="gl-loesung" name="loesung" [(ngModel)]="loesung">
+                @for (l of loesungen; track l[0]) { @if (l[0] !== 'ERSTLOESUNG' || ergebnis === 'ERLEDIGT') { <option [value]="l[0]">{{ l[1] }}</option> } }</select>
               <button type="submit" class="btn klein primaer" [disabled]="arbeitet()"><vp-symbol name="x" [groesse]="15" /> Gespräch beenden</button>
               <a class="klein" [routerLink]="['/vertrieb/kontakte', g.id]">Weiterleiten oder Details …</a>
             </div>
@@ -69,6 +72,9 @@ export class KundenGespraechComponent {
   notiz = '';
   vorgangId = '';
   ergebnis: 'ERLEDIGT' | 'IN_BEARBEITUNG' = 'ERLEDIGT';
+  loesung: Loesung = 'ERSTLOESUNG';
+  readonly loesungen = Object.entries(LOESUNG_TEXT) as [Loesung, string][];
+  readonly loesungFuer = loesungFuer;
 
   constructor() {
     effect(() => {
@@ -95,7 +101,7 @@ export class KundenGespraechComponent {
     if (!g) return;
     this.arbeitet.set(true);
     try {
-      await this.api.beenden(g.id, this.ergebnis, this.notiz);
+      await this.api.beenden(g.id, this.ergebnis, this.notiz, { loesung: this.loesung });
       this.ui.erfolg('Das Gespräch ist beendet und im Kontaktverlauf dokumentiert.');
       this.g.set(null);
       this.router.navigate([], { queryParams: { gespraech: null }, queryParamsHandling: 'merge', replaceUrl: true });

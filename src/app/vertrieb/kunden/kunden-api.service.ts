@@ -193,6 +193,17 @@ export interface Anruf {
   rufnummer: string; warteschlange: string; warteschlangeText?: string; eingereiht?: string; beginn?: string; ende?: string;
   wartezeitSek?: number; dauerSek?: number; wartetSek?: number; laeuftSek?: number; identifikationVersuche?: number; identifikationGesperrt?: boolean;
   identifiziert?: { am: string; merkmale: string }; weiterleitungen?: { zeitpunkt: string; ziel: string; von: string }[]; aufzeichnung: boolean;
+  leitfaden?: { artikelId: string; version: number; titel: string; schritte: number; erledigt: number[] };
+}
+
+/** Lösungsart eines Gesprächs (Gesprächskategorisierung, Modul 4). */
+export type Loesung = 'ERSTLOESUNG' | 'VORGANG' | 'RUECKRUF' | 'WEITERGELEITET' | 'OHNE';
+export const LOESUNG_TEXT: Record<Loesung, string> = { ERSTLOESUNG: 'Im Gespräch gelöst', VORGANG: 'Vorgang angelegt oder fortgeführt',
+  RUECKRUF: 'Rückruf vereinbart', WEITERGELEITET: 'An Fachabteilung weitergeleitet', OHNE: 'Ohne Lösung (abgebrochen, falsch verbunden)' };
+/** Vorbelegung der Lösungsart je Ergebnis; „Im Gespräch gelöst“ passt nur zu „Erledigt“. */
+export function loesungFuer(ergebnis: 'ERLEDIGT' | 'IN_BEARBEITUNG', bisher?: Loesung): Loesung {
+  if (ergebnis === 'ERLEDIGT') return bisher && bisher !== 'VORGANG' ? bisher : 'ERSTLOESUNG';
+  return bisher && bisher !== 'ERSTLOESUNG' ? bisher : 'VORGANG';
 }
 export interface Kurzkontakt {
   id: string; kanal: string; kanalText: string; richtung: 'EIN' | 'AUS'; eingang: string; betreff: string; status: string; statusText: string;
@@ -200,6 +211,7 @@ export interface Kurzkontakt {
 }
 export interface Kundenkontakt extends Kurzkontakt {
   absender: Absender;
+  loesung?: Loesung; loesungText?: string;
   inhalt?: string;
   anliegen: string;
   anliegenErkannt?: boolean;
@@ -364,7 +376,9 @@ export class KundenApi {
   identifizieren(id: string, daten: { kundenId: string; geburtsdatum: string; plz?: string; versichertennummer?: string }): Promise<Kontaktdetail> {
     return this.aktion(id, 'identifizierung', daten);
   }
-  beenden(id: string, ergebnis: 'ERLEDIGT' | 'IN_BEARBEITUNG', notiz?: string): Promise<Kontaktdetail> { return this.aktion(id, 'ende', { ergebnis, notiz: notiz ?? '' }); }
+  beenden(id: string, ergebnis: 'ERLEDIGT' | 'IN_BEARBEITUNG', notiz?: string, zusatz: { loesung?: Loesung; leitfaden?: { artikelId: string; version: number; erledigt: number[] } | null } = {}): Promise<Kontaktdetail> {
+    return this.aktion(id, 'ende', { ergebnis, notiz: notiz ?? '', ...(zusatz.loesung ? { loesung: zusatz.loesung } : {}), ...(zusatz.leitfaden ? { leitfaden: zusatz.leitfaden } : {}) });
+  }
 
   telefonie(): Promise<Telefonie> {
     return firstValueFrom(this.http.get<Telefonie>('/api/kundenservice/telefonie'));

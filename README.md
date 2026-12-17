@@ -217,6 +217,17 @@ Wissensredaktion (und die Teamleitung) legt Artikel und neue Fassungen an (`/ver
 reicht sie zur Freigabe ein und gibt Fassungen anderer frei (Vier-Augen-Prinzip) oder mit Begründung zurück; dazu Arbeitslisten für
 Entwürfe, Freigaben, fällige Überprüfungen, Meldungen und zurückgezogene Artikel.
 
+**Servicecenter** (`/vertrieb/servicecenter`, Kundenberatung, Servicecenter, Teamleitung, CRM-Administration): Service-Dashboard mit den
+Kennzahlen des Pflichtenhefts (eingehende und bearbeitete Kontakte, Ø Bearbeitungs- und Wartezeit, offene und überfällige Vorgänge,
+Erstlösungs- und Wiederkontaktquote, Service-Level gegen das Ziel) für heute, 7, 30 oder 90 Tage, Livestand der Warteschlangen,
+Verlauf je Tag (auch als Tabelle) und Teamwerten ab drei Mitgliedern. Oben setzt jede Mitarbeiterin und jeder Mitarbeiter den eigenen
+Status (Anrufe nur, wenn verfügbar). „Teams & Mitarbeitende“ zeigt Teams mit Standort, Abteilung und Teamleitung sowie Profile mit
+Rolle (nur Anzeige), Skills, Sprachen und Durchwahl; Teams und Ziele pflegt die CRM-Administration, Profile auch die eigene
+Teamleitung. Die Teamleitung verteilt nicht zugewiesene Vorgänge (mit Vorschlag) und bewertet Stichproben (Coaching nach festem
+Kriterienkatalog); die bewertete Person sieht die Bewertung und nimmt Stellung. Persönliche Kennzahlen sind eng begrenzt: nur selbst
+und die eigene Teamleitung, ohne Rangliste, ab 20 Kontakten, höchstens 90 Tage, mit Hinweis auf die Dienstvereinbarung. Im Telefonat
+führt ein Gesprächsleitfaden durch die Schritte, beim Beenden wird die Lösungsart erfasst.
+
 ## Partnerportal
 
 Externes Portal für Vertriebspartner und ihre Vermittler unter `/partnerportal`, mit eigener Shell, eigenen öffentlichen Seiten und

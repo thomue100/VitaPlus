@@ -43,6 +43,7 @@ import { ROLLEN_TEXT } from './vertrieb-api.service';
           <a routerLink="/vertrieb/kontakte" routerLinkActive="aktiv"><vp-symbol name="headset" [groesse]="16" /> Kontakte</a>
           <a routerLink="/vertrieb/vorgaenge" routerLinkActive="aktiv"><vp-symbol name="folder-open" [groesse]="16" /> Vorgänge</a>
         }
+        @if (kundenservice() || crmAdmin()) { <a routerLink="/vertrieb/servicecenter" routerLinkActive="aktiv"><vp-symbol name="gauge" [groesse]="16" /> Servicecenter</a> }
         @if (crmAdmin()) { <a routerLink="/vertrieb/einstellungen/vorgaenge" routerLinkActive="aktiv"><vp-symbol name="settings" [groesse]="16" /> Vorgangsmanagement</a> }
         @if (wissen()) { <a routerLink="/vertrieb/wissen" routerLinkActive="aktiv"><vp-symbol name="book-open-text" [groesse]="16" /> Wissen</a> }
         @if (protokoll()) { <a routerLink="/vertrieb/protokoll" routerLinkActive="aktiv"><vp-symbol name="scroll-text" [groesse]="16" /> Protokoll</a> }

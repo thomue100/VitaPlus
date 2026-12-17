@@ -17,6 +17,8 @@ const CRM_ADMIN = rollenGuard('CRM_ADMINISTRATOR');
 const WISSEN = rollenGuard('KUNDENBERATER', 'SERVICECENTER', 'TEAMLEITER', 'WISSENSREDAKTION', 'CRM_ADMINISTRATOR', 'VERTRIEB', 'AUSSENDIENST', 'VERTRIEBSLEITUNG',
   'PARTNERBETREUER', 'COMPLIANCE', 'ABRECHNUNG');
 const REDAKTION = rollenGuard('WISSENSREDAKTION', 'TEAMLEITER');
+/** Servicecenter: Dashboard, Teams und Mitarbeitende (Kundenservice und CRM-Administration) */
+const SERVICECENTER = rollenGuard('KUNDENBERATER', 'SERVICECENTER', 'TEAMLEITER', 'CRM_ADMINISTRATOR');
 /** Revisionsprotokoll */
 const PROTOKOLL = rollenGuard('AUDITOR', 'COMPLIANCE', 'VERTRIEBSLEITUNG');
 
@@ -61,6 +63,7 @@ export const VERTRIEB_ROUTES: Routes = [
       { path: 'vorgaenge/neu', title: 'Neuer Vorgang – VitaSale', canActivate: [KUNDENSERVICE], canDeactivate: [ungespeichertGuard], loadComponent: () => import('./vorgaenge/vorgang-neu.component').then(m => m.VorgangNeuComponent) },
       { path: 'vorgaenge/:id', title: 'Vorgang – VitaSale', canActivate: [KUNDENSERVICE], loadComponent: () => import('./vorgaenge/vorgang-detail.component').then(m => m.VorgangDetailComponent) },
       { path: 'einstellungen/vorgaenge', title: 'Einstellungen Vorgangsmanagement – VitaSale', canActivate: [CRM_ADMIN], loadComponent: () => import('./vorgaenge/vorgangs-einstellungen.component').then(m => m.VorgangsEinstellungenComponent) },
+      { path: 'servicecenter', title: 'Servicecenter – VitaSale', canActivate: [SERVICECENTER], loadComponent: () => import('./servicecenter/servicecenter.component').then(m => m.ServicecenterComponent) },
       { path: 'wissen', title: 'Wissen – VitaSale', canActivate: [WISSEN], loadComponent: () => import('./wissen/wissen.component').then(m => m.WissenComponent) },
       { path: 'wissen/neu', title: 'Neuer Wissensartikel – VitaSale', canActivate: [REDAKTION], canDeactivate: [ungespeichertGuard], loadComponent: () => import('./wissen/artikel-editor.component').then(m => m.ArtikelEditorComponent) },
       { path: 'wissen/:id', title: 'Wissensartikel – VitaSale', canActivate: [WISSEN], loadComponent: () => import('./wissen/artikel.component').then(m => m.ArtikelComponent) },
