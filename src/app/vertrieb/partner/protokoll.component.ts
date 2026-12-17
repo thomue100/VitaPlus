@@ -73,7 +73,7 @@ export class ProtokollComponent implements OnInit {
   readonly fehler = signal<string | null>(null);
   readonly pruefung = signal<{ intakt: boolean; eintraege: number; fehlerAb?: number } | null>(null);
   readonly rollen = MITARBEITERROLLEN as Record<string, string>;
-  readonly objekte: [string, string][] = [['PARTNER', 'Partner'], ['VERMITTLER', 'Vermittler'], ['VERTRAG', 'Vertrag'], ['BETREUUNG', 'Betreuung'], ['PARTNERTYP', 'Partnertyp'], ['KUNDE', 'Kunde (360°)'], ['KONTAKT', 'Kontakt (Kontaktcenter)'], ['RUECKRUF', 'Rückruf'], ['VORGANG', 'Vorgang (Kundenservice)'], ['VORGANGSKONFIGURATION', 'Konfiguration Vorgangsmanagement'], ['WISSENSARTIKEL', 'Wissensartikel'], ['SERVICECENTER', 'Servicecenter']];
+  readonly objekte: [string, string][] = [['PARTNER', 'Partner'], ['VERMITTLER', 'Vermittler'], ['VERTRAG', 'Vertrag'], ['BETREUUNG', 'Betreuung'], ['PARTNERTYP', 'Partnertyp'], ['KUNDE', 'Kunde (360°)'], ['KONTAKT', 'Kontakt (Kontaktcenter)'], ['RUECKRUF', 'Rückruf'], ['VORGANG', 'Vorgang (Kundenservice)'], ['VORGANGSKONFIGURATION', 'Konfiguration Vorgangsmanagement'], ['WISSENSARTIKEL', 'Wissensartikel'], ['SERVICECENTER', 'Servicecenter'], ['BESCHWERDE', 'Beschwerde']];
   readonly aktionen: [string, string][] = [['ANGESEHEN', 'Angesehen'], ['HINWEIS', 'Interner Hinweis'], ['WIDERRUF', 'Widerruf erfasst'], ['BESTAND', 'Bestandssystem (Demo)'], ['ANGELEGT', 'Angelegt'], ['GEAENDERT', 'Geändert'], ['STATUS', 'Statuswechsel'], ['PRUEFUNG', 'Prüfung'], ['NACHWEIS', 'Nachweis'],
     ['VERMITTLUNG_ABGELEHNT', 'Vermittlung abgelehnt'], ['VERTRAG_ENTWURF', 'Vertragsentwurf'], ['VERTRAG_EINREICHEN', 'Vertrag eingereicht'], ['VERTRAG_FREIGEBEN', 'Vertrag freigegeben'],
     ['VERTRAG_ABLEHNEN', 'Vertrag abgelehnt'], ['VERTRAG_KUENDIGEN', 'Vertrag gekündigt'], ['BETREUUNG', 'Betreuung'], ['ERLEDIGT', 'Erledigt'], ['ERINNERUNG', 'Erinnerung'], ['SYSTEM', 'System'],
@@ -87,7 +87,8 @@ export class ProtokollComponent implements OnInit {
     ['AUSWERTUNG_ABGERUFEN', 'Persönliche Kennzahlen abgerufen'], ['BEWERTUNG_ANGELEGT', 'Gesprächsbewertung angelegt'], ['BEWERTUNG_KENNTNIS', 'Bewertung zur Kenntnis genommen'],
     ['FASSUNG_ANGELEGT', 'Neue Fassung'], ['ENTWURF_GEAENDERT', 'Entwurf bearbeitet'], ['EINGEREICHT', 'Zur Freigabe eingereicht'], ['FREIGEGEBEN', 'Freigegeben'],
     ['ZURUECKGEWIESEN', 'Zur Überarbeitung zurückgegeben'], ['VERWORFEN', 'Entwurf verworfen'], ['GEPRUEFT', 'Überprüfung bestätigt'], ['ZURUECKGEZOGEN', 'Zurückgezogen'],
-    ['REAKTIVIERT', 'Wieder veröffentlicht'], ['GEMELDET', 'Als veraltet gemeldet'], ['MELDUNG_ERLEDIGT', 'Meldung erledigt']];
+    ['REAKTIVIERT', 'Wieder veröffentlicht'], ['GEMELDET', 'Als veraltet gemeldet'], ['MELDUNG_ERLEDIGT', 'Meldung erledigt'],
+    ['GEAENDERT', 'Angaben geändert'], ['EINGANG_BESTAETIGT', 'Eingang bestätigt'], ['LOESUNG', 'Lösung dokumentiert'], ['WEITERGEGEBEN', 'An die Teamleitung weitergegeben']];
   f: ProtokollFilter = {};
 
   async ngOnInit() {

@@ -2,6 +2,8 @@ import { ChangeDetectionStrategy, ChangeDetectorRef, Component, computed, inject
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { HatUngespeicherteAenderungen } from '../../core/services/guards';
+import { SitzungService } from '../../core/services/sitzung.service';
+import { Beschwerdekataloge, BeschwerdenApi } from '../beschwerden/beschwerden-api.service';
 import { UiService } from '../../core/services/ui.service';
 import { SymbolComponent } from '../../shared/symbol.component';
 import { KundenApi, KundenVorgang } from '../kunden/kunden-api.service';
@@ -50,6 +52,28 @@ import { VORGANG_STIL } from './vorgang-stil';
         @if (f()['titel']) { <span id="vn-titel-f" class="feldfehler">{{ f()['titel'] }}</span> }</div>
       <div class="feld"><label for="vn-text">Beschreibung</label>
         <textarea id="vn-text" name="beschreibung" rows="3" [(ngModel)]="d.beschreibung" (ngModelChange)="geaendert = true" [maxlength]="katalog()?.grenzen?.text ?? 5000"></textarea></div>
+      @if (istBeschwerde()) {
+        <fieldset class="beschwerdefelder">
+          <legend>Beschwerde</legend>
+          <div class="zwei">
+            <div class="feld"><label for="vn-kategorie">Kategorie</label>
+              <select id="vn-kategorie" name="kategorie" [(ngModel)]="d.kategorie" [attr.aria-invalid]="f()['kategorie'] ? true : null">
+                <option value="">später festlegen</option>
+                @for (x of liste('kategorien'); track x[0]) { <option [value]="x[0]">{{ x[1] }}</option> }</select>
+              @if (f()['kategorie']) { <span class="feldfehler">{{ f()['kategorie'] }}</span> }</div>
+            <div class="feld"><label for="vn-kanal">Eingangskanal</label>
+              <select id="vn-kanal" name="kanal" [(ngModel)]="d.kanal" aria-describedby="vn-kanal-h">
+                <option value="">{{ d.kontaktId ? 'wie der Kontakt' : 'Bitte wählen' }}</option>
+                @for (x of liste('kanaele'); track x[0]) { <option [value]="x[0]">{{ x[1] }}</option> }</select>
+              <span id="vn-kanal-h" class="klein leise">Eingangsbestätigung binnen {{ bk()?.grenzen?.bestaetigungArbeitstage ?? 2 }} Arbeitstagen.</span></div>
+          </div>
+          <label class="haken"><input type="checkbox" id="vn-aufsicht" name="aufsicht" [(ngModel)]="d.aufsicht" /> Über die Aufsichtsbehörde eingegangen (Priorität mindestens Hoch)</label>
+          @if (frueher().length) {
+            <p class="klein warn-t" id="vn-wiederholung">Wiederholungsbeschwerde: {{ frueher().length }} frühere Beschwerde(n) in {{ bk()?.grenzen?.wiederholungMonate ?? 12 }} Monaten
+              ({{ frueher().join(', ') }}) – Priorität mindestens Hoch.</p>
+          }
+        </fieldset>
+      }
       <div class="drei">
         <div class="feld"><label for="vn-prio">Priorität</label>
           <select id="vn-prio" name="prioritaet" [(ngModel)]="d.prioritaet">
@@ -79,6 +103,9 @@ import { VORGANG_STIL } from './vorgang-stil';
     .neu { max-width: 60rem; }
     .mit-knopf { display: flex; gap: .4rem; }
     .mit-knopf input { flex: 1; }
+    .beschwerdefelder { border: 1px solid var(--vp-rand); border-radius: 8px; padding: .5rem .75rem .25rem; margin: 0 0 .5rem; }
+    .beschwerdefelder legend { font-weight: 600; padding: 0 .3rem; }
+    .haken { display: flex; gap: .4rem; align-items: center; margin: .25rem 0 .5rem; }
   `],
 })
 export class VorgangNeuComponent implements OnInit, HatUngespeicherteAenderungen {
@@ -88,6 +115,8 @@ export class VorgangNeuComponent implements OnInit, HatUngespeicherteAenderungen
   private router = inject(Router);
   private ui = inject(UiService);
   private cdr = inject(ChangeDetectorRef);
+  private sitzung = inject(SitzungService);
+  private beschwerden = inject(BeschwerdenApi);
 
   readonly katalog = signal<Vorgangskataloge | null>(null);
   readonly person = signal<string | null>(null);
@@ -96,28 +125,47 @@ export class VorgangNeuComponent implements OnInit, HatUngespeicherteAenderungen
   readonly f = signal<Record<string, string>>({});
   readonly arbeitet = signal(false);
   readonly artCode = signal('');
+  readonly bk = signal<Beschwerdekataloge | null>(null);
+  readonly frueher = signal<string[]>([]);
+  /** Das Beschwerdemanagement hat keine 360°-Sicht; es prüft die Person über die Beschwerde-Schnittstelle. */
+  readonly bm = computed(() => this.sitzung.benutzer()?.rolle === 'BESCHWERDEMANAGEMENT');
+  readonly istBeschwerde = computed(() => this.artCode() === 'BESCHWERDE');
   geaendert = false;
   private gespeichert = false;
-  d: NeuerVorgang = { kundenId: '', art: '', titel: '', beschreibung: '', prioritaet: 'NORMAL', abteilung: '', bearbeiterId: '', fachvorgangId: '', kontaktId: '' };
+  d: NeuerVorgang = { kundenId: '', art: '', titel: '', beschreibung: '', prioritaet: 'NORMAL', abteilung: '', bearbeiterId: '', fachvorgangId: '', kontaktId: '',
+    kategorie: '', kanal: '', aufsicht: false };
 
   readonly arten = computed(() => (this.katalog()?.arten ?? []).filter(a => a.aktiv));
   readonly art = computed(() => this.arten().find(a => a.code === this.artCode()) ?? null);
   readonly prioListe = computed(() => Object.entries(this.katalog()?.prioritaeten ?? {}));
   readonly abtListe = computed(() => Object.entries(this.katalog()?.abteilungen ?? {}));
-  readonly zuweisbar = computed(() => (this.katalog()?.mitarbeitende ?? []).filter(m => !this.art()?.leistungsbezug || m.leistungsbezug));
-  readonly zurueck = computed(() => this.d.kundenId && this.route.snapshot.queryParamMap.get('kunde') ? ['/vertrieb/kunden', this.d.kundenId] : ['/vertrieb/vorgaenge']);
+  readonly zuweisbar = computed(() => (this.katalog()?.mitarbeitende ?? []).filter(m => (!this.art()?.leistungsbezug || m.leistungsbezug) && (!m.nurBeschwerden || this.istBeschwerde())));
+  readonly zurueck = computed(() => this.bm() ? ['/vertrieb/beschwerden'] : this.d.kundenId && this.route.snapshot.queryParamMap.get('kunde') ? ['/vertrieb/kunden', this.d.kundenId] : ['/vertrieb/vorgaenge']);
 
   ngOnInit() {
     const q = this.route.snapshot.queryParamMap;
     this.d.kundenId = q.get('kunde') ?? '';
     this.d.kontaktId = q.get('kontakt') ?? '';
-    this.api.kataloge().then(k => { this.katalog.set(k); this.d.abteilung = Object.keys(k.abteilungen)[0] ?? ''; this.cdr.markForCheck(); })
-      .catch(e => this.fehler.set(fehlerAus(e).text));
+    const art = q.get('art') ?? '';
+    const fach = q.get('fach') ?? '';
+    this.api.kataloge().then(k => {
+      this.katalog.set(k);
+      this.d.abteilung = Object.keys(k.abteilungen)[0] ?? '';
+      const vorwahl = art || (this.bm() ? 'BESCHWERDE' : '');
+      if (vorwahl && k.arten.some(a => a.code === vorwahl && a.aktiv)) { this.d.art = vorwahl; this.artGewaehlt(); this.geaendert = false; }
+      if (fach) this.d.fachvorgangId = fach;
+      this.cdr.markForCheck();
+    }).catch(e => this.fehler.set(fehlerAus(e).text));
+    this.beschwerden.uebersicht().then(k => { this.bk.set(k); this.cdr.markForCheck(); }).catch(() => undefined);
     if (this.d.kundenId) this.personLaden();
   }
 
   ungespeichert() {
     return this.geaendert && !this.gespeichert;
+  }
+
+  liste(art: 'kategorien' | 'kanaele'): [string, string][] {
+    return Object.entries(this.bk()?.kataloge?.[art] ?? {});
   }
 
   workflowName(code: string) {
@@ -136,14 +184,26 @@ export class VorgangNeuComponent implements OnInit, HatUngespeicherteAenderungen
     const id = this.d.kundenId.trim();
     if (!id) { this.f.set({ kundenId: 'Bitte geben Sie die Kunden-ID an.' }); return; }
     try {
-      const u = await this.kunden.uebersicht(id);
-      const s = u.stammdaten;
-      this.person.set(s ? `${s.vorname} ${s.nachname}` : id);
-      this.fachvorgaenge.set(u.vorgaenge?.offen ?? []);
+      if (this.bm()) {
+        const p = await this.beschwerden.person(id);
+        this.person.set(p.name);
+        this.fachvorgaenge.set(p.fachvorgaenge as KundenVorgang[]);
+        this.frueher.set(p.beschwerden.map(b => b.nummer));
+      } else {
+        const u = await this.kunden.uebersicht(id);
+        const s = u.stammdaten;
+        this.person.set(s ? `${s.vorname} ${s.nachname}` : id);
+        this.fachvorgaenge.set(u.vorgaenge?.offen ?? []);
+        const grenze = new Date();
+        grenze.setMonth(grenze.getMonth() - (this.bk()?.grenzen?.wiederholungMonate ?? 12));
+        this.frueher.set([...(u.servicevorgaenge?.offen ?? []), ...(u.servicevorgaenge?.abgeschlossen ?? [])]
+          .filter(x => x.art === 'BESCHWERDE' && new Date(x.erstellt) >= grenze).map(x => x.nummer));
+      }
       this.f.update(x => { const { kundenId, ...rest } = x; return rest; });
     } catch (e) {
       this.person.set(null);
       this.fachvorgaenge.set([]);
+      this.frueher.set([]);
       this.f.update(x => ({ ...x, kundenId: fehlerAus(e).text }));
     }
     this.cdr.markForCheck();
@@ -154,7 +214,8 @@ export class VorgangNeuComponent implements OnInit, HatUngespeicherteAenderungen
     this.fehler.set(null);
     this.arbeitet.set(true);
     try {
-      const v = await this.api.anlegen({ ...this.d, kundenId: this.d.kundenId.trim() });
+      const { kategorie, kanal, aufsicht, ...rest } = this.d;
+      const v = await this.api.anlegen({ ...rest, kundenId: this.d.kundenId.trim(), ...(this.istBeschwerde() ? { kategorie, kanal, aufsicht } : {}) });
       this.gespeichert = true;
       this.ui.erfolg(`Vorgang ${v.nummer} angelegt.`);
       this.router.navigate(['/vertrieb/vorgaenge', v.id]);
@@ -162,7 +223,7 @@ export class VorgangNeuComponent implements OnInit, HatUngespeicherteAenderungen
       const x = fehlerAus(e);
       if (Object.keys(x.felder).length) this.f.set(x.felder); else this.fehler.set(x.text);
       const erstes = Object.keys(x.felder)[0];
-      const ziel = { kundenId: 'vn-kunde', art: 'vn-art', titel: 'vn-titel', bearbeiterId: 'vn-bearb', abteilung: 'vn-abt', prioritaet: 'vn-prio' }[erstes ?? ''];
+      const ziel = { kundenId: 'vn-kunde', art: 'vn-art', kategorie: 'vn-kategorie', titel: 'vn-titel', bearbeiterId: 'vn-bearb', abteilung: 'vn-abt', prioritaet: 'vn-prio' }[erstes ?? ''];
       if (ziel) setTimeout(() => document.getElementById(ziel)?.focus());
     } finally {
       this.arbeitet.set(false);

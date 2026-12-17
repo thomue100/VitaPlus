@@ -59,6 +59,7 @@ const GESCHAEFTSSTELLE: Routes = [
       { path: 'pflege', title: 'Pflege – VitaPlus', loadComponent: () => import('./pages/versicherte/pflege.component').then(m => m.PflegeComponent) },
       { path: 'postfach', title: 'Postfach – VitaPlus', loadComponent: () => import('./pages/versicherte/postfach-seiten').then(m => m.PostfachComponent) },
       { path: 'postfach/neu', title: 'Neue Nachricht – VitaPlus', canDeactivate: [ungespeichertGuard], loadComponent: () => import('./pages/versicherte/postfach-seiten').then(m => m.NachrichtSchreibenComponent) },
+      { path: 'befragung/:id', title: 'Befragung – VitaPlus', loadComponent: () => import('./pages/versicherte/befragung.component').then(m => m.BefragungComponent) },
       { path: 'postfach/:id', title: 'Nachricht – VitaPlus', loadComponent: () => import('./pages/versicherte/postfach-seiten').then(m => m.NachrichtComponent) },
       { path: 'dokumente', title: 'Dokumente – VitaPlus', loadComponent: () => import('./pages/versicherte/dokumente.component').then(m => m.DokumenteComponent) },
       { path: 'vorgaenge', title: 'Meine Vorgänge – VitaPlus', loadComponent: () => import('./pages/versicherte/vorgang-seiten').then(m => m.VorgaengeComponent) },

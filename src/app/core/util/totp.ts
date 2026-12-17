@@ -42,6 +42,7 @@ export const DEMO_TOTP: Record<string, string> = {
   'thomas.reuter@vitaplus.de': 'VitaPlusDemo-Thomas1',
   'carina.wolff@vitaplus.de': 'VitaPlusDemo-Carina1',
   'jana.koehler@vitaplus.de': 'VitaPlusDemo-Jana-01',
+  'sabine.krause@vitaplus.de': 'VitaPlusDemo-Krause1',
 };
 
 /** Sekunden, bis der aktuelle Code wechselt. */

@@ -102,6 +102,7 @@ export class PostfachComponent implements OnInit {
           <ul class="liste-ohne">@for (a of n.anhaenge; track a.id) { <li><vp-symbol name="file-text" [groesse]="16" /> <button class="btn link" type="button" (click)="anhang(a)">{{ a.name }}</button> <span class="klein leise">({{ a.groesseBytes | groesse }})</span></li> }</ul>
         }
         @if (n.vorgangId) { <p><a [routerLink]="['/vorgaenge', n.vorgangId]">Zum zugehörigen Vorgang</a></p> }
+        @if (n.verweis?.pfad?.startsWith('/')) { <p><a class="btn primaer klein" [routerLink]="n.verweis!.pfad">{{ n.verweis!.text }}</a></p> }
         <div class="aktionen">
           @if (n.kategorie !== 'SYSTEM' && n.ordner !== 'GESENDET') { <a class="btn primaer" routerLink="/postfach/neu" [queryParams]="{ antwort: n.id }">Antworten</a> }
           <button class="btn" type="button" (click)="ungelesen()">Als ungelesen markieren</button>

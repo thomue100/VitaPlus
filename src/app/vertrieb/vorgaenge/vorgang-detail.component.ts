@@ -6,6 +6,7 @@ import { UiService } from '../../core/services/ui.service';
 import { DatumPipe } from '../../shared/pipes';
 import { SymbolComponent } from '../../shared/symbol.component';
 import { PassendesWissenComponent } from '../wissen/passendes-wissen.component';
+import { BeschwerdeBereichComponent } from '../beschwerden/beschwerde-bereich.component';
 import { fehlerAus, VS_STIL } from '../vertrieb-bausteine';
 import { fristText, VorgaengeApi, Vorgangsdetail, Vorgangskataloge } from './vorgaenge-api.service';
 import { VORGANG_STIL } from './vorgang-stil';
@@ -17,7 +18,7 @@ import { VORGANG_STIL } from './vorgang-stil';
  */
 @Component({
   selector: 'vs-vorgang-detail',
-  imports: [FormsModule, RouterLink, DatumPipe, SymbolComponent, PassendesWissenComponent],
+  imports: [FormsModule, RouterLink, DatumPipe, SymbolComponent, PassendesWissenComponent, BeschwerdeBereichComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (fehler()) { <div class="hinweis fehler" role="alert">{{ fehler() }}</div> }
@@ -46,7 +47,7 @@ import { VORGANG_STIL } from './vorgang-stil';
           <section class="vs-box" aria-labelledby="vd-eckdaten">
             <h2 id="vd-eckdaten">Eckdaten</h2>
             <dl class="werte">
-              <dt>Person</dt><dd><a [routerLink]="['/vertrieb/kunden', v.kundenId]">{{ v.kundenName }}</a> <span class="leise">· {{ v.kundenId }}</span></dd>
+              <dt>Person</dt><dd>@if (kundensicht()) { <a [routerLink]="['/vertrieb/kunden', v.kundenId]">{{ v.kundenName }}</a> } @else { {{ v.kundenName }} } <span class="leise">· {{ v.kundenId }}</span></dd>
               <dt>Vorgangsart</dt><dd>{{ v.artText }}@if (v.leistungsbezug) { <span class="leise"> · mit Leistungsbezug</span> }</dd>
               @if (v.rechtsgrundlage) { <dt>Grundlage</dt><dd>{{ v.rechtsgrundlage }}</dd> }
               <dt>Zuständig</dt><dd id="vd-zustaendig"><strong>{{ v.bearbeiter || 'nicht zugewiesen' }}</strong> · {{ v.abteilungText }}</dd>
@@ -54,11 +55,13 @@ import { VORGANG_STIL } from './vorgang-stil';
               <dt>Frist</dt><dd id="vd-frist">{{ v.frist | datum }}@if (frist(); as f) { · <span [class.rot]="v.ueberfaellig">{{ f }}</span> }
                 @if (v.fristManuell) { <span class="leise klein"> (von der Teamleitung gesetzt)</span> }
                 @else if (v.grundfrist) { <span class="leise klein"> ({{ v.grundfrist }} Arbeitstage je Art, angepasst an die Priorität)</span> }</dd>
-              <dt>Angelegt</dt><dd>{{ v.erstellt | datum: true }} von {{ v.erstelltVon }}@if (v.quelle) { · aus Kontakt <a [routerLink]="['/vertrieb/kontakte', v.quelle.kontaktId]">{{ v.quelle.kontaktId }}</a> }</dd>
+              <dt>Angelegt</dt><dd>{{ v.erstellt | datum: true }} von {{ v.erstelltVon }}@if (v.quelle) { · aus Kontakt @if (kundensicht()) { <a [routerLink]="['/vertrieb/kontakte', v.quelle.kontaktId]">{{ v.quelle.kontaktId }}</a> } @else { {{ v.quelle.kontaktId }} } }</dd>
               @if (v.wiedervorlage) { <dt>Wiedervorlage</dt><dd [class.warn-t]="v.wiedervorlageFaellig">{{ v.wiedervorlage.datum | datum }} – {{ v.wiedervorlage.text }}</dd> }
             </dl>
             @if (v.beschreibung) { <p class="beschreibung">{{ v.beschreibung }}</p> }
           </section>
+
+          @if (v.beschwerde) { <vs-beschwerde-bereich [vorgang]="v" (geaendert)="setzen($event)" /> }
 
           @if (v.rechte.bearbeiten) {
             <section class="vs-box" aria-labelledby="vd-bearb">
@@ -132,6 +135,7 @@ import { VORGANG_STIL } from './vorgang-stil';
                 <div class="feld"><label for="vd-vermerk">Abschlussvermerk</label>
                   <textarea id="vd-vermerk" name="vermerk" rows="2" [(ngModel)]="eingabe.vermerk" [attr.aria-invalid]="f()['vermerk'] ? true : null"></textarea>
                   @if (f()['vermerk']) { <span class="feldfehler">{{ f()['vermerk'] }}</span> }</div>
+                @if (v.beschwerde?.fehlt?.length) { <p class="klein warn-t">Vor dem Abschluss bitte unter „Beschwerde“ ergänzen: {{ v.beschwerde!.fehlt.join(', ') }}.</p> }
                 <button type="submit" class="btn klein" [disabled]="arbeitet()"><vp-symbol name="circle-check" [groesse]="15" /> Vorgang abschließen</button>
               </form>
             </section>
@@ -325,6 +329,8 @@ export class VorgangDetailComponent implements OnInit {
   readonly f = signal<Record<string, string>>({});
   readonly arbeitet = signal(false);
   readonly ich = computed(() => this.sitzung.benutzer()?.id ?? '');
+  /** Versichertenübersicht und Kontakte: nicht für das Beschwerdemanagement */
+  readonly kundensicht = computed(() => this.sitzung.benutzer()?.rolle !== 'BESCHWERDEMANAGEMENT');
   eingabe = this.leer(null);
 
   readonly frist = computed(() => { const v = this.v(); return v ? fristText(v) : ''; });
@@ -353,7 +359,7 @@ export class VorgangDetailComponent implements OnInit {
     };
   }
 
-  private setzen(v: Vorgangsdetail) {
+  setzen(v: Vorgangsdetail) {
     this.v.set(v);
     this.eingabe = this.leer(v);
   }

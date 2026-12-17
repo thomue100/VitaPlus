@@ -81,6 +81,7 @@ Alle Aufrufe an `/api/**` gehen an das Backend. Daten, Sitzungen und hochgeladen
 | VitaSale – Teamleitung Kundenservice | thomas.reuter@vitaplus.de | Teamleitung#Thomas1 | `KZUXIYKQNR2XGRDFNVXS2VDIN5WWC4ZR` |
 | VitaSale – CRM-Administration | carina.wolff@vitaplus.de | CrmAdmin#Carina1 | `KZUXIYKQNR2XGRDFNVXS2Q3BOJUW4YJR` |
 | VitaSale – Wissensredaktion | jana.koehler@vitaplus.de | Wissen#Jana1 | `KZUXIYKQNR2XGRDFNVXS2STBNZQS2MBR` |
+| VitaSale – Beschwerdemanagement | sabine.krause@vitaplus.de | Beschwerde#Sabine1 | `KZUXIYKQNR2XGRDFNVXS2S3SMF2XGZJR` |
 | Partnerportal – Unternehmen P-1001 | c.reuter@finanzberatung-rhein.example | Portal#Claudia1 | `KZUXIYKQNR2XGRDFNVXS2Q3MMF2WI2LB` |
 | Partnerportal – Vermittler VM-1001 | s.lorenz@finanzberatung-rhein.example | Portal#Stefan1 | `KZUXIYKQNR2XGRDFNVXS2U3UMVTGC3RR` |
 | Partnerportal – Einzelvermittlerin P-1008 | petra.lange@example.de | Portal#Petra1 | `KZUXIYKQNR2XGRDFNVXS2UDFORZGCTBR` |
@@ -227,6 +228,17 @@ Teamleitung. Die Teamleitung verteilt nicht zugewiesene Vorgänge (mit Vorschlag
 Kriterienkatalog); die bewertete Person sieht die Bewertung und nimmt Stellung. Persönliche Kennzahlen sind eng begrenzt: nur selbst
 und die eigene Teamleitung, ohne Rangliste, ab 20 Kontakten, höchstens 90 Tage, mit Hinweis auf die Dienstvereinbarung. Im Telefonat
 führt ein Gesprächsleitfaden durch die Schritte, beim Beenden wird die Lösungsart erfasst.
+
+**Beschwerden** (`/vertrieb/beschwerden`, Beschwerdemanagement und Teamleitung): Beschwerden sind Vorgänge der Art „Beschwerde“
+mit Nummer, Zuständigkeit und Status. Das Cockpit zeigt offene Beschwerden mit Fristen (Eingangsbestätigung binnen zwei Arbeitstagen,
+Antwortfrist), Eskalationen, Wiederholungs- und Aufsichtsbeschwerden sowie noch nicht erfasste Beschwerden aus Kontakten und dem
+Portal („Als Beschwerde erfassen“ öffnet `/vertrieb/vorgaenge/neu` vorbelegt). In der Vorgangsansicht stehen Kategorie, Kanal,
+Aufsicht, Ursache mit Notiz, Verbesserungsmaßnahme, Eingangsbestätigung und Lösung; abgeschlossen wird erst, wenn Kategorie,
+Ursache, Ergebnis und Lösung vorliegen. Danach lädt das Postfach freiwillig zur Zufriedenheitsbefragung ein (`/befragung/:id`,
+1–5 Sterne, 30 Tage, ohne Personenbezug). Der Qualitätsbericht (`?ansicht=BERICHT`) zeigt Eingang und Abschluss je Monat (Diagramm
+und Tabelle), Quoten, Fristtreue, Kategorien, Kanäle, Ursachen, Ergebnisse, Maßnahmen und die Zufriedenheit erst ab fünf Antworten –
+ohne Werte je Mitarbeiterin oder Mitarbeiter. Betrifft eine Beschwerde eine Person, sieht den Namen nur das Beschwerdemanagement; es
+gibt ihn einmal an die zuständige Teamleitung weiter. Das Beschwerdemanagement sieht nur Beschwerden und keine 360°-Sicht.
 
 ## Partnerportal
 

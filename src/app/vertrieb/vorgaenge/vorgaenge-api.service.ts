@@ -1,6 +1,7 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
+import type { Beschwerdeangaben } from '../beschwerden/beschwerden-api.service';
 
 /** VitaSale Modul 3: Vorgangs- und Fallmanagement (/api/kundenservice/vorgaenge). */
 
@@ -17,7 +18,7 @@ export interface Workflow { code: string; name: string; schritte: Workflowschrit
 export interface Eskalationsregel {
   id: string; name: string; aktiv: boolean; bedingung: string; wert: number; stufe: number; prioritaetErhoehen: boolean; prioritaetAb?: string; arten: string[];
 }
-export interface Mitarbeiterin { id: string; name: string; rolle: string; leistungsbezug: boolean }
+export interface Mitarbeiterin { id: string; name: string; rolle: string; leistungsbezug: boolean; nurBeschwerden?: boolean }
 
 export interface Vorgangskataloge {
   arten: Vorgangsart[]; workflows: Workflow[]; prioritaeten: Record<string, string>; abteilungen: Record<string, string>;
@@ -52,12 +53,16 @@ export interface Vorgangsdetail extends Vorgangskurz {
   eskalationen: Eskalation[]; wiedereroeffnungen: { am: string; von: string; grund: string }[];
   kontakte: { id: string; kanal: string; kanalText: string; richtung: string; eingang: string; betreff: string; statusText: string }[];
   mitarbeitende: Mitarbeiterin[];
+  /** Nur bei Beschwerden (Modul 6) */
+  beschwerde?: Beschwerdeangaben;
   rechte: { bearbeiten: boolean; teamleitung: boolean; fristAendern: boolean; quittieren: boolean; wiedereroeffnen: boolean };
 }
 export interface Vorgangsliste { ansicht: Ansicht; vorgaenge: Vorgangskurz[]; zaehler: Record<Ansicht, number>; aufgaben: Vorgangsaufgabe[] }
 export interface NeuerVorgang {
   kundenId: string; art: string; titel: string; beschreibung: string; prioritaet: Prioritaet; abteilung: string; bearbeiterId: string;
   fachvorgangId: string; kontaktId: string;
+  /** Beschwerden: Kategorie, Eingangskanal, über die Aufsichtsbehörde */
+  kategorie?: string; kanal?: string; aufsicht?: boolean;
 }
 export interface VorgangFilter { ansicht?: string; art?: string; prioritaet?: string; abteilung?: string; bearbeiter?: string; q?: string }
 

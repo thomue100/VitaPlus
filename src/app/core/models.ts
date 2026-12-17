@@ -3,14 +3,14 @@
  * Alle Daten sind fiktiv; sie liegen im Backend.
  */
 
-export type Rolle = 'VERSICHERTER' | 'SACHBEARBEITER' | 'ADMIN' | 'VERTRIEB' | 'AUSSENDIENST' | 'VERTRIEBSLEITUNG' | 'PARTNERBETREUER' | 'COMPLIANCE' | 'AUDITOR' | 'ABRECHNUNG' | 'EXTERNER_PARTNER' | 'EXTERNER_VERMITTLER' | 'KUNDENBERATER' | 'SERVICECENTER' | 'TEAMLEITER' | 'CRM_ADMINISTRATOR' | 'WISSENSREDAKTION';
+export type Rolle = 'VERSICHERTER' | 'SACHBEARBEITER' | 'ADMIN' | 'VERTRIEB' | 'AUSSENDIENST' | 'VERTRIEBSLEITUNG' | 'PARTNERBETREUER' | 'COMPLIANCE' | 'AUDITOR' | 'ABRECHNUNG' | 'EXTERNER_PARTNER' | 'EXTERNER_VERMITTLER' | 'KUNDENBERATER' | 'SERVICECENTER' | 'TEAMLEITER' | 'CRM_ADMINISTRATOR' | 'WISSENSREDAKTION' | 'BESCHWERDEMANAGEMENT';
 
 /** Rollen mit Leads und Pipeline (VitaSale) */
 export const VERTRIEBSROLLEN: readonly Rolle[] = ['VERTRIEB', 'AUSSENDIENST', 'VERTRIEBSLEITUNG'];
 /** Rollen mit Partnermanagement (VitaSale); der Auditor liest nur Protokolle */
 export const PARTNERROLLEN: readonly Rolle[] = ['PARTNERBETREUER', 'COMPLIANCE', 'VERTRIEBSLEITUNG', 'AUDITOR'];
 /** Alle Rollen des internen Bereichs VitaSale */
-export const VITASALE_ROLLEN: readonly Rolle[] = ['VERTRIEB', 'AUSSENDIENST', 'VERTRIEBSLEITUNG', 'PARTNERBETREUER', 'COMPLIANCE', 'AUDITOR', 'ABRECHNUNG', 'KUNDENBERATER', 'SERVICECENTER', 'TEAMLEITER', 'CRM_ADMINISTRATOR', 'WISSENSREDAKTION'];
+export const VITASALE_ROLLEN: readonly Rolle[] = ['VERTRIEB', 'AUSSENDIENST', 'VERTRIEBSLEITUNG', 'PARTNERBETREUER', 'COMPLIANCE', 'AUDITOR', 'ABRECHNUNG', 'KUNDENBERATER', 'SERVICECENTER', 'TEAMLEITER', 'CRM_ADMINISTRATOR', 'WISSENSREDAKTION', 'BESCHWERDEMANAGEMENT'];
 /** Rollen, die Wissensartikel lesen (alle internen außer dem Auditor) */
 export const WISSENSROLLEN: readonly Rolle[] = ['KUNDENBERATER', 'SERVICECENTER', 'TEAMLEITER', 'WISSENSREDAKTION', 'CRM_ADMINISTRATOR', 'VERTRIEB', 'AUSSENDIENST',
   'VERTRIEBSLEITUNG', 'PARTNERBETREUER', 'COMPLIANCE', 'ABRECHNUNG'];
@@ -22,7 +22,7 @@ export const GEBIETSROLLEN: readonly Rolle[] = ['VERTRIEB', 'AUSSENDIENST', 'PAR
 export const MITARBEITERROLLEN: Partial<Record<Rolle, string>> = { SACHBEARBEITER: 'Sachbearbeitung', ADMIN: 'Administration', VERTRIEB: 'Vertrieb (Innendienst)',
   AUSSENDIENST: 'Außendienst', VERTRIEBSLEITUNG: 'Vertriebsleitung', PARTNERBETREUER: 'Partnerbetreuung', COMPLIANCE: 'Compliance', AUDITOR: 'Revision (Auditor)', ABRECHNUNG: 'Abrechnung',
   KUNDENBERATER: 'Kundenberatung', SERVICECENTER: 'Servicecenter', TEAMLEITER: 'Teamleitung Kundenservice', CRM_ADMINISTRATOR: 'CRM-Administration',
-  WISSENSREDAKTION: 'Wissensredaktion' };
+  WISSENSREDAKTION: 'Wissensredaktion', BESCHWERDEMANAGEMENT: 'Beschwerdemanagement' };
 /** Vertriebsgebiete nach der ersten Ziffer der Postleitzahl */
 export const VERTRIEBSGEBIETE: Record<string, string> = { OST: 'Ost', NORD: 'Nord', WEST: 'West', SUED: 'Süd' };
 export type Tarif = 'BASIS' | 'KOMFORT' | 'PREMIUM';
@@ -267,6 +267,8 @@ export interface Nachricht {
   vorgangId?: string;
   antwortAufId?: string;
   wichtig: boolean;
+  /** Verweis auf eine Seite der Online-Geschäftsstelle, z. B. eine Befragung */
+  verweis?: { pfad: string; text: string };
   /** Bei gesendeten Nachrichten: Zeitpunkt der Antwort des Kundenservice */
   beantwortetAm?: string;
 }
