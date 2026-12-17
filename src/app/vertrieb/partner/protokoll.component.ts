@@ -73,13 +73,16 @@ export class ProtokollComponent implements OnInit {
   readonly fehler = signal<string | null>(null);
   readonly pruefung = signal<{ intakt: boolean; eintraege: number; fehlerAb?: number } | null>(null);
   readonly rollen = MITARBEITERROLLEN as Record<string, string>;
-  readonly objekte: [string, string][] = [['PARTNER', 'Partner'], ['VERMITTLER', 'Vermittler'], ['VERTRAG', 'Vertrag'], ['BETREUUNG', 'Betreuung'], ['PARTNERTYP', 'Partnertyp'], ['KUNDE', 'Kunde (360°)'], ['KONTAKT', 'Kontakt (Kontaktcenter)'], ['RUECKRUF', 'Rückruf']];
+  readonly objekte: [string, string][] = [['PARTNER', 'Partner'], ['VERMITTLER', 'Vermittler'], ['VERTRAG', 'Vertrag'], ['BETREUUNG', 'Betreuung'], ['PARTNERTYP', 'Partnertyp'], ['KUNDE', 'Kunde (360°)'], ['KONTAKT', 'Kontakt (Kontaktcenter)'], ['RUECKRUF', 'Rückruf'], ['VORGANG', 'Vorgang (Kundenservice)'], ['VORGANGSKONFIGURATION', 'Konfiguration Vorgangsmanagement']];
   readonly aktionen: [string, string][] = [['ANGESEHEN', 'Angesehen'], ['HINWEIS', 'Interner Hinweis'], ['WIDERRUF', 'Widerruf erfasst'], ['BESTAND', 'Bestandssystem (Demo)'], ['ANGELEGT', 'Angelegt'], ['GEAENDERT', 'Geändert'], ['STATUS', 'Statuswechsel'], ['PRUEFUNG', 'Prüfung'], ['NACHWEIS', 'Nachweis'],
     ['VERMITTLUNG_ABGELEHNT', 'Vermittlung abgelehnt'], ['VERTRAG_ENTWURF', 'Vertragsentwurf'], ['VERTRAG_EINREICHEN', 'Vertrag eingereicht'], ['VERTRAG_FREIGEBEN', 'Vertrag freigegeben'],
     ['VERTRAG_ABLEHNEN', 'Vertrag abgelehnt'], ['VERTRAG_KUENDIGEN', 'Vertrag gekündigt'], ['BETREUUNG', 'Betreuung'], ['ERLEDIGT', 'Erledigt'], ['ERINNERUNG', 'Erinnerung'], ['SYSTEM', 'System'],
     ['ERFASST', 'Kontakt erfasst'], ['ZUGEORDNET', 'Zugeordnet'], ['ANLIEGEN', 'Anliegen geändert'], ['NOTIZ', 'Notiz'], ['WEITERGELEITET', 'Weitergeleitet'],
     ['VERKNUEPFT', 'Verknüpft'], ['BESTAETIGUNG', 'Eingangsbestätigung'], ['VERSANDT', 'Nachricht versandt'], ['ANRUF', 'Anruf'], ['IDENTIFIZIERT', 'Identifiziert'],
-    ['IDENTIFIKATION', 'Identifikation gescheitert'], ['BEENDET', 'Gespräch beendet'], ['TERMIN', 'Termin gebucht'], ['VERSUCH', 'Rückrufversuch']];
+    ['IDENTIFIKATION', 'Identifikation gescheitert'], ['BEENDET', 'Gespräch beendet'], ['TERMIN', 'Termin gebucht'], ['VERSUCH', 'Rückrufversuch'],
+    ['SCHRITT', 'Workflow-Schritt'], ['PRIORITAET', 'Priorität'], ['FRIST', 'Frist geändert'], ['AUFGABE', 'Aufgabe'], ['KOMMENTAR', 'Kommentar'], ['WIEDERVORLAGE', 'Wiedervorlage'],
+    ['DOKUMENT', 'Dokument'], ['FACHVORGANG', 'Antrag verknüpft'], ['ABGESCHLOSSEN', 'Abgeschlossen'], ['WIEDEREROEFFNET', 'Wiedereröffnet'], ['ESKALIERT', 'Eskaliert'],
+    ['ESKALATION_QUITTIERT', 'Eskalation übernommen'], ['GELOESCHT', 'Gelöscht']];
   f: ProtokollFilter = {};
 
   async ngOnInit() {

@@ -176,6 +176,8 @@ export class AnmeldenComponent implements OnInit, OnDestroy {
     { name: 'Lisa Hoffmann', rolle: 'VitaSale: Kundenberatung – Versichertenübersicht mit Leistungsbezug (mit Authenticator-App)', kennung: 'lisa.hoffmann@vitaplus.de', passwort: 'Kundenberatung#Lisa1', kuerzel: 'LH', farbe: '#1f5f6b' },
     { name: 'Deniz Yildiz', rolle: 'VitaSale: Kundenberatung – zweite Person, z. B. für Wiedervorlagen (mit Authenticator-App)', kennung: 'deniz.yildiz@vitaplus.de', passwort: 'Kundenberatung#Deniz1', kuerzel: 'DY', farbe: '#6b5a1f' },
     { name: 'Mona Fischer', rolle: 'VitaSale: Servicecenter – Versichertenübersicht ohne Leistungsbezug (mit Authenticator-App)', kennung: 'mona.fischer@vitaplus.de', passwort: 'Servicecenter#Mona1', kuerzel: 'MF', farbe: '#7a2f45' },
+    { name: 'Thomas Reuter', rolle: 'VitaSale: Teamleitung Kundenservice – Vorgänge, Eskalationen, Fristen (mit Authenticator-App)', kennung: 'thomas.reuter@vitaplus.de', passwort: 'Teamleitung#Thomas1', kuerzel: 'TR', farbe: '#3d5a2f' },
+    { name: 'Carina Wolff', rolle: 'VitaSale: CRM-Administration – Vorgangsarten, Workflows, Eskalationsregeln (mit Authenticator-App)', kennung: 'carina.wolff@vitaplus.de', passwort: 'CrmAdmin#Carina1', kuerzel: 'CW', farbe: '#6b2f5f' },
     { name: 'Administration', rolle: 'Betrieb und Monitoring (mit Authenticator-App)', kennung: 'admin@vitaplus.de', passwort: 'Administration1!', kuerzel: 'AD', farbe: '#1d3b4a' },
   ] as { name: string; rolle: string; kennung: string; passwort: string; kuerzel: string; farbe: string }[];
 

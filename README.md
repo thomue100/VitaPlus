@@ -78,6 +78,8 @@ Alle Aufrufe an `/api/**` gehen an das Backend. Daten, Sitzungen und hochgeladen
 | VitaSale – Kundenberatung | lisa.hoffmann@vitaplus.de | Kundenberatung#Lisa1 | `KZUXIYKQNR2XGRDFNVXS2TDJONQS2MBR` |
 | VitaSale – Kundenberatung | deniz.yildiz@vitaplus.de | Kundenberatung#Deniz1 | `KZUXIYKQNR2XGRDFNVXS2RDFNZUXUMBR` |
 | VitaSale – Servicecenter | mona.fischer@vitaplus.de | Servicecenter#Mona1 | `KZUXIYKQNR2XGRDFNVXS2TLPNZQS2MBR` |
+| VitaSale – Teamleitung Kundenservice | thomas.reuter@vitaplus.de | Teamleitung#Thomas1 | `KZUXIYKQNR2XGRDFNVXS2VDIN5WWC4ZR` |
+| VitaSale – CRM-Administration | carina.wolff@vitaplus.de | CrmAdmin#Carina1 | `KZUXIYKQNR2XGRDFNVXS2Q3BOJUW4YJR` |
 | Partnerportal – Unternehmen P-1001 | c.reuter@finanzberatung-rhein.example | Portal#Claudia1 | `KZUXIYKQNR2XGRDFNVXS2Q3MMF2WI2LB` |
 | Partnerportal – Vermittler VM-1001 | s.lorenz@finanzberatung-rhein.example | Portal#Stefan1 | `KZUXIYKQNR2XGRDFNVXS2U3UMVTGC3RR` |
 | Partnerportal – Einzelvermittlerin P-1008 | petra.lange@example.de | Portal#Petra1 | `KZUXIYKQNR2XGRDFNVXS2UDFORZGCTBR` |
@@ -191,6 +193,18 @@ Rückrufliste mit Ergebnis je Versuch; Statistik für 1, 7 oder 30 Tage. Im Kont
 (automatisch oder von Hand), Hinweis auf doppelte Anliegen, Notizen, Weiterleitung, Status, Eingangsbestätigung und der
 Kommunikationsstatus. In der Versichertenübersicht stehen unter „Mit der Person kommunizieren“ Nachricht (mit Vorlagen), Rückruf,
 Beratungstermin und Kontakt erfassen. Telefonie ist simuliert, Gespräche werden nicht aufgezeichnet.
+
+**Kundenservice – Vorgänge** (`/vertrieb/vorgaenge`, Kundenberatung, Servicecenter und Teamleitung): Arbeitskorb mit den Ansichten
+„Meine Vorgänge“, „Nicht zugewiesen“, „Alle offenen“, „Überfällig“, „Eskaliert“, „Wiedervorlage fällig“ und „Abgeschlossen“, Filtern
+und den eigenen offenen Aufgaben. Ein Vorgang (Nummer `VG-Jahr-laufende Nummer`) entsteht aus der Versichertenübersicht, aus einem
+Kontakt oder über „Neuer Vorgang“; er durchläuft die Schritte seines Workflows (optionale Schritte lassen sich überspringen, zurück nur
+mit Begründung) und zeigt jederzeit, wer zuständig ist. Dazu Priorität, Zuweisung an Person und Abteilung, Aufgaben, Wiedervorlage,
+Dokumente der Person, interne Kommentare, Verknüpfung mit einem Antrag im Fachsystem (dessen Status nur angezeigt wird – entschieden
+wird in der Sachbearbeitung), Abschluss mit Vermerk und Wiedereröffnung mit Grund. Fristen sind interne Servicefristen in
+Arbeitstagen und ruhen in Warteschritten; Überschreitungen werden angezeigt, Eskalationsregeln greifen automatisch (Hinweis an die
+zuständige Person oder Eskalation an die Teamleitung, die sie mit einer Maßnahme übernimmt und Fristen ändern darf). Das
+Servicecenter sieht keine Vorgänge mit Leistungsbezug. Die CRM-Administration pflegt unter `/vertrieb/einstellungen/vorgaenge`
+Vorgangsarten, Workflows und Eskalationsregeln, sieht aber keine Vorgänge und keine Kundendaten.
 
 ## Partnerportal
 

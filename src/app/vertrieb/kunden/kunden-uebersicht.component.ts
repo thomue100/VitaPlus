@@ -13,6 +13,7 @@ import {
   Versichertenuebersicht, VERSICHERUNGSSTATUS_TEXT,
 } from './kunden-api.service';
 import { KundenAktionenComponent, KundenGespraechComponent } from './kunden-aktionen.component';
+import { fristText } from '../vorgaenge/vorgaenge-api.service';
 
 /**
  * Versichertenübersicht (360°): alle Angaben, die die angemeldete Person sehen darf, auf einer Seite. Stammdaten und
@@ -166,7 +167,7 @@ import { KundenAktionenComponent, KundenGespraechComponent } from './kunden-akti
                   <span class="wann nowrap">{{ e.zeitpunkt | datum: true }}</span>
                   <span class="kanal">{{ kanalText[e.kanal] ?? e.kanal }} · {{ richtungText[e.richtung] ?? e.richtung }}</span>
                   <span class="betreff" [class.leise]="e.geschuetzt">@if (e.kontaktId) { <a [routerLink]="['/vertrieb/kontakte', e.kontaktId]">{{ e.betreff }}</a> } @else { {{ e.betreff }} }
-                    @if (e.vorgangNummer) { <span class="leise klein"> · {{ e.vorgangNummer }}</span> }</span>
+                    @if (e.vorgangNummer) { <span class="leise klein"> · @if (e.vorgangNummer.startsWith('VG-')) { <a [routerLink]="['/vertrieb/vorgaenge', e.vorgangNummer]">{{ e.vorgangNummer }}</a> } @else { {{ e.vorgangNummer }} }</span> }</span>
                   @if (e.text) { <details><summary class="klein">Inhalt anzeigen</summary><p class="text klein">{{ e.text }}</p></details> }
                 </li>
               } @empty { <li class="leise klein">Keine Kontakte.</li> }
@@ -174,10 +175,29 @@ import { KundenAktionenComponent, KundenGespraechComponent } from './kunden-akti
           </section>
 
           <section class="vs-box" id="b-vorgang" aria-labelledby="t-vorgang" tabindex="-1">
-            <h2 id="t-vorgang">Offene Vorgänge</h2>
-            <ng-container *ngTemplateOutlet="vorgangstabelle; context: { $implicit: k.vorgaenge.offen, leer: 'Keine offenen Vorgänge.', titel: 'Offene Vorgänge' }" />
-            <details class="abgeschlossen"><summary>Abgeschlossene Vorgänge ({{ k.vorgaenge.abgeschlossen.length }})</summary>
-              <ng-container *ngTemplateOutlet="vorgangstabelle; context: { $implicit: k.vorgaenge.abgeschlossen, leer: 'Keine abgeschlossenen Vorgänge.', titel: 'Abgeschlossene Vorgänge' }" />
+            <div class="kopfzeile"><h2 id="t-vorgang">Vorgänge im Kundenservice</h2>
+              <a class="btn klein" [routerLink]="['/vertrieb/vorgaenge/neu']" [queryParams]="{ kunde: k.kundenId }"><vp-symbol name="plus" [groesse]="15" /> Vorgang anlegen</a></div>
+            @if (k.servicevorgaenge; as sv) {
+              <ul class="liste-ohne zeilen" aria-label="Offene Vorgänge im Kundenservice">
+                @for (v of sv.offen; track v.id) {
+                  <li><a [routerLink]="['/vertrieb/vorgaenge', v.id]"><strong>{{ v.nummer }}</strong> {{ v.titel }}</a>
+                    @if (v.eskalationOffen) { <span class="rot klein"> · eskaliert</span> }
+                    <div class="klein">{{ v.artText }} · {{ v.schrittText }} · {{ v.prioritaetText }} · {{ v.zustaendigText }}</div>
+                    <div class="klein" [class.rot]="v.ueberfaellig" [class.leise]="!v.ueberfaellig">Frist {{ v.frist | datum }}@if (frist(v); as f) { – {{ f }} }</div></li>
+                } @empty { <li class="leise klein">Keine offenen Vorgänge.</li> }
+              </ul>
+              @if (sv.abgeschlossen.length) {
+                <details class="abgeschlossen"><summary>Abgeschlossene Vorgänge im Kundenservice ({{ sv.abgeschlossen.length }})</summary>
+                  <ul class="liste-ohne zeilen">
+                    @for (v of sv.abgeschlossen; track v.id) { <li><a [routerLink]="['/vertrieb/vorgaenge', v.id]">{{ v.nummer }} {{ v.titel }}</a> <span class="leise klein">· {{ v.artText }} · abgeschlossen {{ v.abgeschlossenAm | datum }}</span></li> }
+                  </ul></details>
+              }
+              @if (sv.mitLeistungsbezugAusgeblendet) { <p class="leise klein">{{ sv.mitLeistungsbezugAusgeblendet === 1 ? 'Einen Vorgang' : sv.mitLeistungsbezugAusgeblendet + ' Vorgänge' }} mit Leistungsbezug bearbeitet die Kundenberatung.</p> }
+            }
+            <h3 class="unter">Anträge im Fachsystem</h3>
+            <ng-container *ngTemplateOutlet="vorgangstabelle; context: { $implicit: k.vorgaenge.offen, leer: 'Keine offenen Anträge.', titel: 'Offene Anträge im Fachsystem' }" />
+            <details class="abgeschlossen"><summary>Abgeschlossene Anträge ({{ k.vorgaenge.abgeschlossen.length }})</summary>
+              <ng-container *ngTemplateOutlet="vorgangstabelle; context: { $implicit: k.vorgaenge.abgeschlossen, leer: 'Keine abgeschlossenen Anträge.', titel: 'Abgeschlossene Anträge im Fachsystem' }" />
             </details>
             <p class="leise klein">Entscheidungen über Leistungen trifft die Sachbearbeitung im Fachsystem.</p>
           </section>
@@ -236,8 +256,9 @@ import { KundenAktionenComponent, KundenGespraechComponent } from './kunden-akti
             <h2 id="t-aufgaben">Zugeordnete Aufgaben</h2>
             <ul class="liste-ohne zeilen">
               @for (a of k.aufgaben; track $index) {
-                <li><span class="nowrap" [class.rot]="a.ueberfaellig">{{ a.datum | datum }}</span> · {{ a.art === 'TERMIN' ? 'Termin' : a.art === 'RUECKRUF' ? 'Rückruf' : 'Wiedervorlage' }}
-                  <span class="leise klein">({{ a.zustaendig }})</span>@if (a.ueberfaellig) { <span class="rot klein"> überfällig</span> }<div class="klein text">{{ a.text }}</div></li>
+                <li><span class="nowrap" [class.rot]="a.ueberfaellig">{{ a.datum | datum }}</span> · {{ aufgabeText[a.art] }}
+                  <span class="leise klein">({{ a.zustaendig }})</span>@if (a.ueberfaellig) { <span class="rot klein"> überfällig</span> }
+                  <div class="klein text">@if (a.vorgangId) { <a [routerLink]="['/vertrieb/vorgaenge', a.vorgangId]">{{ a.text }}</a> } @else { {{ a.text }} }</div></li>
               } @empty { <li class="leise klein">Keine offenen Aufgaben.</li> }
             </ul>
           </section>
@@ -327,6 +348,9 @@ import { KundenAktionenComponent, KundenGespraechComponent } from './kunden-akti
     .art.FAMILIENVERSICHERT { background: var(--vp-info-hell); color: #12395e; }
     .art.INTERESSENT { background: var(--vp-warnung-hell); color: #5c3c00; }
     .stand { margin: -.4rem 0 .5rem; }
+    .kopfzeile { display: flex; align-items: center; justify-content: space-between; gap: .5rem; flex-wrap: wrap; margin-bottom: .4rem; }
+    .kopfzeile h2 { margin: 0; }
+    h3.unter { font-size: .9rem; margin: .9rem 0 .3rem; }
     .sprungziele { display: flex; flex-wrap: wrap; gap: .25rem .75rem; margin: .25rem 0 .75rem; }
     .raster { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr) minmax(0, 1.1fr); gap: .75rem; align-items: start; }
     @media (max-width: 1200px) { .raster { grid-template-columns: 1fr 1fr; } .raster > .spalte:nth-child(3) { grid-column: 1 / -1; } }
@@ -373,6 +397,8 @@ export class KundenUebersichtComponent implements OnInit {
   private ui = inject(UiService);
   private sitzung = inject(SitzungService);
   readonly demo = laufzeit.demo;
+  readonly frist = fristText;
+  readonly aufgabeText: Record<string, string> = { TERMIN: 'Termin', RUECKRUF: 'Rückruf', WIEDERVORLAGE: 'Wiedervorlage', AUFGABE: 'Aufgabe' };
   readonly k = signal<Versichertenuebersicht | null>(null);
   readonly fehler = signal<string | null>(null);
   readonly arbeitet = signal(false);

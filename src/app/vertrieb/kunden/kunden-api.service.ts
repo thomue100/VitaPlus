@@ -1,6 +1,7 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
+import type { Vorgangskurz } from '../vorgaenge/vorgaenge-api.service';
 
 export type Kundenart = 'VERSICHERT' | 'FAMILIENVERSICHERT' | 'INTERESSENT';
 
@@ -118,7 +119,7 @@ export interface Kundenhinweis {
   erledigtVon?: string;
 }
 
-export interface Kundenaufgabe { art: 'WIEDERVORLAGE' | 'TERMIN' | 'RUECKRUF'; datum: string; text: string; zustaendig: string; hinweisId?: string; rueckrufId?: string; ueberfaellig: boolean }
+export interface Kundenaufgabe { art: 'WIEDERVORLAGE' | 'TERMIN' | 'RUECKRUF' | 'AUFGABE'; datum: string; text: string; zustaendig: string; hinweisId?: string; rueckrufId?: string; vorgangId?: string; ueberfaellig: boolean }
 
 export interface Versichertenuebersicht {
   kundenId: string;
@@ -129,6 +130,8 @@ export interface Versichertenuebersicht {
   versicherung: KundenVersicherung | null;
   familie: Familienbeziehung[];
   vorgaenge: { offen: KundenVorgang[]; abgeschlossen: KundenVorgang[] };
+  /** CRM-Vorgänge (Modul 3); Vorgänge mit Leistungsbezug sieht das Servicecenter nicht */
+  servicevorgaenge?: { offen: Vorgangskurz[]; abgeschlossen: Vorgangskurz[]; mitLeistungsbezugAusgeblendet: number };
   beschwerden: KundenVorgang[];
   kontaktverlauf: Kontakt[];
   dokumente: KundenDokument[];

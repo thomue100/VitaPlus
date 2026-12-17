@@ -139,10 +139,10 @@ type Aktion = 'nachricht' | 'rueckruf' | 'termin' | 'kontakt';
                   <select id="na-vorlage" name="vorlage" [(ngModel)]="vorlage" (ngModelChange)="vorlageLaden()"><option value="">– ohne –</option>
                     @for (v of katalog()?.vorlagen ?? []; track v.code) { <option [value]="v.code">{{ v.titel }}</option> }</select></div>
               </div>
-              @if (k.vorgaenge.offen.length) {
+              @if (k.servicevorgaenge?.offen?.length) {
                 <div class="feld"><label for="na-vorgang">Bezug auf Vorgang</label>
                   <select id="na-vorgang" name="vorgang" [(ngModel)]="nachricht.vorgangId" (ngModelChange)="vorlageLaden()"><option value="">– keiner –</option>
-                    @for (v of k.vorgaenge.offen; track v.id) { <option [value]="v.id">{{ v.nummer }} · {{ v.typText }}</option> }</select></div>
+                    @for (v of k.servicevorgaenge?.offen ?? []; track v.id) { <option [value]="v.id">{{ v.nummer }} · {{ v.artText }}</option> }</select></div>
               }
               @if (nachricht.kanal !== 'SMS') {
                 <div class="feld"><label for="na-betreff">Betreff</label><input id="na-betreff" name="betreff" maxlength="150" [(ngModel)]="nachricht.betreff" [attr.aria-invalid]="fehler()['betreff'] ? true : null" />
@@ -226,10 +226,10 @@ type Aktion = 'nachricht' | 'rueckruf' | 'termin' | 'kontakt';
               <div class="feld"><label for="ko-anliegen">Anliegen</label>
                 <select id="ko-anliegen" name="anliegen" [(ngModel)]="kontakt.anliegen"><option value="">automatisch erkennen</option>
                   @for (a of anliegen(); track a[0]) { <option [value]="a[0]">{{ a[1] }}</option> }</select></div>
-              @if (k.vorgaenge.offen.length) {
+              @if (k.servicevorgaenge?.offen?.length) {
                 <div class="feld"><label for="ko-vorgang">Vorgang</label>
                   <select id="ko-vorgang" name="vorgang" [(ngModel)]="kontakt.vorgangId"><option value="">– keiner –</option>
-                    @for (v of k.vorgaenge.offen; track v.id) { <option [value]="v.id">{{ v.nummer }} · {{ v.typText }}</option> }</select></div>
+                    @for (v of k.servicevorgaenge?.offen ?? []; track v.id) { <option [value]="v.id">{{ v.nummer }} · {{ v.artText }}</option> }</select></div>
               }
             </div>
             <div class="feld"><label for="ko-betreff">Betreff</label><input id="ko-betreff" name="betreff" maxlength="150" [(ngModel)]="kontakt.betreff" [attr.aria-invalid]="fehler()['betreff'] ? true : null" />

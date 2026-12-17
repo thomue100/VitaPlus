@@ -10,7 +10,9 @@ const PFLEGE = rollenGuard('PARTNERBETREUER', 'VERTRIEBSLEITUNG');
 /** Vergütung: Vermittlungen, Abrechnungen, Regelwerk, Kontrollen */
 const VERGUETUNG = rollenGuard('ABRECHNUNG', 'COMPLIANCE', 'VERTRIEBSLEITUNG');
 /** Kundenservice: Versichertenübersicht (360°) und Kontaktcenter */
-const KUNDENSERVICE = rollenGuard('KUNDENBERATER', 'SERVICECENTER');
+const KUNDENSERVICE = rollenGuard('KUNDENBERATER', 'SERVICECENTER', 'TEAMLEITER');
+/** Konfiguration des Vorgangsmanagements */
+const CRM_ADMIN = rollenGuard('CRM_ADMINISTRATOR');
 /** Revisionsprotokoll */
 const PROTOKOLL = rollenGuard('AUDITOR', 'COMPLIANCE', 'VERTRIEBSLEITUNG');
 
@@ -51,6 +53,10 @@ export const VERTRIEB_ROUTES: Routes = [
       { path: 'kontakte', title: 'Kontakte – VitaSale', canActivate: [KUNDENSERVICE], loadComponent: () => import('./kunden/kontakte.component').then(m => m.KontakteComponent) },
       { path: 'kontakte/:id', title: 'Kontakt – VitaSale', canActivate: [KUNDENSERVICE], loadComponent: () => import('./kunden/kontakt-detail.component').then(m => m.KontaktDetailComponent) },
       { path: 'kunden/:kundenId', title: 'Versichertenübersicht – VitaSale', canActivate: [KUNDENSERVICE], loadComponent: () => import('./kunden/kunden-uebersicht.component').then(m => m.KundenUebersichtComponent) },
+      { path: 'vorgaenge', title: 'Vorgänge – VitaSale', canActivate: [KUNDENSERVICE], loadComponent: () => import('./vorgaenge/vorgaenge.component').then(m => m.VorgaengeComponent) },
+      { path: 'vorgaenge/neu', title: 'Neuer Vorgang – VitaSale', canActivate: [KUNDENSERVICE], canDeactivate: [ungespeichertGuard], loadComponent: () => import('./vorgaenge/vorgang-neu.component').then(m => m.VorgangNeuComponent) },
+      { path: 'vorgaenge/:id', title: 'Vorgang – VitaSale', canActivate: [KUNDENSERVICE], loadComponent: () => import('./vorgaenge/vorgang-detail.component').then(m => m.VorgangDetailComponent) },
+      { path: 'einstellungen/vorgaenge', title: 'Einstellungen Vorgangsmanagement – VitaSale', canActivate: [CRM_ADMIN], loadComponent: () => import('./vorgaenge/vorgangs-einstellungen.component').then(m => m.VorgangsEinstellungenComponent) },
       { path: 'protokoll', title: 'Protokoll – VitaSale', canActivate: [PROTOKOLL], loadComponent: () => import('./partner/protokoll.component').then(m => m.ProtokollComponent) },
     ],
   },

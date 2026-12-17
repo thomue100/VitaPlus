@@ -150,7 +150,9 @@ import { ART_TEXT, dauer, Kontaktdetail, Kontaktkataloge, KundenApi, MERKMAL_TEX
                     @for (v of c.vorgaenge ?? []; track v.id) { <option [value]="v.id">{{ v.nummer }} · {{ v.typText }}@if (v.titel) { – {{ v.titel }} } ({{ v.statusText }})</option> }</select>
                   <button type="submit" class="btn klein" [disabled]="arbeitet() || vorgangId === (c.vorgangId ?? '')">Verknüpfen</button>
                 </form>
-                @if (!(c.vorgaenge ?? []).length) { <p class="leise klein">Keine offenen Vorgänge{{ p.onlineKonto ? '' : ' (ohne Online-Konto werden Vorgänge im Fachsystem geführt)' }}.</p> }
+                <p class="klein">@if (c.vorgangId && c.vorgangNummer?.startsWith('VG-')) { <a [routerLink]="['/vertrieb/vorgaenge', c.vorgangId]">Vorgang {{ c.vorgangNummer }} öffnen</a> · }
+                  @if (!(c.vorgaenge ?? []).length) { <span class="leise">Keine offenen Vorgänge. </span> }
+                  <a [routerLink]="['/vertrieb/vorgaenge/neu']" [queryParams]="{ kunde: p.kundenId, kontakt: c.id }">Neuen Vorgang anlegen</a></p>
                 @if (c.zuordnung?.art !== 'IDENTIFIZIERT' && !andere()) { <button type="button" class="btn link klein" (click)="andere.set(true)">Andere Person zuordnen</button> }
               }
             } @else {
