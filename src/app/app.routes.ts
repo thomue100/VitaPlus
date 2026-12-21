@@ -108,7 +108,7 @@ const GESCHAEFTSSTELLE: Routes = [
 /**
  * Drei Bereiche mit eigener Shell unter einem Router-Outlet: VitaSale (/vertrieb, intern), das Partnerportal (/partnerportal, extern)
  * und die Online-Geschäftsstelle.
- * VitaSale teilt mit der Kundensicht nur Anmeldung, Backend und Gestaltung und lässt sich so später getrennt ausliefern.
+ * Jeder Bereich hat seine eigene Anmeldung; gemeinsam sind nur Sitzung, Backend und Gestaltung, so lassen sie sich später getrennt ausliefern.
  */
 export const routes: Routes = [
   { path: 'vertrieb', loadChildren: () => import('./vertrieb/vertrieb.routes').then(m => m.VERTRIEB_ROUTES) },

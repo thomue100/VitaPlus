@@ -59,7 +59,7 @@ export class FormularApi {
     return this.api.post<Pruefergebnis>(`${this.basis(oeffentlich)}/${code}/pruefung`, { daten, schritt });
   }
 
-  /** @param zusatz weitere Angaben neben den Formulardaten, z. B. die Einladung aus dem Vertrieb */
+  /** @param zusatz weitere Angaben neben den Formulardaten, z. B. das Token einer persönlichen Einladung */
   einreichen(code: string, daten: Record<string, any>, anhaenge: Anhang[], oeffentlich = false, zusatz: Record<string, unknown> = {}) {
     return oeffentlich
       ? this.api.post<Eingangsbestaetigung>(`/api/oeffentlich/formulare/${code}`, { ...zusatz, daten, anhaenge })

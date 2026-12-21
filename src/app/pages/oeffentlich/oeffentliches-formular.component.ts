@@ -37,7 +37,7 @@ export class OeffentlichesFormularComponent implements OnInit, HatUngespeicherte
   private title = inject(Title);
   private api = inject(Api);
   readonly code = input.required<string>();
-  /** Token aus der Einladung des Vertriebs (Link in der E-Mail) */
+  /** Token aus der persönlichen Einladung (Link in der E-Mail nach einem Beratungsgespräch) */
   readonly einladung = input<string>();
   readonly vorbelegung = signal<Record<string, any>>({});
   readonly zusatz = signal<Record<string, unknown>>({});

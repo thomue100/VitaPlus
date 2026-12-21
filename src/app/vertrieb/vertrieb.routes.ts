@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { angemeldetGuard, rollenGuard, ungespeichertGuard, vertriebGuard } from '../core/services/guards';
+import { rollenGuard, ungespeichertGuard, vertriebGastGuard, vertriebGuard } from '../core/services/guards';
 
 /** Leads und Pipeline */
 const LEADS = rollenGuard('VERTRIEB', 'AUSSENDIENST', 'VERTRIEBSLEITUNG');
@@ -30,13 +30,14 @@ const MARKETING = rollenGuard('MARKETING', 'COMPLIANCE');
 const BERICHTE = rollenGuard('VERTRIEBSCONTROLLING', 'TEAMLEITER', 'MARKETING', 'VERTRIEBSLEITUNG', 'BESCHWERDEMANAGEMENT');
 
 /**
- * VitaSale – interner Bereich des Vertriebs. Eigene Shell und eigene Navigation; aus der Online-Geschäftsstelle werden nur
- * Anmeldung (SitzungService), HTTP-Interceptoren und gemeinsame Bausteine verwendet. Damit ließe sich der Ordner später als
+ * VitaSale – interner Bereich des Vertriebs. Eigene Anmeldung (/vertrieb/anmelden), eigene Shell und eigene Navigation; aus der
+ * Online-Geschäftsstelle werden nur die Sitzung (SitzungService), HTTP-Interceptoren und gemeinsame Bausteine verwendet. Damit ließe sich der Ordner später als
  * eigene Anwendung ausliefern. Welche Bereiche erscheinen, hängt von der Rolle ab.
  */
 export const VERTRIEB_ROUTES: Routes = [
+  { path: 'anmelden', canActivate: [vertriebGastGuard], title: 'Anmelden – VitaSale', loadComponent: () => import('./vertrieb-anmelden.component').then(m => m.VertriebAnmeldenComponent) },
   {
-    path: '', canActivate: [angemeldetGuard, vertriebGuard],
+    path: '', canActivate: [vertriebGuard],
     loadComponent: () => import('./vertrieb-shell.component').then(m => m.VertriebShellComponent),
     children: [
       { path: '', title: 'Pipeline – VitaSale', canActivate: [LEADS], loadComponent: () => import('./pipeline.component').then(m => m.PipelineComponent) },

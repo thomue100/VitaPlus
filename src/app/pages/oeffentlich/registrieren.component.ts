@@ -221,7 +221,7 @@ export class RegistrierenComponent implements OnInit {
     this.laedt.set(true);
     this.fehler.set(null);
     try {
-      if (!this.sitzung.benutzer()) await this.sitzung.anmelden(this.zugang.controls.email.value.trim(), this.zugang.controls.passwort.value);
+      if (!this.sitzung.benutzer()) await this.sitzung.anmelden(this.zugang.controls.email.value.trim(), this.zugang.controls.passwort.value, 'GESCHAEFTSSTELLE');
       const optionen = await this.api.post<PasskeyRegistrierungsoptionen>('/api/konto/passkeys/optionen', {});
       const credential = await passkeyErzeugen(optionen);
       await this.api.post('/api/konto/passkeys', { credential, name: 'Passkey aus der Registrierung' });

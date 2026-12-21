@@ -20,6 +20,9 @@ export interface LoginAntwort {
 
 const TOKEN_KEY = 'vp_token';
 
+/** Jede Anwendung hat ihre eigene Anmeldung; das Backend weist Konten der jeweils anderen ab. */
+export type Einstieg = 'GESCHAEFTSSTELLE' | 'VITASALE' | 'PARTNERPORTAL';
+
 @Injectable({ providedIn: 'root' })
 export class SitzungService {
   private http = inject(HttpClient);
@@ -67,10 +70,10 @@ export class SitzungService {
   }
 
   /** Anmeldung mit Passkey (ohne Kennung und Passwort) */
-  async anmeldenMitPasskey(): Promise<LoginAntwort> {
+  async anmeldenMitPasskey(einstieg: Einstieg): Promise<LoginAntwort> {
     const optionen = await firstValueFrom(this.http.post<PasskeyAnmeldeoptionen>('/api/auth/passkey/optionen', {}));
     const credential = await passkeyVerwenden(optionen);
-    const a = await firstValueFrom(this.http.post<LoginAntwort>('/api/auth/passkey', { credential }));
+    const a = await firstValueFrom(this.http.post<LoginAntwort>('/api/auth/passkey', { credential, einstieg }));
     this.abschliessen(a);
     return a;
   }
@@ -89,8 +92,8 @@ export class SitzungService {
     }
   }
 
-  async anmelden(kennung: string, passwort: string): Promise<LoginAntwort> {
-    const a = await firstValueFrom(this.http.post<LoginAntwort>('/api/auth/login', { kennung, passwort }));
+  async anmelden(kennung: string, passwort: string, einstieg: Einstieg): Promise<LoginAntwort> {
+    const a = await firstValueFrom(this.http.post<LoginAntwort>('/api/auth/login', { kennung, passwort, einstieg }));
     if (a.zweiFaktorErforderlich) {
       this.vorlaeufigesToken = a.token;
     } else {
@@ -155,9 +158,14 @@ export class SitzungService {
         /* ignorieren */
       }
     }
-    const portal = this.istPortal();
+    const ziel = this.anmeldeseite();
     this.lokalBeenden();
-    this.router.navigate([portal ? '/partnerportal/anmelden' : '/anmelden'], { queryParams: grund && grund !== 'manuell' ? { grund } : {} });
+    this.router.navigate([ziel], { queryParams: grund && grund !== 'manuell' ? { grund } : {} });
+  }
+
+  /** Anmeldeseite der Anwendung, zu der das angemeldete Konto gehört */
+  anmeldeseite(): string {
+    return this.istPortal() ? '/partnerportal/anmelden' : this.istVitasale() ? '/vertrieb/anmelden' : '/anmelden';
   }
 
   lokalBeenden() {

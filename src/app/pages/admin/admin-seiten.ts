@@ -2,7 +2,7 @@ import { ScrollbereichDirective } from '../../shared/scrollbereich.directive';
 import { ChangeDetectionStrategy, Component, inject, OnDestroy, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TEAMS } from '../../core/konfiguration';
-import { FaqEintrag, GEBIETSROLLEN, Meldung, MITARBEITERROLLEN, VERTRIEBSGEBIETE } from '../../core/models';
+import { FaqEintrag, Meldung, MITARBEITERROLLEN } from '../../core/models';
 import { FeedbackAuswertung, Fehlereintrag, Kennzahlen, Loeschlauf, Meldungsstand, Mitarbeiter, MitarbeiterAenderung, MitarbeiterAnlage, Monitoring, NeuerZugang, ProtokollZeile, Systemstatus } from '../../core/api-typen';
 import { ortszeit } from '../../core/util/datum';
 import { Api } from '../../core/services/api.service';
@@ -111,11 +111,6 @@ export class AdminKennzahlenComponent implements OnInit {
           <div class="feld"><label for="ma-nn">Nachname</label><input id="ma-nn" name="nn" [(ngModel)]="neu.nachname" /></div>
           <div class="feld"><label for="ma-mail">Dienstliche E-Mail</label><input id="ma-mail" name="mail" type="email" [(ngModel)]="neu.email" /></div>
           <div class="feld"><label for="ma-rolle">Rolle</label><select id="ma-rolle" name="rolle" [(ngModel)]="neu.rolle">@for (r of rollen; track r[0]) { <option [value]="r[0]">{{ r[1] }}</option> }</select></div>
-          @if (mitGebiet(neu.rolle)) {
-            <fieldset class="feld"><legend>Vertriebsgebiete</legend>
-              @for (g of gebiete; track g[0]) { <label class="auswahl"><input type="checkbox" [name]="'g-' + g[0]" [checked]="neu.gebiete.includes(g[0])" (change)="neu.gebiete = umschalten(neu.gebiete, g[0])" /> {{ g[1] }}</label> }
-            </fieldset>
-          }
           @if (neu.rolle === 'SACHBEARBEITER') {
             <div class="feld"><label for="ma-team">Team</label><select id="ma-team" name="team" [(ngModel)]="neu.team"><option value="">Bitte wählen</option>@for (t of teams; track t) { <option [value]="t">{{ t }}</option> }</select></div>
             <div class="feld"><label for="ma-limit">Freigabelimit (€)</label><input id="ma-limit" name="limit" type="number" min="0" [(ngModel)]="neu.freigabeLimit" /></div>
@@ -126,17 +121,11 @@ export class AdminKennzahlenComponent implements OnInit {
         <div class="aktionen"><button class="btn" type="button" (click)="neuOffen.set(false)">Schließen</button><button class="btn primaer" type="submit">Anlegen</button></div>
       </form>
     }
-    <div class="tabelle-wrapper karte" style="padding:0"><table class="tabelle"><thead><tr><th>Name</th><th>E-Mail</th><th>Rolle</th><th>Team / Gebiete</th><th>Teamleitung</th><th class="betrag">Freigabelimit</th><th>Sitzungen</th><th>Status</th><th></th></tr></thead><tbody>
+    <div class="tabelle-wrapper karte" style="padding:0"><table class="tabelle"><thead><tr><th>Name</th><th>E-Mail</th><th>Rolle</th><th>Team</th><th>Teamleitung</th><th class="betrag">Freigabelimit</th><th>Sitzungen</th><th>Status</th><th></th></tr></thead><tbody>
       @for (m of liste(); track m.id) {
         <tr><td>{{ m.vorname }} {{ m.nachname }}</td><td class="klein">{{ m.email }}</td>
           <td><select [(ngModel)]="m.rolle" (ngModelChange)="rolleAendern(m, $event)" [attr.aria-label]="'Rolle von ' + m.vorname">@for (r of rollen; track r[0]) { <option [value]="r[0]">{{ r[1] }}</option> }</select></td>
-          <td>@if (mitGebiet(m.rolle)) {
-              <span class="gebiete" role="group" [attr.aria-label]="'Vertriebsgebiete von ' + m.vorname">
-                @for (g of gebiete; track g[0]) { <label class="auswahl klein"><input type="checkbox" [checked]="(m.gebiete ?? []).includes(g[0])" (change)="gebieteAendern(m, g[0])" /> {{ g[1] }}</label> }
-              </span>
-              @if (!(m.gebiete ?? []).length) { <div class="feldfehler klein">Bitte mindestens ein Gebiet wählen – erst dann wird die Rolle gespeichert.</div> }
-            } @else if (m.rolle === 'VERTRIEBSLEITUNG' || m.rolle === 'COMPLIANCE' || m.rolle === 'AUDITOR' || m.rolle === 'ABRECHNUNG') { <span class="leise klein">alle Gebiete</span> }
-            @else { <select [(ngModel)]="m.team" (ngModelChange)="aendern(m, { team: $event })" [attr.aria-label]="'Team von ' + m.vorname"><option [ngValue]="undefined">–</option>@for (t of teams; track t) { <option [value]="t">{{ t }}</option> }</select> }</td>
+          <td><select [(ngModel)]="m.team" (ngModelChange)="aendern(m, { team: $event })" [attr.aria-label]="'Team von ' + m.vorname"><option [ngValue]="undefined">–</option>@for (t of teams; track t) { <option [value]="t">{{ t }}</option> }</select></td>
           <td><input type="checkbox" [(ngModel)]="m.teamleitung" (ngModelChange)="aendern(m, { teamleitung: $event })" [attr.aria-label]="'Teamleitung ' + m.vorname" /></td>
           <td class="betrag">{{ m.freigabeLimit | euro }} <button class="btn link klein" type="button" (click)="limit(m)">ändern</button></td>
           <td>{{ m.aktiveSitzungen }}</td>
@@ -152,22 +141,12 @@ export class AdminMitarbeitendeComponent implements OnInit {
   readonly liste = signal<Mitarbeiter[]>([]);
   readonly neuOffen = signal(false);
   readonly zugang = signal<NeuerZugang | null>(null);
-  readonly rollen = Object.entries(MITARBEITERROLLEN);
-  readonly gebiete = Object.entries(VERTRIEBSGEBIETE);
-  neu: MitarbeiterAnlage = { vorname: '', nachname: '', email: '', rolle: 'SACHBEARBEITER', team: '', freigabeLimit: 1000, teamleitung: false, gebiete: [] };
+  /** Rollen der Online-Geschäftsstelle */
+  readonly rollen = Object.entries(MITARBEITERROLLEN).filter(([r]) => r === 'SACHBEARBEITER' || r === 'ADMIN');
+  neu: MitarbeiterAnlage = { vorname: '', nachname: '', email: '', rolle: 'SACHBEARBEITER', team: '', freigabeLimit: 1000, teamleitung: false };
 
-  /** Innendienst und Außendienst arbeiten in Gebieten; die Vertriebsleitung sieht alle. */
-  mitGebiet(rolle: string) { return (GEBIETSROLLEN as readonly string[]).includes(rolle); }
-  umschalten(liste: string[], g: string) { return liste.includes(g) ? liste.filter(x => x !== g) : [...liste, g]; }
-
-  /** Wechsel in eine Gebietsrolle ohne Gebiete wird erst mit dem ersten gewählten Gebiet gespeichert. */
   rolleAendern(m: Mitarbeiter, rolle: Mitarbeiter['rolle']) {
-    if (this.mitGebiet(rolle) && !(m.gebiete ?? []).length) return;
-    this.aendern(m, this.mitGebiet(rolle) ? { rolle, gebiete: m.gebiete } : { rolle });
-  }
-  gebieteAendern(m: Mitarbeiter, g: string) {
-    m.gebiete = this.umschalten(m.gebiete ?? [], g);
-    if (m.gebiete.length) this.aendern(m, { rolle: m.rolle, gebiete: m.gebiete });
+    this.aendern(m, { rolle });
   }
 
   ngOnInit() {

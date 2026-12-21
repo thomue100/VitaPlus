@@ -161,27 +161,6 @@ export class AnmeldenComponent implements OnInit, OnDestroy {
     { name: 'Julia Neumann', rolle: 'Familie mit zwei Kindern', kennung: 'julia.neumann@example.de', passwort: 'Julia!Neu87', kuerzel: 'JN', farbe: '#c0392b' },
     { name: 'Jonas Klein', rolle: 'Student, Zugang gesperrt', kennung: 'jonas.klein@example.de', passwort: 'Jonas#Klein9', kuerzel: 'JK', farbe: '#d9822b' },
     { name: 'Sabine Müller', rolle: 'Sachbearbeitung Leistungen (mit Authenticator-App)', kennung: 'sabine.mueller@vitaplus.de', passwort: 'Sachbearbeitung1!', kuerzel: 'SM', farbe: '#5b6b73' },
-    { name: 'Lena Vogt', rolle: 'VitaSale: Vertrieb Innendienst, Gebiet Ost (mit Authenticator-App)', kennung: 'lena.vogt@vitaplus.de', passwort: 'Vertrieb#Lena1', kuerzel: 'LV', farbe: '#8a4f1d' },
-    { name: 'Tobias Brandt', rolle: 'VitaSale: Vertrieb Innendienst, Gebiete Nord und West (mit Authenticator-App)', kennung: 'tobias.brandt@vitaplus.de', passwort: 'Vertrieb#Tobias1', kuerzel: 'TB', farbe: '#4d6b2f' },
-    { name: 'Miriam Schäfer', rolle: 'VitaSale: Vertrieb Innendienst, Gebiet Süd (mit Authenticator-App)', kennung: 'miriam.schaefer@vitaplus.de', passwort: 'Vertrieb#Miriam1', kuerzel: 'MS', farbe: '#7a3e6b' },
-    { name: 'Jan Kowalski', rolle: 'VitaSale: Außendienst, Gebiet Ost (mit Authenticator-App)', kennung: 'jan.kowalski@vitaplus.de', passwort: 'Aussendienst#Jan1', kuerzel: 'JK', farbe: '#2f5f7a' },
-    { name: 'Petra Albrecht', rolle: 'VitaSale: Vertriebsleitung, alle Gebiete (mit Authenticator-App)', kennung: 'petra.albrecht@vitaplus.de', passwort: 'Vertriebsleitung#1', kuerzel: 'PA', farbe: '#5e3a1f' },
-    { name: 'Svenja Krämer', rolle: 'VitaSale: Partnerbetreuung, Regionen Ost und Nord (mit Authenticator-App)', kennung: 'svenja.kraemer@vitaplus.de', passwort: 'Partner#Svenja1', kuerzel: 'SK', farbe: '#2f6b5f' },
-    { name: 'Malte Jansen', rolle: 'VitaSale: Partnerbetreuung, Regionen West und Süd (mit Authenticator-App)', kennung: 'malte.jansen@vitaplus.de', passwort: 'Partner#Malte1', kuerzel: 'MJ', farbe: '#3d5a80' },
-    { name: 'Hanna Berger', rolle: 'VitaSale: Compliance – Prüfung und Freigabe von Partnern (mit Authenticator-App)', kennung: 'hanna.berger@vitaplus.de', passwort: 'Compliance#Hanna1', kuerzel: 'HB', farbe: '#6b2f4d' },
-    { name: 'Robert Kühn', rolle: 'VitaSale: Compliance – zweite Person für Vier-Augen-Freigaben (mit Authenticator-App)', kennung: 'robert.kuehn@vitaplus.de', passwort: 'Compliance#Robert1', kuerzel: 'RK', farbe: '#59471f' },
-    { name: 'Ingrid Vossberg', rolle: 'VitaSale: Revision (Auditor) – liest nur Protokolle (mit Authenticator-App)', kennung: 'ingrid.vossberg@vitaplus.de', passwort: 'Revision#Ingrid1', kuerzel: 'IV', farbe: '#474747' },
-    { name: 'Katrin Lorenz', rolle: 'VitaSale: Abrechnung – Vergütungs- und Rechnungsprüfung (mit Authenticator-App)', kennung: 'katrin.lorenz@vitaplus.de', passwort: 'Abrechnung#Katrin1', kuerzel: 'KL', farbe: '#2f4d6b' },
-    { name: 'Oliver Brandes', rolle: 'VitaSale: Abrechnung – zweite Person für Zahlungsfreigaben (mit Authenticator-App)', kennung: 'oliver.brandes@vitaplus.de', passwort: 'Abrechnung#Oliver1', kuerzel: 'OB', farbe: '#5a3d80' },
-    { name: 'Lisa Hoffmann', rolle: 'VitaSale: Kundenberatung – Versichertenübersicht mit Leistungsbezug (mit Authenticator-App)', kennung: 'lisa.hoffmann@vitaplus.de', passwort: 'Kundenberatung#Lisa1', kuerzel: 'LH', farbe: '#1f5f6b' },
-    { name: 'Deniz Yildiz', rolle: 'VitaSale: Kundenberatung – zweite Person, z. B. für Wiedervorlagen (mit Authenticator-App)', kennung: 'deniz.yildiz@vitaplus.de', passwort: 'Kundenberatung#Deniz1', kuerzel: 'DY', farbe: '#6b5a1f' },
-    { name: 'Mona Fischer', rolle: 'VitaSale: Servicecenter – Versichertenübersicht ohne Leistungsbezug (mit Authenticator-App)', kennung: 'mona.fischer@vitaplus.de', passwort: 'Servicecenter#Mona1', kuerzel: 'MF', farbe: '#7a2f45' },
-    { name: 'Thomas Reuter', rolle: 'VitaSale: Teamleitung Kundenservice – Vorgänge, Eskalationen, Fristen (mit Authenticator-App)', kennung: 'thomas.reuter@vitaplus.de', passwort: 'Teamleitung#Thomas1', kuerzel: 'TR', farbe: '#3d5a2f' },
-    { name: 'Carina Wolff', rolle: 'VitaSale: CRM-Administration – Vorgangsarten, Workflows, Eskalationsregeln (mit Authenticator-App)', kennung: 'carina.wolff@vitaplus.de', passwort: 'CrmAdmin#Carina1', kuerzel: 'CW', farbe: '#6b2f5f' },
-    { name: 'Jana Köhler', rolle: 'VitaSale: Wissensredaktion – Wissensartikel, Fassungen, Freigaben (mit Authenticator-App)', kennung: 'jana.koehler@vitaplus.de', passwort: 'Wissen#Jana1', kuerzel: 'JK', farbe: '#2f5a6b' },
-    { name: 'Sabine Krause', rolle: 'VitaSale: Beschwerdemanagement – Beschwerden, Ursachen, Qualitätsbericht (mit Authenticator-App)', kennung: 'sabine.krause@vitaplus.de', passwort: 'Beschwerde#Sabine1', kuerzel: 'SK', farbe: '#7a3b52' },
-    { name: 'Vanessa Kessler', rolle: 'VitaSale: Marketing – Kampagnen, Zielgruppen, Strecken; Freigabe durch Compliance (mit Authenticator-App)', kennung: 'vanessa.kessler@vitaplus.de', passwort: 'Marketing#Vanessa1', kuerzel: 'VK', farbe: '#8a4b1f' },
-    { name: 'Nora Brückner', rolle: 'VitaSale: Vertriebscontrolling – alle Berichte, Dashboard, Berichtsabos (mit Authenticator-App)', kennung: 'nora.brueckner@vitaplus.de', passwort: 'Controlling#Nora1', kuerzel: 'NB', farbe: '#2f4a7a' },
     { name: 'Administration', rolle: 'Betrieb und Monitoring (mit Authenticator-App)', kennung: 'admin@vitaplus.de', passwort: 'Administration1!', kuerzel: 'AD', farbe: '#1d3b4a' },
   ] as { name: string; rolle: string; kennung: string; passwort: string; kuerzel: string; farbe: string }[];
 
@@ -195,7 +174,7 @@ export class AnmeldenComponent implements OnInit, OnDestroy {
     const aktualisieren = async () => {
       this.codeRest.set(totpRestSekunden());
       const c: Record<string, string> = {};
-      for (const [kennung, geheimnis] of Object.entries(DEMO_TOTP)) c[kennung] = await totp(geheimnis);
+      for (const t of this.testzugaenge) if (DEMO_TOTP[t.kennung]) c[t.kennung] = await totp(DEMO_TOTP[t.kennung]);
       this.codes.set(c);
     };
     aktualisieren();
@@ -245,7 +224,7 @@ export class AnmeldenComponent implements OnInit, OnDestroy {
     this.laedt.set(true);
     this.fehler.set(null);
     try {
-      await this.sitzung.anmeldenMitPasskey();
+      await this.sitzung.anmeldenMitPasskey('GESCHAEFTSSTELLE');
       this.router.navigateByUrl(this.ziel() || this.sitzung.startseite());
     } catch (ausnahme) {
       const e = apiFehler(ausnahme);
@@ -263,7 +242,7 @@ export class AnmeldenComponent implements OnInit, OnDestroy {
     this.fehler.set(null);
     try {
       const { kennung, passwort } = this.form.getRawValue();
-      const a = await this.sitzung.anmelden(kennung.trim(), passwort);
+      const a = await this.sitzung.anmelden(kennung.trim(), passwort, 'GESCHAEFTSSTELLE');
       if (a.zweiFaktorErforderlich) {
         this.router.navigate(['/anmelden/code'], { state: { kennung: kennung.trim().toLowerCase(), verfahren: a.verfahren }, queryParams: { ziel: this.ziel() } });
         return;

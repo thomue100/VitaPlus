@@ -64,11 +64,6 @@ export interface Einwilligungsuebersicht {
   interessenten: number; interessentenMitEinwilligung: number; abmeldungen90Tage: Record<string, number>;
 }
 
-/** Was hinter einem Kampagnenlink steht (öffentlich, ohne Personenangaben) */
-export interface Kampagnenlink {
-  name: string; zweck: Zweck; kanal: Kanal; kanalText: string; abgemeldet: boolean; abmeldeText: string; beantwortet: boolean; frage?: string;
-}
-
 const BASIS = '/api/marketing';
 
 @Injectable({ providedIn: 'root' })
@@ -110,20 +105,6 @@ export class MarketingApi {
   widerspruchSetzen(kundenId: string, widerspruch: boolean) {
     return firstValueFrom(this.http.put<{ widerspruch: boolean }>(`${BASIS}/personen/${encodeURIComponent(kundenId)}/widerspruch`, { widerspruch }));
   }
-}
-
-/** Kampagnenlink und eigener Widerspruch (öffentlich bzw. Online-Geschäftsstelle) */
-@Injectable({ providedIn: 'root' })
-export class KampagnenlinkApi {
-  private http = inject(HttpClient);
-  link(token: string) { return firstValueFrom(this.http.get<Kampagnenlink>(`/api/oeffentlich/marketing/${encodeURIComponent(token)}`)); }
-  klick(token: string) { return firstValueFrom(this.http.post<{ ziel: string }>(`/api/oeffentlich/marketing/${encodeURIComponent(token)}/klick`, null)); }
-  abmelden(token: string) { return firstValueFrom(this.http.post<Kampagnenlink>(`/api/oeffentlich/marketing/${encodeURIComponent(token)}/abmeldung`, null)); }
-  antworten(token: string, sterne: number, text: string) {
-    return firstValueFrom(this.http.post<Kampagnenlink>(`/api/oeffentlich/marketing/${encodeURIComponent(token)}/antwort`, { sterne, text }));
-  }
-  meinWiderspruch() { return firstValueFrom(this.http.get<{ widerspruch: boolean }>(`${BASIS}/mein-widerspruch`)); }
-  meinWiderspruchSetzen(widerspruch: boolean) { return firstValueFrom(this.http.put<{ widerspruch: boolean }>(`${BASIS}/mein-widerspruch`, { widerspruch })); }
 }
 
 /** Ausschlussgründe in der Reihenfolge des Katalogs (jsonb ordnet Schlüssel um), nur vorhandene */

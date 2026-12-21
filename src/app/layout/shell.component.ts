@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, effect, HostListener, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { NgTemplateOutlet } from '@angular/common';
 import { filter } from 'rxjs';
 import { Meldung } from '../core/models';
 import { Api, BenachrichtigungService } from '../core/services/api.service';
@@ -27,7 +26,7 @@ interface NavGruppe { schluessel: string; symbol: string; eintraege: NavEintrag[
 
 @Component({
   selector: 'vp-shell',
-  imports: [NgTemplateOutlet, RouterOutlet, RouterLink, RouterLinkActive, FormsModule, UebersetzungPipe, ChatComponent, SymbolComponent, LogoComponent, PostausgangComponent, DokumentBetrachterComponent, CookieHinweisComponent, Menu, MenuContent, MenuItem, MenuTrigger, ModalDirective],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, FormsModule, UebersetzungPipe, ChatComponent, SymbolComponent, LogoComponent, PostausgangComponent, DokumentBetrachterComponent, CookieHinweisComponent, Menu, MenuContent, MenuItem, MenuTrigger, ModalDirective],
   changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './shell.component.html',
   styleUrl: './shell.component.scss',

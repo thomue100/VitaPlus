@@ -27,11 +27,21 @@ export const sachbearbeitungGuard: CanActivateFn = () => {
   return inject(Router).createUrlTree([s.startseite()]);
 };
 
-/** VitaSale: nur Vertrieb, Außendienst und Vertriebsleitung */
-/** Interner Bereich VitaSale: alle Rollen des Vertriebs und des Partnermanagements */
-export const vertriebGuard: CanActivateFn = () => {
+/**
+ * Interner Bereich VitaSale: nur die internen Rollen. Ohne Anmeldung geht es zur eigenen Anmeldung von VitaSale, Konten anderer
+ * Anwendungen bleiben auf ihrer Startseite.
+ */
+export const vertriebGuard: CanActivateFn = (_r, state) => {
   const s = inject(SitzungService);
   if (s.istVitasale()) return true;
+  if (s.angemeldet()) return inject(Router).createUrlTree([s.startseite()]);
+  return inject(Router).createUrlTree(['/vertrieb/anmelden'], { queryParams: { ziel: state.url } });
+};
+
+/** Anmeldung von VitaSale: Angemeldete VitaSale-Konten gehen gleich zu ihrer Startseite. */
+export const vertriebGastGuard: CanActivateFn = () => {
+  const s = inject(SitzungService);
+  if (!s.istVitasale()) return true;
   return inject(Router).createUrlTree([s.startseite()]);
 };
 

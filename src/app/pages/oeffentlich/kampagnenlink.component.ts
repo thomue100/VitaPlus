@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, inject, input, OnInit, signal } fro
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { fehlertext } from '../../core/services/auth.interceptor';
-import { Kampagnenlink, KampagnenlinkApi } from '../../vertrieb/marketing/marketing-api.service';
+import { Kampagnenlink, KampagnenlinkApi } from './kampagnenlink-api.service';
 
 type Modus = 'KLICK' | 'ABMELDEN' | 'BEFRAGUNG';
 

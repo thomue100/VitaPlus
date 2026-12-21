@@ -158,7 +158,7 @@ export class PortalAnmeldenComponent implements OnInit, OnDestroy {
     if (!this.kennung.trim() || !this.passwort) { this.fehler.set('Bitte geben Sie E-Mail-Adresse und Passwort ein.'); return; }
     this.laedt.set(true);
     try {
-      const a = await this.sitzung.anmelden(this.kennung.trim(), this.passwort);
+      const a = await this.sitzung.anmelden(this.kennung.trim(), this.passwort, 'PARTNERPORTAL');
       if (a.zweiFaktorErforderlich) {
         this.codeSchritt.set(true);
         setTimeout(() => document.getElementById('pp-code')?.focus());
