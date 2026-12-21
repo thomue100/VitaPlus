@@ -231,7 +231,26 @@ export interface Kundenkontakt extends Kurzkontakt {
   versand?: boolean;
   anruf?: Anruf;
   ki?: KiPosteingang;
+  angaben?: { feld: string; name: string; wert: string; dokumentId: string; am: string; von: string }[];
   doppelKi?: { vorschlagId: string; status: KiStatus; treffer: { id: string; wert: number; gemeinsam: string[] }[] };
+}
+/** Ausgelesene Angabe aus einem Dokument (KI-Vorschlag mit Fundstelle) */
+export interface Dokumentangabe {
+  feld: string; name: string; wert: string; fundstelle: string; begruendung: string; vorschlagId: string; status: KiStatus; statusText: string;
+  entscheidung?: { am: string; von: string; wert: string; folge?: string };
+}
+/** Dokument an einem Kontakt (Anhang, Scan) mit KI-Auswertung */
+export interface Kontaktdokument {
+  id: string; name: string; mimeType: string; groesse: number; erstellt: string; quelle: 'UPLOAD' | 'EMAIL' | 'SCAN'; quelleText: string; von: string;
+  lesbar: boolean; hinweis?: string; leistungsbezug: boolean; geschuetzt: boolean; darfOeffnen: boolean;
+  ki?: {
+    vorschlagId: string; status: KiStatus; statusText: string; typ: string; typName: string; wahrscheinlichkeit: number; sicher: boolean; schutzregel: boolean;
+    alternativen: { typ: string; typName: string; wahrscheinlichkeit: number }[]; merkmale: string[]; begruendung: string[]; modell: string;
+    anliegen: string; anliegenText: string; weiterleitung: string; weiterleitungText: string; vorgangsart: string;
+    entscheidung?: { am: string; von: string; typ: string; typName: string; grund?: string };
+  };
+  angaben?: Dokumentangabe[];
+  vorgang?: { art: string; titel: string; text: string };
 }
 export type KiStatus = 'OFFEN' | 'UEBERNOMMEN' | 'GEAENDERT' | 'ABGELEHNT';
 /** KI-Vorschlag im Posteingang: Anliegen, Sprache, Dringlichkeit und Weiterleitung mit Begründung und Modellversion */
@@ -254,7 +273,9 @@ export interface Kontaktdetail extends Kundenkontakt {
   verknuepft: Kurzkontakt[];
   vorgangskontakte: Kurzkontakt[];
   abteilungVorschlag?: string;
-  rechte: { gespraech: boolean; identifizieren: boolean; bearbeiten: boolean; eingangsbestaetigung: boolean; anliegenAendern: boolean; kiEntscheiden: boolean };
+  rechte: { gespraech: boolean; identifizieren: boolean; bearbeiten: boolean; eingangsbestaetigung: boolean; anliegenAendern: boolean; kiEntscheiden: boolean; dokumente: boolean };
+  dokumente: Kontaktdokument[];
+  dokumenttypen: Record<string, string>;
 }
 export interface Kontaktliste { kontakte: Kundenkontakt[]; neu: number; offen: number; wartend: number }
 export interface NeuerKontakt {
@@ -413,8 +434,27 @@ export class KundenApi {
     return firstValueFrom(this.http.post<Telefonie>('/api/kundenservice/demo/anruf', { rufnummer, warteschlange }));
   }
 
-  eingangSimulieren(kanal: string): Promise<Kontaktdetail> {
-    return firstValueFrom(this.http.post<Kontaktdetail>('/api/kundenservice/demo/eingang', { kanal }));
+  eingangSimulieren(kanal: string, beispiel?: string): Promise<Kontaktdetail> {
+    return firstValueFrom(this.http.post<Kontaktdetail>('/api/kundenservice/demo/eingang', beispiel ? { kanal, beispiel } : { kanal }));
+  }
+
+  dokumentHochladen(id: string, datei: File): Promise<Kontaktdetail> {
+    const form = new FormData();
+    form.append('datei', datei, datei.name);
+    return firstValueFrom(this.http.post<Kontaktdetail>(`/api/kundenservice/kontakte/${encodeURIComponent(id)}/dokumente`, form));
+  }
+
+  dokumentInhalt(id: string, dokumentId: string): Promise<Blob> {
+    return firstValueFrom(this.http.get(`/api/kundenservice/kontakte/${encodeURIComponent(id)}/dokumente/${encodeURIComponent(dokumentId)}/inhalt`, { responseType: 'blob' }));
+  }
+
+  dokumentTyp(id: string, dokumentId: string, d: { entscheidung: Exclude<KiStatus, 'OFFEN'>; typ?: string; grund?: string }): Promise<Kontaktdetail> {
+    return firstValueFrom(this.http.post<Kontaktdetail>(`/api/kundenservice/kontakte/${encodeURIComponent(id)}/dokumente/${encodeURIComponent(dokumentId)}/ki`, d));
+  }
+
+  dokumentAngabe(id: string, dokumentId: string, feld: string, d: { entscheidung: Exclude<KiStatus, 'OFFEN'>; wert?: string }): Promise<Kontaktdetail> {
+    return firstValueFrom(this.http.post<Kontaktdetail>(
+      `/api/kundenservice/kontakte/${encodeURIComponent(id)}/dokumente/${encodeURIComponent(dokumentId)}/angaben/${encodeURIComponent(feld)}`, d));
   }
 
   statistik(tage: number): Promise<Kontaktstatistik> {

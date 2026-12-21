@@ -8,6 +8,7 @@ import { PassendesWissenComponent } from '../wissen/passendes-wissen.component';
 import { GespraechsleitfadenComponent, Leitfadenstand } from '../servicecenter/gespraechsleitfaden.component';
 import { fehlerAus, VS_STIL } from '../vertrieb-bausteine';
 import { KiEntscheidung, KiVorschlagComponent } from '../assistenz/ki-vorschlag.component';
+import { Dokumentaktion, KontaktDokumenteComponent } from './kontakt-dokumente.component';
 import { ART_TEXT, dauer, Kontaktdetail, Kontaktkataloge, KundenApi, Loesung, LOESUNG_TEXT, loesungFuer, MERKMAL_TEXT, Suchtreffer, ZUORDNUNG_TEXT } from './kunden-api.service';
 
 /**
@@ -17,7 +18,7 @@ import { ART_TEXT, dauer, Kontaktdetail, Kontaktkataloge, KundenApi, Loesung, LO
  */
 @Component({
   selector: 'vs-kontakt-detail',
-  imports: [FormsModule, RouterLink, DatumPipe, SymbolComponent, PassendesWissenComponent, GespraechsleitfadenComponent, KiVorschlagComponent],
+  imports: [FormsModule, RouterLink, DatumPipe, SymbolComponent, PassendesWissenComponent, GespraechsleitfadenComponent, KiVorschlagComponent, KontaktDokumenteComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <nav class="klein" aria-label="Brotkrumen"><a routerLink="/vertrieb/kontakte">Kontakte</a> › Kontakt</nav>
@@ -113,6 +114,10 @@ import { ART_TEXT, dauer, Kontaktdetail, Kontaktkataloge, KundenApi, Loesung, LO
               @if (c.loesungText) { <dt>Lösung</dt><dd id="kd-loesung">{{ c.loesungText }}</dd> }
               @if (c.anruf?.leitfaden; as lf) { <dt>Leitfaden</dt><dd id="kd-leitfaden">{{ lf.titel }}: {{ lf.erledigt.length }} von {{ lf.schritte }} Schritten abgehakt</dd> }
               @if (c.eingangsbestaetigung; as eb) { <dt>Eingang bestätigt</dt><dd>{{ eb.am | datum: true }} per {{ versandText(eb.kanal) }}</dd> }
+              @if (c.angaben?.length) {
+                <dt>Bestätigte Angaben</dt>
+                <dd id="kd-angaben"><ul class="liste-ohne">@for (a of c.angaben; track $index) { <li>{{ a.name }}: <strong>{{ a.wert }}</strong> <span class="leise klein">· aus Dokument, {{ a.von }}</span></li> }</ul></dd>
+              }
             </dl>
             @if (c.geschuetzt) { <p class="hinweis klein">Anliegen mit Leistungsbezug – den Wortlaut sieht nur die Kundenberatung.</p> }
             @if (c.inhalt) { <p class="text">{{ c.inhalt }}</p> }
@@ -120,6 +125,10 @@ import { ART_TEXT, dauer, Kontaktdetail, Kontaktkataloge, KundenApi, Loesung, LO
               <button type="button" class="btn klein" (click)="eingangsbestaetigung()" [disabled]="arbeitet()"><vp-symbol name="send" [groesse]="15" /> Eingangsbestätigung senden</button>
             }
           </section>
+
+          @if (c.dokumente.length || c.rechte.dokumente) {
+            <vs-kontakt-dokumente [c]="c" [arbeitet]="arbeitet()" (aktion)="dokumentAktion($event)" />
+          }
 
           <section class="vs-box" aria-labelledby="k-notizen">
             <h2 id="k-notizen">Notizen</h2>
@@ -459,6 +468,10 @@ export class KontaktDetailComponent implements OnInit {
 
   verknuepfen(mitId: string, alsDoppel: boolean) {
     return this.ausfuehren(() => this.api.verknuepfen(this.id, mitId, alsDoppel), alsDoppel ? 'Als Doppel abgeschlossen.' : 'Die Kontakte sind verknüpft.');
+  }
+
+  dokumentAktion(a: Dokumentaktion) {
+    return this.ausfuehren(a.aktion, a.erfolg);
   }
 
   kiDoppel(id: string) {

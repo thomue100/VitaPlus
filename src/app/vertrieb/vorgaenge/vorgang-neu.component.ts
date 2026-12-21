@@ -50,6 +50,7 @@ import { VORGANG_STIL } from './vorgang-stil';
         <input id="vn-titel" name="titel" [(ngModel)]="d.titel" (ngModelChange)="geaendert = true" [maxlength]="katalog()?.grenzen?.titel ?? 150"
           [attr.aria-invalid]="f()['titel'] ? true : null" [attr.aria-describedby]="f()['titel'] ? 'vn-titel-f' : null" />
         @if (f()['titel']) { <span id="vn-titel-f" class="feldfehler">{{ f()['titel'] }}</span> }</div>
+      @if (kiVorbelegt) { <p class="hinweis klein" id="vn-ki" role="note"><span class="ki-marke">KI</span> Vorbelegt aus den übernommenen Angaben eines Dokuments – bitte Vorgangsart, Titel und Beschreibung prüfen.</p> }
       <div class="feld"><label for="vn-text">Beschreibung</label>
         <textarea id="vn-text" name="beschreibung" rows="3" [(ngModel)]="d.beschreibung" (ngModelChange)="geaendert = true" [maxlength]="katalog()?.grenzen?.text ?? 5000"></textarea></div>
       @if (istBeschwerde()) {
@@ -100,6 +101,7 @@ import { VORGANG_STIL } from './vorgang-stil';
     </form>
   `,
   styles: [VS_STIL, VORGANG_STIL, `
+    .ki-marke { background: #6b4fbb; color: #fff; border-radius: 999px; padding: 0 .4rem; font-size: .72rem; font-weight: 600; }
     .neu { max-width: 60rem; }
     .mit-knopf { display: flex; gap: .4rem; }
     .mit-knopf input { flex: 1; }
@@ -131,6 +133,7 @@ export class VorgangNeuComponent implements OnInit, HatUngespeicherteAenderungen
   readonly bm = computed(() => this.sitzung.benutzer()?.rolle === 'BESCHWERDEMANAGEMENT');
   readonly istBeschwerde = computed(() => this.artCode() === 'BESCHWERDE');
   geaendert = false;
+  kiVorbelegt = false;
   private gespeichert = false;
   d: NeuerVorgang = { kundenId: '', art: '', titel: '', beschreibung: '', prioritaet: 'NORMAL', abteilung: '', bearbeiterId: '', fachvorgangId: '', kontaktId: '',
     kategorie: '', kanal: '', aufsicht: false };
@@ -148,6 +151,8 @@ export class VorgangNeuComponent implements OnInit, HatUngespeicherteAenderungen
     this.d.kontaktId = q.get('kontakt') ?? '';
     const art = q.get('art') ?? '';
     const fach = q.get('fach') ?? '';
+    const text = (q.get('text') ?? '').slice(0, 2000);
+    if (text) { this.d.beschreibung = text; this.d.titel = (q.get('titel') ?? '').slice(0, 150); this.kiVorbelegt = true; }
     this.api.kataloge().then(k => {
       this.katalog.set(k);
       this.d.abteilung = Object.keys(k.abteilungen)[0] ?? '';

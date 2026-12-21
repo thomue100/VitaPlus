@@ -29,6 +29,11 @@ type Ansicht = 'VERZEICHNIS' | 'TRAINING' | 'PROTOKOLL';
       </nav>
       @switch (ansicht()) {
         @case ('TRAINING') {
+          <div class="inline">
+            <label for="t-komponente">Modell</label>
+            <select id="t-komponente" name="komponente" [ngModel]="komponente()" (ngModelChange)="komponenteWaehlen($event)">
+              @for (k of v.komponenten; track k.code) { @if (k.lernend) { <option [value]="k.code">{{ k.name }}</option> } }</select>
+          </div>
           @if (m(); as m) {
             <section class="vs-box" aria-labelledby="t-modell">
               <h2 id="t-modell">{{ m.name }}</h2>
@@ -179,6 +184,7 @@ export class KiComponent implements OnInit {
   readonly arbeitet = signal(false);
   readonly ansicht = signal<Ansicht>('VERZEICHNIS');
   filter = '';
+  readonly komponente = signal('POSTEINGANG_ANLIEGEN');
   entwurf: Record<string, { text: string; klasse: string }> = {};
 
   readonly vorgemerkt = computed(() => (this.m()?.beispiele ?? []).filter(b => b.status === 'VORGEMERKT'));
@@ -206,9 +212,19 @@ export class KiComponent implements OnInit {
   }
 
   async modellLaden() {
-    const m = await this.api.modell('POSTEINGANG_ANLIEGEN');
+    const m = await this.api.modell(this.komponente());
     for (const b of m.beispiele) if (b.status === 'VORGEMERKT' && !this.entwurf[b.id]) this.entwurf[b.id] = { text: b.text, klasse: b.klasse };
     this.m.set(m);
+  }
+
+  async komponenteWaehlen(k: string) {
+    this.komponente.set(k);
+    this.m.set(null);
+    try {
+      await this.modellLaden();
+    } catch (e) {
+      this.ui.fehler(fehlerAus(e).text);
+    }
   }
 
   async protokollLaden() {
@@ -257,7 +273,7 @@ export class KiComponent implements OnInit {
   async trainieren() {
     this.arbeitet.set(true);
     try {
-      const v = await this.api.trainieren('POSTEINGANG_ANLIEGEN');
+      const v = await this.api.trainieren(this.komponente());
       this.ui.erfolg(`Version ${v.version} ist trainiert (Güte ${this.prozent(v.guete)}).`);
       await this.modellLaden();
       this.v.set(await this.api.verzeichnis());

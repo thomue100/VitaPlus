@@ -55,7 +55,8 @@ type Ansicht = 'eingang' | 'telefonie' | 'rueckrufe' | 'statistik';
             <span class="demo-eingang">
               <label for="kf-demo" class="sr-only">Kanal des Beispiel-Eingangs</label>
               <select id="kf-demo" name="demoKanal" [(ngModel)]="demoKanal">
-                @for (k of demoKanaele; track k) { <option [value]="k">{{ katalog()?.kanaele?.[k] ?? k }}</option> }</select>
+                @for (k of demoKanaele; track k) { <option [value]="k">{{ katalog()?.kanaele?.[k] ?? k }}</option> }
+                <option value="EMAIL_STUDIUM">E-Mail mit Anhang (Studienbescheinigung)</option></select>
               <button type="button" class="btn klein" (click)="eingangSimulieren()" [disabled]="arbeitet()"><vp-symbol name="inbox" [groesse]="15" /> Demo: Eingang simulieren</button>
             </span>
           }
@@ -483,7 +484,7 @@ export class KontakteComponent implements OnInit {
   async eingangSimulieren() {
     this.arbeitet.set(true);
     try {
-      const d = await this.api.eingangSimulieren(this.demoKanal);
+      const d = await (this.demoKanal === 'EMAIL_STUDIUM' ? this.api.eingangSimulieren('EMAIL', 'EMAIL_STUDIUM') : this.api.eingangSimulieren(this.demoKanal));
       this.ui.erfolg(d.kundenId ? `Eingang ${d.id} – automatisch zugeordnet: ${d.kundenName}.` : `Eingang ${d.id} – nicht zugeordnet.`);
       await this.laden();
     } catch (e) {
