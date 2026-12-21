@@ -117,7 +117,7 @@ type Ansicht = 'eingang' | 'telefonie' | 'rueckrufe' | 'statistik';
                     <td><a class="zeile" [routerLink]="['/vertrieb/kontakte', c.id]" (click)="$event.stopPropagation()" [class.leise]="c.geschuetzt">{{ c.betreff }}</a></td>
                     <td>@if (c.kundenId) { {{ c.kundenName }} <span class="leise klein">· {{ zuordnungText[c.zuordnung?.art ?? ''] ?? '' }}</span> }
                       @else { <span class="leise">{{ c.absender.name || c.absender.email || c.absender.telefon || '–' }}</span> }</td>
-                    <td>{{ c.anliegenText }}</td>
+                    <td>{{ c.anliegenText }}@if (c.ki?.status === 'OFFEN') { <span class="ki-marke">KI<span class="sr-only">-Vorschlag, noch nicht bestätigt</span></span> }@if (c.ki?.dringlichkeit?.stufe === 'HOCH') { <span class="dringend">dringend</span> }</td>
                     <td class="nowrap">{{ c.vorgangNummer ?? '' }}</td>
                     <td class="nowrap"><span class="status" [class]="'status ' + c.status">{{ c.statusText }}</span></td>
                   </tr>
@@ -319,6 +319,8 @@ type Ansicht = 'eingang' | 'telefonie' | 'rueckrufe' | 'statistik';
     }
   `,
   styles: [VS_STIL, `
+    .ki-marke { background: #6b4fbb; color: #fff; border-radius: 999px; padding: 0 .4rem; font-size: .72rem; font-weight: 600; margin-left: .3rem; }
+    .dringend { color: #8a1c1c; font-weight: 600; font-size: .78rem; margin-left: .3rem; }
     .ansichten { display: flex; flex-wrap: wrap; gap: .25rem; border-bottom: 1px solid var(--vp-rand); margin-bottom: .75rem; }
     .ansichten a { display: inline-flex; align-items: center; gap: .3rem; padding: .4rem .75rem; border: 1px solid transparent; border-bottom: none;
       border-radius: var(--vp-radius-klein) var(--vp-radius-klein) 0 0; color: var(--vp-text-leise); text-decoration: none; }

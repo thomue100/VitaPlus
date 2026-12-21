@@ -230,6 +230,20 @@ export interface Kundenkontakt extends Kurzkontakt {
   eingangsbestaetigung?: { am: string; kanal: string; an?: string };
   versand?: boolean;
   anruf?: Anruf;
+  ki?: KiPosteingang;
+  doppelKi?: { vorschlagId: string; status: KiStatus; treffer: { id: string; wert: number; gemeinsam: string[] }[] };
+}
+export type KiStatus = 'OFFEN' | 'UEBERNOMMEN' | 'GEAENDERT' | 'ABGELEHNT';
+/** KI-Vorschlag im Posteingang: Anliegen, Sprache, Dringlichkeit und Weiterleitung mit Begründung und Modellversion */
+export interface KiPosteingang {
+  vorschlagId: string; status: KiStatus; statusText: string;
+  anliegen: string; anliegenText: string; wahrscheinlichkeit: number; sicher: boolean; schutzregel: boolean;
+  alternativen?: { anliegen: string; anliegenText: string; wahrscheinlichkeit: number }[];
+  begruendung: string[]; modell: string;
+  weiterleitung: string; weiterleitungText: string; weiterleitungGefolgt?: boolean;
+  sprache: { code: string; name: string; sicher: boolean; merkmale: string[] };
+  dringlichkeit: { stufe: 'HOCH' | 'NORMAL'; merkmale: string[] };
+  entscheidung?: { am: string; von: string; anliegen: string; grund?: string };
 }
 export interface Vorschlag extends Suchtreffer { merkmal: 'EMAIL' | 'TELEFON' | 'VERSICHERTENNUMMER' }
 export interface Kontaktdetail extends Kundenkontakt {
@@ -240,7 +254,7 @@ export interface Kontaktdetail extends Kundenkontakt {
   verknuepft: Kurzkontakt[];
   vorgangskontakte: Kurzkontakt[];
   abteilungVorschlag?: string;
-  rechte: { gespraech: boolean; identifizieren: boolean; bearbeiten: boolean; eingangsbestaetigung: boolean; anliegenAendern: boolean };
+  rechte: { gespraech: boolean; identifizieren: boolean; bearbeiten: boolean; eingangsbestaetigung: boolean; anliegenAendern: boolean; kiEntscheiden: boolean };
 }
 export interface Kontaktliste { kontakte: Kundenkontakt[]; neu: number; offen: number; wartend: number }
 export interface NeuerKontakt {
@@ -363,6 +377,11 @@ export class KundenApi {
 
   zuordnen(id: string, kundenId: string, vorgangId?: string | null): Promise<Kontaktdetail> {
     return this.aktion(id, 'zuordnung', vorgangId === undefined ? { kundenId } : { kundenId, vorgangId: vorgangId ?? '' });
+  }
+
+  /** Über den KI-Vorschlag entscheiden */
+  kiEntscheiden(id: string, d: { entscheidung: Exclude<KiStatus, 'OFFEN'>; anliegen?: string; grund?: string }): Promise<Kontaktdetail> {
+    return firstValueFrom(this.http.post<Kontaktdetail>(`/api/kundenservice/kontakte/${encodeURIComponent(id)}/ki`, d));
   }
 
   anliegen(id: string, anliegen: string): Promise<Kontaktdetail> {

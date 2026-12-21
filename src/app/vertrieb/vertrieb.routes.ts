@@ -27,6 +27,8 @@ const VORGAENGE = rollenGuard('KUNDENBERATER', 'SERVICECENTER', 'TEAMLEITER', 'B
 const BESCHWERDEN = rollenGuard('BESCHWERDEMANAGEMENT', 'TEAMLEITER');
 /** Marketing: Kampagnen, Vorlagen, Strecken; Compliance gibt frei */
 const MARKETING = rollenGuard('MARKETING', 'COMPLIANCE');
+/** KI-Assistenz: Verzeichnis, Kennzahlen, Protokoll und Training (je nach Rolle) */
+const KI = rollenGuard('KUNDENBERATER', 'SERVICECENTER', 'TEAMLEITER', 'CRM_ADMINISTRATOR', 'COMPLIANCE', 'AUDITOR', 'BESCHWERDEMANAGEMENT', 'WISSENSREDAKTION');
 const BERICHTE = rollenGuard('VERTRIEBSCONTROLLING', 'TEAMLEITER', 'MARKETING', 'VERTRIEBSLEITUNG', 'BESCHWERDEMANAGEMENT');
 
 /**
@@ -83,6 +85,7 @@ export const VERTRIEB_ROUTES: Routes = [
       { path: 'wissen/neu', title: 'Neuer Wissensartikel – VitaSale', canActivate: [REDAKTION], canDeactivate: [ungespeichertGuard], loadComponent: () => import('./wissen/artikel-editor.component').then(m => m.ArtikelEditorComponent) },
       { path: 'wissen/:id', title: 'Wissensartikel – VitaSale', canActivate: [WISSEN], loadComponent: () => import('./wissen/artikel.component').then(m => m.ArtikelComponent) },
       { path: 'wissen/:id/entwurf', title: 'Entwurf bearbeiten – VitaSale', canActivate: [REDAKTION], canDeactivate: [ungespeichertGuard], loadComponent: () => import('./wissen/artikel-editor.component').then(m => m.ArtikelEditorComponent) },
+      { path: 'ki', title: 'KI-Assistenz – VitaSale', canActivate: [KI], loadComponent: () => import('./assistenz/ki.component').then(m => m.KiComponent) },
       { path: 'protokoll', title: 'Protokoll – VitaSale', canActivate: [PROTOKOLL], loadComponent: () => import('./partner/protokoll.component').then(m => m.ProtokollComponent) },
     ],
   },

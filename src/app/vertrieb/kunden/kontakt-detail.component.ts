@@ -7,6 +7,7 @@ import { SymbolComponent } from '../../shared/symbol.component';
 import { PassendesWissenComponent } from '../wissen/passendes-wissen.component';
 import { GespraechsleitfadenComponent, Leitfadenstand } from '../servicecenter/gespraechsleitfaden.component';
 import { fehlerAus, VS_STIL } from '../vertrieb-bausteine';
+import { KiEntscheidung, KiVorschlagComponent } from '../assistenz/ki-vorschlag.component';
 import { ART_TEXT, dauer, Kontaktdetail, Kontaktkataloge, KundenApi, Loesung, LOESUNG_TEXT, loesungFuer, MERKMAL_TEXT, Suchtreffer, ZUORDNUNG_TEXT } from './kunden-api.service';
 
 /**
@@ -16,7 +17,7 @@ import { ART_TEXT, dauer, Kontaktdetail, Kontaktkataloge, KundenApi, Loesung, LO
  */
 @Component({
   selector: 'vs-kontakt-detail',
-  imports: [FormsModule, RouterLink, DatumPipe, SymbolComponent, PassendesWissenComponent, GespraechsleitfadenComponent],
+  imports: [FormsModule, RouterLink, DatumPipe, SymbolComponent, PassendesWissenComponent, GespraechsleitfadenComponent, KiVorschlagComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <nav class="klein" aria-label="Brotkrumen"><a routerLink="/vertrieb/kontakte">Kontakte</a> › Kontakt</nav>
@@ -92,6 +93,9 @@ import { ART_TEXT, dauer, Kontaktdetail, Kontaktkataloge, KundenApi, Loesung, LO
 
       <div class="raster">
         <div class="spalte">
+          @if (c.ki) {
+            <vs-ki-vorschlag [ki]="c.ki" [anliegen]="katalog()?.anliegen ?? {}" [darfEntscheiden]="c.rechte.kiEntscheiden" [arbeitet]="arbeitet()" (entscheiden)="kiEntscheiden($event)" />
+          }
           <section class="vs-box" aria-labelledby="k-inhalt">
             <h2 id="k-inhalt">{{ c.betreff }}</h2>
             <dl class="werte">
@@ -105,7 +109,7 @@ import { ART_TEXT, dauer, Kontaktdetail, Kontaktkataloge, KundenApi, Loesung, LO
                   <select id="k-anliegen" class="klein" [ngModel]="c.anliegen" (ngModelChange)="anliegenAendern($event)" [disabled]="arbeitet()">
                     @for (a of anliegenListe(); track a[0]) { <option [value]="a[0]">{{ a[1] }}</option> }</select>
                 } @else { {{ c.anliegenText }} }
-                @if (c.anliegenErkannt) { <span class="leise klein"> · automatisch erkannt</span> }</dd>
+                @if (c.anliegenErkannt) { <span class="leise klein"> · automatisch erkannt@if (c.ki?.status === 'OFFEN') { (KI-Vorschlag, noch nicht bestätigt) }</span> }</dd>
               @if (c.loesungText) { <dt>Lösung</dt><dd id="kd-loesung">{{ c.loesungText }}</dd> }
               @if (c.anruf?.leitfaden; as lf) { <dt>Leitfaden</dt><dd id="kd-leitfaden">{{ lf.titel }}: {{ lf.erledigt.length }} von {{ lf.schritte }} Schritten abgehakt</dd> }
               @if (c.eingangsbestaetigung; as eb) { <dt>Eingang bestätigt</dt><dd>{{ eb.am | datum: true }} per {{ versandText(eb.kanal) }}</dd> }
@@ -198,6 +202,7 @@ import { ART_TEXT, dauer, Kontaktdetail, Kontaktkataloge, KundenApi, Loesung, LO
               <ul class="liste-ohne zeilen">
                 @for (d of c.doppel; track d.id) {
                   <li><a [routerLink]="['/vertrieb/kontakte', d.id]">{{ d.id }}</a> · {{ d.kanalText }} · {{ d.eingang | datum }} · {{ d.betreff }} <span class="leise klein">({{ d.statusText }})</span>
+                    @if (kiDoppel(d.id); as t) { <div class="klein ki-doppel"><span class="ki-marke">KI</span> {{ prozent(t.wert) }} inhaltlich ähnlich@if (t.gemeinsam.length) { · gemeinsame Wörter: {{ t.gemeinsam.join(', ') }} }</div> }
                     @if (c.rechte.bearbeiten) {
                       <div class="knoepfe"><button type="button" class="btn klein" (click)="verknuepfen(d.id, true)" [disabled]="arbeitet()">Verknüpfen und als Doppel abschließen</button>
                         <button type="button" class="btn klein" (click)="verknuepfen(d.id, false)" [disabled]="arbeitet()">Nur verknüpfen</button></div>
@@ -227,7 +232,7 @@ import { ART_TEXT, dauer, Kontaktdetail, Kontaktkataloge, KundenApi, Loesung, LO
               <form (submit)="$event.preventDefault(); weiterleiten()" class="formular-dicht" aria-label="An Abteilung weiterleiten">
                 <div class="feld"><label for="k-abt">Weiterleiten an</label>
                   <select id="k-abt" name="abteilung" [(ngModel)]="abteilung">
-                    @for (a of abteilungListe(); track a[0]) { <option [value]="a[0]">{{ a[1] }}@if (a[0] === c.abteilungVorschlag) { (Vorschlag) }</option> }</select></div>
+                    @for (a of abteilungListe(); track a[0]) { <option [value]="a[0]">{{ a[1] }}@if (c.ki && a[0] === c.ki.weiterleitung) { (KI-Vorschlag) } @else if (a[0] === c.abteilungVorschlag) { (Vorschlag) }</option> }</select></div>
                 <div class="feld"><label for="k-abt-text">Hinweis für die Abteilung</label><textarea id="k-abt-text" name="text" rows="2" maxlength="2000" [(ngModel)]="weiterText"></textarea></div>
                 @if (wMeldung()) { <p class="feldfehler" role="alert">{{ wMeldung() }}</p> }
                 <button type="submit" class="btn klein" [disabled]="arbeitet()"><vp-symbol name="arrow-right" [groesse]="15" /> Weiterleiten</button>
@@ -291,6 +296,8 @@ import { ART_TEXT, dauer, Kontaktdetail, Kontaktkataloge, KundenApi, Loesung, LO
     .knoepfe { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .3rem; }
     .status-knoepfe { margin: .6rem 0 .4rem; }
     .doppel { border-left: 4px solid var(--vp-warnung, #d99a00); }
+    .ki-doppel { margin-top: .15rem; color: #3f2a6b; }
+    .ki-marke { background: #6b4fbb; color: #fff; border-radius: 999px; padding: 0 .4rem; font-size: .72rem; font-weight: 600; }
   `],
 })
 export class KontaktDetailComponent implements OnInit {
@@ -452,6 +459,19 @@ export class KontaktDetailComponent implements OnInit {
 
   verknuepfen(mitId: string, alsDoppel: boolean) {
     return this.ausfuehren(() => this.api.verknuepfen(this.id, mitId, alsDoppel), alsDoppel ? 'Als Doppel abgeschlossen.' : 'Die Kontakte sind verknüpft.');
+  }
+
+  kiDoppel(id: string) {
+    return this.c()?.doppelKi?.treffer.find(t => t.id === id) ?? null;
+  }
+
+  prozent(p: number) {
+    return `${Math.round(p * 100)} %`;
+  }
+
+  kiEntscheiden(e: KiEntscheidung) {
+    const text = { UEBERNOMMEN: 'Der KI-Vorschlag ist übernommen.', GEAENDERT: 'Der KI-Vorschlag ist geändert.', ABGELEHNT: 'Der KI-Vorschlag ist abgelehnt.' }[e.entscheidung];
+    return this.ausfuehren(() => this.api.kiEntscheiden(this.id, e), text);
   }
 
   keinDoppel() {
