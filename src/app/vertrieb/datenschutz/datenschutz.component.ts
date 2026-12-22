@@ -10,8 +10,9 @@ import { fehlerAus, VS_STIL } from '../vertrieb-bausteine';
 import { VORGANG_STIL } from '../vorgaenge/vorgang-stil';
 import { Berechtigungskonzept, DatenschutzApi, Loeschkonzept } from './datenschutz-api.service';
 import { DatenschutzAnfragenComponent } from './datenschutz-anfragen.component';
+import { DatenschutzZugriffeComponent } from './datenschutz-zugriffe.component';
 
-type Ansicht = 'ANFRAGEN' | 'LOESCHEN' | 'BERECHTIGUNGEN';
+type Ansicht = 'ANFRAGEN' | 'ZUGRIFFE' | 'LOESCHEN' | 'BERECHTIGUNGEN';
 
 const STAND: Record<string, string> = { UMGESETZT: 'umgesetzt', KONZEPT: 'Konzept', GEPLANT: 'geplant', IN_ARBEIT: 'in Arbeit' };
 const AUSLOESER: Record<string, string> = { TAEGLICH: 'täglicher Lauf', MANUELL: 'von Hand' };
@@ -22,7 +23,7 @@ const AUSLOESER: Record<string, string> = { TAEGLICH: 'täglicher Lauf', MANUELL
  */
 @Component({
   selector: 'vs-datenschutz',
-  imports: [RouterLink, DatumPipe, SymbolComponent, DatenschutzAnfragenComponent],
+  imports: [RouterLink, DatumPipe, SymbolComponent, DatenschutzAnfragenComponent, DatenschutzZugriffeComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="vs-seitenkopf">
@@ -31,13 +32,14 @@ const AUSLOESER: Record<string, string> = { TAEGLICH: 'täglicher Lauf', MANUELL
     </div>
     <nav class="reiter" aria-label="Bereiche des Datenschutzes">
       @for (r of reiter(); track r[0]) {
-        <a [routerLink]="[]" [queryParams]="{ ansicht: r[0] === reiter()[0][0] ? null : r[0], anfrage: null }" [attr.aria-current]="ansicht() === r[0] ? 'page' : null">{{ r[1] }}</a>
+        <a [routerLink]="[]" [queryParams]="{ ansicht: r[0] === reiter()[0][0] ? null : r[0], anfrage: null, meldung: null }" [attr.aria-current]="ansicht() === r[0] ? 'page' : null">{{ r[1] }}</a>
       }
     </nav>
     @if (fehler()) { <div class="hinweis fehler" role="alert">{{ fehler() }}</div> }
 
     @switch (ansicht()) {
       @case ('ANFRAGEN') { <vs-ds-anfragen [id]="anfrage()" /> }
+      @case ('ZUGRIFFE') { <vs-ds-zugriffe [id]="meldung()" /> }
       @case ('LOESCHEN') {
         @if (lk(); as lk) {
           <p class="hinweis klein">{{ lk.hinweis }}</p>
@@ -193,6 +195,7 @@ export class DatenschutzComponent implements OnInit {
   private sitzung = inject(SitzungService);
   private readonly param = signal('');
   readonly anfrage = signal('');
+  readonly meldung = signal('');
 
   readonly lk = signal<Loeschkonzept | null>(null);
   readonly bk = signal<Berechtigungskonzept | null>(null);
@@ -200,7 +203,7 @@ export class DatenschutzComponent implements OnInit {
   readonly arbeitet = signal(false);
 
   readonly reiter = computed<[Ansicht, string][]>(() => {
-    const alle: [Ansicht, string][] = [['ANFRAGEN', 'Anfragen von Betroffenen'], ['LOESCHEN', 'Löschkonzept'], ['BERECHTIGUNGEN', 'Berechtigungskonzept']];
+    const alle: [Ansicht, string][] = [['ANFRAGEN', 'Anfragen von Betroffenen'], ['ZUGRIFFE', 'Auffällige Zugriffe'], ['LOESCHEN', 'Löschkonzept'], ['BERECHTIGUNGEN', 'Berechtigungskonzept']];
     // Die CRM-Administration sieht nur das Berechtigungskonzept
     return this.sitzung.benutzer()?.rolle === 'CRM_ADMINISTRATOR' ? alle.filter(r => r[0] === 'BERECHTIGUNGEN') : alle;
   });
@@ -210,6 +213,7 @@ export class DatenschutzComponent implements OnInit {
     this.route.queryParamMap.subscribe(q => {
       this.param.set(q.get('ansicht') ?? '');
       this.anfrage.set(q.get('anfrage') ?? '');
+      this.meldung.set(q.get('meldung') ?? '');
       this.laden();
     });
   }

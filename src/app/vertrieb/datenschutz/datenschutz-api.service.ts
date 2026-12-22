@@ -51,7 +51,23 @@ export interface Anfragenliste {
   arten: Record<AnfrageArt, string>; kanaele: Record<string, string>; identitaet: Record<string, string>; rechte: { bearbeiten: boolean };
 }
 
-/** VitaSale Modul 10: Datenschutz (Anfragen von Betroffenen, Löschkonzept, Berechtigungskonzept) */
+export type MeldungStatus = 'OFFEN' | 'BERECHTIGT' | 'VERSTOSS';
+export interface Zugriffsmeldung {
+  id: string; regel: 'HAEUFUNG' | 'OHNE_ANLASS' | 'GESCHUETZT'; regelName: string; benutzerId: string; benutzer: string; rolle: string;
+  tag: string; erstellt: string; zuletzt: string; status: MeldungStatus; statusName: string; erklaerung: string; anzahl: number;
+  kundenId?: string; name?: string; beschreibung?: string;
+  zugriffe?: { zeitpunkt: string; kundenId: string; name: string; anlass?: string }[];
+  bewertung?: { ergebnis: 'BERECHTIGT' | 'VERSTOSS'; begruendung: string; am: string; von: string; art33?: boolean; hinweis?: string };
+  rechte?: { bewerten: boolean };
+}
+export interface Schutzvermerk { kundenId: string; name: string; grund: string; grundName: string; am: string; von: string }
+export interface Zugriffsliste {
+  meldungen: Zugriffsmeldung[]; kennzahlen: { offen: number; verstoesseImJahr: number; berechtigtImJahr: number };
+  regeln: { code: string; name: string; beschreibung: string }[]; schutzvermerke: Schutzvermerk[]; gruende: Record<string, string>;
+  hinweis: string; rechte: { bewerten: boolean };
+}
+
+/** VitaSale Modul 10: Datenschutz (Anfragen von Betroffenen, auffällige Zugriffe, Löschkonzept, Berechtigungskonzept) */
 @Injectable({ providedIn: 'root' })
 export class DatenschutzApi {
   private http = inject(HttpClient);
@@ -68,6 +84,15 @@ export class DatenschutzApi {
   }
   schreiben(id: string): Promise<Blob> {
     return firstValueFrom(this.http.get(`${BASIS}/anfragen/${encodeURIComponent(id)}/schreiben`, { responseType: 'blob' }));
+  }
+  zugriffe(): Promise<Zugriffsliste> { return firstValueFrom(this.http.get<Zugriffsliste>(`${BASIS}/zugriffe`)); }
+  zugriffsmeldung(id: string): Promise<Zugriffsmeldung> { return firstValueFrom(this.http.get<Zugriffsmeldung>(`${BASIS}/zugriffe/${encodeURIComponent(id)}`)); }
+  bewerten(id: string, d: { ergebnis: string; begruendung: string; art33: boolean }): Promise<Zugriffsmeldung> {
+    return firstValueFrom(this.http.post<Zugriffsmeldung>(`${BASIS}/zugriffe/${encodeURIComponent(id)}/bewertung`, d));
+  }
+  vermerkSetzen(d: { kundenId: string; grund: string }): Promise<Zugriffsliste> { return firstValueFrom(this.http.post<Zugriffsliste>(`${BASIS}/schutzvermerke`, d)); }
+  vermerkEntfernen(kundenId: string): Promise<Zugriffsliste> {
+    return firstValueFrom(this.http.delete<Zugriffsliste>(`${BASIS}/schutzvermerke/${encodeURIComponent(kundenId)}`));
   }
   berechtigungskonzept(): Promise<Berechtigungskonzept> { return firstValueFrom(this.http.get<Berechtigungskonzept>(`${BASIS}/berechtigungskonzept`)); }
 }

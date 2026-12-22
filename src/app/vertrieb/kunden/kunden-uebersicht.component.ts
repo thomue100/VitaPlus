@@ -52,6 +52,9 @@ import { MarketingApi } from '../marketing/marketing-api.service';
       } @else {
         <p class="leise klein stand">Daten aus dem {{ k.bestand.quelle === 'BESTAND' ? 'Bestand' : 'Vertrieb (VitaSale)' }}: aktuell, Stand {{ k.bestand.stand | datum: true }}</p>
       }
+      @if (k.schutzvermerk) {
+        <div class="hinweis warnung" role="note" id="k-schutzvermerk"><strong>Geschützt:</strong> {{ k.schutzvermerk }}</div>
+      }
       @if (!k.rechte.leistungsbezug) {
         <p class="hinweis info klein">Angaben mit Leistungs- oder Gesundheitsbezug (Leistungsvorgänge, Inhalte der Korrespondenz, Bonuspunkte, Hinweise mit Leistungsbezug) sind für das Servicecenter ausgeblendet.</p>
       }

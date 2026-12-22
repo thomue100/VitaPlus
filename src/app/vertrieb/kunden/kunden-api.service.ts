@@ -125,6 +125,8 @@ export interface Versichertenuebersicht {
   kundenId: string;
   art: Kundenart;
   rechte: { leistungsbezug: boolean; kontaktAendern: boolean };
+  /** Besonders geschützter Datensatz: jeder Aufruf wird dem Datenschutz gemeldet */
+  schutzvermerk?: string;
   bestand: { quelle: 'BESTAND' | 'VERTRIEB'; erreichbar?: boolean; aktuell: boolean; stand: string | null };
   stammdaten: KundenStammdaten | null;
   versicherung: KundenVersicherung | null;
