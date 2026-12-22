@@ -154,6 +154,15 @@ type Aktion = 'nachricht' | 'rueckruf' | 'termin' | 'kontakt';
                     <p class="klein">Vorlage „{{ v.titel }}“@if (v.baustein; as b) { mit dem Antwortbaustein aus
                       <a [routerLink]="['/vertrieb/wissen', b.artikelId]">„{{ b.titel }}“</a> ({{ b.artikelId }}, Fassung {{ b.version }}) }</p>
                     <p class="klein" [class.leise]="!!v.baustein">{{ v.hinweis }}</p>
+                    <div class="ki-sprache">
+                      <label for="na-ki-sprache" class="klein">Antwortsprache</label>
+                      <select id="na-ki-sprache" name="kiSprache" [ngModel]="v.sprache.code" (ngModelChange)="spracheWaehlen($event)" [disabled]="arbeitet()">
+                        @for (s of sprachliste(v); track s[0]) { <option [value]="s[0]">{{ s[1] }}</option> }
+                      </select>
+                      <span class="leise klein">Eingang: {{ v.erkannt.name }}{{ v.erkannt.sicher ? '' : ' (nicht sicher erkannt)' }}</span>
+                    </div>
+                    @if (v.dolmetscher) { <p class="klein dolmetscher" role="note"><vp-symbol name="info" [groesse]="13" /> {{ v.dolmetscher }}</p> }
+                    @if (v.demoUebersetzung) { <p class="klein leise demo">{{ v.demoUebersetzung }}</p> }
                     <details class="klein">
                       <summary>Warum? Begründung und Verfahren</summary>
                       <ul>@for (b of v.begruendung; track $index) { <li>{{ b }}</li> }<li>Verfahren: {{ v.modell }}</li></ul>
@@ -176,7 +185,7 @@ type Aktion = 'nachricht' | 'rueckruf' | 'termin' | 'kontakt';
                   @if (fehler()['betreff']) { <span class="feldfehler">{{ fehler()['betreff'] }}</span> }</div>
               }
               <div class="feld"><label for="na-text">Text</label>
-                <textarea id="na-text" name="text" rows="7" [attr.maxlength]="nachricht.kanal === 'SMS' ? 480 : 5000" [(ngModel)]="nachricht.text" [attr.aria-invalid]="fehler()['text'] ? true : null" aria-describedby="na-text-h"></textarea>
+                <textarea id="na-text" name="text" rows="7" [attr.dir]="ki()?.sprache?.richtung === 'rtl' ? 'auto' : null" [attr.maxlength]="nachricht.kanal === 'SMS' ? 480 : 5000" [(ngModel)]="nachricht.text" [attr.aria-invalid]="fehler()['text'] ? true : null" aria-describedby="na-text-h"></textarea>
                 <span id="na-text-h" class="leise klein">Platzhalter in eckigen Klammern vor dem Versand ersetzen.</span>
                 @if (fehler()['text']) { <span class="feldfehler">{{ fehler()['text'] }}</span> }</div>
               @if (meldung()) { <div class="hinweis fehler" role="alert">{{ meldung() }}</div> }
@@ -272,6 +281,10 @@ type Aktion = 'nachricht' | 'rueckruf' | 'termin' | 'kontakt';
   `,
   styles: [DICHT, KI_STIL, `
     .ki { margin: .4rem 0; }
+    .ki-sprache { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; margin: .3rem 0; }
+    .ki-sprache select { width: auto; }
+    .dolmetscher { background: var(--vp-info-hell); border-left: 3px solid var(--vp-info); padding: .3rem .5rem; color: var(--vp-text); }
+    .demo { font-style: italic; }
     .ki-start { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; margin: .3rem 0; }
     .aktionen { margin-bottom: .5rem; }
     @media (max-width: 760px) { .zwei { grid-template-columns: 1fr; } }
@@ -356,18 +369,30 @@ export class KundenAktionenComponent {
   }
 
   /** KI-Antwortvorschlag zum Kontakt ins Formular übernehmen (nur Vorschlag – gesendet wird erst auf Knopfdruck). */
-  async antwortVorschlagen() {
+  sprachliste(v: Antwortvorschlag) {
+    return Object.entries(v.sprachen ?? {});
+  }
+
+  /** Andere Antwortsprache: der bisherige Vorschlag gilt als nicht verwendet, ein neuer wird in der gewählten Sprache geholt. */
+  async spracheWaehlen(sprache: string) {
+    if (this.ki()?.sprache.code === sprache) return;
+    if (this.ki()) await this.antwortVerwerfen('Andere Antwortsprache gewählt', true);
+    await this.antwortVorschlagen(sprache);
+    setTimeout(() => document.getElementById('na-ki-sprache')?.focus());
+  }
+
+  async antwortVorschlagen(sprache?: string) {
     const id = this.kontaktId();
     if (!id) return;
     this.zuruecksetzen();
     this.arbeitet.set(true);
     try {
-      const v = await this.api.antwortvorschlag(id);
+      const v = await this.api.antwortvorschlag(id, sprache);
       this.ki.set(v);
       this.vorlage = v.code;
       this.nachricht = { ...this.nachricht, betreff: v.betreff, text: v.text };
       this.cdr.markForCheck();
-      setTimeout(() => document.getElementById('na-text')?.focus());
+      if (!sprache) setTimeout(() => document.getElementById('na-text')?.focus());
     } catch (e) {
       this.fehlerZeigen(e);
     } finally {

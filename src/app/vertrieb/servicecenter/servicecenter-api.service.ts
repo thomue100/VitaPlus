@@ -16,7 +16,7 @@ export interface Profil {
 }
 
 export interface Servicecenteruebersicht {
-  rechte: { teamsPflegen: boolean; zielePflegen: boolean; profilePflegen: boolean; aufgabenverteilung: boolean; bewerten: boolean; anwesenheit: boolean;
+  rechte: { teamsPflegen: boolean; zielePflegen: boolean; profilePflegen: boolean; aufgabenverteilung: boolean; prognose?: boolean; bewerten: boolean; anwesenheit: boolean;
     eigeneWerte: boolean; bewertungenSehen: boolean };
   kataloge: { standorte: Record<string, string>; anwesenheit: Record<string, string>; loesungen: Record<string, string>; kriterien: Record<string, string>;
     skala: Record<string, string>; sprachen: Record<string, string>; warteschlangen: Record<string, string>; abteilungen: Record<string, string>;
@@ -78,6 +78,31 @@ export interface Stichprobenkontakt { id: string; eingang: string; kanal: string
 
 const BASIS = '/api/servicecenter';
 
+/** Modul 8: Prognose des Serviceaufkommens */
+export interface Prognosetag {
+  tag: string; wochentag: string; gesamt: number; unten: number; oben: number; anrufe: number; kanaele: Record<string, number>;
+  plaetzeSpitze: number; stunden: number; personen: number; ueberBesetzung: boolean;
+}
+export interface Prognoseerklaerung {
+  code: string; name: string; niveau: number; entwicklungProzent: number; mitEntwicklung: boolean; mitSaison: boolean;
+  wochentag: Record<string, number>; monat: Record<string, number>; abweichungProzent?: number;
+}
+export interface Planungsannahmen {
+  nachbearbeitungSek: number; spitzenstundeProzent: number; produktiveStunden: number; abwesenheitProzent: number; auslastungProzent: number;
+  bearbeitungMin: Record<string, number>; geaendert?: { am: string; von: string };
+}
+export interface Personalplanung {
+  kiId: string; status: 'UEBERNOMMEN' | 'GEAENDERT' | 'ABGELEHNT'; statusText: string; am: string; von: string; grund: string; vonTag: string; bisTag: string;
+  personen?: Record<string, number>; geaendert?: Record<string, number>;
+}
+export interface Prognose {
+  stand: string; stichtag: string; von: string; bis: string; horizontTage: number; modell: string; besetzung: number; verlaufTage: number;
+  tage: Prognosetag[]; kanaele: Prognoseerklaerung[]; gesamtErklaerung: Prognoseerklaerung; rueckblick: { tag: string; prognose: number; ist: number }[];
+  abweichungProzent?: number; spanneUnten: number; spanneOben: number; tageUeberBesetzung: number; bearbeitungszeitTelefonSek: number; gespraechszeitSek: number;
+  annahmen: Planungsannahmen; ziele: { slProzent: number; slSekunden: number }; begruendung: string[]; planung?: Personalplanung;
+  rechte: { entscheiden: boolean; annahmen: boolean }; bearbeitungKanaele: Record<string, string>;
+}
+
 @Injectable({ providedIn: 'root' })
 export class ServicecenterApi {
   private http = inject(HttpClient);
@@ -93,6 +118,11 @@ export class ServicecenterApi {
     return firstValueFrom(this.http.put<Personal>(`${BASIS}/mitarbeitende/${encodeURIComponent(id)}`, d));
   }
   anwesenheit(anwesenheit: Anwesenheit): Promise<Profil> { return firstValueFrom(this.http.put<Profil>(`${BASIS}/anwesenheit`, { anwesenheit })); }
+  prognose(): Promise<Prognose> { return firstValueFrom(this.http.get<Prognose>(`${BASIS}/prognose`)); }
+  prognoseEntscheiden(d: { entscheidung: string; tage?: Record<string, number>; grund?: string }): Promise<Prognose> {
+    return firstValueFrom(this.http.post<Prognose>(`${BASIS}/prognose/entscheidung`, d));
+  }
+  annahmenSetzen(a: Partial<Planungsannahmen>): Promise<Prognose> { return firstValueFrom(this.http.put<Prognose>(`${BASIS}/prognose/annahmen`, a)); }
   zieleSetzen(z: Ziele): Promise<Servicecenteruebersicht> { return firstValueFrom(this.http.put<Servicecenteruebersicht>(`${BASIS}/ziele`, z)); }
   auswertung(mitarbeiter: string, von: string, bis: string): Promise<Auswertung> {
     let p = new HttpParams();

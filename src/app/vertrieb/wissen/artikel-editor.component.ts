@@ -5,6 +5,7 @@ import { HatUngespeicherteAenderungen } from '../../core/services/guards';
 import { UiService } from '../../core/services/ui.service';
 import { heuteIso } from '../../core/util/datum';
 import { SymbolComponent } from '../../shared/symbol.component';
+import { DatumPipe } from '../../shared/pipes';
 import { fehlerAus, VS_STIL } from '../vertrieb-bausteine';
 import { VORGANG_STIL } from '../vorgaenge/vorgang-stil';
 import { Fassungsinhalt, leererInhalt, WissenApi, Wissenskataloge } from './wissen-api.service';
@@ -15,7 +16,7 @@ import { Fassungsinhalt, leererInhalt, WissenApi, Wissenskataloge } from './wiss
  */
 @Component({
   selector: 'vs-wissensartikel-editor',
-  imports: [FormsModule, RouterLink, SymbolComponent],
+  imports: [FormsModule, RouterLink, SymbolComponent, DatumPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <p class="klein"><a [routerLink]="zurueck()"><vp-symbol name="chevron-left" [groesse]="14" /> {{ id ? 'Zum Artikel' : 'Zur Wissenssuche' }}</a></p>
@@ -79,6 +80,48 @@ import { Fassungsinhalt, leererInhalt, WissenApi, Wissenskataloge } from './wiss
           <span id="we-ab-baustein-h" class="klein leise">Verständlicher Text für Antworten an Versicherte, ohne Anrede, Gruß und Platzhalter. Die KI schlägt ihn bei passenden
             Eingängen vor (nicht bei Leistungsanliegen); er gilt erst nach der Freigabe der Fassung. Interne Hinweise gehören in die Abschnitte.</span>
           @if (f()['antwortbaustein']) { <span class="feldfehler">{{ f()['antwortbaustein'] }}</span> }</div>
+
+        <fieldset aria-describedby="we-sp-h">
+          <legend>Antwortbaustein in weiteren Sprachen</legend>
+          <p id="we-sp-h" class="klein leise">Nur Übersetzungen eintragen, die der Übersetzungsdienst geprüft hat – keine maschinellen Übersetzungen. Die KI bietet eine Fassung
+            bei Eingängen in dieser Sprache an, wenn die Prüfung bestätigt ist und zum freigegebenen deutschen Baustein passt; darunter steht immer die deutsche Fassung.</p>
+          @if (f()['antwortbausteinSprachen']) { <span class="feldfehler">{{ f()['antwortbausteinSprachen'] }}</span> }
+          @for (s of sprachfassungen(); track $index; let i = $index) {
+            <div class="sprachfassung">
+              <div class="zwei">
+                <div class="feld"><label [for]="'we-sp-' + i">Sprache</label>
+                  <select [id]="'we-sp-' + i" [name]="'sp' + i" [(ngModel)]="s.sprache" [attr.aria-invalid]="f()['antwortbausteinSprachen.' + i + '.sprache'] ? true : null">
+                    <option value="">Bitte wählen</option>
+                    @for (l of sprachenListe(); track l[0]) { <option [value]="l[0]" [disabled]="belegt(l[0], i)">{{ l[1] }}</option> }
+                  </select>
+                  @if (f()['antwortbausteinSprachen.' + i + '.sprache']) { <span class="feldfehler">{{ f()['antwortbausteinSprachen.' + i + '.sprache'] }}</span> }</div>
+                <div class="feld"><label [for]="'we-spv-' + i">Prüfvermerk (optional)</label>
+                  <input [id]="'we-spv-' + i" [name]="'spv' + i" [(ngModel)]="s.vermerk" [maxlength]="g()?.pruefvermerk ?? 200" placeholder="z. B. Übersetzungsbüro, Auftragsnummer" /></div>
+              </div>
+              <div class="feld"><label [for]="'we-spt-' + i">Text{{ s.sprache ? ' (' + (katalog()?.bausteinSprachen?.[s.sprache] ?? s.sprache) + ')' : '' }}</label>
+                <textarea [id]="'we-spt-' + i" [name]="'spt' + i" rows="4" [(ngModel)]="s.text" [maxlength]="g()?.antwortbaustein ?? 1500"
+                  [attr.lang]="s.sprache || null" [attr.dir]="s.sprache === 'ar' ? 'rtl' : null" [attr.aria-invalid]="f()['antwortbausteinSprachen.' + i + '.text'] ? true : null"></textarea>
+                @if (f()['antwortbausteinSprachen.' + i + '.text']) { <span class="feldfehler">{{ f()['antwortbausteinSprachen.' + i + '.text'] }}</span> }</div>
+              @if (s.demoHinweis) { <p class="klein hinweis-demo">{{ s.demoHinweis }}</p> }
+              @if (s.geprueft && s.aktuell === false) {
+                <p class="klein warnung" role="note">Veraltet: Der deutsche Baustein wurde seit der Prüfung geändert. Lassen Sie die Fassung erneut prüfen.</p>
+                <label class="check"><input type="checkbox" [id]="'we-spe-' + i" [(ngModel)]="s.erneutBestaetigen" [name]="'spe' + i" />
+                  Der Übersetzungsdienst hat die Fassung für den geänderten deutschen Baustein geprüft</label>
+              }
+              <label class="check"><input type="checkbox" [id]="'we-spg-' + i" [(ngModel)]="s.geprueft" [name]="'spg' + i"
+                [attr.aria-invalid]="f()['antwortbausteinSprachen.' + i + '.geprueft'] ? true : null" />
+                Vom Übersetzungsdienst geprüft@if (s.bestaetigtVon) { <span class="leise"> · bestätigt von {{ s.bestaetigtVon }} am {{ s.bestaetigtAm | datum }}</span> }</label>
+              @if (f()['antwortbausteinSprachen.' + i + '.geprueft']) { <span class="feldfehler">{{ f()['antwortbausteinSprachen.' + i + '.geprueft'] }}</span> }
+              <div class="knoepfe"><button type="button" class="btn klein" (click)="sprachfassungEntfernen(i)" [attr.aria-label]="'Sprachfassung ' + (i + 1) + ' entfernen'">
+                <vp-symbol name="trash-2" [groesse]="14" /> Entfernen</button></div>
+            </div>
+          }
+          @if (sprachfassungen().length < sprachenListe().length) {
+            <button type="button" class="btn klein" id="we-sp-neu" (click)="sprachfassungHinzu()" [disabled]="!d.antwortbaustein?.trim()">
+              <vp-symbol name="plus" [groesse]="14" /> Sprache hinzufügen</button>
+            @if (!d.antwortbaustein?.trim()) { <span class="klein leise"> Erst den deutschen Antwortbaustein eintragen.</span> }
+          }
+        </fieldset>
 
         <div class="feld"><label for="we-sw">Schlagwörter</label>
           <input id="we-sw" name="schlagwoerter" [(ngModel)]="schlagwoerter" aria-describedby="we-sw-h" [attr.aria-invalid]="f()['schlagwoerter'] ? true : null" />
@@ -182,6 +225,9 @@ import { Fassungsinhalt, leererInhalt, WissenApi, Wissenskataloge } from './wiss
     .hinweiszeile { display: grid; grid-template-columns: 12rem minmax(0, 1fr) auto; gap: .5rem; align-items: end; }
     @media (max-width: 760px) { .hinweiszeile { grid-template-columns: 1fr; } }
     .feldfehler { color: var(--vp-fehler); font-size: .8rem; }
+    .sprachfassung { border-bottom: 1px dashed var(--vp-rand); padding-bottom: .5rem; margin-bottom: .5rem; }
+    .warnung { background: var(--vp-warnung-hell); border-left: 3px solid var(--vp-warnung); color: var(--vp-text); padding: .3rem .5rem; margin: .3rem 0; }
+    .hinweis-demo { color: var(--vp-text-leise); font-style: italic; margin: .2rem 0; }
   `],
 })
 export class ArtikelEditorComponent implements OnInit, HatUngespeicherteAenderungen {
@@ -211,6 +257,10 @@ export class ArtikelEditorComponent implements OnInit, HatUngespeicherteAenderun
   readonly rollenListe = computed(() => Object.entries(this.katalog()?.rollen ?? {}));
   readonly vorgangsartenListe = computed(() => Object.entries(this.katalog()?.vorgangsarten ?? {}));
   readonly anliegenListe = computed(() => Object.entries(this.katalog()?.anliegen ?? {}));
+  readonly sprachenListe = computed(() => Object.entries(this.katalog()?.bausteinSprachen ?? {}));
+  /** Zähler, damit die Liste der Sprachfassungen nach Änderungen neu gezeichnet wird (OnPush) */
+  private readonly sprachstand = signal(0);
+  readonly sprachfassungen = computed(() => { this.sprachstand(); this.bereit(); return [...(this.d.antwortbausteinSprachen ?? [])]; });
   readonly zurueck = computed(() => this.id ? ['/vertrieb/wissen', this.id] : ['/vertrieb/wissen']);
 
   async ngOnInit() {
@@ -238,6 +288,7 @@ export class ArtikelEditorComponent implements OnInit, HatUngespeicherteAenderun
           bezuege: { vorgangsarten: [...(f.bezuege?.vorgangsarten ?? [])], anliegen: [...(f.bezuege?.anliegen ?? [])] },
           pruefintervallMonate: f.pruefintervallMonate ?? k.grenzen.pruefintervall, gueltigAb: f.gueltigAb ?? '', gueltigBis: f.gueltigBis ?? '', aenderungsgrund: f.aenderungsgrund ?? '',
           antwortbaustein: f.antwortbaustein ?? '',
+          antwortbausteinSprachen: (f.antwortbausteinSprachen ?? []).map(s => ({ ...s, vermerk: s.vermerk ?? '' })),
         };
         this.schlagwoerter = this.d.schlagwoerter.join(', ');
       }
@@ -257,6 +308,26 @@ export class ArtikelEditorComponent implements OnInit, HatUngespeicherteAenderun
     const i = liste.indexOf(wert);
     if (i >= 0) liste.splice(i, 1); else liste.push(wert);
     this.geaendert = true;
+  }
+
+  belegt(sprache: string, i: number) {
+    return (this.d.antwortbausteinSprachen ?? []).some((s, j) => j !== i && s.sprache === sprache);
+  }
+
+  sprachfassungHinzu() {
+    const l = (this.d.antwortbausteinSprachen ??= []);
+    const frei = this.sprachenListe().find(([c]) => !l.some(s => s.sprache === c));
+    l.push({ sprache: frei?.[0] ?? '', text: '', geprueft: false, vermerk: '' });
+    this.geaendert = true;
+    this.sprachstand.update(x => x + 1);
+    const i = l.length - 1;
+    setTimeout(() => document.getElementById('we-spt-' + i)?.focus());
+  }
+
+  sprachfassungEntfernen(i: number) {
+    this.d.antwortbausteinSprachen?.splice(i, 1);
+    this.geaendert = true;
+    this.sprachstand.update(x => x + 1);
   }
 
   abschnittHinzu() {
@@ -280,7 +351,9 @@ export class ArtikelEditorComponent implements OnInit, HatUngespeicherteAenderun
 
   private inhalt(): Fassungsinhalt {
     const sw = this.schlagwoerter.split(',').map(s => s.trim()).filter(s => s);
-    return { ...this.d, schlagwoerter: [...new Set(sw)], pruefintervallMonate: Number(this.d.pruefintervallMonate) || 0 };
+    const sprachen = (this.d.antwortbausteinSprachen ?? []).map(s => ({ sprache: s.sprache, text: s.text, geprueft: !!s.geprueft, vermerk: s.vermerk ?? '',
+      erneutBestaetigen: !!s.erneutBestaetigen }));
+    return { ...this.d, schlagwoerter: [...new Set(sw)], pruefintervallMonate: Number(this.d.pruefintervallMonate) || 0, antwortbausteinSprachen: sprachen };
   }
 
   async speichern(einreichen: boolean) {
@@ -336,7 +409,8 @@ export class ArtikelEditorComponent implements OnInit, HatUngespeicherteAenderun
     const erstes = Object.keys(x.felder)[0] ?? '';
     const teil = erstes.split('.');
     const ziel = (<Record<string, string>>{ art: 'we-art', titel: 'we-titel', fundstelle: 'we-fund', schlagwoerter: 'we-sw', gueltigAb: 'we-ab', gueltigBis: 'we-bis', pruefintervallMonate: 'we-pi',
-      aenderungsgrund: 'we-grund', antwortbaustein: 'we-ab-baustein' })[erstes] ?? (teil[0] === 'abschnitte' ? 'we-t-' + teil[1] : teil[0] === 'regionaleHinweise' ? (teil[2] === 'region' ? 'we-hr-' : 'we-ht-') + teil[1] : '');
+      aenderungsgrund: 'we-grund', antwortbaustein: 'we-ab-baustein' })[erstes] ?? (teil[0] === 'abschnitte' ? 'we-t-' + teil[1] : teil[0] === 'regionaleHinweise' ? (teil[2] === 'region' ? 'we-hr-' : 'we-ht-') + teil[1]
+      : teil[0] === 'antwortbausteinSprachen' ? (teil.length < 3 ? 'we-ab-baustein' : ({ sprache: 'we-sp-', text: 'we-spt-', geprueft: 'we-spg-' } as Record<string, string>)[teil[2]] + teil[1]) : '');
     if (ziel) setTimeout(() => document.getElementById(ziel)?.focus());
   }
 }

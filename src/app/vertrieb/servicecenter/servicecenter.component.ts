@@ -9,8 +9,9 @@ import { PersonalComponent } from './personal.component';
 import { AufgabenverteilungComponent } from './aufgabenverteilung.component';
 import { EigeneWerteComponent } from './eigene-werte.component';
 import { CoachingComponent } from './coaching.component';
+import { PrognoseComponent } from './prognose.component';
 
-type Ansicht = 'DASHBOARD' | 'PERSONAL' | 'VERTEILUNG' | 'WERTE' | 'COACHING';
+type Ansicht = 'DASHBOARD' | 'PERSONAL' | 'VERTEILUNG' | 'PLANUNG' | 'WERTE' | 'COACHING';
 
 /**
  * Servicecenter (Modul 4): Service-Dashboard, Teams und Mitarbeitende, Aufgabenverteilung (Teamleitung), persönliche Kennzahlen
@@ -18,7 +19,7 @@ type Ansicht = 'DASHBOARD' | 'PERSONAL' | 'VERTEILUNG' | 'WERTE' | 'COACHING';
  */
 @Component({
   selector: 'vs-servicecenter',
-  imports: [FormsModule, RouterLink, ServiceDashboardComponent, PersonalComponent, AufgabenverteilungComponent, EigeneWerteComponent, CoachingComponent],
+  imports: [FormsModule, RouterLink, ServiceDashboardComponent, PersonalComponent, AufgabenverteilungComponent, EigeneWerteComponent, CoachingComponent, PrognoseComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="vs-seitenkopf">
@@ -42,6 +43,7 @@ type Ansicht = 'DASHBOARD' | 'PERSONAL' | 'VERTEILUNG' | 'WERTE' | 'COACHING';
       @switch (ansicht()) {
         @case ('PERSONAL') { <vs-sc-personal [u]="u" /> }
         @case ('VERTEILUNG') { <vs-sc-verteilung /> }
+        @case ('PLANUNG') { <vs-sc-prognose /> }
         @case ('WERTE') { <vs-sc-werte [u]="u" /> }
         @case ('COACHING') { <vs-sc-coaching [u]="u" /> }
         @default { <vs-sc-dashboard [u]="u" (zieleGeaendert)="u$.set($event)" /> }
@@ -69,6 +71,7 @@ export class ServicecenterComponent implements OnInit {
     const r = this.u()?.rechte;
     const l: [Ansicht, string][] = [['DASHBOARD', 'Service-Dashboard'], ['PERSONAL', 'Teams & Mitarbeitende']];
     if (r?.aufgabenverteilung) l.push(['VERTEILUNG', 'Aufgabenverteilung']);
+    if (r?.prognose) l.push(['PLANUNG', 'Prognose & Personalbedarf']);
     if (r?.eigeneWerte) l.push(['WERTE', 'Persönliche Kennzahlen']);
     if (r?.bewertungenSehen) l.push(['COACHING', 'Coaching']);
     return l;

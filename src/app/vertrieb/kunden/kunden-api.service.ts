@@ -321,6 +321,12 @@ export interface Verlaufszusammenfassung {
 export interface Antwortvorschlag {
   kiId: string; code: string; titel: string; betreff: string; text: string; modell: string; hinweis: string; begruendung: string[]; leistungsbezug: boolean;
   wert?: number; baustein?: { artikelId: string; version: number; titel: string };
+  /** Sprache der vorgeschlagenen Antwort und erkannte Sprache des Eingangs */
+  sprache: { code: string; name: string; richtung: 'ltr' | 'rtl' }; erkannt: { code: string; name: string; sicher: boolean };
+  /** Mögliche Antwortsprachen (Code → Name) */
+  sprachen: Record<string, string>;
+  /** Hinweis auf den Dolmetscherdienst (Eingang in anderer Sprache, Antwort auf Deutsch) */
+  dolmetscher?: string; demoUebersetzung?: string; ohneFassung?: boolean;
 }
 export interface Termin { id: string; thema: string; kanal: string; filiale?: string; datum: string; uhrzeit: string; telefon?: string; gebuchtVon?: string }
 export interface NeuerTermin { thema: string; kanal: 'TELEFON' | 'VIDEO' | 'FILIALE'; filiale?: string; datum: string; uhrzeit: string; telefon?: string; anmerkung?: string; kontaktId?: string }
@@ -491,8 +497,8 @@ export class KundenApi {
     return firstValueFrom(this.http.post(`/api/kundenservice/kunden/${encodeURIComponent(kundenId)}/zusammenfassung/${encodeURIComponent(kiId)}`, d));
   }
 
-  antwortvorschlag(kontaktId: string): Promise<Antwortvorschlag> {
-    return firstValueFrom(this.http.post<Antwortvorschlag>(`/api/kundenservice/kontakte/${encodeURIComponent(kontaktId)}/antwortvorschlag`, {}));
+  antwortvorschlag(kontaktId: string, sprache?: string): Promise<Antwortvorschlag> {
+    return firstValueFrom(this.http.post<Antwortvorschlag>(`/api/kundenservice/kontakte/${encodeURIComponent(kontaktId)}/antwortvorschlag`, sprache ? { sprache } : {}));
   }
 
   antwortVerwerfen(kontaktId: string, kiId: string, grund?: string): Promise<unknown> {

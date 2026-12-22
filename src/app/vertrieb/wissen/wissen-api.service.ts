@@ -12,12 +12,21 @@ export type Wissensansicht = 'GUELTIG' | 'ALLE' | 'ENTWUERFE' | 'FREIGABE' | 'PR
 export interface Wissenskataloge {
   arten: Record<string, string>; rollen: Record<string, string>; regionen: Record<string, string>; status: Record<string, string>;
   anliegen: Record<string, string>; vorgangsarten: Record<string, string>; eigeneRegion: string;
+  /** Sprachen, in denen ein Antwortbaustein zusätzlich (geprüft übersetzt) vorliegen kann */
+  bausteinSprachen: Record<string, string>;
   rechte: { redaktion: boolean };
   grenzen: { titel: number; zusammenfassung: number; abschnitte: number; ueberschrift: number; abschnitt: number; schlagwoerter: number; fundstelle: number;
-    hinweis: number; begruendung: number; pruefintervallMin: number; pruefintervallMax: number; pruefintervall: number; antwortbaustein: number; frage: number };
+    hinweis: number; begruendung: number; pruefintervallMin: number; pruefintervallMax: number; pruefintervall: number; antwortbaustein: number; pruefvermerk: number; frage: number };
 }
 
 export interface Abschnitt { ueberschrift: string; text: string }
+/** Fassung des Antwortbausteins in einer weiteren Sprache – vom Übersetzungsdienst geprüft, nie maschinell übersetzt. */
+export interface Sprachfassung {
+  sprache: string; text: string; geprueft: boolean; vermerk?: string;
+  /** Prüfung für den geänderten deutschen Baustein erneut bestätigen */
+  erneutBestaetigen?: boolean;
+  spracheText?: string; aktuell?: boolean; demoHinweis?: string; bestaetigtAm?: string; bestaetigtVon?: string;
+}
 export interface RegionalerHinweis { region: string; text: string }
 
 /** Inhalt einer Fassung, wie ihn der Editor sendet. */
@@ -27,6 +36,7 @@ export interface Fassungsinhalt {
   gueltigAb: string; gueltigBis: string; aenderungsgrund: string;
   /** Freigegebener Text für Antworten an Versicherte (KI-Antwortvorschläge), ohne Anrede und Gruß */
   antwortbaustein?: string;
+  antwortbausteinSprachen?: Sprachfassung[];
 }
 
 export interface Fassung extends Fassungsinhalt {
@@ -75,7 +85,7 @@ export const ZUSTAND_TEXT: Record<Artikelzustand, string> = { GUELTIG: 'Gültig'
 export function leererInhalt(heute: string, pruefintervall = 12): Fassungsinhalt {
   return { titel: '', zusammenfassung: '', abschnitte: [{ ueberschrift: '', text: '' }], schlagwoerter: [], fundstelle: '', regionen: [], rollen: [],
     regionaleHinweise: [], bezuege: { vorgangsarten: [], anliegen: [] }, pruefintervallMonate: pruefintervall, gueltigAb: heute, gueltigBis: '', aenderungsgrund: '',
-    antwortbaustein: '' };
+    antwortbaustein: '', antwortbausteinSprachen: [] };
 }
 
 @Injectable({ providedIn: 'root' })

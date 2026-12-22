@@ -7,7 +7,7 @@ import { SymbolComponent } from '../../shared/symbol.component';
 import { fehlerAus, VS_STIL } from '../vertrieb-bausteine';
 import { VORGANG_STIL } from '../vorgaenge/vorgang-stil';
 import { WISSEN_STIL } from './wissen-stil';
-import { Artikel, WissenApi, Wissenskataloge, ZUSTAND_TEXT } from './wissen-api.service';
+import { Artikel, Sprachfassung, WissenApi, Wissenskataloge, ZUSTAND_TEXT } from './wissen-api.service';
 
 /**
  * Ein Wissensartikel: angezeigte Fassung (maßgeblich oder per ?version=), Gültigkeit und Warnhinweise, regionale Hinweise (das
@@ -62,7 +62,22 @@ import { Artikel, WissenApi, Wissenskataloge, ZUSTAND_TEXT } from './wissen-api.
             @if (f.antwortbaustein) {
               <section class="baustein" aria-labelledby="wa-baustein-t"><h3 id="wa-baustein-t">Antwortbaustein für Versicherte</h3>
                 <p class="text">{{ f.antwortbaustein }}</p>
-                <p class="leise klein">Wird in KI-Antwortvorschlägen zu passenden Eingängen angeboten.</p></section>
+                <p class="leise klein">Wird in KI-Antwortvorschlägen zu passenden Eingängen angeboten.</p>
+                @if (f.antwortbausteinSprachen?.length) {
+                  <details class="sprachen" id="wa-sprachen">
+                    <summary>In weiteren Sprachen ({{ f.antwortbausteinSprachen!.length }}): {{ sprachnamen(f.antwortbausteinSprachen!) }}</summary>
+                    @for (s of f.antwortbausteinSprachen; track s.sprache) {
+                      <div class="sprachfassung">
+                        <h4>{{ s.spracheText ?? s.sprache }}
+                          @if (s.aktuell) { <span class="marke ok">geprüft</span> } @else if (s.geprueft) { <span class="marke alt">veraltet – deutscher Baustein geändert</span> }
+                          @else { <span class="marke alt">Prüfung nicht bestätigt</span> }</h4>
+                        <p class="text" [attr.lang]="s.sprache" [attr.dir]="s.sprache === 'ar' ? 'rtl' : null">{{ s.text }}</p>
+                        <p class="leise klein">@if (s.bestaetigtVon) { Prüfung bestätigt von {{ s.bestaetigtVon }} am {{ s.bestaetigtAm | datum }}@if (s.vermerk) { · {{ s.vermerk }} } }</p>
+                        @if (s.demoHinweis) { <p class="klein demo">{{ s.demoHinweis }}</p> }
+                      </div>
+                    }
+                  </details>
+                }</section>
             }
             @if (hinweiseAndere().length) {
               <details class="regional">
@@ -177,6 +192,13 @@ import { Artikel, WissenApi, Wissenskataloge, ZUSTAND_TEXT } from './wissen-api.
   `,
   styles: [VS_STIL, VORGANG_STIL, WISSEN_STIL, `
     .baustein { border-left: 3px solid var(--vp-primaer, #0b6b5d); padding-left: .7rem; margin: .8rem 0; }
+    .sprachen summary { cursor: pointer; font-size: .9rem; }
+    .sprachfassung { border-top: 1px dashed var(--vp-rand); padding-top: .4rem; margin-top: .4rem; }
+    .sprachfassung h4 { margin: 0 0 .2rem; font-size: .9rem; display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
+    .marke { font-size: .75rem; font-weight: 600; padding: .05rem .4rem; border-radius: 999px; }
+    .marke.ok { background: var(--vp-erfolg-hell); color: var(--vp-text); }
+    .marke.alt { background: var(--vp-warnung-hell); color: var(--vp-text); }
+    .demo { font-style: italic; color: var(--vp-text-leise); }
     .vs-seitenkopf h1 { flex: 0 1 auto; }
     .warnungen { display: grid; gap: .4rem; margin-bottom: .6rem; }
     .warnungen:empty { display: none; }
@@ -259,6 +281,10 @@ export class ArtikelComponent implements OnInit {
       this.a.set(null);
       this.fehler.set(fehlerAus(e).text);
     }
+  }
+
+  sprachnamen(l: Sprachfassung[]) {
+    return l.map(s => s.spracheText ?? s.sprache).join(", ");
   }
 
   regionText(r: string) {
