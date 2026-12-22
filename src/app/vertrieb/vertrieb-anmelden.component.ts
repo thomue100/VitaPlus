@@ -31,6 +31,7 @@ const TESTZUGAENGE = [
   { name: 'Sabine Krause', rolle: 'Beschwerdemanagement – Beschwerden, Ursachen, Qualitätsbericht', kennung: 'sabine.krause@vitaplus.de', passwort: 'Beschwerde#Sabine1' },
   { name: 'Vanessa Kessler', rolle: 'Marketing – Kampagnen, Zielgruppen, Strecken; Freigabe durch Compliance', kennung: 'vanessa.kessler@vitaplus.de', passwort: 'Marketing#Vanessa1' },
   { name: 'Nora Brückner', rolle: 'Vertriebscontrolling – alle Berichte, Dashboard, Berichtsabos', kennung: 'nora.brueckner@vitaplus.de', passwort: 'Controlling#Nora1' },
+  { name: 'Eva Winkler', rolle: 'Datenschutz – Löschkonzept, Berechtigungskonzept, Anfragen von Betroffenen', kennung: 'eva.winkler@vitaplus.de', passwort: 'Datenschutz#Eva1' },
 ];
 
 /**

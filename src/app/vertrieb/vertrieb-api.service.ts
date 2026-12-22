@@ -109,7 +109,7 @@ export const AMPEL_TEXT: Record<Ampel, string> = { GRUEN: 'Wiedervorlage im Plan
 export const ROLLEN_TEXT: Record<string, string> = { VERTRIEB: 'Vertrieb (Innendienst)', AUSSENDIENST: 'Außendienst', VERTRIEBSLEITUNG: 'Vertriebsleitung',
   PARTNERBETREUER: 'Partnerbetreuung', COMPLIANCE: 'Compliance', AUDITOR: 'Revision (Auditor)', ABRECHNUNG: 'Abrechnung',
   KUNDENBERATER: 'Kundenberatung', SERVICECENTER: 'Servicecenter', TEAMLEITER: 'Teamleitung Kundenservice', CRM_ADMINISTRATOR: 'CRM-Administration',
-  WISSENSREDAKTION: 'Wissensredaktion', BESCHWERDEMANAGEMENT: 'Beschwerdemanagement', MARKETING: 'Marketing', VERTRIEBSCONTROLLING: 'Vertriebscontrolling' };
+  WISSENSREDAKTION: 'Wissensredaktion', BESCHWERDEMANAGEMENT: 'Beschwerdemanagement', MARKETING: 'Marketing', VERTRIEBSCONTROLLING: 'Vertriebscontrolling', DATENSCHUTZ: 'Datenschutz' };
 
 /** Schnittstelle von VitaSale (/api/vertrieb) */
 @Injectable({ providedIn: 'root' })

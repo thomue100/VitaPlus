@@ -51,6 +51,7 @@ import { ROLLEN_TEXT } from './vertrieb-api.service';
         @if (wissen()) { <a routerLink="/vertrieb/wissen" routerLinkActive="aktiv"><vp-symbol name="book-open-text" [groesse]="16" /> Wissen</a> }
         @if (ki()) { <a routerLink="/vertrieb/ki" routerLinkActive="aktiv"><vp-symbol name="sparkles" [groesse]="16" /> KI-Assistenz</a> }
         @if (berichte()) { <a routerLink="/vertrieb/berichte" routerLinkActive="aktiv"><vp-symbol name="bar-chart-3" [groesse]="16" /> Berichte</a> }
+        @if (datenschutz()) { <a routerLink="/vertrieb/datenschutz" routerLinkActive="aktiv"><vp-symbol name="shield-check" [groesse]="16" /> Datenschutz</a> }
         @if (protokoll()) { <a routerLink="/vertrieb/protokoll" routerLinkActive="aktiv"><vp-symbol name="scroll-text" [groesse]="16" /> Protokoll</a> }
       </nav>
       @if (leads()) { <a class="btn akzent klein vs-neu" routerLink="/vertrieb/leads/neu"><vp-symbol name="plus" [groesse]="16" /> Neuer Lead</a> }
@@ -123,6 +124,7 @@ export class VertriebShellComponent {
   readonly berichte = computed(() => ['VERTRIEBSCONTROLLING', 'TEAMLEITER', 'MARKETING', 'VERTRIEBSLEITUNG', 'BESCHWERDEMANAGEMENT'].includes(this.r()));
   /** KI-Assistenz: alle, die KI-Vorschläge nutzen oder überwachen */
   readonly ki = computed(() => ['KUNDENBERATER', 'SERVICECENTER', 'TEAMLEITER', 'CRM_ADMINISTRATOR', 'COMPLIANCE', 'AUDITOR', 'BESCHWERDEMANAGEMENT', 'WISSENSREDAKTION'].includes(this.r()));
+  readonly datenschutz = computed(() => ['DATENSCHUTZ', 'AUDITOR', 'CRM_ADMINISTRATOR'].includes(this.r()));
   readonly protokoll = computed(() => ['AUDITOR', 'COMPLIANCE', 'VERTRIEBSLEITUNG'].includes(this.r()));
   readonly gebiete = computed(() => {
     const g = this.sitzung.benutzer()?.gebiete ?? [];

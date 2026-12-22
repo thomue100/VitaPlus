@@ -29,6 +29,7 @@ const BESCHWERDEN = rollenGuard('BESCHWERDEMANAGEMENT', 'TEAMLEITER');
 const MARKETING = rollenGuard('MARKETING', 'COMPLIANCE');
 /** KI-Assistenz: Verzeichnis, Kennzahlen, Protokoll und Training (je nach Rolle) */
 const KI = rollenGuard('KUNDENBERATER', 'SERVICECENTER', 'TEAMLEITER', 'CRM_ADMINISTRATOR', 'COMPLIANCE', 'AUDITOR', 'BESCHWERDEMANAGEMENT', 'WISSENSREDAKTION');
+const DATENSCHUTZ = rollenGuard('DATENSCHUTZ', 'AUDITOR', 'CRM_ADMINISTRATOR');
 const BERICHTE = rollenGuard('VERTRIEBSCONTROLLING', 'TEAMLEITER', 'MARKETING', 'VERTRIEBSLEITUNG', 'BESCHWERDEMANAGEMENT');
 
 /**
@@ -74,6 +75,7 @@ export const VERTRIEB_ROUTES: Routes = [
       { path: 'vorgaenge/:id', title: 'Vorgang – VitaSale', canActivate: [VORGAENGE], loadComponent: () => import('./vorgaenge/vorgang-detail.component').then(m => m.VorgangDetailComponent) },
       { path: 'einstellungen/vorgaenge', title: 'Einstellungen Vorgangsmanagement – VitaSale', canActivate: [CRM_ADMIN], loadComponent: () => import('./vorgaenge/vorgangs-einstellungen.component').then(m => m.VorgangsEinstellungenComponent) },
       { path: 'beschwerden', title: 'Beschwerden – VitaSale', canActivate: [BESCHWERDEN], loadComponent: () => import('./beschwerden/beschwerden.component').then(m => m.BeschwerdenComponent) },
+      { path: 'datenschutz', title: 'Datenschutz – VitaSale', canActivate: [DATENSCHUTZ], loadComponent: () => import('./datenschutz/datenschutz.component').then(m => m.DatenschutzComponent) },
       { path: 'berichte', title: 'Berichte – VitaSale', canActivate: [BERICHTE], loadComponent: () => import('./berichte/berichte.component').then(m => m.BerichteComponent) },
       { path: 'berichte/:code', title: 'Bericht – VitaSale', canActivate: [BERICHTE], loadComponent: () => import('./berichte/bericht-detail.component').then(m => m.BerichtDetailComponent) },
       { path: 'marketing', title: 'Marketing – VitaSale', canActivate: [MARKETING], loadComponent: () => import('./marketing/marketing.component').then(m => m.MarketingComponent) },
