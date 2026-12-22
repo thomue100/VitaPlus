@@ -25,12 +25,49 @@ export interface Datenbereich {
 export interface Massnahme { code: string; name: string; stand: 'UMGESETZT' | 'KONZEPT' | 'GEPLANT' | 'IN_ARBEIT'; text: string }
 export interface Berechtigungskonzept { hinweis: string; erzeugt: string; rollen: string[]; bereiche: Datenbereich[]; endpunkte: number; massnahmen: Massnahme[] }
 
-/** VitaSale Modul 10: Datenschutz (Löschkonzept, Berechtigungskonzept) */
+export type AnfrageArt = 'AUSKUNFT' | 'BERICHTIGUNG' | 'LOESCHUNG' | 'EINSCHRAENKUNG' | 'DATENUEBERTRAGBARKEIT' | 'WIDERSPRUCH';
+export type AnfrageStatus = 'EINGEGANGEN' | 'IN_BEARBEITUNG' | 'ERLEDIGT' | 'ABGELEHNT';
+export type Ampel = 'GRUEN' | 'GELB' | 'ROT';
+export interface AnfrageKurz {
+  id: string; kundenId: string; name: string; art: AnfrageArt; artName: string; artErkannt: boolean; kanal: string; kanalName: string;
+  eingang: string; frist: string; fristUrspruenglich: string; status: AnfrageStatus; statusName: string; leistungsbezug: boolean;
+  restTage?: number; ampel?: Ampel; verspaetet?: boolean; abgeschlossen?: string; quelle?: { kontaktId: string };
+  identitaet?: { geprueft: boolean; art: string; am: string; von: string };
+  verlaengert?: { am: string; von: string; begruendung: string; bis: string };
+  ergebnis?: { ergebnis: 'UMGESETZT' | 'TEILWEISE' | 'ABGELEHNT'; begruendung: string; am: string; von: string; massnahmen: string[];
+    bleibt: { bereich: string; begruendung: string }[] };
+}
+export interface AuskunftBereich {
+  code: string; titel: string; zweck: string; rechtsgrundlage: string; empfaenger: string; speicherdauer: string; herkunft: string;
+  eintraege: string[]; loeschbar: boolean; loeschhinweis: string;
+}
+export interface Anfrage extends AnfrageKurz {
+  text: string; verlauf: { zeitpunkt: string; von: string; text: string }[]; bereiche?: AuskunftBereich[];
+  rechte: { bearbeiten: boolean; verlaengern: boolean; schreiben: boolean };
+}
+export interface Anfragenliste {
+  anfragen: AnfrageKurz[]; heute: string; warnungTage: number;
+  kennzahlen: { offen: number; baldFaellig: number; ueberfaellig: number; abgeschlossenImJahr: number; verspaetetImJahr: number };
+  arten: Record<AnfrageArt, string>; kanaele: Record<string, string>; identitaet: Record<string, string>; rechte: { bearbeiten: boolean };
+}
+
+/** VitaSale Modul 10: Datenschutz (Anfragen von Betroffenen, Löschkonzept, Berechtigungskonzept) */
 @Injectable({ providedIn: 'root' })
 export class DatenschutzApi {
   private http = inject(HttpClient);
 
   loeschkonzept(): Promise<Loeschkonzept> { return firstValueFrom(this.http.get<Loeschkonzept>(`${BASIS}/loeschkonzept`)); }
   loeschlauf(): Promise<Loeschlauf> { return firstValueFrom(this.http.post<Loeschlauf>(`${BASIS}/loeschlauf`, {})); }
+  anfragen(): Promise<Anfragenliste> { return firstValueFrom(this.http.get<Anfragenliste>(`${BASIS}/anfragen`)); }
+  anfrage(id: string): Promise<Anfrage> { return firstValueFrom(this.http.get<Anfrage>(`${BASIS}/anfragen/${encodeURIComponent(id)}`)); }
+  anlegen(d: { kundenId: string; art: string; kanal: string; eingang: string; text: string }): Promise<Anfrage> {
+    return firstValueFrom(this.http.post<Anfrage>(`${BASIS}/anfragen`, d));
+  }
+  schritt(id: string, schritt: 'art' | 'identitaet' | 'verlaengern' | 'abschliessen', d: object): Promise<Anfrage> {
+    return firstValueFrom(this.http.post<Anfrage>(`${BASIS}/anfragen/${encodeURIComponent(id)}/${schritt}`, d));
+  }
+  schreiben(id: string): Promise<Blob> {
+    return firstValueFrom(this.http.get(`${BASIS}/anfragen/${encodeURIComponent(id)}/schreiben`, { responseType: 'blob' }));
+  }
   berechtigungskonzept(): Promise<Berechtigungskonzept> { return firstValueFrom(this.http.get<Berechtigungskonzept>(`${BASIS}/berechtigungskonzept`)); }
 }
