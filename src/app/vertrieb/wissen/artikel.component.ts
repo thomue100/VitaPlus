@@ -59,6 +59,11 @@ import { Artikel, WissenApi, Wissenskataloge, ZUSTAND_TEXT } from './wissen-api.
             @for (s of f.abschnitte; track $index) {
               <section><h3>{{ s.ueberschrift }}</h3><p class="text">{{ s.text }}</p></section>
             }
+            @if (f.antwortbaustein) {
+              <section class="baustein" aria-labelledby="wa-baustein-t"><h3 id="wa-baustein-t">Antwortbaustein für Versicherte</h3>
+                <p class="text">{{ f.antwortbaustein }}</p>
+                <p class="leise klein">Wird in KI-Antwortvorschlägen zu passenden Eingängen angeboten.</p></section>
+            }
             @if (hinweiseAndere().length) {
               <details class="regional">
                 <summary>Regionale Hinweise für weitere Bundesländer ({{ hinweiseAndere().length }})</summary>
@@ -171,6 +176,7 @@ import { Artikel, WissenApi, Wissenskataloge, ZUSTAND_TEXT } from './wissen-api.
     } @else if (!fehler()) { <p class="leise" role="status">Artikel wird geladen …</p> }
   `,
   styles: [VS_STIL, VORGANG_STIL, WISSEN_STIL, `
+    .baustein { border-left: 3px solid var(--vp-primaer, #0b6b5d); padding-left: .7rem; margin: .8rem 0; }
     .vs-seitenkopf h1 { flex: 0 1 auto; }
     .warnungen { display: grid; gap: .4rem; margin-bottom: .6rem; }
     .warnungen:empty { display: none; }

@@ -308,7 +308,20 @@ export interface Kontaktstatistik {
   anrufe: Kennzahlen;
   rueckrufe: { offen: number; ueberfaellig: number; erreicht: number; nichtErreicht: number };
 }
-export interface Nachricht { kanal: string; betreff: string; text: string; vorgangId?: string; kontaktId?: string }
+export interface Nachricht { kanal: string; betreff: string; text: string; vorgangId?: string; kontaktId?: string; kiVorschlagId?: string }
+
+/** Aussage der KI-Zusammenfassung mit Quelle (Kontakt, CRM-Vorgang oder Vorgang im Fachsystem). */
+export interface Zusammenfassungsaussage {
+  art: 'KONTAKTE' | 'VORGANG' | 'FACHVORGANG' | 'BESCHWERDE' | 'ANLIEGEN' | 'KERNSATZ'; text: string;
+  quelle?: { art: 'KONTAKT' | 'VORGANG' | 'FACHVORGANG' | 'VERLAUF'; id: string; text: string };
+}
+export interface Verlaufszusammenfassung {
+  kiId: string; erstellt: string; modell: string; tage: number; leistungsbezugAusgeblendet: boolean; aussagen: Zusammenfassungsaussage[]; begruendung: string[];
+}
+export interface Antwortvorschlag {
+  kiId: string; code: string; titel: string; betreff: string; text: string; modell: string; hinweis: string; begruendung: string[]; leistungsbezug: boolean;
+  wert?: number; baustein?: { artikelId: string; version: number; titel: string };
+}
 export interface Termin { id: string; thema: string; kanal: string; filiale?: string; datum: string; uhrzeit: string; telefon?: string; gebuchtVon?: string }
 export interface NeuerTermin { thema: string; kanal: 'TELEFON' | 'VIDEO' | 'FILIALE'; filiale?: string; datum: string; uhrzeit: string; telefon?: string; anmerkung?: string; kontaktId?: string }
 
@@ -467,6 +480,23 @@ export class KundenApi {
     if (bezug.kontaktId) params = params.set('kontaktId', bezug.kontaktId);
     return firstValueFrom(this.http.get<{ code: string; titel: string; betreff: string; text: string }>(
       `/api/kundenservice/kunden/${encodeURIComponent(kundenId)}/vorlagen/${code}`, { params }));
+  }
+
+  /** KI-Zusammenfassung des Verlaufs einer Person; mit kontaktId ohne den gerade geöffneten Kontakt */
+  zusammenfassung(kundenId: string, kontaktId?: string): Promise<Verlaufszusammenfassung> {
+    return firstValueFrom(this.http.post<Verlaufszusammenfassung>(`/api/kundenservice/kunden/${encodeURIComponent(kundenId)}/zusammenfassung`, { kontaktId }));
+  }
+
+  zusammenfassungBewerten(kundenId: string, kiId: string, d: { entscheidung: Exclude<KiStatus, 'OFFEN'>; grund?: string }): Promise<unknown> {
+    return firstValueFrom(this.http.post(`/api/kundenservice/kunden/${encodeURIComponent(kundenId)}/zusammenfassung/${encodeURIComponent(kiId)}`, d));
+  }
+
+  antwortvorschlag(kontaktId: string): Promise<Antwortvorschlag> {
+    return firstValueFrom(this.http.post<Antwortvorschlag>(`/api/kundenservice/kontakte/${encodeURIComponent(kontaktId)}/antwortvorschlag`, {}));
+  }
+
+  antwortVerwerfen(kontaktId: string, kiId: string, grund?: string): Promise<unknown> {
+    return firstValueFrom(this.http.post(`/api/kundenservice/kontakte/${encodeURIComponent(kontaktId)}/antwortvorschlag/${encodeURIComponent(kiId)}`, { grund }));
   }
 
   nachrichtSenden(kundenId: string, daten: Nachricht): Promise<{ id: string; kanal: string; an: string }> {

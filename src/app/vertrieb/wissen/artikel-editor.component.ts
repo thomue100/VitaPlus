@@ -73,6 +73,13 @@ import { Fassungsinhalt, leererInhalt, WissenApi, Wissenskataloge } from './wiss
           }
         </fieldset>
 
+        <div class="feld"><label for="we-ab-baustein">Antwortbaustein für Versicherte (optional)</label>
+          <textarea id="we-ab-baustein" name="antwortbaustein" rows="4" [(ngModel)]="d.antwortbaustein" [maxlength]="g()?.antwortbaustein ?? 1500"
+            aria-describedby="we-ab-baustein-h" [attr.aria-invalid]="f()['antwortbaustein'] ? true : null"></textarea>
+          <span id="we-ab-baustein-h" class="klein leise">Verständlicher Text für Antworten an Versicherte, ohne Anrede, Gruß und Platzhalter. Die KI schlägt ihn bei passenden
+            Eingängen vor (nicht bei Leistungsanliegen); er gilt erst nach der Freigabe der Fassung. Interne Hinweise gehören in die Abschnitte.</span>
+          @if (f()['antwortbaustein']) { <span class="feldfehler">{{ f()['antwortbaustein'] }}</span> }</div>
+
         <div class="feld"><label for="we-sw">Schlagwörter</label>
           <input id="we-sw" name="schlagwoerter" [(ngModel)]="schlagwoerter" aria-describedby="we-sw-h" [attr.aria-invalid]="f()['schlagwoerter'] ? true : null" />
           <span id="we-sw-h" class="klein leise">Durch Komma getrennt, höchstens {{ g()?.schlagwoerter ?? 15 }}. Sie verbessern die Suche.</span>
@@ -230,6 +237,7 @@ export class ArtikelEditorComponent implements OnInit, HatUngespeicherteAenderun
           fundstelle: f.fundstelle ?? '', regionen: [...(f.regionen ?? [])], rollen: [...(f.rollen ?? [])], regionaleHinweise: (f.regionaleHinweise ?? []).map(h => ({ ...h })),
           bezuege: { vorgangsarten: [...(f.bezuege?.vorgangsarten ?? [])], anliegen: [...(f.bezuege?.anliegen ?? [])] },
           pruefintervallMonate: f.pruefintervallMonate ?? k.grenzen.pruefintervall, gueltigAb: f.gueltigAb ?? '', gueltigBis: f.gueltigBis ?? '', aenderungsgrund: f.aenderungsgrund ?? '',
+          antwortbaustein: f.antwortbaustein ?? '',
         };
         this.schlagwoerter = this.d.schlagwoerter.join(', ');
       }
@@ -328,7 +336,7 @@ export class ArtikelEditorComponent implements OnInit, HatUngespeicherteAenderun
     const erstes = Object.keys(x.felder)[0] ?? '';
     const teil = erstes.split('.');
     const ziel = (<Record<string, string>>{ art: 'we-art', titel: 'we-titel', fundstelle: 'we-fund', schlagwoerter: 'we-sw', gueltigAb: 'we-ab', gueltigBis: 'we-bis', pruefintervallMonate: 'we-pi',
-      aenderungsgrund: 'we-grund' })[erstes] ?? (teil[0] === 'abschnitte' ? 'we-t-' + teil[1] : teil[0] === 'regionaleHinweise' ? (teil[2] === 'region' ? 'we-hr-' : 'we-ht-') + teil[1] : '');
+      aenderungsgrund: 'we-grund', antwortbaustein: 'we-ab-baustein' })[erstes] ?? (teil[0] === 'abschnitte' ? 'we-t-' + teil[1] : teil[0] === 'regionaleHinweise' ? (teil[2] === 'region' ? 'we-hr-' : 'we-ht-') + teil[1] : '');
     if (ziel) setTimeout(() => document.getElementById(ziel)?.focus());
   }
 }

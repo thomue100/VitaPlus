@@ -7,6 +7,8 @@ import { fehlerAus, VS_STIL } from '../vertrieb-bausteine';
 import { VORGANG_STIL } from '../vorgaenge/vorgang-stil';
 import { WISSEN_STIL } from './wissen-stil';
 import { WissenApi, Wissensansicht, Wissenskataloge, Wissensliste, ZUSTAND_TEXT } from './wissen-api.service';
+import { WissensassistentComponent } from './wissensassistent.component';
+import { WissenslueckenComponent } from './wissensluecken.component';
 
 /**
  * Wissensmanagement: Volltextsuche über Titel, Schlagwörter, Fundstelle und Inhalt, Filter nach Art und Bundesland. Lesende sehen
@@ -15,7 +17,7 @@ import { WissenApi, Wissensansicht, Wissenskataloge, Wissensliste, ZUSTAND_TEXT 
  */
 @Component({
   selector: 'vs-wissen',
-  imports: [FormsModule, RouterLink, DatumPipe, SymbolComponent],
+  imports: [FormsModule, RouterLink, DatumPipe, SymbolComponent, WissensassistentComponent, WissenslueckenComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="vs-seitenkopf">
@@ -32,6 +34,11 @@ import { WissenApi, Wissensansicht, Wissenskataloge, Wissensliste, ZUSTAND_TEXT 
       }
     </nav>
     @if (fehler()) { <div class="hinweis fehler" role="alert">{{ fehler() }}</div> }
+
+    @if (ansicht() === 'LUECKEN') {
+      <vs-wissensluecken (geaendert)="laden()" />
+    } @else {
+    @if (ansicht() === 'GUELTIG' || ansicht() === 'ALLE') { <vs-wissensassistent [maxFrage]="katalog()?.grenzen?.frage ?? 300" /> }
 
     <form class="vs-filter" role="search" (submit)="$event.preventDefault(); filtern()" aria-label="Wissensartikel suchen">
       <div class="feld breit"><label for="wf-q">Suchbegriffe</label>
@@ -75,6 +82,7 @@ import { WissenApi, Wissensansicht, Wissenskataloge, Wissensliste, ZUSTAND_TEXT 
         }
       </ul>
     } @else if (!fehler()) { <p class="leise" role="status">Artikel werden geladen …</p> }
+    }
   `,
   styles: [VS_STIL, VORGANG_STIL, WISSEN_STIL, `
     .ansichten { display: flex; flex-wrap: wrap; gap: .25rem; border-bottom: 1px solid var(--vp-rand); margin-bottom: .75rem; }
@@ -84,6 +92,7 @@ import { WissenApi, Wissensansicht, Wissenskataloge, Wissensliste, ZUSTAND_TEXT 
     .zahl { font-size: .72rem; background: var(--vp-primaer-hell); color: var(--vp-primaer-dunkel); border-radius: 999px; padding: 0 .4rem; font-weight: 600; }
     .zahl.warn { background: var(--vp-warnung-hell); color: #5c3c00; }
     .vs-filter .feld.breit { flex: 1 1 260px; }
+    vs-wissensassistent { display: block; margin-bottom: .75rem; }
     .treffer { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
     .treffer li.veraltet { box-shadow: inset 3px 0 0 var(--vp-warnung, #b7791f); }
     .kopf { display: flex; align-items: baseline; gap: .5rem; flex-wrap: wrap; }
@@ -108,7 +117,7 @@ export class WissenComponent implements OnInit {
   readonly ansichten = computed<[Wissensansicht, string][]>(() => {
     const l: [Wissensansicht, string][] = [['GUELTIG', 'Gültige Artikel'], ['ALLE', 'Alle Fassungen']];
     if (this.redaktion()) l.push(['ENTWUERFE', 'Entwürfe'], ['FREIGABE', 'Zur Freigabe'], ['PRUEFUNG', 'Überprüfung fällig'], ['MELDUNGEN', 'Gemeldet'],
-      ['ZURUECKGEZOGEN', 'Zurückgezogen']);
+      ['ZURUECKGEZOGEN', 'Zurückgezogen'], ['LUECKEN', 'Gemeldete Lücken']);
     return l;
   });
   readonly ansichtText = computed(() => this.ansichten().find(a => a[0] === this.ansicht())?.[1] ?? '');
@@ -128,7 +137,8 @@ export class WissenComponent implements OnInit {
   async laden() {
     this.fehler.set(null);
     try {
-      this.liste.set(await this.api.suche({ ansicht: this.ansicht(), ...this.filter }));
+      // Gemeldete Lücken lädt ihre eigene Liste; die Suche liefert hier nur die Zähler
+      this.liste.set(await this.api.suche({ ansicht: this.ansicht() === 'LUECKEN' ? 'GUELTIG' : this.ansicht(), ...this.filter }));
     } catch (e) {
       this.liste.set(null);
       this.fehler.set(fehlerAus(e).text);

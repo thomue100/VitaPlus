@@ -5,8 +5,9 @@ import { UiService } from '../../core/services/ui.service';
 import { DatumPipe } from '../../shared/pipes';
 import { SymbolComponent } from '../../shared/symbol.component';
 import { fehlerAus } from '../vertrieb-bausteine';
+import { KI_STIL } from '../assistenz/ki-stil';
 import {
-  dauer, Kontaktdetail, Kontaktkataloge, KundenApi, Kundenservicekraft, Loesung, LOESUNG_TEXT, loesungFuer, NeuerKontakt, NeuerRueckruf, NeuerTermin, Versichertenuebersicht,
+  Antwortvorschlag, dauer, Kontaktdetail, Kontaktkataloge, KundenApi, Kundenservicekraft, Loesung, LOESUNG_TEXT, loesungFuer, NeuerKontakt, NeuerRueckruf, NeuerTermin, Versichertenuebersicht,
 } from './kunden-api.service';
 
 const DICHT = `
@@ -119,7 +120,7 @@ type Aktion = 'nachricht' | 'rueckruf' | 'termin' | 'kontakt';
 /** Kommunikation mit der Person: Nachricht (mit Vorlagen), Rückruf, Beratungstermin, Kontakt erfassen. */
 @Component({
   selector: 'vs-kunden-aktionen',
-  imports: [FormsModule, DatumPipe, SymbolComponent],
+  imports: [FormsModule, RouterLink, DatumPipe, SymbolComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (k(); as k) {
@@ -142,9 +143,29 @@ type Aktion = 'nachricht' | 'rueckruf' | 'termin' | 'kontakt';
                   <select id="na-kanal" name="kanal" [(ngModel)]="nachricht.kanal" [attr.aria-invalid]="fehler()['kanal'] ? true : null">
                     @for (v of versandwege(); track v[0]) { <option [value]="v[0]">{{ v[1] }}</option> }</select></div>
                 <div class="feld"><label for="na-vorlage">Vorlage</label>
-                  <select id="na-vorlage" name="vorlage" [(ngModel)]="vorlage" (ngModelChange)="vorlageLaden()"><option value="">– ohne –</option>
+                  <select id="na-vorlage" name="vorlage" [(ngModel)]="vorlage" (ngModelChange)="vorlageGewaehlt()"><option value="">– ohne –</option>
                     @for (v of katalog()?.vorlagen ?? []; track v.code) { <option [value]="v.code">{{ v.titel }}</option> }</select></div>
               </div>
+              @if (kontaktId()) {
+                @if (ki(); as v) {
+                  <div class="ki" id="na-ki-vorschlag" role="region" aria-label="KI-Antwortvorschlag">
+                    <p class="ki-kopf"><span class="ki-marke"><vp-symbol name="sparkles" [groesse]="13" /> KI-Vorschlag</span>
+                      <span class="leise klein">· Antwort im Formular – bitte prüfen, anpassen und selbst senden</span></p>
+                    <p class="klein">Vorlage „{{ v.titel }}“@if (v.baustein; as b) { mit dem Antwortbaustein aus
+                      <a [routerLink]="['/vertrieb/wissen', b.artikelId]">„{{ b.titel }}“</a> ({{ b.artikelId }}, Fassung {{ b.version }}) }</p>
+                    <p class="klein" [class.leise]="!!v.baustein">{{ v.hinweis }}</p>
+                    <details class="klein">
+                      <summary>Warum? Begründung und Verfahren</summary>
+                      <ul>@for (b of v.begruendung; track $index) { <li>{{ b }}</li> }<li>Verfahren: {{ v.modell }}</li></ul>
+                    </details>
+                    <div class="knoepfe"><button type="button" class="btn klein" (click)="antwortVerwerfen()" [disabled]="arbeitet()"><vp-symbol name="x" [groesse]="14" /> Vorschlag verwerfen</button></div>
+                  </div>
+                } @else {
+                  <p class="ki-start"><button type="button" class="btn klein" id="na-ki" (click)="antwortVorschlagen()" [disabled]="arbeitet()">
+                    <vp-symbol name="sparkles" [groesse]="15" /> KI-Antwortvorschlag</button>
+                    <span class="leise klein">aus freigegebenen Antwortbausteinen des Wissensmanagements</span></p>
+                }
+              }
               @if (k.servicevorgaenge?.offen?.length) {
                 <div class="feld"><label for="na-vorgang">Bezug auf Vorgang</label>
                   <select id="na-vorgang" name="vorgang" [(ngModel)]="nachricht.vorgangId" (ngModelChange)="vorlageLaden()"><option value="">– keiner –</option>
@@ -249,7 +270,9 @@ type Aktion = 'nachricht' | 'rueckruf' | 'termin' | 'kontakt';
       }
     }
   `,
-  styles: [DICHT, `
+  styles: [DICHT, KI_STIL, `
+    .ki { margin: .4rem 0; }
+    .ki-start { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; margin: .3rem 0; }
     .aktionen { margin-bottom: .5rem; }
     @media (max-width: 760px) { .zwei { grid-template-columns: 1fr; } }
   `],
@@ -273,6 +296,8 @@ export class KundenAktionenComponent {
   readonly slots = signal<{ uhrzeit: string; frei: boolean }[]>([]);
 
   vorlage = '';
+  /** Offener KI-Antwortvorschlag im Formular (wird beim Senden als übernommen oder geändert festgehalten) */
+  readonly ki = signal<Antwortvorschlag | null>(null);
   nachricht = { kanal: 'POSTFACH', betreff: '', text: '', vorgangId: '' };
   rueckruf: NeuerRueckruf = { datum: '', von: '09:00', bis: '11:00', anliegen: 'SONSTIGES' };
   termin: NeuerTermin = { thema: 'Sonstiges', kanal: 'TELEFON', datum: '', uhrzeit: '' };
@@ -310,6 +335,7 @@ export class KundenAktionenComponent {
     if (a === 'nachricht') {
       this.nachricht = { kanal: s?.onlineKonto ? 'POSTFACH' : 'EMAIL', betreff: '', text: '', vorgangId: '' };
       this.vorlage = this.kontaktId() ? 'EINGANGSBESTAETIGUNG' : '';
+      this.ki.set(null);
       if (this.vorlage) this.vorlageLaden();
     } else if (a === 'rueckruf') {
       this.rueckruf = { telefon: s?.telefon || s?.mobil || '', datum: '', von: '09:00', bis: '11:00', anliegen: 'SONSTIGES', notiz: '', zustaendigId: '' };
@@ -329,6 +355,48 @@ export class KundenAktionenComponent {
     this.meldung.set(f.text);
   }
 
+  /** KI-Antwortvorschlag zum Kontakt ins Formular übernehmen (nur Vorschlag – gesendet wird erst auf Knopfdruck). */
+  async antwortVorschlagen() {
+    const id = this.kontaktId();
+    if (!id) return;
+    this.zuruecksetzen();
+    this.arbeitet.set(true);
+    try {
+      const v = await this.api.antwortvorschlag(id);
+      this.ki.set(v);
+      this.vorlage = v.code;
+      this.nachricht = { ...this.nachricht, betreff: v.betreff, text: v.text };
+      this.cdr.markForCheck();
+      setTimeout(() => document.getElementById('na-text')?.focus());
+    } catch (e) {
+      this.fehlerZeigen(e);
+    } finally {
+      this.arbeitet.set(false);
+    }
+  }
+
+  async antwortVerwerfen(grund?: string, leise = false) {
+    const v = this.ki(), id = this.kontaktId();
+    if (!v || !id) return;
+    try {
+      await this.api.antwortVerwerfen(id, v.kiId, grund);
+      this.ki.set(null);
+      if (!leise) {
+        this.vorlage = 'EINGANGSBESTAETIGUNG';
+        await this.vorlageLaden();
+        this.ui.erfolg('Der Antwortvorschlag ist verworfen.');
+      }
+    } catch (e) {
+      this.ui.fehler(fehlerAus(e).text);
+    }
+  }
+
+  /** Andere Vorlage gewählt: ein offener KI-Vorschlag gilt dann als nicht verwendet. */
+  async vorlageGewaehlt() {
+    if (this.ki()) await this.antwortVerwerfen('Andere Vorlage gewählt', true);
+    await this.vorlageLaden();
+  }
+
   async vorlageLaden() {
     if (!this.vorlage) return;
     try {
@@ -346,7 +414,9 @@ export class KundenAktionenComponent {
     this.zuruecksetzen();
     this.arbeitet.set(true);
     try {
-      const r = await this.api.nachrichtSenden(this.k().kundenId, { ...this.nachricht, vorgangId: this.nachricht.vorgangId || undefined, kontaktId: this.kontaktId() ?? undefined });
+      const r = await this.api.nachrichtSenden(this.k().kundenId, { ...this.nachricht, vorgangId: this.nachricht.vorgangId || undefined, kontaktId: this.kontaktId() ?? undefined,
+        kiVorschlagId: this.ki()?.kiId });
+      this.ki.set(null);
       this.ui.erfolg(`Die Nachricht ist versandt (${r.an}).`);
       this.aktion.set(null);
       this.geaendert.emit();

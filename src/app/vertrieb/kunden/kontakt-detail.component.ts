@@ -9,6 +9,7 @@ import { GespraechsleitfadenComponent, Leitfadenstand } from '../servicecenter/g
 import { fehlerAus, VS_STIL } from '../vertrieb-bausteine';
 import { KiEntscheidung, KiVorschlagComponent } from '../assistenz/ki-vorschlag.component';
 import { Dokumentaktion, KontaktDokumenteComponent } from './kontakt-dokumente.component';
+import { KiZusammenfassungComponent } from './ki-zusammenfassung.component';
 import { ART_TEXT, dauer, Kontaktdetail, Kontaktkataloge, KundenApi, Loesung, LOESUNG_TEXT, loesungFuer, MERKMAL_TEXT, Suchtreffer, ZUORDNUNG_TEXT } from './kunden-api.service';
 
 /**
@@ -18,7 +19,7 @@ import { ART_TEXT, dauer, Kontaktdetail, Kontaktkataloge, KundenApi, Loesung, LO
  */
 @Component({
   selector: 'vs-kontakt-detail',
-  imports: [FormsModule, RouterLink, DatumPipe, SymbolComponent, PassendesWissenComponent, GespraechsleitfadenComponent, KiVorschlagComponent, KontaktDokumenteComponent],
+  imports: [FormsModule, RouterLink, DatumPipe, SymbolComponent, PassendesWissenComponent, GespraechsleitfadenComponent, KiVorschlagComponent, KontaktDokumenteComponent, KiZusammenfassungComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <nav class="klein" aria-label="Brotkrumen"><a routerLink="/vertrieb/kontakte">Kontakte</a> › Kontakt</nav>
@@ -204,6 +205,13 @@ import { ART_TEXT, dauer, Kontaktdetail, Kontaktkataloge, KundenApi, Loesung, LO
               </ul>
             }
           </section>
+
+          @if (c.person; as p) {
+            <section class="vs-box" aria-labelledby="k-bisher">
+              <h2 id="k-bisher">Bisherige Kontakte</h2>
+              <vs-ki-zusammenfassung [kundenId]="p.kundenId" [kontaktId]="c.id" [kurz]="true" (notiz)="notizUebernehmen($event)" />
+            </section>
+          }
 
           @if (c.doppel.length) {
             <section class="vs-box doppel" aria-labelledby="k-doppel">
@@ -442,6 +450,13 @@ export class KontaktDetailComponent implements OnInit {
 
   anliegenAendern(a: string) {
     return this.ausfuehren(() => this.api.anliegen(this.id, a), 'Das Anliegen ist geändert.');
+  }
+
+  /** Zusammenfassung in das Notizfeld übernehmen – die Person prüft und ändert sie vor dem Speichern. */
+  notizUebernehmen(text: string) {
+    this.notiz = (this.notiz.trim() ? this.notiz.trim() + '\n\n' : '') + text;
+    this.notiz = this.notiz.slice(0, 2000);
+    setTimeout(() => document.getElementById('k-notiz')?.focus());
   }
 
   async notizSpeichern() {

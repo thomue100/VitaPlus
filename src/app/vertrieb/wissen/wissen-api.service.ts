@@ -7,14 +7,14 @@ import { firstValueFrom } from 'rxjs';
 export type Artikelart = 'LEISTUNG' | 'PROZESS' | 'LEITFADEN' | 'ARBEITSANWEISUNG' | 'FAQ' | 'RECHT' | 'ZUSTAENDIGKEIT';
 export type Fassungsstatus = 'ENTWURF' | 'ZUR_FREIGABE' | 'FREIGEGEBEN' | 'ERSETZT';
 export type Artikelzustand = 'GUELTIG' | 'GEPLANT' | 'ABGELAUFEN' | 'NICHT_FREIGEGEBEN' | 'ZURUECKGEZOGEN';
-export type Wissensansicht = 'GUELTIG' | 'ALLE' | 'ENTWUERFE' | 'FREIGABE' | 'PRUEFUNG' | 'MELDUNGEN' | 'ZURUECKGEZOGEN';
+export type Wissensansicht = 'GUELTIG' | 'ALLE' | 'ENTWUERFE' | 'FREIGABE' | 'PRUEFUNG' | 'MELDUNGEN' | 'ZURUECKGEZOGEN' | 'LUECKEN';
 
 export interface Wissenskataloge {
   arten: Record<string, string>; rollen: Record<string, string>; regionen: Record<string, string>; status: Record<string, string>;
   anliegen: Record<string, string>; vorgangsarten: Record<string, string>; eigeneRegion: string;
   rechte: { redaktion: boolean };
   grenzen: { titel: number; zusammenfassung: number; abschnitte: number; ueberschrift: number; abschnitt: number; schlagwoerter: number; fundstelle: number;
-    hinweis: number; begruendung: number; pruefintervallMin: number; pruefintervallMax: number; pruefintervall: number };
+    hinweis: number; begruendung: number; pruefintervallMin: number; pruefintervallMax: number; pruefintervall: number; antwortbaustein: number; frage: number };
 }
 
 export interface Abschnitt { ueberschrift: string; text: string }
@@ -25,6 +25,8 @@ export interface Fassungsinhalt {
   titel: string; zusammenfassung: string; abschnitte: Abschnitt[]; schlagwoerter: string[]; fundstelle: string; regionen: string[]; rollen: string[];
   regionaleHinweise: RegionalerHinweis[]; bezuege: { vorgangsarten: string[]; anliegen: string[] }; pruefintervallMonate: number;
   gueltigAb: string; gueltigBis: string; aenderungsgrund: string;
+  /** Freigegebener Text für Antworten an Versicherte (KI-Antwortvorschläge), ohne Anrede und Gruß */
+  antwortbaustein?: string;
 }
 
 export interface Fassung extends Fassungsinhalt {
@@ -56,6 +58,14 @@ export interface Artikel extends Artikelkurz {
   geloescht?: boolean;
 }
 
+/** Fundstelle des Wissensassistenten: Abschnitt eines gültigen Artikels mit den passenden Wörtern. */
+export interface Fundstelle {
+  id: string; version: number; titel: string; art: Artikelart; artText: string; wert: number; fundstelle: string; woerter: string[];
+  abschnitt: { nr: number; ueberschrift: string; text: string };
+}
+export interface Assistentenantwort { kiId: string; modell: string; treffer: Fundstelle[]; begruendung: string[]; hinweis: string }
+export interface Wissensluecke { id: string; am: string; von: string; text: string; offen: boolean; erledigt?: { am: string; von: string; vermerk: string; artikel?: string } }
+
 export interface Wissensliste { ansicht: Wissensansicht; artikel: Artikelkurz[]; zaehler?: Record<string, number> }
 
 export const ZUSTAND_TEXT: Record<Artikelzustand, string> = { GUELTIG: 'Gültig', GEPLANT: 'Gilt erst künftig', ABGELAUFEN: 'Nicht mehr gültig',
@@ -64,7 +74,8 @@ export const ZUSTAND_TEXT: Record<Artikelzustand, string> = { GUELTIG: 'Gültig'
 /** Leerer Inhalt für einen neuen Artikel bzw. Grundlage des Editors. */
 export function leererInhalt(heute: string, pruefintervall = 12): Fassungsinhalt {
   return { titel: '', zusammenfassung: '', abschnitte: [{ ueberschrift: '', text: '' }], schlagwoerter: [], fundstelle: '', regionen: [], rollen: [],
-    regionaleHinweise: [], bezuege: { vorgangsarten: [], anliegen: [] }, pruefintervallMonate: pruefintervall, gueltigAb: heute, gueltigBis: '', aenderungsgrund: '' };
+    regionaleHinweise: [], bezuege: { vorgangsarten: [], anliegen: [] }, pruefintervallMonate: pruefintervall, gueltigAb: heute, gueltigBis: '', aenderungsgrund: '',
+    antwortbaustein: '' };
 }
 
 @Injectable({ providedIn: 'root' })
@@ -115,5 +126,25 @@ export class WissenApi {
 
   meldungErledigen(id: string, meldung: string, vermerk: string) {
     return firstValueFrom(this.http.post<Artikel>(`${this.basis}/${encodeURIComponent(id)}/meldungen/${encodeURIComponent(meldung)}/erledigt`, { vermerk }));
+  }
+
+  assistent(frage: string) {
+    return firstValueFrom(this.http.post<Assistentenantwort>(`${this.basis}/assistent`, { frage }));
+  }
+
+  assistentRueckmeldung(kiId: string, entscheidung: 'GEHOLFEN' | 'NICHTS_PASSENDES', artikel?: string) {
+    return firstValueFrom(this.http.post<{ status: string }>(`${this.basis}/assistent/${encodeURIComponent(kiId)}`, { entscheidung, artikel }));
+  }
+
+  lueckeMelden(text: string, kiId?: string) {
+    return firstValueFrom(this.http.post<Wissensluecke>(`${this.basis}/luecken`, { text, kiId }));
+  }
+
+  luecken() {
+    return firstValueFrom(this.http.get<{ luecken: Wissensluecke[] }>(`${this.basis}/luecken`));
+  }
+
+  lueckeErledigen(id: string, vermerk: string, artikel: string) {
+    return firstValueFrom(this.http.post<{ luecken: Wissensluecke[] }>(`${this.basis}/luecken/${encodeURIComponent(id)}/erledigt`, { vermerk, artikel: artikel || undefined }));
   }
 }

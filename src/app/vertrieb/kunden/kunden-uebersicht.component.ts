@@ -13,6 +13,7 @@ import {
   Versichertenuebersicht, VERSICHERUNGSSTATUS_TEXT,
 } from './kunden-api.service';
 import { KundenAktionenComponent, KundenGespraechComponent } from './kunden-aktionen.component';
+import { KiZusammenfassungComponent } from './ki-zusammenfassung.component';
 import { fristText } from '../vorgaenge/vorgaenge-api.service';
 import { MarketingApi } from '../marketing/marketing-api.service';
 
@@ -22,7 +23,7 @@ import { MarketingApi } from '../marketing/marketing-api.service';
  */
 @Component({
   selector: 'vs-kunden-uebersicht',
-  imports: [FormsModule, NgTemplateOutlet, RouterLink, DatumPipe, SymbolComponent, KundenAktionenComponent, KundenGespraechComponent],
+  imports: [FormsModule, NgTemplateOutlet, RouterLink, DatumPipe, SymbolComponent, KundenAktionenComponent, KundenGespraechComponent, KiZusammenfassungComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <nav class="klein" aria-label="Brotkrumen"><a routerLink="/vertrieb/kunden">Kunden</a> › Versichertenübersicht</nav>
@@ -58,7 +59,7 @@ import { MarketingApi } from '../marketing/marketing-api.service';
       <nav class="sprungziele klein" aria-label="Bereiche der Übersicht">
         <a href="#b-aktionen" (click)="springen($event, 'b-aktionen')">Aktionen</a>
         <a href="#b-stamm" (click)="springen($event, 'b-stamm')">Stammdaten</a><a href="#b-vers" (click)="springen($event, 'b-vers')">Versicherung</a>
-        <a href="#b-kontakt" (click)="springen($event, 'b-kontakt')">Kontaktverlauf</a><a href="#b-vorgang" (click)="springen($event, 'b-vorgang')">Vorgänge</a>
+        <a href="#b-zusammenfassung" (click)="springen($event, 'b-zusammenfassung')">Zusammenfassung</a><a href="#b-kontakt" (click)="springen($event, 'b-kontakt')">Kontaktverlauf</a><a href="#b-vorgang" (click)="springen($event, 'b-vorgang')">Vorgänge</a>
         <a href="#b-beschwerde" (click)="springen($event, 'b-beschwerde')">Beschwerden</a><a href="#b-hinweise" (click)="springen($event, 'b-hinweise')">Hinweise</a>
         <a href="#b-aufgaben" (click)="springen($event, 'b-aufgaben')">Aufgaben</a><a href="#b-kommunikation" (click)="springen($event, 'b-kommunikation')">Kommunikation</a>
         <a href="#b-kampagnen" (click)="springen($event, 'b-kampagnen')">Kampagnen</a><a href="#b-dokumente" (click)="springen($event, 'b-dokumente')">Dokumente</a>
@@ -157,6 +158,11 @@ import { MarketingApi } from '../marketing/marketing-api.service';
         </div>
 
         <div class="spalte">
+          <section class="vs-box" id="b-zusammenfassung" aria-labelledby="t-zusammenfassung" tabindex="-1">
+            <h2 id="t-zusammenfassung">Zusammenfassung</h2>
+            <vs-ki-zusammenfassung [kundenId]="k.kundenId" />
+          </section>
+
           <section class="vs-box" id="b-kontakt" aria-labelledby="t-kontakt" tabindex="-1">
             <div class="box-kopf"><h2 id="t-kontakt">Kontaktverlauf</h2>
               <label class="sr-only" for="kv-kanal">Kanal</label>
